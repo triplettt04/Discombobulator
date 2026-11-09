@@ -1,7 +1,4 @@
-﻿using BaseLib.Abstracts;
-using Discombobulator.DiscombobulatorCode.Extensions;
-using Discombobulator.DiscombobulatorCode.Modifications;
-using Discombobulator.DiscombobulatorCode.Powers;
+﻿using Discombobulator.DiscombobulatorCode.Powers;
 using MegaCrit.Sts2.Core.CardSelection;
 using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Combat.History.Entries;
@@ -12,7 +9,6 @@ using MegaCrit.Sts2.Core.Entities.Multiplayer;
 using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.GameActions;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
-using MegaCrit.Sts2.Core.Localization;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Logging;
 using MegaCrit.Sts2.Core.Models;
@@ -21,34 +17,85 @@ using MegaCrit.Sts2.Core.Nodes.Combat;
 using MegaCrit.Sts2.Core.Nodes.Rooms;
 using MegaCrit.Sts2.Core.Runs;
 
-namespace Discombobulator.DiscombobulatorCode.Cards;
+namespace Discombobulator.DiscombobulatorCode.Extensions;
 
 public class TransferCmd
 {
     public static bool CanTransferDamage(CardModel cardModel) => cardModel.Type == CardType.Attack;
     
     public static bool CanTransferBlock(CardModel cardModel) => cardModel.GainsBlock;
-    
+
+    public static bool HasZeroAttackOrBlock(CardModel card) => HasZeroAttack(card) || HasZeroBlock(card);
+
+    public static bool HasZeroAttack(CardModel card) => card.Type == CardType.Attack && CardDamage(card) == 0;
+
+    public static bool HasZeroBlock(CardModel card) => card.GainsBlock && card.DynamicVars.Block.BaseValue == 0;
+
+    public static IEnumerable<CardModel> GetZeroAttackOrBlockCards(Player owner)
+    {
+        return owner.PlayerCombatState.AllCards.Where((c => c.Pile.Type != PileType.Exhaust && HasZeroAttackOrBlock(c)));
+    }
+
+    public static Decimal CardDamage(CardModel card)
+    {
+        if (!card.DynamicVars.TryGetValue(DamageVar.defaultName, out DynamicVar? value))
+        {
+            return card.DynamicVars.CalculatedDamage.BaseValue;
+        }
+        return value.BaseValue;
+    }
+
+    public static Decimal CardBlock(CardModel card)
+    {
+        if (!card.DynamicVars.TryGetValue(BlockVar.defaultName, out DynamicVar? value))
+        {
+            return card.DynamicVars.CalculatedBlock.BaseValue;
+        } 
+        return value.BaseValue;
+    }
+
+    public static List<string> VarNames(CardModel card,  bool? isDamage = null)
+    {
+        List<string> varNames = [];
+
+        if (isDamage != true)
+        {
+            if (card.DynamicVars.ContainsKey(BlockVar.defaultName))
+                varNames.Add(BlockVar.defaultName);
+            if (card.DynamicVars.ContainsKey(CalculatedBlockVar.defaultName))
+                varNames.Add(CalculatedBlockVar.defaultName);
+        }
+
+        if (isDamage != false)
+        {
+            if (card.DynamicVars.ContainsKey(DamageVar.defaultName))
+                varNames.Add(DamageVar.defaultName);
+            if (card.DynamicVars.ContainsKey(CalculatedDamageVar.defaultName))
+                varNames.Add(CalculatedDamageVar.defaultName);
+        }
+        
+        return varNames;
+    }
+
     public static async Task Transfer(
         CardModel? giver,
         decimal transferAmount,
         bool isDamage,
         PlayerChoiceContext choiceContext,
         Player player,
-        AbstractModel source
+        AbstractModel source,
+        bool allTargets = false
     )
     {
+        Log.Info("Alltargets:" + allTargets);
+        allTargets = allTargets || isDamage
+            ? player.Creature.HasPower<DistributionPower>()
+            : player.Creature.HasPower<DispersionPower>();
+        Log.Info("Alltargets:" + allTargets);
+        var cards = await GetTargets(giver, isDamage, choiceContext, player, source, allTargets);
         IEnumerable<CardModel> targets;
-        IEnumerable<CardModel> cards = await SelectFromHand(
-            choiceContext,
-            player,
-            new CardSelectorPrefs(
-                CardSelectorPrefsExtension.TransferSelectionPrompt(source, isDamage),
-                giver == null ? 2 : 1),
-            isDamage ? CanTransferDamage : CanTransferBlock,
-            source);
         
-        if(cards.Count() == 0)
+        if (cards.Count() == 0)
             return;
         
         if (giver == null)
@@ -61,21 +108,24 @@ public class TransferCmd
             targets = cards;
         }
         
-        List<string> varNames = CardMethods.VarNames(giver, isDamage);
-        foreach(var x in varNames)
-            Log.Info("possible varName: " + x);
-        if (varNames.Count() == 0)
+        var varNames = VarNames(giver, isDamage);
+        if (varNames.Count == 0)
             return;
         
-        string varName = varNames.First();
-        decimal amount = Math.Min(giver.DynamicVars[varName].BaseValue, transferAmount);
-
-        LogTransfer(source, amount, isDamage);
+        var varName = varNames.First();
+        var amount = Math.Min(giver.DynamicVars[varName].BaseValue, transferAmount);
+        
         giver.DynamicVars[varName].BaseValue -= amount;
+
+        var overchargePower = player.Creature.GetPower<OverchargePower>();
+        if (overchargePower != null)
+            amount += overchargePower.Amount;
+        
+        LogTransfer(source, amount, isDamage);
         
         foreach (CardModel target in targets)
         {
-            var targetName = CardMethods.VarNames(target, isDamage).FirstOrDefault();
+            var targetName = VarNames(target, isDamage).FirstOrDefault();
             if (targetName == null)
                 return;
             target.DynamicVars[targetName].BaseValue += amount;
@@ -86,6 +136,43 @@ public class TransferCmd
         {
             NCard.FindOnTable(target)?.ReloadOverlay();
         }
+    }
+
+    public static async Task<IEnumerable<CardModel>> GetTargets(
+        CardModel? giver,
+        bool isDamage,
+        PlayerChoiceContext choiceContext,
+        Player player,
+        AbstractModel source,
+        bool allTargets)
+    {
+        int numSelect = allTargets ? 0 : 1;
+        numSelect += giver == null ? 1 : 0;
+
+        List<CardModel> cards = (await SelectFromHand(
+            choiceContext,
+            player,
+            new CardSelectorPrefs(
+                CardSelectorPrefsExtension.TransferSelectionPrompt(source, isDamage),
+                numSelect),
+            isDamage ? CanTransferDamage : CanTransferBlock,
+            source)).ToList();
+
+        if(giver == null)
+            giver = cards.ElementAt(0);
+
+        if (allTargets)
+        {
+            IEnumerable<CardModel> allCards = PileType.Hand.GetPile(player).Cards
+                .Where(isDamage ? CanTransferDamage : CanTransferBlock);
+            foreach (CardModel card in allCards)
+            {
+                if(card != giver)
+                    cards.Add(card);
+            }
+        }
+
+        return cards;
     }
 
     public static async Task<IEnumerable<CardModel>> SelectFromHand(
@@ -109,7 +196,7 @@ public class TransferCmd
         }
         List<CardModel> list = PileType.Hand.GetPile(player).Cards.Where<CardModel>(filter ?? (Func<CardModel, bool>) (_ => true)).ToList<CardModel>();
         IEnumerable<CardModel> result;
-        if (list.Count == 0)
+        if (list.Count == 0 || prefs.MinSelect == 0)
             result = list;
         else if (!prefs.RequireManualConfirmation && list.Count < prefs.MinSelect)
             result = list;

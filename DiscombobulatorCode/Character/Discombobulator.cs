@@ -15,7 +15,7 @@ public class Discombobulator : PlaceholderCharacterModel
 {
     public const string CharacterId = "Discombobulator";
 
-    public static readonly Color Color = new("ffffff");
+    public static readonly Color Color = new("73481d");
 
     public override Color NameColor => Color;
     public override CharacterGender Gender => CharacterGender.Masculine;

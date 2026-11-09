@@ -1,4 +1,6 @@
 {
   "DISCOMBOBULATOR-TRANSFER.description": "Transfers base damage or block from one card to another in your hand.",
-  "DISCOMBOBULATOR-TRANSFER.title": "Transfer"
+  "DISCOMBOBULATOR-TRANSFER.title": "Transfer",
+  "DISCOMBOBULATOR-REROLL.description": "Permanently transforms into another card. Persists [gold]Reroll[/gold].",
+  "DISCOMBOBULATOR-REROLL.title": "Reroll"
 }

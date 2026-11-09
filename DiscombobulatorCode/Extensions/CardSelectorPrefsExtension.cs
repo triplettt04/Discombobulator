@@ -1,5 +1,4 @@
-﻿using Discombobulator.DiscombobulatorCode.Modifications;
-using Discombobulator.DiscombobulatorCode.Powers;
+﻿using Discombobulator.DiscombobulatorCode.Powers;
 using MegaCrit.Sts2.Core.Localization;
 using MegaCrit.Sts2.Core.Models;
 
@@ -28,4 +27,8 @@ public static class CardSelectorPrefsExtension
 
         return prompt;
     }
+    
+    public static LocString RerollSelectionPrompt => new LocString("card_selection", "TO_REROLL");
+    
+    public static LocString RerollRemoveSelectionPrompt => new LocString("card_selection", "TO_REROLL_REMOVE");
 }

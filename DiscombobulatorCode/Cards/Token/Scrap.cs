@@ -6,12 +6,11 @@ using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models;
-using MegaCrit.Sts2.Core.Models.Cards;
 using MegaCrit.Sts2.Core.ValueProps;
 
 namespace Discombobulator.DiscombobulatorCode.Cards.Token;
 
-public class Scrap() : DiscombobulatorCard(1,
+public class Scrap() : DiscombobulatorCard(0,
     CardType.Attack, CardRarity.Token,
     TargetType.AnyEnemy)
 {

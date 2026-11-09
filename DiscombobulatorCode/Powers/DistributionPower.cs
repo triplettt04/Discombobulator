@@ -1,6 +1,8 @@
-﻿using Discombobulator.DiscombobulatorCode.Powers;
+﻿using Discombobulator.DiscombobulatorCode.Extensions;
+using Discombobulator.DiscombobulatorCode.Powers;
 using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.Entities.Powers;
+using MegaCrit.Sts2.Core.HoverTips;
 using MegaCrit.Sts2.Core.Models;
 
 namespace Discombobulator.DiscombobulatorCode.Powers;
@@ -11,17 +13,9 @@ public class DistributionPower() : DiscombobulatorPower
         PowerType.Buff;
 
     public override PowerStackType StackType =>
-        PowerStackType.Counter;
+        PowerStackType.Single;
 
-    public override bool AllowNegative => true;
+    public static string Name => "DistributionPower";
 
-    public override Decimal ModifyPowerAmountGivenAdditive(
-        PowerModel power, 
-        Creature giver, 
-        decimal amount, 
-        Creature? target,
-        CardModel? cardSource)
-    {
-        return this.Amount;
-    }
+    protected override IEnumerable<IHoverTip> ExtraHoverTips => [HoverTipFactory.FromKeyword(DiscombobulatorKeywords.Transfer)];
 }

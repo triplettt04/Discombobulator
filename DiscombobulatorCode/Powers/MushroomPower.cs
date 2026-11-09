@@ -41,25 +41,6 @@ public class MushroomPower() : DiscombobulatorPower
         (typeof(StranglePower), 2, true), 
     ];
 
-    // public override async Task AfterSideTurnEndLate(PlayerChoiceContext choiceContext, CombatSide side, IEnumerable<Creature> participants)
-    // {
-    //     if (!participants.Contains(Owner) || side == CombatSide.Player)
-    //         return;
-    //     
-    //     Run(participants, CombatState);
-    // }
-    //
-    // public override async Task AfterSideTurnStart(
-    //     CombatSide side,
-    //     IReadOnlyList<Creature> participants,
-    //     ICombatState combatState)
-    // {
-    //     if (!participants.Contains(Owner) || side == CombatSide.Enemy)
-    //         return;
-    //     
-    //     Run(participants, combatState);
-    // }
-
     public override async Task AfterPlayerTurnStart(PlayerChoiceContext choiceContext, Player player)
     {
         await Run(CombatState);

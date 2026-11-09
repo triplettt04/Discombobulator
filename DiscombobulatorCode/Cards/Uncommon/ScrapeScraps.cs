@@ -1,10 +1,8 @@
-﻿using Discombobulator.DiscombobulatorCode.Cards;
-using Discombobulator.DiscombobulatorCode.Modifications;
+﻿using Discombobulator.DiscombobulatorCode.Extensions;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
-using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.ValueProps;
 
 namespace Discombobulator.DiscombobulatorCode.Cards.Uncommon;
@@ -28,7 +26,7 @@ public class ScrapeScraps() : DiscombobulatorCard(1,
         await CardCmd.Discard(
             choiceContext, 
             (await CardPileCmd.Draw(choiceContext, DynamicVars[CardsVar.defaultName].BaseValue, Owner))
-                .Where(c => !CardMethods.HasZeroAttackOrBlock(c)));
+                .Where(c => !TransferCmd.HasZeroAttackOrBlock(c)));
     }
 
     protected override void OnUpgrade()

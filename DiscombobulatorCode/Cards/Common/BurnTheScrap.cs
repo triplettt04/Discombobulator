@@ -1,5 +1,4 @@
-﻿using Discombobulator.DiscombobulatorCode.Cards;
-using Discombobulator.DiscombobulatorCode.Modifications;
+﻿using Discombobulator.DiscombobulatorCode.Extensions;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
@@ -29,7 +28,7 @@ public class BurnTheScrap() : DiscombobulatorCard(1,
             .WithHitFx("vfx/vfx_attack_slash")
             .Execute(choiceContext);
 
-        CardModel? card = Owner.RunState.Rng.CombatCardSelection.NextItem(CardPile.GetCards(Owner, PileType.Draw).Where(c => CardMethods.HasZeroAttackOrBlock(c)));
+        CardModel? card = Owner.RunState.Rng.CombatCardSelection.NextItem(CardPile.GetCards(Owner, PileType.Draw).Where(c => TransferCmd.HasZeroAttackOrBlock(c)));
         if (card == null)
             return;
         

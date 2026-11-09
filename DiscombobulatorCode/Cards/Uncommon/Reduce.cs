@@ -1,6 +1,4 @@
-﻿using Discombobulator.DiscombobulatorCode.Cards;
-using Discombobulator.DiscombobulatorCode.Modifications;
-using MegaCrit.Sts2.Core.Commands;
+﻿using Discombobulator.DiscombobulatorCode.Extensions;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
@@ -20,7 +18,7 @@ public class Reduce() : DiscombobulatorCard(0,
         PlayerChoiceContext choiceContext,
         CardPlay play)
     {
-        List<CardModel> cards = CardMethods.GetZeroAttackOrBlockCards(Owner).ToList();
+        List<CardModel> cards = TransferCmd.GetZeroAttackOrBlockCards(Owner).ToList();
         
         foreach (CardModel card in cards)
         {

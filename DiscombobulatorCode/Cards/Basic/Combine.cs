@@ -1,15 +1,20 @@
-﻿using Discombobulator.DiscombobulatorCode.Modifications;
+﻿using BaseLib.Abstracts;
+using Discombobulator.DiscombobulatorCode.Cards.Ancient;
+using Discombobulator.DiscombobulatorCode.Extensions;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Logging;
+using MegaCrit.Sts2.Core.Models;
 
 namespace Discombobulator.DiscombobulatorCode.Cards.Basic;
 
 public class Combine() : DiscombobulatorCard(0,
     CardType.Skill, CardRarity.Basic,
-    TargetType.Self)
+    TargetType.Self), ITranscendenceCard
 {
+    public CardModel GetTranscendenceTransformedCard() => ModelDb.Card<Amalgamate>();
+    
     public override IEnumerable<CardKeyword> CanonicalKeywords => [DiscombobulatorKeywords.Transfer];
     
     protected override IEnumerable<DynamicVar> CanonicalVars => [new TransferVar(4)];

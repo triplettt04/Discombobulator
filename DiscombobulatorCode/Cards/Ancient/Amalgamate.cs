@@ -1,0 +1,50 @@
+﻿using Discombobulator.DiscombobulatorCode.Cards;
+using Discombobulator.DiscombobulatorCode.Extensions;
+using MegaCrit.Sts2.Core.Commands;
+using MegaCrit.Sts2.Core.Entities.Cards;
+using MegaCrit.Sts2.Core.Extensions;
+using MegaCrit.Sts2.Core.GameActions.Multiplayer;
+using MegaCrit.Sts2.Core.Localization.DynamicVars;
+using MegaCrit.Sts2.Core.Models;
+
+namespace Discombobulator.DiscombobulatorCode.Cards.Ancient;
+
+public class Amalgamate() : DiscombobulatorCard(1,
+    CardType.Skill, CardRarity.Ancient,
+    TargetType.Self)
+{
+    public override IEnumerable<CardKeyword> CanonicalKeywords => [DiscombobulatorKeywords.Transfer];
+    
+    protected override IEnumerable<DynamicVar> CanonicalVars => [
+        new CardsVar(1),
+        new TransferVar(1000000)];
+
+    protected override async Task OnPlay(
+        PlayerChoiceContext choiceContext,
+        CardPlay play)
+    {
+        CardModel? attackCard = PileType.Draw.GetPile(play.Player).Cards
+            .Where(c => c.Type == CardType.Attack)
+            .ToList()
+            .UnstableShuffle(play.Player.RunState.Rng.CombatCardSelection)
+            .Take(1)
+            .FirstOrDefault();
+        
+        if(attackCard != null)
+            await CardPileCmd.Add(attackCard, PileType.Hand);
+
+        await TransferCmd.Transfer(
+            null,
+            DynamicVars[TransferVar.Key].BaseValue,
+            true,
+            choiceContext,
+            play.Player,
+            this,
+            true);
+    }
+
+    protected override void OnUpgrade()
+    {
+        EnergyCost.UpgradeBy(-1);
+    }
+}

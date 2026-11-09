@@ -1,13 +1,7 @@
 ﻿using BaseLib.Extensions;
-using HarmonyLib;
-using MegaCrit.Sts2.Core.Combat;
-using MegaCrit.Sts2.Core.Entities.Cards;
-using MegaCrit.Sts2.Core.Entities.Creatures;
-using MegaCrit.Sts2.Core.Hooks;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
-using MegaCrit.Sts2.Core.Models;
 
-namespace Discombobulator.DiscombobulatorCode.Modifications;
+namespace Discombobulator.DiscombobulatorCode.Extensions;
 
 public class TransferVar : DynamicVar
 {
