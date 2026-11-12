@@ -1,4 +1,6 @@
-﻿using Discombobulator.DiscombobulatorCode.Powers;
+﻿using Discombobulator.DiscombobulatorCode.Cards.Ancient;
+using Discombobulator.DiscombobulatorCode.Extensions;
+using Discombobulator.DiscombobulatorCode.Powers;
 using MegaCrit.Sts2.Core.CardSelection;
 using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Combat.History.Entries;
@@ -10,14 +12,13 @@ using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.GameActions;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
-using MegaCrit.Sts2.Core.Logging;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Nodes.Cards;
 using MegaCrit.Sts2.Core.Nodes.Combat;
 using MegaCrit.Sts2.Core.Nodes.Rooms;
 using MegaCrit.Sts2.Core.Runs;
 
-namespace Discombobulator.DiscombobulatorCode.Extensions;
+namespace Discombobulator.DiscombobulatorCode.Commands;
 
 public class TransferCmd
 {
@@ -84,15 +85,14 @@ public class TransferCmd
         PlayerChoiceContext choiceContext,
         Player player,
         AbstractModel source,
-        bool allTargets = false
+        bool allTargets = false,
+        CardModel? targetCard = null
     )
     {
-        Log.Info("Alltargets:" + allTargets);
         allTargets = allTargets || isDamage
             ? player.Creature.HasPower<DistributionPower>()
             : player.Creature.HasPower<DispersionPower>();
-        Log.Info("Alltargets:" + allTargets);
-        var cards = await GetTargets(giver, isDamage, choiceContext, player, source, allTargets);
+        var cards = await GetTargets(giver, isDamage, choiceContext, player, source, allTargets, targetCard);
         IEnumerable<CardModel> targets;
         
         if (cards.Count() == 0)
@@ -113,7 +113,9 @@ public class TransferCmd
             return;
         
         var varName = varNames.First();
-        var amount = Math.Min(giver.DynamicVars[varName].BaseValue, transferAmount);
+        var amount = player.Creature.HasPower<LoneSharkPower>() ? 
+            source is Amalgamate ? giver.DynamicVars[varName].BaseValue : transferAmount 
+            : Math.Min(giver.DynamicVars[varName].BaseValue, transferAmount);
         
         giver.DynamicVars[varName].BaseValue -= amount;
 
@@ -144,8 +146,12 @@ public class TransferCmd
         PlayerChoiceContext choiceContext,
         Player player,
         AbstractModel source,
-        bool allTargets)
+        bool allTargets,
+        CardModel? targetCard)
     {
+        if (targetCard != null && !allTargets)
+            return [targetCard];
+        
         int numSelect = allTargets ? 0 : 1;
         numSelect += giver == null ? 1 : 0;
 

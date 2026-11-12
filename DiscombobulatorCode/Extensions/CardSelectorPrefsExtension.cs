@@ -1,4 +1,5 @@
-﻿using Discombobulator.DiscombobulatorCode.Powers;
+﻿using Discombobulator.DiscombobulatorCode.Commands;
+using Discombobulator.DiscombobulatorCode.Powers;
 using MegaCrit.Sts2.Core.Localization;
 using MegaCrit.Sts2.Core.Models;
 

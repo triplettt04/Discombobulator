@@ -10,7 +10,7 @@ using MegaCrit.Sts2.Core.ValueProps;
 
 namespace Discombobulator.DiscombobulatorCode.Cards.Token;
 
-public class Scrap() : DiscombobulatorCard(0,
+public class Scrap() : DiscombobulatorCard(1,
     CardType.Attack, CardRarity.Token,
     TargetType.AnyEnemy)
 {
@@ -48,14 +48,19 @@ public class Scrap() : DiscombobulatorCard(0,
         
         if (CombatManager.Instance.IsOverOrEnding)
             return Array.Empty<CardModel>();
-        
-        List<CardModel> scraps = [];
-        
-        for (int index = 0; index < count; ++index)
-            scraps.Add(combatState.CreateCard<Scrap>(owner));
-        
+
+        IEnumerable<CardModel> scraps = Create(owner, count, combatState);
+            
         await CardPileCmd.AddGeneratedCardsToCombat(scraps, PileType.Hand, creator ?? owner);
         
         return scraps;
+    }
+    
+    public static IEnumerable<Scrap> Create(Player owner, int amount, ICombatState combatState)
+    {
+        List<Scrap> scrapList = new List<Scrap>();
+        for (int index = 0; index < amount; ++index)
+            scrapList.Add(combatState.CreateCard<Scrap>(owner));
+        return scrapList;
     }
 }

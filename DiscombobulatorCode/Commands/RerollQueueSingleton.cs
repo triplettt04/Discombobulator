@@ -1,7 +1,7 @@
 ﻿using BaseLib.Abstracts;
 using MegaCrit.Sts2.Core.Models;
 
-namespace Discombobulator.DiscombobulatorCode.Extensions;
+namespace Discombobulator.DiscombobulatorCode.Commands;
 
 public class RerollQueueSingleton() : CustomSingletonModel(HookType.Combat)
 {

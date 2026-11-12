@@ -1,7 +1,7 @@
 ﻿using BaseLib.Extensions;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
 
-namespace Discombobulator.DiscombobulatorCode.Extensions;
+namespace Discombobulator.DiscombobulatorCode.Commands;
 
 public class TransferVar : DynamicVar
 {
