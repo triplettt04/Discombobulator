@@ -105,25 +105,17 @@ public class RerollCmd
         List<CardRarity> allowedRarities,
         CardRarityOddsType oddsType = CardRarityOddsType.RegularEncounter)
     {
-        List<float> odds = [];
-        float total = 0, tmp = 0;
-        foreach (var r in allowedRarities)
-        {
-            tmp = CardRarityOdds.GetBaseOdds(oddsType, r);
-            odds.Add(tmp);
-            total += tmp;
-        }
+        if (allowedRarities.Count == 1)
+            return allowedRarities.First();
 
-        float rng = player.RunState.Rng.Niche.NextFloat(total);
-        tmp = 0;
-        for (int i = 0; i < allowedRarities.Count; i++)
-        {
-            tmp += odds[i];
-            if (tmp >= rng)
-                return allowedRarities[i];
-        }
+        CardRarity rarity;
 
-        return allowedRarities[0];
+        do
+        {
+            rarity = player.PlayerOdds.CardRarity.RollWithoutChangingFutureOdds(oddsType);
+        } while (!allowedRarities.Contains(rarity));
+
+        return rarity;
     }
     
     public static bool HasReroll(CardModel card) => card.GetModifier<RerollModifier>() != null;
@@ -160,7 +152,8 @@ public class RerollCmd
             return;
 
         CardModifier.RemoveModifier(card, cardModifier);
-        NCard.FindOnTable(card)?.ReloadOverlay();
+        //TODO: Test if the overlay reloads properly
+        //NCard.FindOnTable(card)?.ReloadOverlay();
     }
 
     public static void AddReroll(

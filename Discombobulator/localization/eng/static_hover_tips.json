@@ -2,5 +2,9 @@
   "DISCOMBOBULATOR-TRANSFER.description": "Transfers base damage or block from one card to another in your hand.",
   "DISCOMBOBULATOR-TRANSFER.title": "Transfer",
   "DISCOMBOBULATOR-REROLL.description": "Permanently transforms into another card. Persists [gold]Reroll[/gold].",
-  "DISCOMBOBULATOR-REROLL.title": "Reroll"
+  "DISCOMBOBULATOR-REROLL.title": "Reroll",
+  "DISCOMBOBULATOR-SIPHON.description": "Performs the effect of a [gold]Slotted[/gold] relic.",
+  "DISCOMBOBULATOR-SIPHON.title": "Siphon",
+  "DISCOMBOBULATOR-SLOTTED.description": "Disables a relic's normal effects to be used in combat instead.",
+  "DISCOMBOBULATOR-SLOTTED.title": "Slotted"
 }

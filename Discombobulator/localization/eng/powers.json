@@ -26,7 +26,7 @@
   "DISCOMBOBULATOR-RIGGED_SYSTEM_POWER.description": "You can't [gold]Reroll Common[/gold] cards.",
   "DISCOMBOBULATOR-RIGGED_SYSTEM_POWER.smartDescription": "You can't [gold]Reroll Common[/gold] cards.",
   "DISCOMBOBULATOR-RIGGED_SYSTEM_POWER.title": "Rigged System",
-  "DISCOMBOBULATOR-DISPERSION_POWER.description": "[gold]Transferring[/gold] damage gives it to ALL [gold]Block[/gold] cards in your [gold]Hand[/gold].",
+  "DISCOMBOBULATOR-DISPERSION_POWER.description": "[gold]Transferring[/gold] [gold]Block[/gold] gives it to ALL [gold]Block[/gold] cards in your [gold]Hand[/gold].",
   "DISCOMBOBULATOR-DISPERSION_POWER.smartDescription": "[gold]Transferring[/gold] [gold]Block[/gold] gives it to ALL [gold]Block[/gold] cards in your [gold]Hand[/gold].",
   "DISCOMBOBULATOR-DISPERSION_POWER.title": "Dispersion",
   "DISCOMBOBULATOR-OVERCHARGE_POWER.description": "Your [gold]Transfers[/gold] get [blue]1[/blue] additional damage or [gold]Block[/gold].",

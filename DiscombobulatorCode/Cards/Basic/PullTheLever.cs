@@ -1,8 +1,7 @@
-﻿using MegaCrit.Sts2.Core.Commands;
+﻿using Discombobulator.DiscombobulatorCode.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
-using MegaCrit.Sts2.Core.ValueProps;
 
 namespace Discombobulator.DiscombobulatorCode.Cards.Basic;
 
@@ -10,21 +9,22 @@ public class PullTheLever() : DiscombobulatorCard(1,
     CardType.Skill, CardRarity.Basic,
     TargetType.Self)
 {
-    //TODO: Update this card
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new BlockVar(5, ValueProp.Move)];
-
-    public override bool GainsBlock => true;
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new SiphonVar(1)];
 
     protected override async Task OnPlay(
         PlayerChoiceContext choiceContext,
         CardPlay play)
     {
-        Decimal num = await CreatureCmd
-            .GainBlock(this.Owner.Creature, this.DynamicVars.Block, play);
+        await SiphonCmd.Siphon(
+            DynamicVars[SiphonVar.Key].BaseValue,
+            choiceContext,
+            play.Player,
+            this
+        );
     }
 
     protected override void OnUpgrade()
     {
-        this.DynamicVars.Block.UpgradeValueBy(3);
+        DynamicVars[SiphonVar.Key].UpgradeValueBy(1);
     }
 }

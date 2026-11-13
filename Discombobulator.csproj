@@ -30,7 +30,7 @@
     </ItemGroup>
 
     <ItemGroup Condition="$(Publicize)">
-        <PackageReference Include="Krafs.Publicizer" Version="2.3.0" PrivateAssets="All"/>
+        <PackageReference Include="Krafs.Publicizer" Version="2.3.2" PrivateAssets="All"/>
         <Publicize Include="sts2" IncludeVirtualMembers="false" IncludeCompilerGeneratedMembers="false"/>
     </ItemGroup>
 
@@ -51,6 +51,7 @@
         <EmbeddedResource Remove="materials/**"/>
         <EmbeddedResource Remove="shaders/**"/>
         <EmbeddedResource Remove="images/**"/>
+        <Compile Remove="DiscombobulatorCode\Patches\RestSitePatch.cs" />
     </ItemGroup>
 
     <ItemGroup>
@@ -234,6 +235,7 @@
     </ItemGroup>
 
     <ItemGroup>
+        <Folder Include="DiscombobulatorCode\Nodes\" />
         <Folder Include="Discombobulator\images\card_portraits\big\"/>
         <Folder Include="Discombobulator\images\powers\big\"/>
         <Folder Include="Discombobulator\images\relics\big\"/>

@@ -1,13 +1,11 @@
 ﻿using BaseLib.Abstracts;
 using BaseLib.Utils.NodeFactories;
-using Discombobulator.DiscombobulatorCode.Cards.Common;
 using Discombobulator.DiscombobulatorCode.Cards.Basic;
 using Discombobulator.DiscombobulatorCode.Extensions;
+using Discombobulator.DiscombobulatorCode.Relics;
 using Godot;
 using MegaCrit.Sts2.Core.Entities.Characters;
 using MegaCrit.Sts2.Core.Models;
-using MegaCrit.Sts2.Core.Models.Cards;
-using MegaCrit.Sts2.Core.Models.Relics;
 
 namespace Discombobulator.DiscombobulatorCode.Character;
 
@@ -27,22 +25,24 @@ public class Discombobulator : PlaceholderCharacterModel
         ModelDb.Card<Strike>(),
         ModelDb.Card<Strike>(),
         ModelDb.Card<Strike>(),
-        ModelDb.Card<Strike>(),
         ModelDb.Card<Defend>(),
         ModelDb.Card<Defend>(),
         ModelDb.Card<Defend>(),
         ModelDb.Card<Defend>(),
-        ModelDb.Card<Combine>()
+        ModelDb.Card<Combine>(),
+        ModelDb.Card<PullTheLever>()
     ];
 
     public override IReadOnlyList<RelicModel> StartingRelics =>
     [
-        ModelDb.Relic<BurningBlood>()
+        ModelDb.Relic<RelicShapedPebble>()
     ];
 
     public override CardPoolModel CardPool => ModelDb.CardPool<DiscombobulatorCardPool>();
     public override RelicPoolModel RelicPool => ModelDb.RelicPool<DiscombobulatorRelicPool>();
     public override PotionPoolModel PotionPool => ModelDb.PotionPool<DiscombobulatorPotionPool>();
+    
+    public override int BaseOrbSlotCount => 3;
 
     /*  PlaceholderCharacterModel will utilize placeholder basegame assets for most of your character assets until you
         override all the other methods that define those assets.

@@ -1,7 +1,11 @@
 using System.Reflection;
+using BaseLib.Patches.Saves;
+using Discombobulator.DiscombobulatorCode.SlottedRelics;
 using Godot;
 using HarmonyLib;
 using MegaCrit.Sts2.Core.Modding;
+using MegaCrit.Sts2.Core.Models;
+using MegaCrit.Sts2.Core.Multiplayer.Serialization;
 
 namespace Discombobulator.DiscombobulatorCode;
 
@@ -25,5 +29,11 @@ public partial class MainFile : Node
         Harmony harmony = new(ModId);
 
         harmony.PatchAll(assembly);
+        
+        var field = SlottedRelicsSpire.SlottedRelics;
+        field.Serializer = static (ids, writer) => writer.WriteFullModelIdList(ids);
+        field.Deserializer = static reader => reader.ReadFullModelIdList();
+
+        ExtendedSaveTypes.RegisterListSaveType<ModelId>();
     }
 }

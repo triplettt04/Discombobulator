@@ -4,7 +4,7 @@ using Discombobulator.DiscombobulatorCode.Powers;
 using MegaCrit.Sts2.Core.CardSelection;
 using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Combat.History.Entries;
-using MegaCrit.Sts2.Core.Commands;
+using MegaCrit.Sts2.Core.Context;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.Entities.Multiplayer;
@@ -13,10 +13,11 @@ using MegaCrit.Sts2.Core.GameActions;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models;
-using MegaCrit.Sts2.Core.Nodes.Cards;
+using MegaCrit.Sts2.Core.Multiplayer.Game;
 using MegaCrit.Sts2.Core.Nodes.Combat;
 using MegaCrit.Sts2.Core.Nodes.Rooms;
 using MegaCrit.Sts2.Core.Runs;
+using MegaCrit.Sts2.Core.TestSupport;
 
 namespace Discombobulator.DiscombobulatorCode.Commands;
 
@@ -133,11 +134,11 @@ public class TransferCmd
             target.DynamicVars[targetName].BaseValue += amount;
         }
         
-        NCard.FindOnTable(giver)?.ReloadOverlay();
-        foreach (CardModel target in targets)
-        {
-            NCard.FindOnTable(target)?.ReloadOverlay();
-        }
+        // NCard.FindOnTable(giver)?.ReloadOverlay();
+        // foreach (CardModel target in targets)
+        // {
+        //     NCard.FindOnTable(target)?.ReloadOverlay();
+        // }
     }
 
     public static async Task<IEnumerable<CardModel>> GetTargets(
@@ -191,11 +192,19 @@ public class TransferCmd
     {
         if (CombatManager.Instance.IsOverOrEnding)
             return Array.Empty<CardModel>();
-        if (CardSelectCmd.ShouldSelectLocalCard(player))
+        
+        //Same as CardSelectCmd.ShouldSelectLocalCard but method is now private
+        if (LocalContext.IsMe(player) && RunManager.Instance.NetService.Type != NetGameType.Replay)
             NPlayerHand.Instance?.CancelAllCardPlay();
-        CardSelectCmd.UndoEndTurnIfNecessary(player);
+        
+        //Same as CardSelectCmd.UndoEndTurnIfNecessary(player) but method is now private
+        if (!(!CombatManager.Instance.IsPlayerReadyToEndTurn(player) || player.Creature.CombatState == null ||
+             player.Creature.CombatState.CurrentSide != CombatSide.Player))
+            CombatManager.Instance.TryUndoReadyToEndTurn(player);
+        
         uint? choiceId = new uint?();
-        if (CardSelectCmd.Selector == null)
+        ICardSelector selector = RunManager.Instance.CardSelectorStack.GetSelector(player);
+        if (selector == null)
         {
             choiceId = new uint?(RunManager.Instance.PlayerChoiceSynchronizer.ReserveChoiceId(player));
             await context.SignalPlayerChoiceBegun(player, PlayerChoiceOptions.CancelPlayCardActions);
@@ -206,7 +215,7 @@ public class TransferCmd
             result = list;
         else if (!prefs.RequireManualConfirmation && list.Count < prefs.MinSelect)
             result = list;
-        else if (CardSelectCmd.ShouldSelectLocalCard(player))
+        else if (LocalContext.IsMe(player) && RunManager.Instance.NetService.Type != NetGameType.Replay)
         {
             //See if we can preview the card here
             result = await NCombatRoom.Instance.Ui.Hand.SelectCards(prefs, filter, source);
@@ -221,7 +230,6 @@ public class TransferCmd
         if (choiceId.HasValue)
             await context.SignalPlayerChoiceEnded();
             
-        CardSelectCmd.LogChoice(player, result);
         return result;
     }
 
