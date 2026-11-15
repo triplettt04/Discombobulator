@@ -35,7 +35,7 @@ public class SlottedRelicSingleton() : CustomSingletonModel(HookType.Combat)
         {
             //Insert slotted relics into combat
             var slottedRelic = SlottedRelicCatalog.Create(relicId);
-            await OrbCmd.Channel(new BlockingPlayerChoiceContext(), slottedRelic, player);
+            await OrbCmd.Channel(choiceContext, slottedRelic, player);
 
             //Disable the associated relic
             var relic = player.Relics.FirstOrDefault(r => r.Id == relicId);

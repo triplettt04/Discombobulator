@@ -23,16 +23,20 @@ namespace Discombobulator.DiscombobulatorCode.Commands;
 
 public class TransferCmd
 {
-    public static bool CanTransferDamage(CardModel cardModel) => cardModel.Type == CardType.Attack;
+    public readonly record struct TransferAmounts(string VarName, decimal Removed, decimal Added);
     
+    public static bool CanTransferDamage(CardModel cardModel) => cardModel.Type == CardType.Attack;
     public static bool CanTransferBlock(CardModel cardModel) => cardModel.GainsBlock;
 
     public static bool HasZeroAttackOrBlock(CardModel card) => HasZeroAttack(card) || HasZeroBlock(card);
-
     public static bool HasZeroAttack(CardModel card) => card.Type == CardType.Attack && CardDamage(card) == 0;
-
     public static bool HasZeroBlock(CardModel card) => card.GainsBlock && card.DynamicVars.Block.BaseValue == 0;
 
+    public static decimal OverchargeBonus(Player player) =>
+        player.Creature.GetPower<OverchargePower>()?.Amount ?? 0;
+    
+    public static string? ReceivingVarName(CardModel card, bool isDamage) => VarNames(card, isDamage).FirstOrDefault();
+    
     public static IEnumerable<CardModel> GetZeroAttackOrBlockCards(Player owner)
     {
         return owner.PlayerCombatState.AllCards.Where((c => c.Pile.Type != PileType.Exhaust && HasZeroAttackOrBlock(c)));
@@ -78,7 +82,26 @@ public class TransferCmd
         
         return varNames;
     }
+    
+    public static TransferAmounts? ComputeTransfer(
+        CardModel giver,
+        decimal transferAmount,
+        bool isDamage,
+        Player player,
+        AbstractModel source)
+    {
+        var varName = VarNames(giver, isDamage).FirstOrDefault();
+        if (varName == null)
+            return null;
 
+        var baseValue = giver.DynamicVars[varName].BaseValue;
+        var removed = player.Creature.HasPower<LoneSharkPower>()
+            ? source is Amalgamate ? baseValue : transferAmount
+            : Math.Min(baseValue, transferAmount);
+
+        return new TransferAmounts(varName, removed, removed + OverchargeBonus(player));
+    }
+    
     public static async Task Transfer(
         CardModel? giver,
         decimal transferAmount,
@@ -93,7 +116,7 @@ public class TransferCmd
         allTargets = allTargets || (isDamage
             ? player.Creature.HasPower<DistributionPower>()
             : player.Creature.HasPower<DispersionPower>());
-        var cards = await GetTargets(giver, isDamage, choiceContext, player, source, allTargets, targetCard);
+        var cards = await GetTargets(giver, transferAmount, isDamage, choiceContext, player, source, allTargets, targetCard);
         IEnumerable<CardModel> targets;
         
         if (cards.Count() == 0)
@@ -109,40 +132,25 @@ public class TransferCmd
             targets = cards;
         }
         
-        var varNames = VarNames(giver, isDamage);
-        if (varNames.Count == 0)
+        if (ComputeTransfer(giver, transferAmount, isDamage, player, source) is not { } transfer)
             return;
-        
-        var varName = varNames.First();
-        var amount = player.Creature.HasPower<LoneSharkPower>() ? 
-            source is Amalgamate ? giver.DynamicVars[varName].BaseValue : transferAmount 
-            : Math.Min(giver.DynamicVars[varName].BaseValue, transferAmount);
-        
-        giver.DynamicVars[varName].BaseValue -= amount;
 
-        var overchargePower = player.Creature.GetPower<OverchargePower>();
-        if (overchargePower != null)
-            amount += overchargePower.Amount;
-        
-        LogTransfer(source, amount, isDamage);
-        
+        giver.DynamicVars[transfer.VarName].BaseValue -= transfer.Removed;
+
+        LogTransfer(source, transfer.Added, isDamage);
+
         foreach (CardModel target in targets)
         {
-            var targetName = VarNames(target, isDamage).FirstOrDefault();
+            var targetName = ReceivingVarName(target, isDamage);
             if (targetName == null)
                 continue;
-            target.DynamicVars[targetName].BaseValue += amount;
+            target.DynamicVars[targetName].BaseValue += transfer.Added;
         }
-        
-        // NCard.FindOnTable(giver)?.ReloadOverlay();
-        // foreach (CardModel target in targets)
-        // {
-        //     NCard.FindOnTable(target)?.ReloadOverlay();
-        // }
     }
 
     public static async Task<IEnumerable<CardModel>> GetTargets(
         CardModel? giver,
+        decimal transferAmount,
         bool isDamage,
         PlayerChoiceContext choiceContext,
         Player player,
@@ -156,16 +164,21 @@ public class TransferCmd
         int numSelect = allTargets ? 0 : 1;
         numSelect += giver == null ? 1 : 0;
 
+        var kind = numSelect == 2 ? TransferSelectionKind.FromTo
+            : giver == null ? TransferSelectionKind.From
+            : TransferSelectionKind.To;
+
         List<CardModel> cards = numSelect == 0
             ? []
             : (await SelectFromHand(
                 choiceContext,
                 player,
                 new CardSelectorPrefs(
-                    CardSelectorPrefsExtension.TransferSelectionPrompt(source, isDamage),
+                    CardSelectorPrefsExtension.TransferSelectionPrompt(source, isDamage, kind),
                     numSelect),
                 isDamage ? CanTransferDamage : CanTransferBlock,
-                source)).ToList();
+                source,
+                new TransferSelection(kind, giver, transferAmount, isDamage, player, source))).ToList();
 
         if (giver == null)
         {
@@ -193,7 +206,8 @@ public class TransferCmd
         Player player,
         CardSelectorPrefs prefs,
         Func<CardModel, bool>? filter,
-        AbstractModel source
+        AbstractModel source,
+        TransferSelection? transferPreview = null
     )
     {
         if (CombatManager.Instance.IsOverOrEnding)
@@ -223,8 +237,15 @@ public class TransferCmd
             result = list;
         else if (LocalContext.IsMe(player) && RunManager.Instance.NetService.Type != NetGameType.Replay)
         {
-            //See if we can preview the card here
-            result = await NCombatRoom.Instance.Ui.Hand.SelectCards(prefs, filter, source);
+            if (transferPreview == null)
+            {
+                result = await NCombatRoom.Instance.Ui.Hand.SelectCards(prefs, filter, source);
+            }
+            else
+            {
+                using (transferPreview.Begin())
+                    result = await NCombatRoom.Instance.Ui.Hand.SelectCards(prefs, filter, source, NPlayerHand.Mode.UpgradeSelect);
+            }
             RunManager.Instance.PlayerChoiceSynchronizer.SyncLocalChoice(player, choiceId.Value, PlayerChoiceResult.FromMutableCombatCards(result));
         }
         else

@@ -1,0 +1,86 @@
+using Discombobulator.DiscombobulatorCode.Patches;
+using MegaCrit.Sts2.Core.Entities.Players;
+using MegaCrit.Sts2.Core.Models;
+
+namespace Discombobulator.DiscombobulatorCode.Commands;
+
+public enum TransferSelectionKind
+{
+    /// <summary> Two cards: transfer from the first to the second. </summary>
+    FromTo,
+
+    /// <summary> One card to transfer from (it gives to every other card). </summary>
+    From,
+
+    /// <summary> One card to transfer to (the giver is already known). </summary>
+    To
+}
+
+public sealed class TransferSelection(
+    TransferSelectionKind kind,
+    CardModel? giver,
+    decimal amount,
+    bool isDamage,
+    Player player,
+    AbstractModel source)
+{
+    public static TransferSelection? Current { get; private set; }
+    public TransferSelectionKind Kind { get; } = kind;
+    
+    public CardModel? Giver { get; } = giver;
+
+    public decimal Amount { get; } = amount;
+    public bool IsDamage { get; } = isDamage;
+    public Player Player { get; } = player;
+    public AbstractModel Source { get; } = source;
+
+    public IDisposable Begin()
+    {
+        var previous = Current;
+        Current = this;
+        return new Scope(previous);
+    }
+
+    public void ApplyGiverPreview(CardModel preview)
+    {
+        if (TransferCmd.ComputeTransfer(preview, Amount, IsDamage, Player, Source) is not { } transfer)
+            return;
+
+        var value = preview.DynamicVars[transfer.VarName];
+        var after = Math.Max(value.BaseValue - transfer.Removed, 0);
+        if (after == value.BaseValue)
+            return;
+
+        value.BaseValue = after;
+        TransferPreviewHighlight.MarkDecreased(value);
+    }
+    
+    public void ApplyReceiverPreview(CardModel preview, CardModel? giver)
+    {
+        var varName = TransferCmd.ReceivingVarName(preview, IsDamage);
+        if (varName == null)
+            return;
+
+        decimal added = giver != null
+            ? TransferCmd.ComputeTransfer(giver, Amount, IsDamage, Player, Source)?.Added ?? 0
+            : Amount + TransferCmd.OverchargeBonus(Player);
+        if (added == 0)
+            return;
+
+        // UpgradeValueBy also flags the value as changed, so it shows green like an upgrade.
+        preview.DynamicVars[varName].UpgradeValueBy(added);
+    }
+
+    private sealed class Scope(TransferSelection? previous) : IDisposable
+    {
+        private bool _disposed;
+
+        public void Dispose()
+        {
+            if (_disposed)
+                return;
+            _disposed = true;
+            Current = previous;
+        }
+    }
+}

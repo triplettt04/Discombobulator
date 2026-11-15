@@ -11,11 +11,16 @@ public static class CardSelectorPrefsExtension
     
     public static LocString TransferBlockSelectionPrompt => new LocString("card_selection", "TO_TRANSFER_BLOCK");
 
-    public static LocString TransferSelectionPrompt(AbstractModel source, bool isDamage)
+    public static LocString TransferDamageFromSelectionPrompt => new LocString("card_selection", "TO_TRANSFER_DAMAGE_FROM");
+
+    public static LocString TransferBlockFromSelectionPrompt => new LocString("card_selection", "TO_TRANSFER_BLOCK_FROM");
+
+    public static LocString TransferSelectionPrompt(AbstractModel source, bool isDamage,
+        TransferSelectionKind kind = TransferSelectionKind.FromTo)
     {
-        LocString prompt = isDamage
-            ? TransferDamageSelectionPrompt
-            : TransferBlockSelectionPrompt;
+        LocString prompt = kind == TransferSelectionKind.From
+            ? isDamage ? TransferDamageFromSelectionPrompt : TransferBlockFromSelectionPrompt
+            : isDamage ? TransferDamageSelectionPrompt : TransferBlockSelectionPrompt;
         
         if (source is CardModel)
         {
