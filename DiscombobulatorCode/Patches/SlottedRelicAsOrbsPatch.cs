@@ -1,9 +1,11 @@
 ﻿using System.Reflection;
+using Discombobulator.DiscombobulatorCode.Nodes;
 using Discombobulator.DiscombobulatorCode.SlottedRelics;
 using HarmonyLib;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
+using MegaCrit.Sts2.Core.HoverTips;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Nodes.Orbs;
 
@@ -52,7 +54,6 @@ public static class SlottedRelicEvokePatch
 [HarmonyPatch(typeof(NOrb), nameof(NOrb.UpdateVisuals))]
 public static class SlottedRelicVisualPatch
 {
-    // NOrb.UpdateVisuals Postfix; additionally modulate the icon/label if ready
     [HarmonyPostfix]
     public static void Postfix(NOrb __instance)
     {
@@ -67,9 +68,21 @@ public static class SlottedRelicVisualPatch
                 .Field("_evokeLabel")
                 .Property("Visible")
                 .SetValue(true);
+
+            SlottedRelicSelect.OnOrbVisualsUpdated(__instance);
         }
     }
 }
 
+[HarmonyPatch(typeof(OrbModel), nameof(OrbModel.HoverTips), MethodType.Getter)]
+public static class SlottedRelicCooldownTipPatch
+{
+    [HarmonyPostfix]
+    public static void Postfix(OrbModel __instance, ref IEnumerable<IHoverTip> __result)
+    {
+        if (__instance is DiscombobulatorSlottedRelic slottedRelic)
+            __result = __result.Append(slottedRelic.CooldownHoverTip);
+    }
+}
+
 //  Add patch for channel if slots are completely filled by slotted relics
-//  Add patch to add vars to OrbModel.HoverTips

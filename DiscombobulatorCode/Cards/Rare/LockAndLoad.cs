@@ -1,13 +1,10 @@
-﻿using Discombobulator.DiscombobulatorCode.Cards;
-using Discombobulator.DiscombobulatorCode.Commands;
-using Discombobulator.DiscombobulatorCode.Extensions;
+﻿using Discombobulator.DiscombobulatorCode.Extensions;
 using Discombobulator.DiscombobulatorCode.Powers;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.HoverTips;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
-using MegaCrit.Sts2.Core.Models.Powers;
 
 namespace Discombobulator.DiscombobulatorCode.Cards.Rare;
 
@@ -16,8 +13,7 @@ public class LockAndLoad() : DiscombobulatorCard(1,
     TargetType.Self)
 {
     protected override IEnumerable<DynamicVar> CanonicalVars => [
-        new PowerVar<LockedAndLoadedPower>(4),
-        new RerollVar(this, cardRarity:CardRarity.Rare)
+        new PowerVar<LockedAndLoadedPower>(4)
     ];
     
     public override IEnumerable<CardKeyword> CanonicalKeywords => [CardKeyword.Exhaust];
@@ -40,6 +36,6 @@ public class LockAndLoad() : DiscombobulatorCard(1,
 
     protected override void OnUpgrade()
     {
-        DynamicVars[LockedAndLoadedPower.Name].UpgradeValueBy(1);
+        RemoveKeyword(CardKeyword.Exhaust);
     }
 }

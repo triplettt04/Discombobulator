@@ -1,4 +1,4 @@
-﻿using BaseLib.Abstracts;
+using BaseLib.Abstracts;
 using Discombobulator.DiscombobulatorCode.Commands;
 using Discombobulator.DiscombobulatorCode.Extensions;
 using Godot;
@@ -8,6 +8,7 @@ using MegaCrit.Sts2.Core.Bindings.MegaSpine;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Helpers;
 using MegaCrit.Sts2.Core.HoverTips;
+using MegaCrit.Sts2.Core.Localization;
 using MegaCrit.Sts2.Core.Models;
 
 namespace Discombobulator.DiscombobulatorCode.SlottedRelics;
@@ -19,23 +20,28 @@ public abstract class DiscombobulatorSlottedRelic(int maxCooldown, int currentCo
     
     public override Color DarkenedColor => new("008585");
     
-    public override string? CustomIconPath => ModelDb.GetById<RelicModel>(RelicId).IconPath;
+    private RelicModel Relic => ModelDb.GetById<RelicModel>(RelicId);
     
+    public override string? CustomIconPath => Relic.ResolvedBigIconPath;
+    private const float SpriteSize = 94f * 0.35f;
+
     public override Node2D? CreateCustomSprite()
     {
         var container = new Node2D();
         
         //Relic image
+        var texture = Relic.Icon;
+        var textureSize = texture?.GetSize() ?? Vector2.One;
         var relicSprite = new Sprite2D
         {
-            Texture = ResourceLoader.Load<Texture2D>(CustomIconPath),
-            Scale = new Vector2(0.35f, 0.35f)
+            Texture = texture,
+            Scale = Vector2.One * (SpriteSize / Mathf.Max(1f, Mathf.Max(textureSize.X, textureSize.Y)))
         };
         container.AddChild(relicSprite);
         
         // Glass orb (almost see-through)
-        string darkPath = SceneHelper.GetScenePath("orbs/orb_visuals/glass_orb");
-        Node2D orbTexture = PreloadManager.Cache.GetScene(darkPath)
+        string glassPath = SceneHelper.GetScenePath("orbs/orb_visuals/glass_orb");
+        Node2D orbTexture = PreloadManager.Cache.GetScene(glassPath)
             .Instantiate<Node2D>(PackedScene.GenEditState.Disabled);
         new MegaSprite(orbTexture.GetNode("SpineSkeleton"))
             .GetAnimationState().SetAnimation("idle_loop");
@@ -43,65 +49,27 @@ public abstract class DiscombobulatorSlottedRelic(int maxCooldown, int currentCo
         orbTexture.Scale = new Vector2(1.1f, 1.1f);
         container.AddChild(orbTexture);
         
-        // Add hidden glow
-        var glow = new Sprite2D
-        {
-            Name = "glow",
-            Texture = relicSprite.Texture,
-            Scale = relicSprite.Scale * 1.2f,
-            Modulate = new Color(0.35f, 0.8f, 1.0f, 0.7f),
-            Visible = false,
-            Material = new CanvasItemMaterial
-            {
-                BlendMode = CanvasItemMaterial.BlendModeEnum.Add
-            }
-        };
-        container.AddChild(glow); // Draw above the other visuals.
-        
-        //Add click target
-        var clickArea = new Area2D
-        {
-            InputPickable = true,
-            CollisionLayer = 1,
-            CollisionMask = 0
-        };
-
-        var hitShape = new CollisionShape2D
-        {
-            Shape = new RectangleShape2D
-            {
-                Size = relicSprite.Texture.GetSize() * relicSprite.Scale * 1.2f
-            }
-        };
-        clickArea.AddChild(hitShape);
-        container.AddChild(clickArea);
-
-        clickArea.InputEvent += (viewport, @event, shapeIndex) =>
-        {
-            if (@event is InputEventMouseButton mouse
-                && mouse.ButtonIndex == MouseButton.Left
-                && mouse.Pressed)
-            {
-                SiphonCmd.SelectedRelic(this);
-            }
-        };
-        
         return container;
+    }
+
+    private const string CooldownTipTable = "static_hover_tips";
+    private const string CooldownTipKey = "DISCOMBOBULATOR-SLOTTED_COOLDOWN";
+    public const string LocTable = "slotted_relics";
+
+    /// <summary> HoverTip that appends after OrbModel.HoverTips </summary>
+    public IHoverTip CooldownHoverTip
+    {
+        get
+        {
+            var description = new LocString(CooldownTipTable, CooldownTipKey + ".description");
+            description.Add("CurrentCooldown", CurrentCooldown);
+            description.Add("MaxCooldown", MaxCooldown);
+            return new HoverTip(new LocString(CooldownTipTable, CooldownTipKey + ".title"), description, null);
+        }
     }
     
     public override decimal PassiveVal => ModifyOrbValue(MaxCooldown);
-    
     public override decimal EvokeVal => ModifyOrbValue(CurrentCooldown);
-
-    // public new const string locTable = "slotted_relics";
-    //
-    // public new LocString Title => new(locTable, Id.Entry + ".title");
-    //
-    // public new LocString Description => new(locTable, Id.Entry + ".description");
-    //
-    // public new bool HasSmartDescription => LocString.Exists(locTable, SmartDescriptionLocKey);
-    //
-    // public new string SmartDescriptionLocKey => Id.Entry + ".smartDescription";
 
     /// <summary> How many turns after the relic is siphoned that it can be siphoned again. 0 = no cooldown. </summary>
     public int MaxCooldown = maxCooldown;
@@ -120,7 +88,9 @@ public abstract class DiscombobulatorSlottedRelic(int maxCooldown, int currentCo
         if (CurrentCooldown != 0)
             return;
         
-        await Passive(choiceContext, null);
+        using (SlottedRelicCardSource.Begin(this))
+            await Passive(choiceContext, null); //Potential to add target in the future
+        
         CurrentCooldown = MaxCooldown;
     }
 }

@@ -12,3 +12,4 @@ packages/
 Directory.Build.props
 /sts2_locale
 *.cs.uid
+obj/

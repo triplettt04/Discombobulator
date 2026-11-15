@@ -31,21 +31,14 @@ public class SlottedRelicSingleton() : CustomSingletonModel(HookType.Combat)
         if (player==null || !participants.Contains(player.Creature) || player.PlayerCombatState?.TurnNumber > 1)
             return;
         
-        var slottedRelics = SlottedRelicsSpire.SlottedRelics[player];
-        if (slottedRelics == null)
-        {
-            slottedRelics = [];
-            SlottedRelicsSpire.SlottedRelics[player] = slottedRelics;
-        }
-            
-        foreach (var modelId in slottedRelics)
+        foreach (var relicId in SlottedRelicCatalog.SlottedIds(player).ToList())
         {
             //Insert slotted relics into combat
-            var slottedRelic = ModelDb.GetById<DiscombobulatorSlottedRelic>(modelId).ToMutable();
+            var slottedRelic = SlottedRelicCatalog.Create(relicId);
             await OrbCmd.Channel(new BlockingPlayerChoiceContext(), slottedRelic, player);
-            
+
             //Disable the associated relic
-            var relic = player.Relics.FirstOrDefault(r => r.Id == ((DiscombobulatorSlottedRelic)slottedRelic).RelicId);
+            var relic = player.Relics.FirstOrDefault(r => r.Id == relicId);
             if (relic != null)
                 relic.Status = RelicStatus.Disabled;
         }

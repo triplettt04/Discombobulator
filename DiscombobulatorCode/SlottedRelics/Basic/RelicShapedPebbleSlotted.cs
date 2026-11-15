@@ -7,7 +7,7 @@ using MegaCrit.Sts2.Core.Models;
 namespace Discombobulator.DiscombobulatorCode.SlottedRelics;
 
 public class RelicShapedPebbleSlotted() : DiscombobulatorSlottedRelic(
-    maxCooldown: 1,
+    maxCooldown: 0,
     currentCooldown: 0,
     relicId: ModelDb.GetId<RelicShapedPebble>()
 )

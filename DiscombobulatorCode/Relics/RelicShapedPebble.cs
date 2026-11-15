@@ -20,11 +20,9 @@ public class RelicShapedPebble() : DiscombobulatorRelic
 
     public override Task AfterObtained()
     {
-        var slottedRelics = SlottedRelicsSpire.SlottedRelics[Owner];
-        if (slottedRelics == null)
-            return Task.CompletedTask;
-        slottedRelics.Add(ModelDb.GetId<RelicShapedPebbleSlotted>());
-        SlottedRelicsSpire.SlottedRelics[Owner] = slottedRelics; // Might not be needed
+        var slottedRelics = SlottedRelicCatalog.SlottedIds(Owner);
+        if (!slottedRelics.Contains(Id))
+            slottedRelics.Add(Id);
         return Task.CompletedTask;
     }
 }

@@ -90,9 +90,9 @@ public class TransferCmd
         CardModel? targetCard = null
     )
     {
-        allTargets = allTargets || isDamage
+        allTargets = allTargets || (isDamage
             ? player.Creature.HasPower<DistributionPower>()
-            : player.Creature.HasPower<DispersionPower>();
+            : player.Creature.HasPower<DispersionPower>());
         var cards = await GetTargets(giver, isDamage, choiceContext, player, source, allTargets, targetCard);
         IEnumerable<CardModel> targets;
         
@@ -130,7 +130,7 @@ public class TransferCmd
         {
             var targetName = VarNames(target, isDamage).FirstOrDefault();
             if (targetName == null)
-                return;
+                continue;
             target.DynamicVars[targetName].BaseValue += amount;
         }
         
@@ -156,17 +156,23 @@ public class TransferCmd
         int numSelect = allTargets ? 0 : 1;
         numSelect += giver == null ? 1 : 0;
 
-        List<CardModel> cards = (await SelectFromHand(
-            choiceContext,
-            player,
-            new CardSelectorPrefs(
-                CardSelectorPrefsExtension.TransferSelectionPrompt(source, isDamage),
-                numSelect),
-            isDamage ? CanTransferDamage : CanTransferBlock,
-            source)).ToList();
+        List<CardModel> cards = numSelect == 0
+            ? []
+            : (await SelectFromHand(
+                choiceContext,
+                player,
+                new CardSelectorPrefs(
+                    CardSelectorPrefsExtension.TransferSelectionPrompt(source, isDamage),
+                    numSelect),
+                isDamage ? CanTransferDamage : CanTransferBlock,
+                source)).ToList();
 
-        if(giver == null)
-            giver = cards.ElementAt(0);
+        if (giver == null)
+        {
+            giver = cards.FirstOrDefault();
+            if (giver == null)
+                return [];
+        }
 
         if (allTargets)
         {
@@ -174,7 +180,7 @@ public class TransferCmd
                 .Where(isDamage ? CanTransferDamage : CanTransferBlock);
             foreach (CardModel card in allCards)
             {
-                if(card != giver)
+                if (card != giver && !cards.Contains(card))
                     cards.Add(card);
             }
         }

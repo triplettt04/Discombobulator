@@ -22,9 +22,9 @@ public partial class MainFile : Node
     public static void Initialize()
     {
         var assembly = Assembly.GetExecutingAssembly();
-
-        //If you want to use scripts defined in your mod for Godot scenes, uncomment the following line.
-        //Godot.Bridge.ScriptManagerBridge.LookupScriptsInAssembly(assembly);
+        
+        Godot.Bridge.ScriptManagerBridge.LookupScriptsInAssembly(assembly);
+        BaseLib.Utils.CustomLocTableManager.Register(DiscombobulatorSlottedRelic.LocTable);
 
         Harmony harmony = new(ModId);
 

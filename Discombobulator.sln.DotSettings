@@ -54,18 +54,12 @@ public class $CLASS$() : Discombobulator.DiscombobulatorCode.Cards.Discombobulat
         
     }
 }</s:String>
-	<s:Boolean x:Key="/Default/PatternsAndTemplates/LiveTemplates/Template/=53B5803AA30ACF47AAD060D4F7692E73/@KeyIndexDefined">True</s:Boolean>
-	<s:Int64 x:Key="/Default/PatternsAndTemplates/LiveTemplates/Template/=53B5803AA30ACF47AAD060D4F7692E73/Field/=CURRENTCOOLDOWN/InitialRange/@EntryValue">-1</s:Int64>
-	<s:Int64 x:Key="/Default/PatternsAndTemplates/LiveTemplates/Template/=53B5803AA30ACF47AAD060D4F7692E73/Field/=MAXCOOLDOWN/InitialRange/@EntryValue">-1</s:Int64>
-	<s:Boolean x:Key="/Default/PatternsAndTemplates/LiveTemplates/Template/=53B5803AA30ACF47AAD060D4F7692E73/Field/=RELIC/@KeyIndexDefined">True</s:Boolean>
-	<s:Int64 x:Key="/Default/PatternsAndTemplates/LiveTemplates/Template/=53B5803AA30ACF47AAD060D4F7692E73/Field/=RELIC/InitialRange/@EntryValue">-1</s:Int64>
-	<s:Int64 x:Key="/Default/PatternsAndTemplates/LiveTemplates/Template/=53B5803AA30ACF47AAD060D4F7692E73/Field/=RELIC/Order/@EntryValue">4</s:Int64>
 	<s:String x:Key="/Default/PatternsAndTemplates/LiveTemplates/Template/=53B5803AA30ACF47AAD060D4F7692E73/Text/@EntryValue">namespace $NAMESPACE$;
 
 public class $CLASS$() : Discombobulator.DiscombobulatorCode.SlottedRelics.DiscombobulatorSlottedRelic(
 maxCooldown: $MAXCOOLDOWN$,
 currentCooldown: $CURRENTCOOLDOWN$, 
-relicId: MegaCrit.Sts2.Core.Models.ModelDb.GetId&lt;$RELIC$&gt;()
+relicId: MegaCrit.Sts2.Core.Models.ModelDb.GetId&lt;RelicModel&gt;()
 )
 {
     public override async System.Threading.Tasks.Task Passive(MegaCrit.Sts2.Core.GameActions.Multiplayer.PlayerChoiceContext choiceContext, MegaCrit.Sts2.Core.Entities.Creatures.Creature? target)

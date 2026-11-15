@@ -193,6 +193,7 @@ public class RerollCmd
 
     public static async Task RemoveCommon(CardModel card)
     {
+        //TODO: Make it affect all generated cards. Also make it reload the visual for any current cards with reroll
         RerollModifier? modifier = card.GetModifier<RerollModifier>();
         if (modifier != null)
         {

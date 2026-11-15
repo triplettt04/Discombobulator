@@ -32,4 +32,11 @@ public static class CardSelectorPrefsExtension
     public static LocString RerollSelectionPrompt => new LocString("card_selection", "TO_REROLL");
     
     public static LocString RerollRemoveSelectionPrompt => new LocString("card_selection", "TO_REROLL_REMOVE");
+
+    public static LocString SiphonSelectionPrompt(decimal remaining)
+    {
+        var prompt = new LocString("card_selection", "TO_SIPHON");
+        prompt.Add(new SiphonVar(remaining));
+        return prompt;
+    }
 }

@@ -5,7 +5,7 @@
   "DISCOMBOBULATOR-STRIKE.title": "Strike",
   "DISCOMBOBULATOR-DEFEND.description": "Gain {Block:diff()} [gold]Block[/gold].",
   "DISCOMBOBULATOR-DEFEND.title": "Defend",
-  "DISCOMBOBULATOR-PULL_THE_LEVER.description": "[gold]Siphon[/gold] 1.",
+  "DISCOMBOBULATOR-PULL_THE_LEVER.description": "[gold]Siphon[/gold] {Siphon:diff()}.",
   "DISCOMBOBULATOR-PULL_THE_LEVER.title": "Pull The Lever",
   "DISCOMBOBULATOR-COMBINE.description": "Choose two Attacks in your hand. [gold]Transfer[/gold] {Transfer:diff()} damage.",
   "DISCOMBOBULATOR-COMBINE.title": "Combine",
