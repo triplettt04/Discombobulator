@@ -7,6 +7,8 @@
   "DISCOMBOBULATOR-SIPHON.title": "Siphon",
   "DISCOMBOBULATOR-SLOTTED.description": "Disables a relic's normal effects to be used in combat instead.",
   "DISCOMBOBULATOR-SLOTTED.title": "Slotted",
+  "DISCOMBOBULATOR-COOLDOWN.description": "How many turns until a [gold]Slotted[/gold] relic can be [gold]Siphoned[/gold].",
+  "DISCOMBOBULATOR-COOLDOWN.title": "Cooldown",
   "DISCOMBOBULATOR-SLOTTED_COOLDOWN.description": "When Siphoned, goes to sleep for [blue]{MaxCooldown}[/blue] turns.\nReady to be [gold]Siphoned[/gold] in [blue]{CurrentCooldown}[/blue] turn(s).",
   "DISCOMBOBULATOR-SLOTTED_COOLDOWN.title": "Cooldown",
   "DISCOMBOBULATOR-NOT_SLOTTABLE.title": "Not Slottable",

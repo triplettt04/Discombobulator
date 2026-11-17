@@ -12,6 +12,8 @@ public sealed class OutlineGlow(Node host, TextureRect source, bool tintSource)
     private const float GlowMaxAlpha = 1.0f;
     private const float GlowMinScale = 1.05f;
     private const float GlowMaxScale = 1.3f;
+    private const float SteadyAlpha = 0.8f;
+    private const float SteadyScale = 1.15f;
     private const float ColorFadeSeconds = 0.12f;
 
     private TextureRect? _glow;
@@ -21,7 +23,7 @@ public sealed class OutlineGlow(Node host, TextureRect source, bool tintSource)
 
     public bool IsRunning => _glow != null;
 
-    public void Start(Color color)
+    public void Start(Color color, bool pulse = true)
     {
         if (_glow != null || !GodotObject.IsInstanceValid(source) || source.GetParent() is not { } parent)
             return;
@@ -46,6 +48,13 @@ public sealed class OutlineGlow(Node host, TextureRect source, bool tintSource)
         _glow = glow;
 
         Vector2 baseScale = source.Scale == Vector2.Zero ? Vector2.One : source.Scale;
+        if (!pulse)
+        {
+            glow.Modulate = new Color(1, 1, 1, SteadyAlpha);
+            glow.Scale = baseScale * SteadyScale;
+            return;
+        }
+
         glow.Scale = baseScale * GlowMinScale;
 
         _pulseTween = host.CreateTween().SetLoops().SetTrans(Tween.TransitionType.Sine).SetEase(Tween.EaseType.InOut);

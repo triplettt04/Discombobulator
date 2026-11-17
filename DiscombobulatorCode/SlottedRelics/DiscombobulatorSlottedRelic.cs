@@ -68,8 +68,8 @@ public abstract class DiscombobulatorSlottedRelic(int maxCooldown, int currentCo
         }
     }
     
-    public override decimal PassiveVal => ModifyOrbValue(MaxCooldown);
-    public override decimal EvokeVal => ModifyOrbValue(CurrentCooldown);
+    public override decimal PassiveVal => MaxCooldown;
+    public override decimal EvokeVal => CurrentCooldown;
 
     /// <summary> How many turns after the relic is siphoned that it can be siphoned again. 0 = no cooldown. </summary>
     public int MaxCooldown = maxCooldown;

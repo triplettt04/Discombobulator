@@ -6,12 +6,11 @@ using MegaCrit.Sts2.Core.CardSelection;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.Players;
+using MegaCrit.Sts2.Core.Entities.Rngs;
 using MegaCrit.Sts2.Core.Factories;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Models.CardPools;
-using MegaCrit.Sts2.Core.Nodes.Cards;
-using MegaCrit.Sts2.Core.Odds;
 using MegaCrit.Sts2.Core.Runs;
 
 namespace Discombobulator.DiscombobulatorCode.Commands;
@@ -22,7 +21,8 @@ public class RerollCmd
         CardModel card,
         PlayerChoiceContext choiceContext,
         Player player,
-        AbstractModel source
+        AbstractModel source,
+        bool withoutSelection = false
     )
     {
         RerollModifier? cardModifier = card.GetModifier<RerollModifier>();
@@ -30,8 +30,13 @@ public class RerollCmd
             return;
         
         List<CardModel> cards = GetRerollCards(card, player, cardModifier);
+        CardModel? chosenCard;
+
+        if (withoutSelection || player.HasPower<OverusePower>())
+            chosenCard = cards.ElementAt(player.PlayerRng.GetRng(PlayerRngType.Transformations).NextInt(cards.Count));
+        else
+            chosenCard = await CardSelectCmd.FromChooseACardScreen(choiceContext, cards, player);
         
-        CardModel? chosenCard = await CardSelectCmd.FromChooseACardScreen(choiceContext, cards, player);
         if (chosenCard == null)
             return;
         
@@ -52,6 +57,7 @@ public class RerollCmd
         Player player,
         RerollModifier cardModifier)
     {
+        int numCards = player.HasPower<GardeningGlovesPower>() ? 3 : cardModifier.CardSelection;
         List<CardModel> cards =
         [
             .. CardFactory.GetDistinctForCombat(
@@ -62,7 +68,7 @@ public class RerollCmd
                     .Union(player.Creature.HasPower<FluctuatingPower>() ? ModelDb.CardPool<ColorlessCardPool>().AllCards : [])
                     .Where(c => cardModifier.Type == c.Type &&
                                 cardModifier.Rarity == c.Rarity),
-                cardModifier.CardSelection,
+                numCards,
                 player.RunState.Rng.CombatCardGeneration)
         ];
 
@@ -82,9 +88,8 @@ public class RerollCmd
         }
         
         RerollModifier? rerollModifier;
-        for(int i = 0; i < cardModifier.CardSelection; i++)
+        for(int i = 0; i < numCards; i++)
         {
-            //Bug where the upgrade doesn't work
             if(card.IsUpgraded)
                 CardCmd.Upgrade(cards[i]);
             
@@ -121,7 +126,6 @@ public class RerollCmd
     public static bool HasReroll(CardModel card) => card.GetModifier<RerollModifier>() != null;
 
     public static async Task SelectRemoveReroll(
-        CardModel card,
         PlayerChoiceContext choiceContext,
         Player player,
         AbstractModel source
@@ -155,6 +159,31 @@ public class RerollCmd
         //TODO: Test if the overlay reloads properly
         //NCard.FindOnTable(card)?.ReloadOverlay();
     }
+    
+    public static async Task SelectAddRerollAndReroll(
+        PlayerChoiceContext choiceContext,
+        CardSelectorPrefs prefs,
+        Func<CardModel, bool> filter,
+        Player player,
+        AbstractModel source,
+        bool withoutSelection = false,
+        CardType cardType = CardType.Attack,
+        CardRarity cardRarity = CardRarity.Common
+    )
+    {
+        CardModel? rerollCard = (await CardSelectCmd.FromHand(
+            choiceContext,
+            player,
+            prefs,
+            filter,
+            source)).FirstOrDefault();
+
+        if (rerollCard == null)
+            return;
+            
+        AddReroll(rerollCard, cardType:cardType, cardRarity:cardRarity);
+        await Reroll(rerollCard, choiceContext, player, source, withoutSelection);
+    }
 
     public static void AddReroll(
         CardModel card, 
@@ -181,6 +210,8 @@ public class RerollCmd
 
     public static bool PlayableNonReroll(CardModel card) => !card.Keywords.Contains(CardKeyword.Unplayable) &&
                                                             card.GetModifier<RerollModifier>() == null;
+    
+    public static bool StatusOrCurse(CardModel card) => card.Type == CardType.Status || card.Type == CardType.Curse;
     
     public static async Task RemoveRerollFromDeck(CardModel card)
     {

@@ -19,7 +19,7 @@ public class CashOut() : DiscombobulatorCard(1,
         PlayerChoiceContext choiceContext,
         CardPlay play)
     {
-        await RerollCmd.SelectRemoveReroll(play.Card, choiceContext, play.Player, this);
+        await RerollCmd.SelectRemoveReroll(choiceContext, play.Player, this);
     }
 
     protected override void OnUpgrade()

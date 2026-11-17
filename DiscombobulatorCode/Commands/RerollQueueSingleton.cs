@@ -5,7 +5,6 @@ namespace Discombobulator.DiscombobulatorCode.Commands;
 
 public class RerollQueueSingleton() : CustomSingletonModel(HookType.Combat)
 {
-    public static List<CardModel> StartInDeck = new();
     public static List<CardModel> AddToDeck = new();
     public static List<CardModel> RemoveFromDeck = new();
 }

@@ -3,21 +3,17 @@ using Discombobulator.DiscombobulatorCode.Extensions;
 using Discombobulator.DiscombobulatorCode.Powers;
 using MegaCrit.Sts2.Core.CardSelection;
 using MegaCrit.Sts2.Core.Combat;
+using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Combat.History.Entries;
 using MegaCrit.Sts2.Core.Context;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.Creatures;
-using MegaCrit.Sts2.Core.Entities.Multiplayer;
 using MegaCrit.Sts2.Core.Entities.Players;
-using MegaCrit.Sts2.Core.GameActions;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Multiplayer.Game;
-using MegaCrit.Sts2.Core.Nodes.Combat;
-using MegaCrit.Sts2.Core.Nodes.Rooms;
 using MegaCrit.Sts2.Core.Runs;
-using MegaCrit.Sts2.Core.TestSupport;
 
 namespace Discombobulator.DiscombobulatorCode.Commands;
 
@@ -132,6 +128,19 @@ public class TransferCmd
             targets = cards;
         }
         
+        TransferToTargets(giver, targets, transferAmount, isDamage, choiceContext, player, source);
+    }
+
+    public static void TransferToTargets(
+        CardModel giver,
+        IEnumerable<CardModel> targets,
+        decimal transferAmount,
+        bool isDamage,
+        PlayerChoiceContext choiceContext,
+        Player player,
+        AbstractModel source
+    )
+    {
         if (ComputeTransfer(giver, transferAmount, isDamage, player, source) is not { } transfer)
             return;
 
@@ -210,54 +219,11 @@ public class TransferCmd
         TransferSelection? transferPreview = null
     )
     {
-        if (CombatManager.Instance.IsOverOrEnding)
-            return Array.Empty<CardModel>();
-        
-        //Same as CardSelectCmd.ShouldSelectLocalCard but method is now private
-        if (LocalContext.IsMe(player) && RunManager.Instance.NetService.Type != NetGameType.Replay)
-            NPlayerHand.Instance?.CancelAllCardPlay();
-        
-        //Same as CardSelectCmd.UndoEndTurnIfNecessary(player) but method is now private
-        if (!(!CombatManager.Instance.IsPlayerReadyToEndTurn(player) || player.Creature.CombatState == null ||
-             player.Creature.CombatState.CurrentSide != CombatSide.Player))
-            CombatManager.Instance.TryUndoReadyToEndTurn(player);
-        
-        uint? choiceId = new uint?();
-        ICardSelector selector = RunManager.Instance.CardSelectorStack.GetSelector(player);
-        if (selector == null)
-        {
-            choiceId = new uint?(RunManager.Instance.PlayerChoiceSynchronizer.ReserveChoiceId(player));
-            await context.SignalPlayerChoiceBegun(player, PlayerChoiceOptions.CancelPlayCardActions);
-        }
-        List<CardModel> list = PileType.Hand.GetPile(player).Cards.Where<CardModel>(filter ?? (Func<CardModel, bool>) (_ => true)).ToList<CardModel>();
-        IEnumerable<CardModel> result;
-        if (list.Count == 0 || prefs.MinSelect == 0)
-            result = list;
-        else if (!prefs.RequireManualConfirmation && list.Count < prefs.MinSelect)
-            result = list;
-        else if (LocalContext.IsMe(player) && RunManager.Instance.NetService.Type != NetGameType.Replay)
-        {
-            if (transferPreview == null)
-            {
-                result = await NCombatRoom.Instance.Ui.Hand.SelectCards(prefs, filter, source);
-            }
-            else
-            {
-                using (transferPreview.Begin())
-                    result = await NCombatRoom.Instance.Ui.Hand.SelectCards(prefs, filter, source, NPlayerHand.Mode.UpgradeSelect);
-            }
-            RunManager.Instance.PlayerChoiceSynchronizer.SyncLocalChoice(player, choiceId.Value, PlayerChoiceResult.FromMutableCombatCards(result));
-        }
-        else
-        {
-            result = (await RunManager.Instance.PlayerChoiceSynchronizer.WaitForRemoteChoice(player, choiceId.Value))
-                .AsCombatCards();
-        }
+        bool showPreview = transferPreview != null && LocalContext.IsMe(player) &&
+                           RunManager.Instance.NetService.Type != NetGameType.Replay;
 
-        if (choiceId.HasValue)
-            await context.SignalPlayerChoiceEnded();
-            
-        return result;
+        using (showPreview ? transferPreview!.Begin() : null)
+            return await CardSelectCmd.FromHand(context, player, prefs, filter, source);
     }
 
     public static IEnumerable<(decimal transfer, bool isDamage)> LogTransfer(
@@ -268,7 +234,7 @@ public class TransferCmd
     {
         if (model is CardModel)
         {
-            if(!((CardModel)model).DynamicVars.TryGetValue(TransferVar.Key, out DynamicVar value))
+            if(!((CardModel)model).DynamicVars.TryGetValue(TransferVar.Key, out DynamicVar? value))
                 return [];
             
             TransferVar transferVar = (TransferVar)value;
@@ -294,6 +260,7 @@ public class TransferCmd
         bool? isDamage)
     {
         IEnumerable<CardPlayFinishedEntry> transferEntries = CombatManager.Instance.History.CardPlaysFinished.Where(entry =>
+            entry.CardPlay.Player == cardModel.Owner &&
             entry.CardPlay.Card.DynamicVars.ContainsKey(TransferVar.Key));
 
         decimal transfersFromCards = transferEntries
@@ -310,5 +277,26 @@ public class TransferCmd
                 .Sum(x => x.transfer));
         
         return transfersFromCards + transfersFromPowers;
+    }
+
+    public static async Task TransferEnergy(
+        CardModel giver,
+        PlayerChoiceContext context,
+        Player player,
+        AbstractModel source)
+    {
+        var amount = giver.EnergyCost._base;
+        CardModel? target = (await CardSelectCmd.FromHand(
+            context,
+            player,
+            new CardSelectorPrefs(CardSelectorPrefsExtension.TransferEnergyPrompt(amount), 1),
+            c => !c.Keywords.Contains(CardKeyword.Unplayable) && !c.EnergyCost.CostsX,
+            source)).FirstOrDefault();
+
+        if (target == null)
+            return;
+        
+        giver.EnergyCost.SetThisCombat(0);
+        target.EnergyCost.SetThisCombat(target.EnergyCost._base+amount);
     }
 }

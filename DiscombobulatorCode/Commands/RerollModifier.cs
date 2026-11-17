@@ -71,8 +71,6 @@ public class RerollModifier : CardModifier
 
     public override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
-        Log.Info("Card Played hook: " + cardPlay.Card.Title);
-        Log.Info("Card in modifier: " + RerollCard);
         await RerollCmd.Reroll(cardPlay.Card, choiceContext, cardPlay.Player, cardPlay.Card);
     }
 

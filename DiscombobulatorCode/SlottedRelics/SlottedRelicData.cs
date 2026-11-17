@@ -27,10 +27,15 @@ public class SlottedRelicSingleton() : CustomSingletonModel(HookType.Combat)
         IReadOnlyList<Creature> participants,
         ICombatState combatState)
     {
-        Player? player = LocalContext.GetMe(combatState);
-        if (player==null || !participants.Contains(player.Creature) || player.PlayerCombatState?.TurnNumber > 1)
-            return;
-        
+        foreach (var creature in participants)
+        {
+            if (creature.IsPlayer && creature.Player is { } player && player.PlayerCombatState?.TurnNumber <= 1)
+                await LoadSlottedRelics(choiceContext, player);
+        }
+    }
+
+    private static async Task LoadSlottedRelics(PlayerChoiceContext choiceContext, Player player)
+    {
         foreach (var relicId in SlottedRelicCatalog.SlottedIds(player).ToList())
         {
             //Insert slotted relics into combat

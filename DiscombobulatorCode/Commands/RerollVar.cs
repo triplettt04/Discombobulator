@@ -19,6 +19,4 @@ public class RerollVar : DynamicVar
     {
         RerollCmd.AddReroll(card, cardType, allowedTypes, cardRarity, allowedRarities, rerollAmount);
     }
-    
-    //Possibly see if we can make upgrades to the variable also affect the card modifier
 }

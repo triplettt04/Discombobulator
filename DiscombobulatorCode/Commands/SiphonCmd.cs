@@ -4,11 +4,13 @@ using Discombobulator.DiscombobulatorCode.SlottedRelics;
 using Godot;
 using HarmonyLib;
 using MegaCrit.Sts2.Core.Combat;
+using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Context;
 using MegaCrit.Sts2.Core.Entities.Multiplayer;
 using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.GameActions;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
+using MegaCrit.Sts2.Core.Localization;
 using MegaCrit.Sts2.Core.Logging;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Multiplayer.Game;
@@ -23,6 +25,7 @@ public class SiphonCmd
 {
     private const string TargetScenePath = "res://Discombobulator/scenes/slotted_relic_select.tscn";
     private static bool _playedCardsTucked;
+    private static NPlayerHand.Mode? _modeBeforeSiphon;
     
     /// <summary>
     /// Siphon <paramref name="amount"/> times. Each time, the player picks one ready slotted relic
@@ -39,7 +42,12 @@ public class SiphonCmd
         {
             for (int i = 0; i < amount; i++)
             {
-                var chosen = await SelectReadyRelic(choiceContext, player, amount - i);
+                var chosen = await SelectSlottedRelic(
+                    choiceContext,
+                    player,
+                    IsReady,
+                    CardSelectorPrefsExtension.SiphonSelectionPrompt(amount - i),
+                    "NO_SIPHONABLE_RELICS");
                 if (chosen == null)
                     return;
 
@@ -48,38 +56,121 @@ public class SiphonCmd
         }
         finally
         {
-            RestorePlayedCards();
-            UnlockHandInput();
+            EndLocalSelection(player);
         }
     }
-    
-    private static async Task<DiscombobulatorSlottedRelic?> SelectReadyRelic(
-        PlayerChoiceContext context,
+
+    public static async Task SiphonAll(
+        PlayerChoiceContext choiceContext,
         Player player,
-        decimal remaining)
+        AbstractModel source
+    )
     {
         if (CombatManager.Instance.IsOverOrEnding || player.PlayerCombatState == null)
-            return null;
+            return;
 
         var readyRelics = player.PlayerCombatState.OrbQueue.Orbs
             .OfType<DiscombobulatorSlottedRelic>()
-            .Where(r => r.CurrentCooldown == 0)
+            .Where(IsReady)
             .ToList();
 
         if (readyRelics.Count == 0)
         {
-            //TODO: Show a thinking state that there are no available relics to siphon
-            return null;
-        }
-        
-        if (readyRelics.Count == 1)
-        {
-            FlashAutoChosen(readyRelics[0]);
-            await SiphonTiming.WaitAfterAutoPick();
-            return readyRelics[0];
+            ThinkCmd.Play(new LocString("combat_messages", "NO_SIPHONABLE_RELICS"), player.Creature, 2.0);
+            return;
         }
 
-        bool isLocalChooser = LocalContext.IsMe(player) && RunManager.Instance.NetService.Type != NetGameType.Replay;
+        foreach (var readyRelic in readyRelics)
+        {
+            await readyRelic.Siphon(choiceContext);
+        }
+    }
+    
+    public static async Task Cooldown(
+        decimal amount,
+        CooldownType type,
+        bool random,
+        PlayerChoiceContext choiceContext,
+        Player player,
+        AbstractModel source,
+        bool quiet = false
+    )
+    {
+        try
+        {
+            var chosen = await SelectSlottedRelic(
+                choiceContext,
+                player,
+                r => GetCooldown(r, type) > 0,
+                CardSelectorPrefsExtension.CooldownSelectionPrompt(amount, type),
+                quiet ? null : type == CooldownType.Max ? "NO_MAX_COOLDOWN_RELICS" : "NO_COOLDOWN_RELICS",
+                random);
+            if (chosen == null)
+                return;
+
+            ReduceCooldown(chosen, type, (int)amount);
+        }
+        finally
+        {
+            EndLocalSelection(player);
+        }
+    }
+
+    private static bool IsReady(DiscombobulatorSlottedRelic relic) => relic.CurrentCooldown == 0;
+
+    private static int GetCooldown(DiscombobulatorSlottedRelic relic, CooldownType type) =>
+        type == CooldownType.Max ? relic.MaxCooldown : relic.CurrentCooldown;
+
+    private static void ReduceCooldown(DiscombobulatorSlottedRelic relic, CooldownType type, int amount)
+    {
+        if (type == CooldownType.Max)
+        {
+            relic.MaxCooldown = Math.Max(relic.MaxCooldown - amount, 0);
+            relic.CurrentCooldown = Math.Min(relic.CurrentCooldown, relic.MaxCooldown);
+        }
+        else
+        {
+            relic.CurrentCooldown = Math.Max(relic.CurrentCooldown - amount, 0);
+        }
+
+        // Refresh the orb's max/current cooldown labels.
+        SlottedRelicNodes.FindOrb(relic)?.UpdateVisuals(isEvoking: false);
+    }
+    
+    private static async Task<DiscombobulatorSlottedRelic?> SelectSlottedRelic(
+        PlayerChoiceContext context,
+        Player player,
+        Func<DiscombobulatorSlottedRelic, bool> filter,
+        LocString prompt,
+        string? noneMessageKey,
+        bool random = false)
+    {
+        if (CombatManager.Instance.IsOverOrEnding || player.PlayerCombatState == null)
+            return null;
+
+        var candidates = player.PlayerCombatState.OrbQueue.Orbs
+            .OfType<DiscombobulatorSlottedRelic>()
+            .Where(filter)
+            .ToList();
+
+        if (candidates.Count == 0)
+        {
+            if (noneMessageKey != null)
+                ThinkCmd.Play(new LocString("combat_messages", noneMessageKey), player.Creature, 2.0);
+            return null;
+        }
+
+        if (random || candidates.Count == 1)
+        {
+            var picked = candidates.Count == 1
+                ? candidates[0]
+                : player.RunState.Rng.CombatTargets.NextItem(candidates)!;
+            FlashAutoChosen(picked);
+            await SiphonTiming.WaitAfterAutoPick();
+            return picked;
+        }
+
+        bool isLocalChooser = IsLocalChooser(player);
 
         // Same as CardSelectCmd.ShouldSelectLocalCard (private in the base game)
         if (isLocalChooser)
@@ -100,7 +191,7 @@ public class SiphonCmd
             int index;
             if (isLocalChooser)
             {
-                index = await WaitForLocalClick(player, readyRelics, remaining);
+                index = await WaitForLocalClick(player, candidates, prompt);
                 synchronizer.SyncLocalChoice(player, choiceId, PlayerChoiceResult.FromIndex(index));
             }
             else
@@ -108,18 +199,31 @@ public class SiphonCmd
                 index = (await synchronizer.WaitForRemoteChoice(player, choiceId)).AsIndex();
             }
 
-            if (index < 0 || index >= readyRelics.Count)
+            if (index < 0 || index >= candidates.Count)
             {
-                Log.Warn($"Siphon choice index {index} out of range ({readyRelics.Count} ready relics)");
+                Log.Warn($"Slotted relic choice index {index} out of range ({candidates.Count} candidates)");
                 return null;
             }
 
-            return readyRelics[index];
+            return candidates[index];
         }
         finally
         {
             await context.SignalPlayerChoiceEnded();
         }
+    }
+
+    private static bool IsLocalChooser(Player player) =>
+        LocalContext.IsMe(player) && RunManager.Instance.NetService.Type != NetGameType.Replay;
+
+    /// <summary> Undoes the card tuck and hand lock from a local relic selection. </summary>
+    private static void EndLocalSelection(Player player)
+    {
+        if (!IsLocalChooser(player))
+            return;
+
+        RestorePlayedCards();
+        UnlockHandInput();
     }
     
     private static void FlashAutoChosen(DiscombobulatorSlottedRelic relic)
@@ -135,8 +239,8 @@ public class SiphonCmd
     
     private static async Task<int> WaitForLocalClick(
         Player player,
-        List<DiscombobulatorSlottedRelic> readyRelics,
-        decimal remaining)
+        List<DiscombobulatorSlottedRelic> candidates,
+        LocString prompt)
     {
         var orbManager = NCombatRoom.Instance?.GetCreatureNode(player.Creature)?.OrbManager;
         if (orbManager == null)
@@ -153,9 +257,9 @@ public class SiphonCmd
 
         try
         {
-            for (int i = 0; i < readyRelics.Count; i++)
+            for (int i = 0; i < candidates.Count; i++)
             {
-                var relic = readyRelics[i];
+                var relic = candidates[i];
                 NOrb? nOrb = orbs.FirstOrDefault(o => o.Model == relic);
                 if (nOrb == null)
                     continue;
@@ -179,7 +283,7 @@ public class SiphonCmd
                 return 0;
             }
 
-            ShowPrompt(remaining);
+            ShowPrompt(prompt);
             TuckPlayedCardsAway();
             LockHandInput();
             return await selection.Task;
@@ -195,13 +299,13 @@ public class SiphonCmd
         }
     }
     
-    private static void ShowPrompt(decimal remaining)
+    private static void ShowPrompt(LocString prompt)
     {
         var header = NPlayerHand.Instance?._selectionHeader;
         if (header == null || !GodotObject.IsInstanceValid(header))
             return;
 
-        header.Text = "[center]" + CardSelectorPrefsExtension.SiphonSelectionPrompt(remaining).GetFormattedText() + "[/center]";
+        header.Text = "[center]" + prompt.GetFormattedText() + "[/center]";
         header.Visible = true;
     }
 
@@ -254,8 +358,6 @@ public class SiphonCmd
 
         ui.OnPeekButtonToggled(peek);
     }
-
-    private static NPlayerHand.Mode? _modeBeforeSiphon;
 
     /// <summary>
     /// Blocks playing cards and ending the turn until every Siphon pick (and its effect) is done

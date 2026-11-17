@@ -6,6 +6,7 @@ using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.HoverTips;
+using MegaCrit.Sts2.Core.Localization;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Nodes.Orbs;
 
@@ -40,14 +41,48 @@ public static class SlottedRelicEvokePatch
             return;
         }
         
-        if(evokedOrb == orbQueue.Orbs.First())
-            evokedOrb = trueOrbQueue.First();
-        else if(evokedOrb == orbQueue.Orbs.Last())
-            evokedOrb = trueOrbQueue.Last();
-        else
-        {
-            throw new Exception("Evoking an orb that isn't first/last isn't supported yet.");
-        }
+        evokedOrb = evokedOrb == orbQueue.Orbs.Last() && evokedOrb != orbQueue.Orbs.First()
+            ? trueOrbQueue.Last()
+            : trueOrbQueue.First();
+    }
+}
+
+[HarmonyPatch]
+public static class SlottedRelicChannelPatch
+{
+    static MethodBase TargetMethod()
+    {
+        return AccessTools.Method(typeof(OrbCmd), nameof(OrbCmd.Channel),
+                   [typeof(PlayerChoiceContext), typeof(OrbModel), typeof(Player)])
+               ?? throw new MissingMethodException(typeof(OrbCmd).FullName, nameof(OrbCmd.Channel));
+    }
+
+    [HarmonyPrefix]
+    public static bool Prefix(Player player, ref Task __result)
+    {
+        var orbQueue = player.PlayerCombatState?.OrbQueue;
+        if (orbQueue == null || orbQueue.Capacity == 0 || orbQueue.Orbs.Count < orbQueue.Capacity)
+            return true;
+        if (!orbQueue.Orbs.All(o => o is DiscombobulatorSlottedRelic))
+            return true;
+
+        ThinkCmd.Play(new LocString("combat_messages", "NO_ORB_SLOTS"), player.Creature, 2.0);
+        __result = Task.CompletedTask;
+        return false;
+    }
+}
+
+[HarmonyPatch(typeof(OrbCmd), nameof(OrbCmd.Passive))]
+public static class SlottedRelicPassivePatch
+{
+    [HarmonyPrefix]
+    public static bool Prefix(OrbModel orb, ref Task __result)
+    {
+        if (orb is not DiscombobulatorSlottedRelic { CurrentCooldown: > 0 })
+            return true;
+
+        __result = Task.CompletedTask;
+        return false;
     }
 }
 
@@ -70,6 +105,7 @@ public static class SlottedRelicVisualPatch
                 .SetValue(true);
 
             SlottedRelicSelect.OnOrbVisualsUpdated(__instance);
+            SiphonReadyPreview.OnOrbVisualsUpdated(__instance);
         }
     }
 }
@@ -84,5 +120,3 @@ public static class SlottedRelicCooldownTipPatch
             __result = __result.Append(slottedRelic.CooldownHoverTip);
     }
 }
-
-//  Add patch for channel if slots are completely filled by slotted relics

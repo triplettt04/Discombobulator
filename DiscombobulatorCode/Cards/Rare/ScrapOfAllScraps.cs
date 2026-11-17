@@ -1,0 +1,61 @@
+﻿using Discombobulator.DiscombobulatorCode.Commands;
+using MegaCrit.Sts2.Core.Commands;
+using MegaCrit.Sts2.Core.Entities.Cards;
+using MegaCrit.Sts2.Core.GameActions.Multiplayer;
+using MegaCrit.Sts2.Core.Localization.DynamicVars;
+using MegaCrit.Sts2.Core.ValueProps;
+
+namespace Discombobulator.DiscombobulatorCode.Cards.Rare;
+
+public class ScrapOfAllScraps() : DiscombobulatorCard(2,
+    CardType.Attack, CardRarity.Rare,
+    TargetType.AnyEnemy)
+{
+    protected override IEnumerable<DynamicVar> CanonicalVars => [
+        new DamageVar(5, ValueProp.Move), 
+        new BlockVar(5, ValueProp.Move),
+        new TransferVar(5)
+    ];
+
+    public override IEnumerable<CardKeyword> CanonicalKeywords => [CardKeyword.Exhaust];
+    
+    public override bool GainsBlock => true;
+
+    protected override async Task OnPlay(
+        PlayerChoiceContext choiceContext,
+        CardPlay play)
+    {
+        await DamageCmd.Attack(DynamicVars.Damage.BaseValue)
+            .FromCard(this, play)
+            .Targeting(play.Target)
+            .WithHitFx("vfx/vfx_attack_slash")
+            .Execute(choiceContext);
+        
+        await CreatureCmd.GainBlock(Owner.Creature, DynamicVars.Block, play);
+
+        TransferCmd.TransferToTargets(
+            this,
+            play.Player.PlayerCombatState.AllCards.Where(TransferCmd.HasZeroAttack),
+            DynamicVars[TransferVar.Key].BaseValue,
+            true,
+            choiceContext,
+            play.Player,
+            this);
+        
+        TransferCmd.TransferToTargets(
+            this,
+            play.Player.PlayerCombatState.AllCards.Where(TransferCmd.HasZeroBlock),
+            DynamicVars[TransferVar.Key].BaseValue,
+            false,
+            choiceContext,
+            play.Player,
+            this);
+    }
+
+    protected override void OnUpgrade()
+    {
+        DynamicVars.Damage.UpgradeValueBy(2);
+        DynamicVars.Block.UpgradeValueBy(2);
+        DynamicVars[TransferVar.Key].UpgradeValueBy(2);
+    }
+}

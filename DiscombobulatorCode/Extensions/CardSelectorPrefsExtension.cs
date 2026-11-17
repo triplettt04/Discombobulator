@@ -34,14 +34,34 @@ public static class CardSelectorPrefsExtension
         return prompt;
     }
     
+    public static LocString TransferEnergyPrompt(int amount)
+    {
+        LocString prompt = new LocString("card_selection", "TO_TRANSFER_ENERGY");
+        prompt.Add("EnergyTransfer", amount);
+
+        return prompt;
+    }
+    
     public static LocString RerollSelectionPrompt => new LocString("card_selection", "TO_REROLL");
     
     public static LocString RerollRemoveSelectionPrompt => new LocString("card_selection", "TO_REROLL_REMOVE");
+    
+    public static LocString RerollCurseStatusPrompt => new LocString("card_selection", "TO_REROLL_CURSE_STATUS");
+    
+    public static LocString RerollClumsyPrompt => new LocString("card_selection", "TO_REROLL_CLUMSY");
 
     public static LocString SiphonSelectionPrompt(decimal remaining)
     {
         var prompt = new LocString("card_selection", "TO_SIPHON");
         prompt.Add(new SiphonVar(remaining));
+        return prompt;
+    }
+
+    public static LocString CooldownSelectionPrompt(decimal amount, CooldownType type)
+    {
+        var prompt = new LocString("card_selection",
+            type == CooldownType.Max ? "TO_REDUCE_MAX_COOLDOWN" : "TO_REDUCE_COOLDOWN");
+        prompt.Add(new CooldownVar(amount));
         return prompt;
     }
 }

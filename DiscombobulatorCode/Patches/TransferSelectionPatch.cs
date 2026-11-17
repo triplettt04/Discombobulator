@@ -1,4 +1,4 @@
-using System.Globalization;
+﻿using System.Globalization;
 using System.Runtime.CompilerServices;
 using Discombobulator.DiscombobulatorCode.Commands;
 using Godot;
@@ -29,6 +29,14 @@ public static class TransferSelectionPatch
     
     private static readonly List<CardModel> PendingReceivers = [];
     
+    [HarmonyPrefix]
+    [HarmonyPatch(typeof(NPlayerHand), nameof(NPlayerHand.SelectCards))]
+    public static void SelectCards(ref NPlayerHand.Mode __3)
+    {
+        if (TransferSelection.Current != null)
+            __3 = NPlayerHand.Mode.UpgradeSelect;
+    }
+
     [HarmonyPrefix]
     [HarmonyPatch(typeof(NPlayerHand), nameof(NPlayerHand.SelectCardInUpgradeMode))]
     public static bool SelectCardInUpgradeMode(NPlayerHand __instance, NHandCardHolder __0)
