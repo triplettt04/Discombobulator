@@ -7,8 +7,8 @@ using MegaCrit.Sts2.Core.Nodes.Orbs;
 namespace Discombobulator.DiscombobulatorCode.Nodes;
 
 /// <summary>
-/// While a card that Siphons is held, gives every ready slotted relic (cooldown 0) a steady glow,
-/// the same way the base game previews which orbs a card will evoke.
+/// While a card that Siphons and/or reduces Cooldown is held, gives every slotted relic it can affect a steady
+/// glow, the same way the base game previews which orbs a card will evoke.
 /// </summary>
 public static class SiphonReadyPreview
 {
@@ -16,18 +16,28 @@ public static class SiphonReadyPreview
 
     private static readonly List<Entry> Active = [];
 
-    public static bool IsSiphonCard(CardModel? card) =>
-        card != null && card.DynamicVars.ContainsKey(SiphonVar.Key);
+    public static bool AffectsSlottedRelics(CardModel? card) =>
+        card != null && (card.DynamicVars.ContainsKey(SiphonVar.Key) || card.DynamicVars.ContainsKey(CooldownVar.Key));
+
+    private static bool CanAffect(CardModel card, DiscombobulatorSlottedRelic relic)
+    {
+        if (card.DynamicVars.ContainsKey(SiphonVar.Key) && SiphonCmd.IsReady(relic))
+            return true;
+
+        return card.DynamicVars.TryGetValue(CooldownVar.Key, out var var) &&
+               var is CooldownVar cooldown &&
+               SiphonCmd.CanReduceCooldown(relic, cooldown.Type);
+    }
 
     public static void Show(CardModel card)
     {
         Hide();
-        if (!IsSiphonCard(card) || card.Owner.PlayerCombatState is not { } combatState)
+        if (!AffectsSlottedRelics(card) || card.Owner.PlayerCombatState is not { } combatState)
             return;
 
         foreach (var relic in combatState.OrbQueue.Orbs.OfType<DiscombobulatorSlottedRelic>())
         {
-            if (relic.CurrentCooldown != 0)
+            if (!CanAffect(card, relic))
                 continue;
 
             NOrb? nOrb = SlottedRelicNodes.FindOrb(relic);

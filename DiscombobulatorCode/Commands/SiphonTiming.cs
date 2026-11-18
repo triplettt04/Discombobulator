@@ -8,7 +8,7 @@ public static class SiphonTiming
     public const float AutoPickGlowSeconds = 1.4f;
 
     public const float AutoPickDelaySeconds = 0.6f;
-    public const float AutoPickDelayFastSeconds = 0.3f;
+    public const float AutoPickDelayFastSeconds = 0.2f;
 
     public static Task WaitAfterAutoPick() =>
         Cmd.CustomScaledWait(AutoPickDelayFastSeconds, AutoPickDelaySeconds, false, default);

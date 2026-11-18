@@ -71,26 +71,26 @@ public class SlottedRelicRestSiteOption(Player owner) : RestSiteOption(owner)
         }
 
         var relic = relics[relicIndex];
-        if (SlottedRelicCatalog.IsSlotted(Owner, relic))
+        if (!SlottedRelicCatalog.IsSlottable(relic))
         {
-            Log.Warn($"Slot Relic: {relic.Id} is already slotted");
+            Log.Warn($"Slot Relic: {relic.Id} can't be slotted");
             return false;
         }
+
+        SlottedRelicCatalog.TakeFromRelics(Owner, relic);
 
         var ids = SlottedRelicCatalog.SlottedIds(Owner);
         if (slotIndex < ids.Count)
         {
-            var replacedRelic = relics.FirstOrDefault(r => r.Id == ids[slotIndex]);
-            if (replacedRelic != null)
-                replacedRelic.Status = RelicStatus.Normal;
+            var replacedId = ids[slotIndex];
             ids[slotIndex] = relic.Id;
+            SlottedRelicCatalog.ReturnToRelics(Owner, replacedId);
         }
         else
         {
             ids.Add(relic.Id);
         }
 
-        relic.Status = RelicStatus.Disabled;
         SlottedRelicsSpire.SlottedRelics[Owner] = ids;
         return true;
     }

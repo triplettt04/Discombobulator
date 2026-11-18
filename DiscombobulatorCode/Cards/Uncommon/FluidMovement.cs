@@ -1,5 +1,4 @@
-﻿using Discombobulator.DiscombobulatorCode.Cards;
-using Discombobulator.DiscombobulatorCode.Commands;
+﻿using Discombobulator.DiscombobulatorCode.Commands;
 using Discombobulator.DiscombobulatorCode.Extensions;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
@@ -7,10 +6,10 @@ using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.ValueProps;
 
-namespace Discombobulator.DiscombobulatorCode.Cards.Common;
+namespace Discombobulator.DiscombobulatorCode.Cards.Uncommon;
 
 public class FluidMovement() : DiscombobulatorCard(1,
-    CardType.Skill, CardRarity.Common,
+    CardType.Skill, CardRarity.Uncommon,
     TargetType.Self)
 {
     public override IEnumerable<CardKeyword> CanonicalKeywords => [DiscombobulatorKeywords.Transfer];

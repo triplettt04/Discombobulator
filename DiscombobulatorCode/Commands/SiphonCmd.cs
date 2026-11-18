@@ -27,6 +27,12 @@ public class SiphonCmd
     private static bool _playedCardsTucked;
     private static NPlayerHand.Mode? _modeBeforeSiphon;
     
+    public static List<DiscombobulatorSlottedRelic> GetSlottedRelics(Player player) => 
+        player.PlayerCombatState.OrbQueue.Orbs
+        .OfType<DiscombobulatorSlottedRelic>()
+        .Where(IsReady)
+        .ToList();
+    
     /// <summary>
     /// Siphon <paramref name="amount"/> times. Each time, the player picks one ready slotted relic
     /// and its siphon effect resolves before the next pick. Stops early when no slotted relic is ready.
@@ -35,7 +41,8 @@ public class SiphonCmd
         decimal amount,
         PlayerChoiceContext choiceContext,
         Player player,
-        AbstractModel source
+        AbstractModel source,
+        bool random = false
     )
     {
         try
@@ -47,7 +54,8 @@ public class SiphonCmd
                     player,
                     IsReady,
                     CardSelectorPrefsExtension.SiphonSelectionPrompt(amount - i),
-                    "NO_SIPHONABLE_RELICS");
+                    "NO_SIPHONABLE_RELICS",
+                    random);
                 if (chosen == null)
                     return;
 
@@ -69,10 +77,7 @@ public class SiphonCmd
         if (CombatManager.Instance.IsOverOrEnding || player.PlayerCombatState == null)
             return;
 
-        var readyRelics = player.PlayerCombatState.OrbQueue.Orbs
-            .OfType<DiscombobulatorSlottedRelic>()
-            .Where(IsReady)
-            .ToList();
+        var readyRelics = GetSlottedRelics(player);
 
         if (readyRelics.Count == 0)
         {
@@ -101,7 +106,7 @@ public class SiphonCmd
             var chosen = await SelectSlottedRelic(
                 choiceContext,
                 player,
-                r => GetCooldown(r, type) > 0,
+                r => CanReduceCooldown(r, type),
                 CardSelectorPrefsExtension.CooldownSelectionPrompt(amount, type),
                 quiet ? null : type == CooldownType.Max ? "NO_MAX_COOLDOWN_RELICS" : "NO_COOLDOWN_RELICS",
                 random);
@@ -116,7 +121,26 @@ public class SiphonCmd
         }
     }
 
-    private static bool IsReady(DiscombobulatorSlottedRelic relic) => relic.CurrentCooldown == 0;
+    public static Task CooldownAll(
+        decimal amount,
+        CooldownType type,
+        Player player
+    )
+    {
+        var slottedRelics = GetSlottedRelics(player);
+        foreach (var slottedRelic in slottedRelics)
+        {
+            ReduceCooldown(slottedRelic, type, (int)amount);
+        }
+
+        return Task.CompletedTask;
+    }
+
+    /// <summary> Whether a slotted relic can be Siphoned (also used by SiphonReadyPreview). </summary>
+    public static bool IsReady(DiscombobulatorSlottedRelic relic) => relic.CurrentCooldown == 0 && !relic.IsSiphoning;
+
+    public static bool CanReduceCooldown(DiscombobulatorSlottedRelic relic, CooldownType type) =>
+        GetCooldown(relic, type) > 0;
 
     private static int GetCooldown(DiscombobulatorSlottedRelic relic, CooldownType type) =>
         type == CooldownType.Max ? relic.MaxCooldown : relic.CurrentCooldown;
@@ -166,7 +190,7 @@ public class SiphonCmd
                 ? candidates[0]
                 : player.RunState.Rng.CombatTargets.NextItem(candidates)!;
             FlashAutoChosen(picked);
-            await SiphonTiming.WaitAfterAutoPick();
+            // TODO: Delete? await SiphonTiming.WaitAfterAutoPick();
             return picked;
         }
 

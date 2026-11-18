@@ -1,5 +1,4 @@
-﻿using Discombobulator.DiscombobulatorCode.Cards;
-using Discombobulator.DiscombobulatorCode.Cards.Token;
+﻿using Discombobulator.DiscombobulatorCode.Cards.Token;
 using Discombobulator.DiscombobulatorCode.Commands;
 using Discombobulator.DiscombobulatorCode.Extensions;
 using MegaCrit.Sts2.Core.Commands;
@@ -17,8 +16,8 @@ public class Split() : DiscombobulatorCard(1,
     TargetType.Self)
 {
     protected override IEnumerable<DynamicVar> CanonicalVars => [
-        new BlockVar(8, ValueProp.Move),
-        new TransferVar(4)
+        new BlockVar(12, ValueProp.Move),
+        new TransferVar(3)
     ];
     
     public override bool GainsBlock => true;

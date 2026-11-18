@@ -10,5 +10,6 @@
   "TO_REROLL_CLUMSY": "Choose a card to [gold]Reroll[/gold] into [gold]Clumsy[/gold].",
   "TO_SIPHON": "Select a [gold]Slotted[/gold] relic to [gold]Siphon[/gold] [blue]{Siphon}[/blue] more {Siphon:plural:time|times}.",
   "TO_REDUCE_COOLDOWN": "Select a [gold]Slotted[/gold] relic to reduce its [gold]Cooldown[/gold] by [blue]{Cooldown}[/blue].",
-  "TO_REDUCE_MAX_COOLDOWN": "Select a [gold]Slotted[/gold] relic to reduce its max [gold]Cooldown[/gold] by [blue]{Cooldown}[/blue]."
+  "TO_REDUCE_MAX_COOLDOWN": "Select a [gold]Slotted[/gold] relic to reduce its max [gold]Cooldown[/gold] by [blue]{Cooldown}[/blue].",
+  "TO_EXHAUST": "Choose {Amount:plural:a card|[blue]{}[/blue] cards} to [gold]Exhaust[/gold]."
 }

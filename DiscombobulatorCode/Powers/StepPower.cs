@@ -18,7 +18,7 @@ public class StepPower() : DiscombobulatorPower
     public override PowerStackType StackType =>
         PowerStackType.Counter;
 
-    public static string Key => "StepPower";
+    public static string Name => "StepPower";
 
     protected override IEnumerable<IHoverTip> ExtraHoverTips =>
     [

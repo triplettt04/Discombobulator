@@ -1,9 +1,8 @@
 ﻿using Discombobulator.DiscombobulatorCode.Cards.Token;
-using Discombobulator.DiscombobulatorCode.Extensions;
-using Discombobulator.DiscombobulatorCode.SlottedRelics;
+using MegaCrit.Sts2.Core.Combat;
+using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.Entities.Relics;
 using MegaCrit.Sts2.Core.HoverTips;
-using MegaCrit.Sts2.Core.Models;
 
 namespace Discombobulator.DiscombobulatorCode.Relics;
 
@@ -13,16 +12,15 @@ public class RelicShapedPebble() : DiscombobulatorRelic
         RelicRarity.Starter;
 
     protected override IEnumerable<IHoverTip> ExtraHoverTips => [
-        HoverTipFactory.FromKeyword(DiscombobulatorKeywords.Slotted),
-        HoverTipFactory.FromKeyword(DiscombobulatorKeywords.Siphon),
         HoverTipFactory.FromCard<Pebble>()
     ];
 
-    public override Task AfterObtained()
+    public override async Task AfterSideTurnStart(CombatSide side, IReadOnlyList<Creature> participants, ICombatState combatState)
     {
-        var slottedRelics = SlottedRelicCatalog.SlottedIds(Owner);
-        if (!slottedRelics.Contains(Id))
-            slottedRelics.Add(Id);
-        return Task.CompletedTask;
+        if (!participants.Contains(Owner.Creature) || Owner.PlayerCombatState?.TurnNumber > 1)
+            return;
+
+        Flash();
+        await Pebble.CreateInHand(Owner, 1, combatState);
     }
 }

@@ -2,7 +2,6 @@
 using BaseLib.Utils;
 using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Commands;
-using MegaCrit.Sts2.Core.Context;
 using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.Entities.Relics;
@@ -38,14 +37,16 @@ public class SlottedRelicSingleton() : CustomSingletonModel(HookType.Combat)
     {
         foreach (var relicId in SlottedRelicCatalog.SlottedIds(player).ToList())
         {
+            var legacyRelic = player.Relics.FirstOrDefault(r => r.Id == relicId);
+            if (legacyRelic != null)
+            {
+                legacyRelic.Status = RelicStatus.Normal;
+                SlottedRelicCatalog.TakeFromRelics(player, legacyRelic);
+            }
+
             //Insert slotted relics into combat
             var slottedRelic = SlottedRelicCatalog.Create(relicId);
             await OrbCmd.Channel(choiceContext, slottedRelic, player);
-
-            //Disable the associated relic
-            var relic = player.Relics.FirstOrDefault(r => r.Id == relicId);
-            if (relic != null)
-                relic.Status = RelicStatus.Disabled;
         }
     }
 }

@@ -83,14 +83,24 @@ public abstract class DiscombobulatorSlottedRelic(int maxCooldown, int currentCo
         return Task.CompletedTask;
     }
 
+    public bool IsSiphoning { get; private set; }
+
     public virtual async Task Siphon(PlayerChoiceContext choiceContext)
     {
-        if (CurrentCooldown != 0)
+        if (CurrentCooldown != 0 || IsSiphoning)
             return;
-        
-        using (SlottedRelicCardSource.Begin(this))
-            await Passive(choiceContext, null); //Potential to add target in the future
-        
+
+        IsSiphoning = true;
+        try
+        {
+            using (SlottedRelicCardSource.Begin(this))
+                await Passive(choiceContext, null);
+        }
+        finally
+        {
+            IsSiphoning = false;
+        }
+
         CurrentCooldown = MaxCooldown;
     }
 }

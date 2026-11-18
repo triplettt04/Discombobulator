@@ -65,7 +65,8 @@ public class RerollCmd
                 player.Character.CardPool.GetUnlockedCards(
                         player.UnlockState,
                         player.RunState.CardMultiplayerConstraint)
-                    .Union(player.Creature.HasPower<FluctuatingPower>() ? ModelDb.CardPool<ColorlessCardPool>().AllCards : [])
+                    .Union(player.Creature.HasPower<FluctuatingPower>() ? ModelDb.CardPool<ColorlessCardPool>()
+                        .GetUnlockedCards(player.UnlockState, CardMultiplayerConstraint.None) : [])
                     .Where(c => cardModifier.Type == c.Type &&
                                 cardModifier.Rarity == c.Rarity),
                 numCards,
@@ -79,7 +80,7 @@ public class RerollCmd
         var cardOdds = new List<(CardRarity, CardType)>();
         CardRarity rarity;
         CardType cardType;
-        for (int i = 0; i < cardModifier.CardSelection; i++)
+        for (int i = 0; i < numCards; i++)
         {
             rarity = GetRerollRarity(player, cardModifier.AllowedRarities);
 
@@ -108,7 +109,7 @@ public class RerollCmd
     public static CardRarity GetRerollRarity(
         Player player,
         List<CardRarity> allowedRarities,
-        CardRarityOddsType oddsType = CardRarityOddsType.RegularEncounter)
+        CardRarityOddsType oddsType = CardRarityOddsType.EliteEncounter)
     {
         if (allowedRarities.Count == 1)
             return allowedRarities.First();

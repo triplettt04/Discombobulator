@@ -23,38 +23,40 @@ public class MushroomPower() : DiscombobulatorPower
     public override PowerStackType StackType =>
         PowerStackType.Counter;
     
-    //PowerModel, Amount, scalesWithMultiplayer
-    public static IEnumerable<(Type, Decimal, bool)> SupportedPowers =>
+    public struct MushroomPowers(Type powerType, decimal playerAmount, decimal enemyAmount, bool scalesWithMultiplayer)
+    {
+        public readonly Type PowerType = powerType;
+        public readonly decimal PlayerAmount = playerAmount;
+        public readonly decimal EnemyAmount = enemyAmount;
+        public readonly bool ScalesWithMultiplayer = scalesWithMultiplayer;
+    }
+    
+    public static IEnumerable<MushroomPowers> SupportedPowers =>
     [
-        (typeof(StrengthPower), -1, false),
-        (typeof(DexterityPower), -3, true),
-        (typeof(DemisePower), 2, true),
-        (typeof(DoomPower), 10, true),
-        (typeof(PoisonPower), 4, true),
-        (typeof(ShrinkPower), 1, false),
-        (typeof(VulnerablePower), 1, false),
-        (typeof(WeakPower), 1, false),
-        (typeof(ManglePower), 3, false),
-        (typeof(DebilitatePower), 1, false),
-        (typeof(FrailPower), 2, false), 
-        (typeof(TaintedPower), 3, true), 
-        (typeof(StranglePower), 2, true), 
+        new (typeof(StrengthPower), -1, -1, false),
+        new (typeof(DexterityPower), -1, -3, true),
+        new (typeof(DemisePower), 1, 2, true),
+        new (typeof(DoomPower), 5, 10, true),
+        new (typeof(PoisonPower), 2, 4, true),
+        new (typeof(ShrinkPower), 1, 1, false),
+        new (typeof(VulnerablePower), 1, 1, false),
+        new (typeof(WeakPower), 1, 1, false),
+        new (typeof(ManglePower), 2, 3, false),
+        new (typeof(DebilitatePower), 1, 1, false),
+        new (typeof(FrailPower), 1, 2, false),
+        new (typeof(TaintedPower), 3, 3, true),
+        new (typeof(StranglePower), 2, 2, true), 
     ];
 
     public override async Task AfterPlayerTurnStart(PlayerChoiceContext choiceContext, Player player)
     {
-        await Run(CombatState);
-    }
-
-    private async Task Run(ICombatState combatState)
-    {
-        int nextRng = combatState.RunState.Rng.Niche.NextInt(SupportedPowers.Count());
+        int nextRng = CombatState.RunState.Rng.Niche.NextInt(SupportedPowers.Count());
         
-        (Type powerType, Decimal scale, bool scalesWithMultiplayer) = SupportedPowers
+        var power = SupportedPowers
             .ElementAt(nextRng);
         
-        if (!typeof(PowerModel).IsAssignableFrom(powerType) || powerType.IsAbstract)
-            throw new ArgumentException("Not a concrete PowerModel type.", nameof(powerType));
+        if (!typeof(PowerModel).IsAssignableFrom(power.PowerType) || power.PowerType.IsAbstract)
+            throw new ArgumentException("Not a mapped PowerModel type.", nameof(power.PowerType));
         
         //Build the generic method for Apply<T>(...) for whichever power is selected
         var signature = new[]
@@ -77,20 +79,20 @@ public class MushroomPower() : DiscombobulatorPower
                     .Select(parameter => parameter.ParameterType)
                     .SequenceEqual(signature));
         
-        MethodInfo closedApply = applyDefinition.MakeGenericMethod(powerType);
-        Decimal multiplier = combatState.Players.Count();
+        MethodInfo closedApply = applyDefinition.MakeGenericMethod(power.PowerType);
+        decimal multiplier = CombatState.Players.Count;
+        decimal scale = player.Creature.IsEnemy ? power.EnemyAmount : power.PlayerAmount;
         
         var task = (Task)closedApply.Invoke(
             null,
-            new object?[]
-            {
+            [
                 new ThrowingPlayerChoiceContext(),
                 Owner,
-                scalesWithMultiplayer ? scale * multiplier : scale,
+                power.ScalesWithMultiplayer ? scale * multiplier : scale,
                 Applier,
                 null,
                 false
-            })!;
+            ])!;
 
         await task;
 

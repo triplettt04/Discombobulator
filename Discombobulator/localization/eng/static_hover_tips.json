@@ -12,7 +12,5 @@
   "DISCOMBOBULATOR-SLOTTED_COOLDOWN.description": "When Siphoned, goes to sleep for [blue]{MaxCooldown}[/blue] turns.\nReady to be [gold]Siphoned[/gold] in [blue]{CurrentCooldown}[/blue] turn(s).",
   "DISCOMBOBULATOR-SLOTTED_COOLDOWN.title": "Cooldown",
   "DISCOMBOBULATOR-NOT_SLOTTABLE.title": "Not Slottable",
-  "DISCOMBOBULATOR-NOT_SLOTTABLE.description": "This relic has no [gold]Slotted[/gold] form.",
-  "DISCOMBOBULATOR-ALREADY_SLOTTED.title": "Already Slotted",
-  "DISCOMBOBULATOR-ALREADY_SLOTTED.description": "This relic is already in a slot."
+  "DISCOMBOBULATOR-NOT_SLOTTABLE.description": "This relic can't be [gold]Slotted[/gold]."
 }

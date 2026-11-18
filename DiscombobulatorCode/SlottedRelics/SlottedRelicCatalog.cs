@@ -1,6 +1,8 @@
+using Discombobulator.DiscombobulatorCode.Relics;
 using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.Localization;
 using MegaCrit.Sts2.Core.Models;
+using MegaCrit.Sts2.Core.Models.Relics;
 
 namespace Discombobulator.DiscombobulatorCode.SlottedRelics;
 
@@ -63,5 +65,30 @@ public static class SlottedRelicCatalog
         return ids;
     }
 
-    public static bool IsSlotted(Player player, RelicModel relic) => SlottedIds(player).Contains(relic.Id);
+    private static HashSet<ModelId>? _unslottable;
+    
+    private static HashSet<ModelId> Unslottable => _unslottable ??=
+    [
+        ModelDb.GetId<PebblePouch>(),
+        ModelDb.GetId<BoundPhylactery>(),
+        ModelDb.GetId<Byrdine>(),
+        ModelDb.GetId<Byrdpip>(),
+        ModelDb.GetId<PaelsLegion>(),
+        ModelDb.GetId<Wuppy>(),
+    ];
+
+    public static bool IsSlottable(RelicModel relic) => !Unslottable.Contains(relic.Id);
+    
+    public static void TakeFromRelics(Player player, RelicModel relic)
+    {
+        if (player.Relics.Contains(relic))
+            player.RemoveRelicInternal(relic);
+    }
+
+    public static void ReturnToRelics(Player player, ModelId relicId)
+    {
+        var relic = ModelDb.GetById<RelicModel>(relicId).ToMutable();
+        relic.FloorAddedToDeck = player.RunState.TotalFloor;
+        player.AddRelicInternal(relic);
+    }
 }

@@ -41,13 +41,16 @@
   "DISCOMBOBULATOR-FRESH_OIL_POWER.description": "Whenever you play a card that has 0 base damage or [gold]Block[/gold], draw [blue]1[/blue] card.",
   "DISCOMBOBULATOR-FRESH_OIL_POWER.smartDescription": "Whenever you play a card that has 0 base damage or [gold]Block[/gold], draw [blue]{Amount}[/blue] {Amount:plural:card|cards}.",
   "DISCOMBOBULATOR-FRESH_OIL_POWER.title": "Fresh Oil",
-  "DISCOMBOBULATOR-OVERUSE_POWER.description": "Your [gold]Rerolls[/gold] are randomly selected.",
-  "DISCOMBOBULATOR-OVERUSE_POWER.smartDescription": "Your [gold]Rerolls[/gold] are randomly selected.",
+  "DISCOMBOBULATOR-OVERUSE_POWER.description": "[gold]Rerolls[/gold] are randomly selected.",
+  "DISCOMBOBULATOR-OVERUSE_POWER.smartDescription": "[gold]Rerolls[/gold] are randomly selected.",
   "DISCOMBOBULATOR-OVERUSE_POWER.title": "Overuse",
   "DISCOMBOBULATOR-GARDENING_GLOVES_POWER.description": "You get 3 options when [gold]Rerolling[/gold].",
   "DISCOMBOBULATOR-GARDENING_GLOVES_POWER.smartDescription": "You get 3 options when [gold]Rerolling[/gold].",
   "DISCOMBOBULATOR-GARDENING_GLOVES_POWER.title": "Gardening Gloves",
   "DISCOMBOBULATOR-EFFICIENCY_POWER.description": "At the start of your turn, reduce the [gold]Cooldown[/gold] of a random [gold]Slotted[/gold] relic by [blue]1[/blue].",
   "DISCOMBOBULATOR-EFFICIENCY_POWER.smartDescription": "At the start of your turn, reduce the [gold]Cooldown[/gold] of a random [gold]Slotted[/gold] relic by [blue]{Amount}[/blue].",
-  "DISCOMBOBULATOR-EFFICIENCY_POWER.title": "Efficiency"
+  "DISCOMBOBULATOR-EFFICIENCY_POWER.title": "Efficiency",
+  "DISCOMBOBULATOR-DEJA_VU_POWER.description": "[gold]Siphons[/gold] trigger an additional time.",
+  "DISCOMBOBULATOR-DEJA_VU_POWER.smartDescription": "[gold]Siphons[/gold] trigger an additional [blue]{Amount}[/blue] {Amount:plural:time|times}.",
+  "DISCOMBOBULATOR-DEJA_VU_POWER.title": "Déjà Vu"
 }

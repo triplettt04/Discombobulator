@@ -33,6 +33,8 @@ public partial class SlotRelicScreen : Control, IOverlayScreen
     private const float CellSize = 130f;
     private const float RelicScale = 1.6f;
     private const float FallbackIconSize = 94f * 0.35f;
+    
+    private const string GreyNoteTag = "[color=#8a8a8a]";
 
     private static readonly Dictionary<NRelicBasicHolder, List<IHoverTip>> HolderTips = new();
 
@@ -264,9 +266,8 @@ public partial class SlotRelicScreen : Control, IOverlayScreen
         for (int i = 0; i < relics.Count; i++)
         {
             var relic = relics[i];
-            var slotted = SlottedRelicCatalog.ForRelic(relic);
-            bool alreadySlotted = SlottedRelicCatalog.IsSlotted(_player, relic);
-            bool selectable = !alreadySlotted;
+            bool selectable = SlottedRelicCatalog.IsSlottable(relic);
+            var slotted = selectable ? SlottedRelicCatalog.ForRelic(relic) : null;
 
             var holder = NRelicBasicHolder.Create(relic);
             if (holder == null)
@@ -287,7 +288,7 @@ public partial class SlotRelicScreen : Control, IOverlayScreen
 
             var entry = new RelicEntry(i, relic, holder, selectable);
             _relics.Add(entry);
-            HolderTips[holder] = BuildSlottedTips(slotted, alreadySlotted);
+            HolderTips[holder] = BuildSlottedTips(slotted);
             holder.Connect(NClickableControl.SignalName.Released,
                 Callable.From<NClickableControl>(_ => OnRelicPressed(entry)));
         }
@@ -300,7 +301,7 @@ public partial class SlotRelicScreen : Control, IOverlayScreen
         holder.Position = (new Vector2(CellSize, CellSize) - holder.Size * holder.Scale) / 2;
     }
     
-    private static List<IHoverTip> BuildSlottedTips(DiscombobulatorSlottedRelic? slotted, bool alreadySlotted)
+    private static List<IHoverTip> BuildSlottedTips(DiscombobulatorSlottedRelic? slotted)
     {
         if (slotted == null)
             return [TipFromKey("DISCOMBOBULATOR-NOT_SLOTTABLE")];
@@ -310,24 +311,30 @@ public partial class SlotRelicScreen : Control, IOverlayScreen
         slottedTitle.Add("Name", mainTitle);
 
         var tips = new List<IHoverTip>();
-        bool retitled = false;
         foreach (var tip in slotted.HoverTips)
         {
-            if (!retitled && tip is HoverTip hoverTip && hoverTip.Title == mainTitle)
+            if (tip is HoverTip hoverTip && hoverTip.Title == mainTitle)
             {
                 hoverTip.Title = slottedTitle.GetFormattedText();
-                tips.Insert(0, hoverTip); // Main tip first, as the set's header.
-                retitled = true;
-                continue;
+                var cooldown = new LocString(LocTable, "SLOT_RELIC_SCREEN.slotted_tip_cooldown");
+                cooldown.Add("MaxCooldown", slotted.MaxCooldown);
+                hoverTip.Description = InsertBeforeGreyNote(hoverTip.Description, cooldown.GetFormattedText());
+                tips.Add(hoverTip);
+                break;
             }
-            tips.Add(tip);
         }
 
-        if (alreadySlotted)
-            tips.Add(TipFromKey("DISCOMBOBULATOR-ALREADY_SLOTTED"));
         return tips;
     }
-    
+
+    private static string InsertBeforeGreyNote(string description, string line)
+    {
+        int noteStart = description.LastIndexOf("\n" + GreyNoteTag, StringComparison.Ordinal);
+        return noteStart < 0
+            ? description + "\n" + line
+            : description.Insert(noteStart, "\n" + line);
+    }
+
     // --- Bottom prompt + back button ---
     
     private void BuildPrompt()

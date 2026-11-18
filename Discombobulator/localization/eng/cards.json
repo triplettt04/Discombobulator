@@ -120,7 +120,7 @@
   "DISCOMBOBULATOR-BOOMERANG_SHOT.title": "Repeater Shot",
   "DISCOMBOBULATOR-INFUSED_SHOT.description": "Deal {Damage:diff()} damage.\n[gold]Siphon[/gold] {Siphon:diff()}.",
   "DISCOMBOBULATOR-INFUSED_SHOT.title": "Infused Shot",
-  "DISCOMBOBULATOR-OVERUSE.description": "[gold]Reroll[/gold] a Curse or Status card in your [gold]Hand[/gold] into a [gold]Common Attack[/gold].\nYour [gold]Rerolls[/gold] are randomly selected this combat.",
+  "DISCOMBOBULATOR-OVERUSE.description": "[gold]Reroll[/gold] a Curse or Status in your [gold]Hand[/gold] as a [gold]Common Attack[/gold].\n[gold]Rerolls[/gold] are randomly selected.",
   "DISCOMBOBULATOR-OVERUSE.title": "Overuse",
   "DISCOMBOBULATOR-GARDENING_GLOVES.description": "You get 3 options when [gold]Rerolling[/gold].",
   "DISCOMBOBULATOR-GARDENING_GLOVES.title": "Gardening Gloves",
@@ -135,5 +135,17 @@
   "DISCOMBOBULATOR-POWER_THE_RELIC.description": "Gain {Block:diff()} [gold]Block[/gold].\nReduce the [gold]Cooldown[/gold] of a [gold]Slotted[/gold] relic by {Cooldown:diff()}.",
   "DISCOMBOBULATOR-POWER_THE_RELIC.title": "Power The Relic",
   "DISCOMBOBULATOR-EFFICIENCY_MODULE.description": "At the start of your turn, reduce the [gold]Cooldown[/gold] of a random [gold]Slotted[/gold] relic by {EfficiencyPower:diff()}.",
-  "DISCOMBOBULATOR-EFFICIENCY_MODULE.title": "Efficiency Module"
+  "DISCOMBOBULATOR-EFFICIENCY_MODULE.title": "Efficiency Module",
+  "DISCOMBOBULATOR-RELIC_SURGE.description": "[gold]Siphon[/gold] X{IfUpgraded:show:+1|} times.",
+  "DISCOMBOBULATOR-RELIC_SURGE.title": "Relic Surge",
+  "DISCOMBOBULATOR-RESONANCE.description": "Reduce the max [gold]Cooldown[/gold] of {IfUpgraded:show:ALL [gold]Slotted[/gold] relics|a [gold]Slotted[/gold] relic} by 1.",
+  "DISCOMBOBULATOR-RESONANCE.title": "Resonance",
+  "DISCOMBOBULATOR-FUNGI_SOUP.description": "Give {MushroomPower:diff()} [gold]Mushrooms[/gold].",
+  "DISCOMBOBULATOR-FUNGI_SOUP.title": "Fungi Soup",
+  "DISCOMBOBULATOR-UNBURDEN.description": "[gold]Exhaust[/gold] X{IfUpgraded:show:+1|} cards in your [gold]Discard Pile[/gold].\nGain {energyPrefix:energyIcons(1)} for each [gold]Exhausted[/gold].",
+  "DISCOMBOBULATOR-UNBURDEN.title": "Unburden",
+  "DISCOMBOBULATOR-MAGNETIC_SWITCH.description": "Randomly [gold]Siphon[/gold] {Siphon:diff()}.",
+  "DISCOMBOBULATOR-MAGNETIC_SWITCH.title": "Magnetic Switch ",
+  "DISCOMBOBULATOR-DEJA_VU.description": "[gold]Siphons[/gold] trigger an additional time.",
+  "DISCOMBOBULATOR-DEJA_VU.title": "Déjà Vu"
 }

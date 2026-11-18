@@ -49,6 +49,8 @@ public static class CardSelectorPrefsExtension
     public static LocString RerollCurseStatusPrompt => new LocString("card_selection", "TO_REROLL_CURSE_STATUS");
     
     public static LocString RerollClumsyPrompt => new LocString("card_selection", "TO_REROLL_CLUMSY");
+    
+    public static LocString ExhaustDiscardPrompt => new LocString("card_selection", "TO_EXHAUST");
 
     public static LocString SiphonSelectionPrompt(decimal remaining)
     {

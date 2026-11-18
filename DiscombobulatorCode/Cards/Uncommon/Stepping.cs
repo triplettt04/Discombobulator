@@ -41,13 +41,13 @@ public class Stepping() : DiscombobulatorCard(1,
         await PowerCmd.Apply<StepPower>(
             choiceContext,
             Owner.Creature,
-            DynamicVars[StepPower.Key].BaseValue,
+            DynamicVars[StepPower.Name].BaseValue,
             Owner.Creature,
             this);
     }
     
     protected override void OnUpgrade()
     {
-        DynamicVars[StepPower.Key].UpgradeValueBy(1);
+        DynamicVars[StepPower.Name].UpgradeValueBy(1);
     }
 }

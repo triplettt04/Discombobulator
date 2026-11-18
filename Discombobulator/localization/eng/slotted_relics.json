@@ -1,8 +1,18 @@
 {
-  "DISCOMBOBULATOR-MORE_PEBBLES.description": "[gold]Siphon:[/gold] Add a [gold]Pebble[/gold] into your [gold]Hand[/gold].",
+  "DISCOMBOBULATOR-MORE_PEBBLES.description": "[gold]Siphon:[/gold] Add a [gold]Pebble[/gold] into your [gold]Hand[/gold].\n[color=#8a8a8a]This relic has no Slotted variant.[/color]",
   "DISCOMBOBULATOR-MORE_PEBBLES.title": "More Pebbles",
   "DISCOMBOBULATOR-RELIC_SHAPED_PEBBLE_SLOTTED.description": "[gold]Siphon:[/gold] Add a [gold]Pebble[/gold] into your [gold]Hand[/gold].",
   "DISCOMBOBULATOR-RELIC_SHAPED_PEBBLE_SLOTTED.title": "Relic-Shaped Pebble",
   "DISCOMBOBULATOR-PENDULUM_SLOTTED.description": "[gold]Siphon:[/gold] Draw [blue]1[/blue] card.",
-  "DISCOMBOBULATOR-PENDULUM_SLOTTED.title": "Pendulum"
+  "DISCOMBOBULATOR-PENDULUM_SLOTTED.title": "Pendulum",
+  "DISCOMBOBULATOR-ANCHOR_SLOTTED.description": "[gold]Siphon:[/gold] Gain [blue]10[/blue] [gold]Block[/gold].",
+  "DISCOMBOBULATOR-ANCHOR_SLOTTED.title": "Anchor",
+  "DISCOMBOBULATOR-BAG_OF_MARBLES_SLOTTED.description": "[gold]Siphon:[/gold] Apply [blue]1[/blue] [gold]Vulnerable[/gold] to ALL enemies.",
+  "DISCOMBOBULATOR-BAG_OF_MARBLES_SLOTTED.title": "Bag of Marbles",
+  "DISCOMBOBULATOR-FESTIVE_POPPER_SLOTTED.description": "[gold]Siphon:[/gold] Deal [blue]9[/blue] damage to ALL enemies.",
+  "DISCOMBOBULATOR-FESTIVE_POPPER_SLOTTED.title": "Festive Popper",
+  "DISCOMBOBULATOR-HAPPY_FLOWER_SLOTTED.description": "[gold]Siphon:[/gold] Gain [blue]1[/blue] [gold]Energy[/gold].",
+  "DISCOMBOBULATOR-HAPPY_FLOWER_SLOTTED.title": "Happy Flower",
+  "DISCOMBOBULATOR-VAJRA_SLOTTED.description": "[gold]Siphon:[/gold] Gain [blue]1[/blue] [gold]Strength[/gold].",
+  "DISCOMBOBULATOR-VAJRA_SLOTTED.title": "Vajra"
 }

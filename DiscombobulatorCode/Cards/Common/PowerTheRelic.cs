@@ -26,7 +26,7 @@ public class PowerTheRelic() : DiscombobulatorCard(1,
         
         await SiphonCmd.Cooldown(
             DynamicVars[CooldownVar.Key].BaseValue,
-            CooldownType.Current,
+            ((CooldownVar)DynamicVars[CooldownVar.Key]).Type,
             false,
             choiceContext,
             play.Player,
