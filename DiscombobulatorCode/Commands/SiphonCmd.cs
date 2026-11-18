@@ -8,6 +8,7 @@ using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Context;
 using MegaCrit.Sts2.Core.Entities.Multiplayer;
 using MegaCrit.Sts2.Core.Entities.Players;
+using MegaCrit.Sts2.Core.Entities.Powers;
 using MegaCrit.Sts2.Core.GameActions;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Localization;
@@ -26,12 +27,20 @@ public class SiphonCmd
     private const string TargetScenePath = "res://Discombobulator/scenes/slotted_relic_select.tscn";
     private static bool _playedCardsTucked;
     private static NPlayerHand.Mode? _modeBeforeSiphon;
-    
-    public static List<DiscombobulatorSlottedRelic> GetSlottedRelics(Player player) => 
-        player.PlayerCombatState.OrbQueue.Orbs
-        .OfType<DiscombobulatorSlottedRelic>()
-        .Where(IsReady)
-        .ToList();
+
+    public static List<DiscombobulatorSlottedRelic> GetSlottedRelics(Player player, bool ignoreCooldown)
+    {
+        return ignoreCooldown ? 
+            player.PlayerCombatState.OrbQueue.Orbs
+                .OfType<DiscombobulatorSlottedRelic>()
+                .Where(r => !r.IsSiphoning)
+                .ToList()
+            : player.PlayerCombatState.OrbQueue.Orbs
+            .OfType<DiscombobulatorSlottedRelic>()
+            .Where(IsReady)
+            .ToList();
+    }
+        
     
     /// <summary>
     /// Siphon <paramref name="amount"/> times. Each time, the player picks one ready slotted relic
@@ -71,13 +80,14 @@ public class SiphonCmd
     public static async Task SiphonAll(
         PlayerChoiceContext choiceContext,
         Player player,
-        AbstractModel source
+        AbstractModel source,
+        bool ignoreCooldown = false
     )
     {
         if (CombatManager.Instance.IsOverOrEnding || player.PlayerCombatState == null)
             return;
 
-        var readyRelics = GetSlottedRelics(player);
+        var readyRelics = GetSlottedRelics(player, ignoreCooldown);
 
         if (readyRelics.Count == 0)
         {
@@ -127,7 +137,7 @@ public class SiphonCmd
         Player player
     )
     {
-        var slottedRelics = GetSlottedRelics(player);
+        var slottedRelics = GetSlottedRelics(player, false);
         foreach (var slottedRelic in slottedRelics)
         {
             ReduceCooldown(slottedRelic, type, (int)amount);
@@ -138,6 +148,9 @@ public class SiphonCmd
 
     /// <summary> Whether a slotted relic can be Siphoned (also used by SiphonReadyPreview). </summary>
     public static bool IsReady(DiscombobulatorSlottedRelic relic) => relic.CurrentCooldown == 0 && !relic.IsSiphoning;
+
+    public static bool IsCounterDebuff(PowerModel power) =>
+        power.Type == PowerType.Debuff && power.StackType == PowerStackType.Counter;
 
     public static bool CanReduceCooldown(DiscombobulatorSlottedRelic relic, CooldownType type) =>
         GetCooldown(relic, type) > 0;

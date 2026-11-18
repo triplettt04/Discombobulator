@@ -1,0 +1,26 @@
+using Discombobulator.DiscombobulatorCode.Commands;
+using MegaCrit.Sts2.Core.Commands;
+using MegaCrit.Sts2.Core.Entities.Creatures;
+using MegaCrit.Sts2.Core.GameActions.Multiplayer;
+using MegaCrit.Sts2.Core.Models;
+using MegaCrit.Sts2.Core.Models.Relics;
+
+namespace Discombobulator.DiscombobulatorCode.SlottedRelics.Shop;
+
+public class MiniatureTentSlotted() : DiscombobulatorSlottedRelic(
+    maxCooldown: 3,
+    currentCooldown: 0,
+    relicId: ModelDb.GetId<MiniatureTent>()
+)
+{
+    public override async Task Passive(
+        PlayerChoiceContext choiceContext,
+        Creature? target)
+    {
+        await CreatureCmd.Heal(Owner.Creature, 3, true);
+        var card = await CardSelectCmd.FromHandForUpgrade(choiceContext, Owner, this);
+        if (card != null)
+            CardCmd.Upgrade(card);
+        await SiphonCmd.Siphon(1, choiceContext, Owner, this);
+    }
+}

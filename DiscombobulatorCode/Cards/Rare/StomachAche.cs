@@ -7,7 +7,7 @@ using MegaCrit.Sts2.Core.Localization.DynamicVars;
 
 namespace Discombobulator.DiscombobulatorCode.Cards.Rare;
 
-public class StomachAche() : DiscombobulatorCard(1,
+public class StomachAche() : DiscombobulatorCard(0,
     CardType.Skill, CardRarity.Rare,
     TargetType.Self)
 {

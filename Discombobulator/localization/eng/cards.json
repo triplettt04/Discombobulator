@@ -147,5 +147,21 @@
   "DISCOMBOBULATOR-MAGNETIC_SWITCH.description": "Randomly [gold]Siphon[/gold] {Siphon:diff()}.",
   "DISCOMBOBULATOR-MAGNETIC_SWITCH.title": "Magnetic Switch ",
   "DISCOMBOBULATOR-DEJA_VU.description": "[gold]Siphons[/gold] trigger an additional time.",
-  "DISCOMBOBULATOR-DEJA_VU.title": "Déjà Vu"
+  "DISCOMBOBULATOR-DEJA_VU.title": "Déjà Vu",
+  "DISCOMBOBULATOR-BYPASS_LINE.description": "[gold]Siphon[/gold] ALL of your [gold]Slotted[/gold] relics, ignoring [gold]Cooldown[/gold].",
+  "DISCOMBOBULATOR-BYPASS_LINE.title": "Bypass Line",
+  "DISCOMBOBULATOR-RELIC_CIRCLE.description": "Your first {RelicCirclePower:diff()} [gold]{RelicCirclePower:plural:Siphon|Siphons}[/gold] each turn does not reset the [gold]Cooldown[/gold].",
+  "DISCOMBOBULATOR-RELIC_CIRCLE.title": "Relic Circle",
+  "DISCOMBOBULATOR-IMITATING_ALLURE.description": "Gain {Energy:energyIcons()}.\nDraw {Cards:diff()} cards.\nYou can only play {EncorePower:diff()} more {EncorePower:plural:card|cards} this turn.",
+  "DISCOMBOBULATOR-IMITATING_ALLURE.title": "Imitating Allure",
+  "DISCOMBOBULATOR-LAYERED_DEFENSE.description": "Gain {CalculationBase:diff()} [gold]Block[/gold].\nGained an additional time for for every [gold]Block[/gold] card played this turn.",
+  "DISCOMBOBULATOR-LAYERED_DEFENSE.title": "Layered Defense",
+  "DISCOMBOBULATOR-SAP.description": "Give another player ",
+  "DISCOMBOBULATOR-SAP.title": "Sap",
+  "DISCOMBOBULATOR-ALL_MINE.description": "Give another player [gold]Ringing[/gold] next turn.\nYou take an extra turn after this one.",
+  "DISCOMBOBULATOR-ALL_MINE.title": "All Mine!",
+  "DISCOMBOBULATOR-TIME_TO_SHARE.description": "Choose another player to select an Attack in their [gold]Hand[/gold] to [gold]Transfer[/gold] its base damage to ALL other Attacks in ALL players' [gold]Hands[/gold].",
+  "DISCOMBOBULATOR-TIME_TO_SHARE.title": "Time To Share",
+  "DISCOMBOBULATOR-GET_YOU_HOOKED.description": "Choose a player to add [gold]Reroll: Rare Attack[/gold] to a card in their [gold]Hand[/gold].",
+  "DISCOMBOBULATOR-GET_YOU_HOOKED.title": "Get You Hooked"
 }

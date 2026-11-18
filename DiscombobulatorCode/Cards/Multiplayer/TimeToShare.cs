@@ -1,0 +1,58 @@
+﻿using Discombobulator.DiscombobulatorCode.Cards;
+using Discombobulator.DiscombobulatorCode.Commands;
+using Discombobulator.DiscombobulatorCode.Extensions;
+using MegaCrit.Sts2.Core.CardSelection;
+using MegaCrit.Sts2.Core.Commands;
+using MegaCrit.Sts2.Core.Entities.Cards;
+using MegaCrit.Sts2.Core.GameActions.Multiplayer;
+using MegaCrit.Sts2.Core.HoverTips;
+using MegaCrit.Sts2.Core.Localization.DynamicVars;
+using MegaCrit.Sts2.Core.Models;
+
+namespace Discombobulator.DiscombobulatorCode.Cards.Multiplayer;
+
+public class TimeToShare() : DiscombobulatorCard(2,
+    CardType.Skill, CardRarity.Rare,
+    TargetType.AnyAlly)
+{
+    public override IEnumerable<CardKeyword> CanonicalKeywords => [CardKeyword.Exhaust];
+    
+    protected override IEnumerable<DynamicVar> CanonicalVars => [];
+    
+    protected override IEnumerable<IHoverTip> ExtraHoverTips =>
+        [HoverTipFactory.FromKeyword(DiscombobulatorKeywords.Transfer)];
+
+    protected override async Task OnPlay(
+        PlayerChoiceContext choiceContext,
+        CardPlay play)
+    {
+        CardModel? card = (await CardSelectCmd.FromHand(
+            choiceContext,
+            play.Target.Player,
+            new CardSelectorPrefs(CardSelectorPrefsExtension.TransferDamageFromSelectionPrompt(false), 1),
+            c => c.Type == CardType.Attack,
+            this)).FirstOrDefault();
+
+        if (card == null)
+            return;
+        
+        List<CardModel> targetCards = [];
+
+        foreach (var ally in CombatState.Allies)
+        {
+            foreach (var allyCard in PileType.Hand.GetPile(ally.Player).Cards)
+            {
+                if(allyCard.Type == CardType.Attack && allyCard != card)
+                    targetCards.Add(allyCard);
+            }
+                
+        }
+        
+        TransferCmd.TransferToTargets(card, targetCards, TransferCmd.CardDamage(card), true, choiceContext, Owner, this);
+    }
+
+    protected override void OnUpgrade()
+    {
+        RemoveKeyword(CardKeyword.Exhaust);
+    }
+}
