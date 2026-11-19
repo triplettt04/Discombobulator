@@ -1,12 +1,9 @@
-﻿using Discombobulator.DiscombobulatorCode.Cards;
-using Discombobulator.DiscombobulatorCode.Commands;
+﻿using Discombobulator.DiscombobulatorCode.Commands;
 using Discombobulator.DiscombobulatorCode.Extensions;
-using Discombobulator.DiscombobulatorCode.Powers;
 using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.Entities.Powers;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.HoverTips;
-using MegaCrit.Sts2.Core.Localization.DynamicVars;
 
 namespace Discombobulator.DiscombobulatorCode.Powers;
 

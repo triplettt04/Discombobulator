@@ -1,5 +1,4 @@
-﻿using Discombobulator.DiscombobulatorCode.Cards;
-using Discombobulator.DiscombobulatorCode.Commands;
+﻿using Discombobulator.DiscombobulatorCode.Commands;
 using Discombobulator.DiscombobulatorCode.Extensions;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;

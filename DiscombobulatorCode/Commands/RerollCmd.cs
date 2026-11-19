@@ -59,6 +59,23 @@ public class RerollCmd
             await DiscombobulatorHooks.AfterRerolled(choiceContext, entry);
     }
 
+    public static async Task<CardModel?> RerollInto(CardModel card, CardModel replacement)
+    {
+        if (card.DeckVersion != null)
+            RerollQueueSingleton.RemoveFromDeck.Add(card.DeckVersion);
+
+        //Remove the old card
+        RerollQueueSingleton.AddToDeck.Remove(card);
+
+        CardPileAddResult? transformedCardResult = await CardCmd.Transform(card, replacement);
+        if (transformedCardResult is not { success: true })
+            return null;
+
+        //Add to removal/addition queue
+        RerollQueueSingleton.AddToDeck.Add(transformedCardResult.Value.cardAdded);
+        return transformedCardResult.Value.cardAdded;
+    }
+
     public static List<CardModel> GetRerollCards(
         CardModel card,
         Player player,

@@ -48,21 +48,8 @@ public class Overconfident() : DiscombobulatorCard(1,
         
         if (chosenCard == null)
             return;
-        
-        if (chosenCard.DeckVersion != null)
-            RerollQueueSingleton.RemoveFromDeck.Add(chosenCard.DeckVersion);
-        
-        //Remove the old card
-        RerollQueueSingleton.AddToDeck.Remove(chosenCard);
 
-        CardPileAddResult? transformedCardResult = await CardCmd.Transform(
-            chosenCard, 
-            CombatState.CreateCard<Clumsy>(Owner));
-
-        //Add to removal/addition queue
-        if(transformedCardResult is { success: true })
-            RerollQueueSingleton.AddToDeck.Add(transformedCardResult.Value.cardAdded);
-        
+        await RerollCmd.RerollInto(chosenCard, CombatState.CreateCard<Clumsy>(Owner));
     }
 
     protected override void OnUpgrade()

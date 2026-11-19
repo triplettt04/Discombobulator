@@ -9,4 +9,5 @@ public static class DiscombobulatorKeywords
     [CustomEnum("Reroll")] public static CardKeyword Reroll;
     [CustomEnum("Siphon")] public static CardKeyword Siphon;
     [CustomEnum("Slotted")] public static CardKeyword Slotted;
+    [CustomEnum("Cooldown")] public static CardKeyword Cooldown;
 }

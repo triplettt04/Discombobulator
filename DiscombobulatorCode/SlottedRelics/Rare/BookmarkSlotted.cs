@@ -12,13 +12,13 @@ public class BookmarkSlotted() : DiscombobulatorSlottedRelic(
     relicId: ModelDb.GetId<Bookmark>()
 )
 {
-    public override async Task Passive(
+    public override Task Passive(
         PlayerChoiceContext choiceContext,
         Creature? target)
     {
         var cards = PileType.Hand.GetPile(Owner).Cards.Where(c => c.CostsEnergyOrStars(true)).ToList();
         if (cards.Count > 0)
             Owner.RunState.Rng.CombatCardSelection.NextItem(cards)!.SetToFreeThisTurn();
-        await Task.CompletedTask;
+        return Task.CompletedTask;
     }
 }

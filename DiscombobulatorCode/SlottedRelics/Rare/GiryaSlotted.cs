@@ -1,0 +1,25 @@
+using MegaCrit.Sts2.Core.Commands;
+using MegaCrit.Sts2.Core.Entities.Creatures;
+using MegaCrit.Sts2.Core.GameActions.Multiplayer;
+using MegaCrit.Sts2.Core.Models;
+using MegaCrit.Sts2.Core.Models.Powers;
+using MegaCrit.Sts2.Core.Models.Relics;
+
+namespace Discombobulator.DiscombobulatorCode.SlottedRelics.Rare;
+
+public class GiryaSlotted() : DiscombobulatorSlottedRelic(
+    maxCooldown: 3,
+    currentCooldown: 0,
+    relicId: ModelDb.GetId<Girya>()
+)
+{
+    public override async Task Passive(
+        PlayerChoiceContext choiceContext,
+        Creature? target)
+    {
+        var count = SlottedRelicRestSiteTally.Count(Owner, RelicId);
+        if (count == 0)
+            return;
+        await PowerCmd.Apply<StrengthPower>(choiceContext, Owner.Creature, count, Owner.Creature, null);
+    }
+}

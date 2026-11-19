@@ -13,6 +13,32 @@ namespace Discombobulator.DiscombobulatorCode.SlottedRelics;
 public class SlottedRelicsSpire
 {
     public static readonly SavedSpireField<Player, List<ModelId>> SlottedRelics = new(() => [], "DISCOMBOBULATOR-SLOTTED_RELICS");
+    public static readonly SavedSpireField<Player, List<ModelId>> RestSiteTally = new(() => [], "DISCOMBOBULATOR-REST_SITE_TALLY");
+    public static readonly SavedSpireField<Player, int> LastTalliedFloor = new(() => -1, "DISCOMBOBULATOR-LAST_TALLIED_REST_FLOOR");
+}
+
+public static class SlottedRelicRestSiteTally
+{
+    public static int Count(Player player, ModelId relicId) =>
+        SlottedRelicsSpire.RestSiteTally[player]?.Count(id => id == relicId) ?? 0;
+
+    public static void Record(Player player, ModelId relicId)
+    {
+        var tally = SlottedRelicsSpire.RestSiteTally[player] ?? [];
+        tally.Add(relicId);
+        SlottedRelicsSpire.RestSiteTally[player] = tally;
+    }
+
+    public static void RecordSlotted(Player player)
+    {
+        int floor = player.RunState.TotalFloor;
+        if (SlottedRelicsSpire.LastTalliedFloor[player] == floor)
+            return;
+
+        SlottedRelicsSpire.LastTalliedFloor[player] = floor;
+        foreach (var relicId in SlottedRelicCatalog.SlottedIds(player))
+            Record(player, relicId);
+    }
 }
 
 public class SlottedRelicSingleton() : CustomSingletonModel(HookType.Combat)

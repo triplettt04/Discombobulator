@@ -91,6 +91,8 @@ public class SlottedRelicRestSiteOption(Player owner) : RestSiteOption(owner)
         }
 
         SlottedRelicsSpire.SlottedRelics[Owner] = ids;
+        if (Owner.RunState.CurrentRoom is RestSiteRoom)
+            SlottedRelicRestSiteTally.Record(Owner, relic.Id);
         return true;
     }
 }
@@ -129,6 +131,19 @@ public class SlottedRelicRestSiteSingleton() : CustomSingletonModel(HookType.Run
     public override Task BeforeRoomEntered(AbstractRoom room)
     {
         SlottedRelicCatalog.UnslotAllIfNoAccess();
+        return Task.CompletedTask;
+    }
+
+    public override Task AfterRoomEntered(AbstractRoom room)
+    {
+        if (room is not RestSiteRoom || RunManager.Instance.State is not { } runState)
+            return Task.CompletedTask;
+
+        foreach (var player in runState.Players)
+        {
+            if (SlottedRelicCatalog.CanSlot(player))
+                SlottedRelicRestSiteTally.RecordSlotted(player);
+        }
         return Task.CompletedTask;
     }
 }

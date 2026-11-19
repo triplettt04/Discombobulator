@@ -1,5 +1,4 @@
-﻿using Discombobulator.DiscombobulatorCode.Powers;
-using MegaCrit.Sts2.Core.Entities.Powers;
+﻿using MegaCrit.Sts2.Core.Entities.Powers;
 
 namespace Discombobulator.DiscombobulatorCode.Powers;
 

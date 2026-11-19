@@ -2,7 +2,6 @@
 using BaseLib.Extensions;
 using Discombobulator.DiscombobulatorCode.Extensions;
 using MegaCrit.Sts2.Core.Entities.Powers;
-using MegaCrit.Sts2.Core.Logging;
 
 namespace Discombobulator.DiscombobulatorCode.Powers;
 
