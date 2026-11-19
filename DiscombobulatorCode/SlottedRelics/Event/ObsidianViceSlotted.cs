@@ -1,0 +1,30 @@
+using MegaCrit.Sts2.Core.Commands;
+using MegaCrit.Sts2.Core.Entities.Cards;
+using MegaCrit.Sts2.Core.Entities.Creatures;
+using MegaCrit.Sts2.Core.GameActions.Multiplayer;
+using MegaCrit.Sts2.Core.Models;
+using MegaCrit.Sts2.Core.Models.Relics;
+using MegaCrit.Sts2.Core.ValueProps;
+
+namespace Discombobulator.DiscombobulatorCode.SlottedRelics.Event;
+
+public class ObsidianViceSlotted() : DiscombobulatorSlottedRelic(
+    maxCooldown: 0,
+    currentCooldown: 0,
+    relicId: ModelDb.GetId<ObsidianVice>()
+)
+{
+    public override async Task Passive(
+        PlayerChoiceContext choiceContext,
+        Creature? target)
+    {
+        var count = PileType.Hand.GetPile(Owner).Cards.Count;
+        for (int i = 0; i < count; i++)
+        {
+            var enemy = Owner.RunState.Rng.CombatTargets.NextItem(CombatState.HittableEnemies);
+            if (enemy == null)
+                return;
+            await CreatureCmd.Damage(choiceContext, enemy, 1, ValueProp.Unpowered, Owner.Creature);
+        }
+    }
+}

@@ -2,7 +2,7 @@
   "DISCOMBOBULATOR-RELIC_SHAPED_PEBBLE.description": "At the start of combat, gain a [gold]Pebble[/gold].",
   "DISCOMBOBULATOR-RELIC_SHAPED_PEBBLE.flavor": "How many pebbles does it take to make a Relic shape?",
   "DISCOMBOBULATOR-RELIC_SHAPED_PEBBLE.title": "Relic-Shaped Pebble",
-  "DISCOMBOBULATOR-PEBBLE_POUCH.description": "Start with a [gold]Relic-Shaped Pebble[/gold] [gold]Slotted[/gold].",
+  "DISCOMBOBULATOR-PEBBLE_POUCH.description": "Start with a [gold]Relic-Shaped Pebble[/gold] in a relic slot.",
   "DISCOMBOBULATOR-PEBBLE_POUCH.flavor": "Somehow, there's always one more pebble.",
   "DISCOMBOBULATOR-PEBBLE_POUCH.title": "Pebble Pouch"
 }

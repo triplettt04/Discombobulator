@@ -29,7 +29,7 @@
   "DISCOMBOBULATOR-TOSS_SCRAPS.title": "Toss Scraps",
   "DISCOMBOBULATOR-SCRAPPY_STRIKE.description": "To UPDATE",
   "DISCOMBOBULATOR-SCRAPPY_STRIKE.title": "Scrappy Strike",
-  "DISCOMBOBULATOR-SCRAPE_SCRAPS.description": "Deal {Damage:diff()} damage.\nDraw {Cards:diff()} cards.\nDiscard all cards drawn this way without` 0 base damage or [gold]Block[/gold].",
+  "DISCOMBOBULATOR-SCRAPE_SCRAPS.description": "Deal {Damage:diff()} damage.\nDraw {Cards:diff()} cards.\nDiscard all cards drawn this way without 0 base damage or [gold]Block[/gold].",
   "DISCOMBOBULATOR-SCRAPE_SCRAPS.title": "Scrape Scraps",
   "DISCOMBOBULATOR-GRAPESHOT.description": "Deal {Damage:diff()} damage to ALL enemies.",
   "DISCOMBOBULATOR-GRAPESHOT.title": "Grapeshot",

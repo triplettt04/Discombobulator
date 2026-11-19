@@ -1,0 +1,24 @@
+using MegaCrit.Sts2.Core.Entities.Cards;
+using MegaCrit.Sts2.Core.Entities.Creatures;
+using MegaCrit.Sts2.Core.GameActions.Multiplayer;
+using MegaCrit.Sts2.Core.Models;
+using MegaCrit.Sts2.Core.Models.Relics;
+
+namespace Discombobulator.DiscombobulatorCode.SlottedRelics.Rare;
+
+public class BookmarkSlotted() : DiscombobulatorSlottedRelic(
+    maxCooldown: 1,
+    currentCooldown: 0,
+    relicId: ModelDb.GetId<Bookmark>()
+)
+{
+    public override async Task Passive(
+        PlayerChoiceContext choiceContext,
+        Creature? target)
+    {
+        var cards = PileType.Hand.GetPile(Owner).Cards.Where(c => c.CostsEnergyOrStars(true)).ToList();
+        if (cards.Count > 0)
+            Owner.RunState.Rng.CombatCardSelection.NextItem(cards)!.SetToFreeThisTurn();
+        await Task.CompletedTask;
+    }
+}

@@ -21,8 +21,9 @@ public class RiggedSystemPower() : DiscombobulatorPower
 
     protected override IEnumerable<IHoverTip> ExtraHoverTips => [HoverTipFactory.FromKeyword(DiscombobulatorKeywords.Reroll)];
 
-    public override async Task AfterCardGeneratedForCombat(CardModel card, Player? creator)
+    public override Task AfterCardGeneratedForCombat(CardModel card, Player? creator)
     {
-        await RerollCmd.RemoveCommon(card);
+        RerollCmd.RemoveCommon(card);
+        return Task.CompletedTask;
     }
 }

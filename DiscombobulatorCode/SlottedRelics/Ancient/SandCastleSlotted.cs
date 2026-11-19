@@ -1,0 +1,25 @@
+using MegaCrit.Sts2.Core.Commands;
+using MegaCrit.Sts2.Core.Entities.Cards;
+using MegaCrit.Sts2.Core.Entities.Creatures;
+using MegaCrit.Sts2.Core.GameActions.Multiplayer;
+using MegaCrit.Sts2.Core.Models;
+using MegaCrit.Sts2.Core.Models.Relics;
+
+namespace Discombobulator.DiscombobulatorCode.SlottedRelics.Ancient;
+
+public class SandCastleSlotted() : DiscombobulatorSlottedRelic(
+    maxCooldown: 2,
+    currentCooldown: 0,
+    relicId: ModelDb.GetId<SandCastle>()
+)
+{
+    public override Task Passive(
+        PlayerChoiceContext choiceContext,
+        Creature? target)
+    {
+        var cards = PileType.Hand.GetPile(Owner).Cards.Where(c => c.IsUpgradable).ToList();
+        foreach (var card in cards)
+            CardCmd.Upgrade(card);
+        return Task.CompletedTask;
+    }
+}

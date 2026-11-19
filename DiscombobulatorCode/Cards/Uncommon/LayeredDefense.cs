@@ -16,13 +16,12 @@ public class LayeredDefense() : DiscombobulatorCard(1,
     protected override IEnumerable<DynamicVar> CanonicalVars => [
         new CalculationBaseVar(6),
         new CalculationExtraVar(6),
-        new CalculatedBlockVar(ValueProp.Move).WithMultiplier((card, target) => 
-            CombatManager.Instance.History.Entries.OfType<BlockGainedEntry>().Count(
-                (Func<BlockGainedEntry, bool>) (e => 
-                    e.HappenedThisTurn(CombatState) && 
-                    e.CardPlay != null && 
-                    e.CardPlay.Player == Owner && 
-                    e.Props.IsCardOrMonsterMove())))
+        new CalculatedBlockVar(ValueProp.Move).WithMultiplier(static (card, _) =>
+            CombatManager.Instance.History.Entries.OfType<BlockGainedEntry>().Count(e =>
+                e.HappenedThisTurn(card.CombatState) &&
+                e.CardPlay != null &&
+                e.CardPlay.Player == card.Owner &&
+                e.Props.IsCardOrMonsterMove()))
     ];
     
     public override bool GainsBlock => true;

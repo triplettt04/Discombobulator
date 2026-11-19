@@ -1,0 +1,33 @@
+using Discombobulator.DiscombobulatorCode.Commands;
+using Discombobulator.DiscombobulatorCode.Extensions;
+using MegaCrit.Sts2.Core.CardSelection;
+using MegaCrit.Sts2.Core.Commands;
+using MegaCrit.Sts2.Core.Entities.Cards;
+using MegaCrit.Sts2.Core.Entities.Creatures;
+using MegaCrit.Sts2.Core.GameActions.Multiplayer;
+using MegaCrit.Sts2.Core.Models;
+using MegaCrit.Sts2.Core.Models.Relics;
+
+namespace Discombobulator.DiscombobulatorCode.SlottedRelics.Ancient;
+
+public class MeatCleaverSlotted() : DiscombobulatorSlottedRelic(
+    maxCooldown: 5,
+    currentCooldown: 0,
+    relicId: ModelDb.GetId<MeatCleaver>()
+)
+{
+    public override async Task Passive(
+        PlayerChoiceContext choiceContext,
+        Creature? target)
+    {
+        await RerollCmd.SelectAddRerollAndReroll(
+            choiceContext,
+            new CardSelectorPrefs(CardSelectorPrefsExtension.RerollSelectionPrompt, 1),
+            RerollCmd.PlayableNonReroll,
+            Owner,
+            this,
+            cardType: CardType.Attack,
+            cardRarity: CardRarity.Rare);
+        await CreatureCmd.GainMaxHp(Owner.Creature, 1);
+    }
+}

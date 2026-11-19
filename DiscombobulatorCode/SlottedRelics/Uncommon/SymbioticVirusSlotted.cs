@@ -1,0 +1,29 @@
+using MegaCrit.Sts2.Core.Commands;
+using MegaCrit.Sts2.Core.Entities.Creatures;
+using MegaCrit.Sts2.Core.GameActions.Multiplayer;
+using MegaCrit.Sts2.Core.Models;
+using MegaCrit.Sts2.Core.Models.Relics;
+using MegaCrit.Sts2.Core.ValueProps;
+
+namespace Discombobulator.DiscombobulatorCode.SlottedRelics.Uncommon;
+
+public class SymbioticVirusSlotted() : DiscombobulatorSlottedRelic(
+    maxCooldown: 1,
+    currentCooldown: 0,
+    relicId: ModelDb.GetId<SymbioticVirus>()
+)
+{
+    public override async Task Passive(
+        PlayerChoiceContext choiceContext,
+        Creature? target)
+    {
+        var hits = 1 + (Owner.PlayerCombatState?.TurnNumber ?? 0);
+        for (int i = 0; i < hits; i++)
+        {
+            var enemy = CombatState.HittableEnemies.MinBy(e => e.CurrentHp);
+            if (enemy == null)
+                return;
+            await CreatureCmd.Damage(choiceContext, enemy, 6, ValueProp.Unpowered, Owner.Creature);
+        }
+    }
+}

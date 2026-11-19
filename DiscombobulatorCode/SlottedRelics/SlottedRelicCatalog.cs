@@ -1,10 +1,12 @@
 using Discombobulator.DiscombobulatorCode.Commands;
 using Discombobulator.DiscombobulatorCode.Relics;
+using MegaCrit.Sts2.Core.Context;
 using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.HoverTips;
 using MegaCrit.Sts2.Core.Localization;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Models.Relics;
+using MegaCrit.Sts2.Core.Nodes;
 using MegaCrit.Sts2.Core.Runs;
 
 namespace Discombobulator.DiscombobulatorCode.SlottedRelics;
@@ -161,5 +163,8 @@ public static class SlottedRelicCatalog
         var relic = ModelDb.GetById<RelicModel>(relicId).ToMutable();
         relic.FloorAddedToDeck = player.RunState.TotalFloor;
         player.AddRelicInternal(relic);
+
+        if (LocalContext.IsMe(player))
+            NRun.Instance?.GlobalUi.RelicInventory.AnimateRelic(relic);
     }
 }

@@ -1,0 +1,35 @@
+using MegaCrit.Sts2.Core.Commands;
+using MegaCrit.Sts2.Core.Entities.Cards;
+using MegaCrit.Sts2.Core.Entities.Creatures;
+using MegaCrit.Sts2.Core.Extensions;
+using MegaCrit.Sts2.Core.GameActions.Multiplayer;
+using MegaCrit.Sts2.Core.Models;
+using MegaCrit.Sts2.Core.Models.Relics;
+using MegaCrit.Sts2.Core.Nodes.CommonUi;
+
+namespace Discombobulator.DiscombobulatorCode.SlottedRelics.Ancient;
+
+public class WarHammerSlotted() : DiscombobulatorSlottedRelic(
+    maxCooldown: 8,
+    currentCooldown: 0,
+    relicId: ModelDb.GetId<WarHammer>()
+)
+{
+    public override Task Passive(
+        PlayerChoiceContext choiceContext,
+        Creature? target)
+    {
+        var cards = Owner.PlayerCombatState.AllCards
+            .Where(c => c.Pile.Type != PileType.Exhaust && c.IsUpgradable)
+            .ToList()
+            .UnstableShuffle(Owner.RunState.Rng.CombatCardSelection)
+            .Take(2);
+        foreach (var card in cards)
+        {
+            CardCmd.Upgrade(card);
+            if (card.DeckVersion is { IsUpgradable: true } deckCard)
+                CardCmd.Upgrade(deckCard, CardPreviewStyle.None);
+        }
+        return Task.CompletedTask;
+    }
+}

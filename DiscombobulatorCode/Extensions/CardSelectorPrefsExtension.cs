@@ -1,5 +1,6 @@
 ﻿using Discombobulator.DiscombobulatorCode.Commands;
 using Discombobulator.DiscombobulatorCode.Powers;
+using Discombobulator.DiscombobulatorCode.SlottedRelics;
 using MegaCrit.Sts2.Core.Localization;
 using MegaCrit.Sts2.Core.Models;
 
@@ -21,7 +22,7 @@ public static class CardSelectorPrefsExtension
     public static LocString TransferBlockFromSelectionPrompt => new LocString("card_selection", "TO_TRANSFER_BLOCK_FROM");
 
     public static LocString TransferSelectionPrompt(AbstractModel source, TransferKind transferKind,
-        TransferSelectionKind kind = TransferSelectionKind.FromTo)
+        TransferSelectionKind kind = TransferSelectionKind.FromTo, decimal? transferAmount = null)
     {
         bool from = kind == TransferSelectionKind.From;
         LocString prompt = transferKind switch
@@ -39,6 +40,10 @@ public static class CardSelectorPrefsExtension
         else if (source is DiscombobulatorPower)
         {
             prompt.Add(new TransferVar(((DiscombobulatorPower)source).Amount));
+        }
+        else if (source is DiscombobulatorSlottedRelic && transferAmount is { } amount)
+        {
+            prompt.Add(new TransferVar(amount));
         }
 
         return prompt;
@@ -61,6 +66,10 @@ public static class CardSelectorPrefsExtension
     public static LocString RerollClumsyPrompt => new LocString("card_selection", "TO_REROLL_CLUMSY");
     
     public static LocString ExhaustDiscardPrompt => new LocString("card_selection", "TO_EXHAUST");
+
+    public static LocString CopySelectionPrompt => new LocString("card_selection", "TO_COPY");
+
+    public static LocString RetainSelectionPrompt => new LocString("card_selection", "TO_RETAIN");
 
     public static LocString SiphonSelectionPrompt(decimal remaining)
     {

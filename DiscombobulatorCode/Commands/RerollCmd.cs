@@ -13,6 +13,7 @@ using MegaCrit.Sts2.Core.Factories;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Models.CardPools;
+using MegaCrit.Sts2.Core.Nodes.Cards;
 using MegaCrit.Sts2.Core.Runs;
 
 namespace Discombobulator.DiscombobulatorCode.Commands;
@@ -213,6 +214,8 @@ public class RerollCmd
             rerollModifier.AllowedRarities = [.. allowedRarities];
         rerollModifier.CardSelection = (int)rerollAmount;
         rerollModifier.RerollCard = card;
+
+        ApplyRigging(card);
     }
 
     public static bool PlayableNonReroll(CardModel card) => !card.Keywords.Contains(CardKeyword.Unplayable) &&
@@ -228,16 +231,30 @@ public class RerollCmd
 
         CardModifier.DirectModifiers(card).Remove(cardModifier);
     }
-
-    public static async Task RemoveCommon(CardModel card)
+    
+    public static void ApplyRigging(CardModel card)
     {
-        //TODO: Make it affect all generated cards. Also make it reload the visual for any current cards with reroll
+        if (card.Owner?.Creature is not { } creature || !creature.HasPower<RiggedSystemPower>())
+            return;
+
+        RemoveCommon(card);
+    }
+
+    public static void RemoveCommon(CardModel card)
+    {
         RerollModifier? modifier = card.GetModifier<RerollModifier>();
-        if (modifier != null)
-        {
-            modifier.AllowedRarities.Remove(CardRarity.Common);
-            if (modifier.Rarity == CardRarity.Common)
-                modifier.Rarity = CardRarity.Uncommon;
-        }
+        if (modifier == null || card.Owner == null)
+            return;
+
+        if (!modifier.AllowedRarities.Contains(CardRarity.Common) ||
+            modifier.AllowedRarities.All(r => r == CardRarity.Common))
+            return;
+
+        modifier.AllowedRarities.Remove(CardRarity.Common);
+        if (modifier.Rarity == CardRarity.Common)
+            modifier.Rarity = GetRerollRarity(card.Owner, modifier.AllowedRarities);
+
+        if (card.Pile != null)
+            NCard.FindOnTable(card)?.UpdateVisuals(card.Pile.Type, CardPreviewMode.Normal);
     }
 }

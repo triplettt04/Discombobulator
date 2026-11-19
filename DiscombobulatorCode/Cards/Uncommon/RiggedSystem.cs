@@ -26,10 +26,8 @@ public class RiggedSystem() : DiscombobulatorCard(2,
     {
         //Check all cards with reroll and adjust their allowed rarity to remove common
         //  And ensure we bump their rarity from common -> uncommon if needed
-        foreach (CardModel? card in play.Player.PlayerCombatState.AllCards)
-        {
-            await RerollCmd.RemoveCommon(card);
-        }
+        foreach (CardModel card in play.Player.PlayerCombatState.AllCards)
+            RerollCmd.RemoveCommon(card);
         
         //Add a RiggedSystemPower to the user
         //  It ensures any newly generated cards that have reroll will also meet this requirement

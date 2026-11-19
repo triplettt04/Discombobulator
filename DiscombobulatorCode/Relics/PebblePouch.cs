@@ -1,4 +1,3 @@
-using Discombobulator.DiscombobulatorCode.Cards.Token;
 using Discombobulator.DiscombobulatorCode.Extensions;
 using Discombobulator.DiscombobulatorCode.SlottedRelics;
 using MegaCrit.Sts2.Core.Entities.Relics;
@@ -13,9 +12,7 @@ public class PebblePouch() : DiscombobulatorRelic
         RelicRarity.Starter;
 
     protected override IEnumerable<IHoverTip> ExtraHoverTips => [
-        HoverTipFactory.FromKeyword(DiscombobulatorKeywords.Slotted),
-        HoverTipFactory.FromKeyword(DiscombobulatorKeywords.Siphon),
-        HoverTipFactory.FromCard<Pebble>()
+        HoverTipFactory.FromKeyword(DiscombobulatorKeywords.Slotted)
     ];
 
     public override Task AfterObtained()

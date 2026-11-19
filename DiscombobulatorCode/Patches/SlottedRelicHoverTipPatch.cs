@@ -1,5 +1,6 @@
 using Discombobulator.DiscombobulatorCode.SlottedRelics;
 using HarmonyLib;
+using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Context;
 using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.HoverTips;
@@ -23,6 +24,9 @@ public static class SlottedRelicHoverTipPatch
 
     private static IEnumerable<IHoverTip> AppendSlottedTip(RelicModel relic, IEnumerable<IHoverTip> tips)
     {
+        if (CombatManager.Instance.IsInProgress)
+            return tips;
+
         if (ViewingPlayer(relic) is not { } player || !SlottedRelicCatalog.CanSlot(player))
             return tips;
 

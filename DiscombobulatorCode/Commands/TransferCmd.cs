@@ -228,7 +228,7 @@ public class TransferCmd
                 choiceContext,
                 player,
                 new CardSelectorPrefs(
-                    CardSelectorPrefsExtension.TransferSelectionPrompt(source, kind, selectionKind),
+                    CardSelectorPrefsExtension.TransferSelectionPrompt(source, kind, selectionKind, transferAmount),
                     numSelect),
                 CanTransferFilter(kind),
                 source,
@@ -291,7 +291,7 @@ public class TransferCmd
         IEnumerable<CardModel> result;
         if (list.Count == 0 || prefs.MinSelect == 0)
             result = list;
-        else if (!prefs.RequireManualConfirmation && list.Count < prefs.MinSelect)
+        else if (!prefs.RequireManualConfirmation && (list.Count < prefs.MinSelect || list.Count == 1))
             result = list;
         else if (selector != null)
             result = await selector.GetSelectedCards(list, prefs.MinSelect, prefs.MaxSelect);
