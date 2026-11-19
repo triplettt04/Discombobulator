@@ -36,7 +36,7 @@ public class SwingPower() : DiscombobulatorPower
         await TransferCmd.Transfer(
                 null,
                 Amount,
-                true,
+                TransferKind.Damage,
                 choiceContext,
                 player,
                 this);

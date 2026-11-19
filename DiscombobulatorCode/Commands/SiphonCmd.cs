@@ -68,7 +68,7 @@ public class SiphonCmd
                 if (chosen == null)
                     return;
 
-                await chosen.Siphon(choiceContext);
+                await chosen.Siphon(choiceContext, source);
             }
         }
         finally
@@ -97,7 +97,7 @@ public class SiphonCmd
 
         foreach (var readyRelic in readyRelics)
         {
-            await readyRelic.Siphon(choiceContext);
+            await readyRelic.Siphon(choiceContext, source);
         }
     }
     

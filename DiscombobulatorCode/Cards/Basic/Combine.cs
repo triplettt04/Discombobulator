@@ -28,7 +28,7 @@ public class Combine() : DiscombobulatorCard(0,
         await TransferCmd.Transfer(
             null,
             DynamicVars[TransferVar.Key].BaseValue,
-            true,
+            TransferKind.Damage,
             choiceContext,
             Owner,
             this);

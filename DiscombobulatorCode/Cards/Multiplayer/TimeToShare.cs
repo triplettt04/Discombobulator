@@ -1,5 +1,4 @@
-﻿using Discombobulator.DiscombobulatorCode.Cards;
-using Discombobulator.DiscombobulatorCode.Commands;
+﻿using Discombobulator.DiscombobulatorCode.Commands;
 using Discombobulator.DiscombobulatorCode.Extensions;
 using MegaCrit.Sts2.Core.CardSelection;
 using MegaCrit.Sts2.Core.Commands;
@@ -48,7 +47,7 @@ public class TimeToShare() : DiscombobulatorCard(2,
                 
         }
         
-        TransferCmd.TransferToTargets(card, targetCards, TransferCmd.CardDamage(card), true, choiceContext, Owner, this);
+        await TransferCmd.TransferToTargets(card, targetCards, TransferCmd.CardDamage(card), TransferKind.Damage, choiceContext, Owner, this);
     }
 
     protected override void OnUpgrade()

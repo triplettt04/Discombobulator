@@ -1,8 +1,11 @@
+using Discombobulator.DiscombobulatorCode.Commands;
 using Discombobulator.DiscombobulatorCode.Relics;
 using MegaCrit.Sts2.Core.Entities.Players;
+using MegaCrit.Sts2.Core.HoverTips;
 using MegaCrit.Sts2.Core.Localization;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Models.Relics;
+using MegaCrit.Sts2.Core.Runs;
 
 namespace Discombobulator.DiscombobulatorCode.SlottedRelics;
 
@@ -26,13 +29,11 @@ public static class SlottedRelicCatalog
     private static DiscombobulatorSlottedRelic Default =>
         BySlottedId[ModelDb.GetId<MorePebbles>()];
 
-    /// <summary> The canonical slotted version of a relic: its own, or <see cref="MorePebbles"/>. </summary>
     public static DiscombobulatorSlottedRelic ForRelic(ModelId relicId) =>
         ByRelicId.GetValueOrDefault(relicId) ?? Default;
 
     public static DiscombobulatorSlottedRelic ForRelic(RelicModel relic) => ForRelic(relic.Id);
 
-    /// <summary> A mutable slotted relic for <paramref name="relicId"/>, linked to that relic (icon, disabling). </summary>
     public static DiscombobulatorSlottedRelic Create(ModelId relicId)
     {
         var slotted = (DiscombobulatorSlottedRelic)ForRelic(relicId).ToMutable();
@@ -40,14 +41,84 @@ public static class SlottedRelicCatalog
         return slotted;
     }
 
-    /// <summary> Name of the relic a slotted relic belongs to (More Pebbles' own title isn't specific). </summary>
     public static LocString RelicTitle(DiscombobulatorSlottedRelic slotted) =>
         ModelDb.GetById<RelicModel>(slotted.RelicId).Title;
 
-    /// <summary> Number of slots available for slotted relics (one per orb slot). </summary>
-    public static int SlotCount(Player player) => player.Character.BaseOrbSlotCount;
+    public const int MinSlotCount = 1;
 
-    /// <summary> The player's slotted relic ids, creating the saved list if it doesn't exist yet. </summary>
+    public static bool IsDiscombobulator(Player player) =>
+        player.Character.Id.Entry == ModelDb.GetId<Character.Discombobulator>().Entry;
+
+    public static bool HasSiphonCard(Player player) =>
+        player.Deck.Cards.Any(c => c.DynamicVars.ContainsKey(SiphonVar.Key));
+
+    public static bool CanSlot(Player player) => IsDiscombobulator(player) || HasSiphonCard(player);
+
+    public static bool UnslotIfNoAccess(Player player)
+    {
+        if (CanSlot(player) || SlottedRelicsSpire.SlottedRelics[player] is not { Count: > 0 })
+            return false;
+
+        foreach (var relicId in SlottedIds(player))
+            ReturnToRelics(player, relicId);
+        SlottedRelicsSpire.SlottedRelics[player] = [];
+        return true;
+    }
+
+    public static void UnslotAllIfNoAccess()
+    {
+        if (RunManager.Instance.State is not { } runState)
+            return;
+
+        foreach (var player in runState.Players)
+            UnslotIfNoAccess(player);
+    }
+
+    public static IHoverTip UnslottableHoverTip =>
+        new HoverTip(
+            new LocString("static_hover_tips", "DISCOMBOBULATOR-NOT_SLOTTABLE.title"),
+            new LocString("static_hover_tips", "DISCOMBOBULATOR-NOT_SLOTTABLE.description"),
+            null);
+
+    public static int SlotCount(Player player) =>
+        CanSlot(player) ? Math.Max(player.Character.BaseOrbSlotCount, MinSlotCount) : 0;
+
+    public static IHoverTip? SlottedHoverTip(RelicModel relic)
+    {
+        if (!IsSlottable(relic))
+            return null;
+
+        var slotted = ForRelic(relic);
+        string mainTitle = slotted.Title.GetFormattedText();
+        foreach (var tip in slotted.HoverTips)
+        {
+            if (tip is not HoverTip hoverTip || hoverTip.Title != mainTitle)
+                continue;
+
+            var slottedTitle = new LocString(TipLocTable, "SLOT_RELIC_SCREEN.slotted_tip_title");
+            slottedTitle.Add("Name", mainTitle);
+            hoverTip.Title = slottedTitle.GetFormattedText();
+
+            var cooldown = new LocString(TipLocTable, "SLOT_RELIC_SCREEN.slotted_tip_cooldown");
+            cooldown.Add("MaxCooldown", slotted.MaxCooldown);
+            hoverTip.Description = InsertBeforeGreyNote(hoverTip.Description, cooldown.GetFormattedText());
+            return hoverTip;
+        }
+
+        return null;
+    }
+
+    private const string TipLocTable = "rest_site_ui";
+    private const string GreyNoteTag = "[color=#8a8a8a]";
+
+    private static string InsertBeforeGreyNote(string description, string line)
+    {
+        int noteStart = description.LastIndexOf("\n" + GreyNoteTag, StringComparison.Ordinal);
+        return noteStart < 0
+            ? description + "\n" + line
+            : description.Insert(noteStart, "\n" + line);
+    }
+
     public static List<ModelId> SlottedIds(Player player)
     {
         var ids = SlottedRelicsSpire.SlottedRelics[player];

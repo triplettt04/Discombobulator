@@ -36,7 +36,7 @@ public class Amalgamate() : DiscombobulatorCard(1,
         await TransferCmd.Transfer(
             null,
             DynamicVars[TransferVar.Key].BaseValue,
-            true,
+            TransferKind.Damage,
             choiceContext,
             play.Player,
             this,

@@ -7,8 +7,6 @@ public class TransferVar : DynamicVar
 {
     public const string Key = "Transfer";
 
-    public List<(decimal transfer, bool isDamage)> ActualTransfers = new();
-
     public TransferVar(decimal transferAmount) : base("Transfer", transferAmount)
     {
         this.WithTooltip();

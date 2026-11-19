@@ -20,17 +20,17 @@ public sealed class TransferSelection(
     TransferSelectionKind kind,
     CardModel? giver,
     decimal amount,
-    bool isDamage,
+    TransferKind transferKind,
     Player player,
     AbstractModel source)
 {
     public static TransferSelection? Current { get; private set; }
     public TransferSelectionKind Kind { get; } = kind;
-    
+
     public CardModel? Giver { get; } = giver;
 
     public decimal Amount { get; } = amount;
-    public bool IsDamage { get; } = isDamage;
+    public TransferKind TransferKind { get; } = transferKind;
     public Player Player { get; } = player;
     public AbstractModel Source { get; } = source;
 
@@ -43,7 +43,7 @@ public sealed class TransferSelection(
 
     public void ApplyGiverPreview(CardModel preview)
     {
-        if (TransferCmd.ComputeTransfer(preview, Amount, IsDamage, Player, Source) is not { } transfer)
+        if (TransferCmd.ComputeTransfer(preview, Amount, TransferKind, Player, Source) is not { } transfer)
             return;
 
         var value = preview.DynamicVars[transfer.VarName];
@@ -57,12 +57,12 @@ public sealed class TransferSelection(
     
     public void ApplyReceiverPreview(CardModel preview, CardModel? giver)
     {
-        var varName = TransferCmd.ReceivingVarName(preview, IsDamage);
+        var varName = TransferCmd.ReceivingVarName(preview, TransferKind);
         if (varName == null)
             return;
 
         decimal added = giver != null
-            ? TransferCmd.ComputeTransfer(giver, Amount, IsDamage, Player, Source)?.Added ?? 0
+            ? TransferCmd.ComputeTransfer(giver, Amount, TransferKind, Player, Source)?.Added ?? 0
             : Amount + TransferCmd.OverchargeBonus(Player);
         if (added == 0)
             return;

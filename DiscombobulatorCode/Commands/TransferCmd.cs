@@ -1,10 +1,11 @@
 ﻿using Discombobulator.DiscombobulatorCode.Cards.Ancient;
 using Discombobulator.DiscombobulatorCode.Extensions;
+using Discombobulator.DiscombobulatorCode.History;
+using Discombobulator.DiscombobulatorCode.Hooks;
 using Discombobulator.DiscombobulatorCode.Powers;
 using MegaCrit.Sts2.Core.CardSelection;
 using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Commands;
-using MegaCrit.Sts2.Core.Combat.History.Entries;
 using MegaCrit.Sts2.Core.Context;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.Creatures;
@@ -28,6 +29,25 @@ public class TransferCmd
     
     public static bool CanTransferDamage(CardModel cardModel) => cardModel.Type == CardType.Attack;
     public static bool CanTransferBlock(CardModel cardModel) => cardModel.GainsBlock;
+    public static bool CanTransferEnergy(CardModel cardModel) =>
+        !cardModel.Keywords.Contains(CardKeyword.Unplayable) && !cardModel.EnergyCost.CostsX;
+
+    public static bool CanTransfer(CardModel cardModel, TransferKind kind) => kind switch
+    {
+        TransferKind.Damage => CanTransferDamage(cardModel),
+        TransferKind.Block => CanTransferBlock(cardModel),
+        TransferKind.Energy => CanTransferEnergy(cardModel),
+        _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, null)
+    };
+
+    public static Func<CardModel, bool> CanTransferFilter(TransferKind kind) => card => CanTransfer(card, kind);
+
+    public static bool TransfersToAll(Player player, TransferKind kind) => kind switch
+    {
+        TransferKind.Damage => player.Creature.HasPower<DistributionPower>(),
+        TransferKind.Block => player.Creature.HasPower<DispersionPower>(),
+        _ => false
+    };
 
     public static bool HasZeroAttackOrBlock(CardModel card) => HasZeroAttack(card) || HasZeroBlock(card);
     public static bool HasZeroAttack(CardModel card) => card.Type == CardType.Attack && CardDamage(card) == 0;
@@ -36,7 +56,7 @@ public class TransferCmd
     public static decimal OverchargeBonus(Player player) =>
         player.Creature.GetPower<OverchargePower>()?.Amount ?? 0;
     
-    public static string? ReceivingVarName(CardModel card, bool isDamage) => VarNames(card, isDamage).FirstOrDefault();
+    public static string? ReceivingVarName(CardModel card, TransferKind kind) => VarNames(card, kind).FirstOrDefault();
     
     public static IEnumerable<CardModel> GetZeroAttackOrBlockCards(Player owner)
     {
@@ -60,12 +80,12 @@ public class TransferCmd
         } 
         return value.BaseValue;
     }
-
-    public static List<string> VarNames(CardModel card,  bool? isDamage = null)
+    
+    public static List<string> VarNames(CardModel card, TransferKind? kind = null)
     {
         List<string> varNames = [];
 
-        if (isDamage != true)
+        if (kind is null or TransferKind.Block)
         {
             if (card.DynamicVars.ContainsKey(BlockVar.defaultName))
                 varNames.Add(BlockVar.defaultName);
@@ -73,7 +93,7 @@ public class TransferCmd
                 varNames.Add(CalculatedBlockVar.defaultName);
         }
 
-        if (isDamage != false)
+        if (kind is null or TransferKind.Damage)
         {
             if (card.DynamicVars.ContainsKey(DamageVar.defaultName))
                 varNames.Add(DamageVar.defaultName);
@@ -87,11 +107,11 @@ public class TransferCmd
     public static TransferAmounts? ComputeTransfer(
         CardModel giver,
         decimal transferAmount,
-        bool isDamage,
+        TransferKind kind,
         Player player,
         AbstractModel source)
     {
-        var varName = VarNames(giver, isDamage).FirstOrDefault();
+        var varName = VarNames(giver, kind).FirstOrDefault();
         if (varName == null)
             return null;
 
@@ -106,7 +126,7 @@ public class TransferCmd
     public static async Task Transfer(
         CardModel? giver,
         decimal transferAmount,
-        bool isDamage,
+        TransferKind kind,
         PlayerChoiceContext choiceContext,
         Player player,
         AbstractModel source,
@@ -114,10 +134,8 @@ public class TransferCmd
         CardModel? targetCard = null
     )
     {
-        allTargets = allTargets || (isDamage
-            ? player.Creature.HasPower<DistributionPower>()
-            : player.Creature.HasPower<DispersionPower>());
-        var cards = await GetTargets(giver, transferAmount, isDamage, choiceContext, player, source, allTargets, targetCard);
+        allTargets = allTargets || TransfersToAll(player, kind);
+        var cards = await GetTargets(giver, transferAmount, kind, choiceContext, player, source, allTargets, targetCard);
         IEnumerable<CardModel> targets;
         
         if (cards.Count() == 0)
@@ -136,39 +154,58 @@ public class TransferCmd
         if (!targets.Any())
             return;
 
-        TransferToTargets(giver, targets, transferAmount, isDamage, choiceContext, player, source);
+        await TransferToTargets(giver, targets, transferAmount, kind, choiceContext, player, source);
     }
-
-    public static void TransferToTargets(
+    
+    public static async Task TransferToTargets(
         CardModel giver,
         IEnumerable<CardModel> targets,
         decimal transferAmount,
-        bool isDamage,
+        TransferKind kind,
         PlayerChoiceContext choiceContext,
         Player player,
         AbstractModel source
     )
     {
-        if (ComputeTransfer(giver, transferAmount, isDamage, player, source) is not { } transfer)
+        if (ComputeTransfer(giver, transferAmount, kind, player, source) is not { } transfer)
             return;
 
         giver.DynamicVars[transfer.VarName].BaseValue -= transfer.Removed;
 
-        LogTransfer(source, transfer.Added, isDamage);
-
+        List<CardModel> receivers = [];
         foreach (CardModel target in targets)
         {
-            var targetName = ReceivingVarName(target, isDamage);
+            var targetName = ReceivingVarName(target, kind);
             if (targetName == null)
                 continue;
             target.DynamicVars[targetName].BaseValue += transfer.Added;
+            receivers.Add(target);
         }
+
+        await RecordTransfer(kind, giver, receivers, transfer.Removed, transfer.Added, choiceContext, player, source);
+    }
+
+    private static async Task RecordTransfer(
+        TransferKind kind,
+        CardModel giver,
+        IReadOnlyList<CardModel> receivers,
+        decimal removed,
+        decimal added,
+        PlayerChoiceContext choiceContext,
+        Player player,
+        AbstractModel source)
+    {
+        if (receivers.Count == 0 || added == 0)
+            return;
+
+        if (ModCombatHistory.Transferred(kind, giver, receivers, removed, added, player, source) is { } entry)
+            await DiscombobulatorHooks.AfterTransferred(choiceContext, entry);
     }
 
     public static async Task<IEnumerable<CardModel>> GetTargets(
         CardModel? giver,
         decimal transferAmount,
-        bool isDamage,
+        TransferKind kind,
         PlayerChoiceContext choiceContext,
         Player player,
         AbstractModel source,
@@ -177,11 +214,11 @@ public class TransferCmd
     {
         if (targetCard != null && !allTargets)
             return [targetCard];
-        
+
         int numSelect = allTargets ? 0 : 1;
         numSelect += giver == null ? 1 : 0;
 
-        var kind = numSelect == 2 ? TransferSelectionKind.FromTo
+        var selectionKind = numSelect == 2 ? TransferSelectionKind.FromTo
             : giver == null ? TransferSelectionKind.From
             : TransferSelectionKind.To;
 
@@ -191,11 +228,11 @@ public class TransferCmd
                 choiceContext,
                 player,
                 new CardSelectorPrefs(
-                    CardSelectorPrefsExtension.TransferSelectionPrompt(source, isDamage, kind),
+                    CardSelectorPrefsExtension.TransferSelectionPrompt(source, kind, selectionKind),
                     numSelect),
-                isDamage ? CanTransferDamage : CanTransferBlock,
+                CanTransferFilter(kind),
                 source,
-                new TransferSelection(kind, giver, transferAmount, isDamage, player, source))).ToList();
+                new TransferSelection(selectionKind, giver, transferAmount, kind, player, source))).ToList();
 
         if (giver == null)
         {
@@ -207,7 +244,7 @@ public class TransferCmd
         if (allTargets)
         {
             IEnumerable<CardModel> allCards = PileType.Hand.GetPile(player).Cards
-                .Where(isDamage ? CanTransferDamage : CanTransferBlock);
+                .Where(CanTransferFilter(kind));
             foreach (CardModel card in allCards)
             {
                 if (card != giver && !cards.Contains(card))
@@ -282,59 +319,9 @@ public class TransferCmd
 
         return result;
     }
-
-    public static IEnumerable<(decimal transfer, bool isDamage)> LogTransfer(
-        AbstractModel model,
-        decimal transfer,
-        bool isDamage
-    )
-    {
-        if (model is CardModel)
-        {
-            if(!((CardModel)model).DynamicVars.TryGetValue(TransferVar.Key, out DynamicVar? value))
-                return [];
-            
-            TransferVar transferVar = (TransferVar)value;
-            transferVar.ActualTransfers.Add(new (transfer, isDamage));
-
-            return transferVar.ActualTransfers;
-        }
-        
-        if (model is DiscombobulatorPower)
-        {
-            DiscombobulatorPower transferPower = (DiscombobulatorPower)model;
-            transferPower.ActualTransfers.Add(new (transfer, isDamage));
-
-            return transferPower.ActualTransfers;
-        }
-            
-        throw new NotSupportedException("Tried transferring from a non-card and non-power");
-    }
     
-    public static decimal TotalTransfers(
-        CardModel cardModel,
-        Creature? creature,
-        bool? isDamage)
-    {
-        IEnumerable<CardPlayFinishedEntry> transferEntries = CombatManager.Instance.History.CardPlaysFinished.Where(entry =>
-            entry.CardPlay.Player == cardModel.Owner &&
-            entry.CardPlay.Card.DynamicVars.ContainsKey(TransferVar.Key));
-
-        decimal transfersFromCards = transferEntries
-            .Sum(entry => ((TransferVar)entry.CardPlay.Card.DynamicVars[TransferVar.Key]).ActualTransfers
-                .Where(x => isDamage == null ? true : x.isDamage == isDamage)
-                .Sum(x => x.transfer));
-
-        IEnumerable<PowerModel> transferPowers = cardModel.Owner.Creature.Powers
-            .Where(p => p is DiscombobulatorPower);
-        
-        decimal transfersFromPowers = transferPowers
-            .Sum(p => ((DiscombobulatorPower)p).ActualTransfers
-                .Where(x => isDamage == null ? true : x.isDamage==isDamage)
-                .Sum(x => x.transfer));
-        
-        return transfersFromCards + transfersFromPowers;
-    }
+    public static decimal TotalTransfers(CardModel cardModel, Creature? creature, TransferKind kind) => 
+        ModCombatHistory.Transfers(cardModel.Owner, kind).Sum(e => e.Added);
 
     public static async Task TransferEnergy(
         CardModel giver,
@@ -347,7 +334,7 @@ public class TransferCmd
             context,
             player,
             new CardSelectorPrefs(CardSelectorPrefsExtension.TransferEnergyPrompt(amount), 1),
-            c => !c.Keywords.Contains(CardKeyword.Unplayable) && !c.EnergyCost.CostsX,
+            CanTransferEnergy,
             source)).FirstOrDefault();
 
         if (target == null)
@@ -355,5 +342,7 @@ public class TransferCmd
         
         giver.EnergyCost.SetThisCombat(0);
         target.EnergyCost.SetThisCombat(target.EnergyCost._base+amount);
+
+        await RecordTransfer(TransferKind.Energy, giver, [target], amount, amount, context, player, source);
     }
 }

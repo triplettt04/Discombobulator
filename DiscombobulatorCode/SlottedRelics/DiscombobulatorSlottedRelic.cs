@@ -1,11 +1,11 @@
 using BaseLib.Abstracts;
-using Discombobulator.DiscombobulatorCode.Commands;
-using Discombobulator.DiscombobulatorCode.Extensions;
+using Discombobulator.DiscombobulatorCode.History;
+using Discombobulator.DiscombobulatorCode.Hooks;
+using Discombobulator.DiscombobulatorCode.Nodes;
 using Godot;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Assets;
 using MegaCrit.Sts2.Core.Bindings.MegaSpine;
-using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Helpers;
 using MegaCrit.Sts2.Core.HoverTips;
 using MegaCrit.Sts2.Core.Localization;
@@ -15,7 +15,6 @@ namespace Discombobulator.DiscombobulatorCode.SlottedRelics;
 
 public abstract class DiscombobulatorSlottedRelic(int maxCooldown, int currentCooldown, ModelId relicId) : CustomOrbModel
 {
-    /// <summary> The linked relic this slotted relic is associated with. </summary>
     public ModelId RelicId = relicId;
     
     public override Color DarkenedColor => new("008585");
@@ -83,12 +82,14 @@ public abstract class DiscombobulatorSlottedRelic(int maxCooldown, int currentCo
         return Task.CompletedTask;
     }
 
-    public bool IsSiphoning { get; private set; }
-
-    public virtual async Task Siphon(PlayerChoiceContext choiceContext)
+    public bool IsSiphoning { get; private set; } 
+    
+    public virtual async Task Siphon(PlayerChoiceContext choiceContext, AbstractModel? source = null)
     {
         if (CurrentCooldown != 0 || IsSiphoning)
             return;
+
+        var entry = ModCombatHistory.Siphoned(this, Owner, source);
 
         IsSiphoning = true;
         try
@@ -101,6 +102,18 @@ public abstract class DiscombobulatorSlottedRelic(int maxCooldown, int currentCo
             IsSiphoning = false;
         }
 
-        CurrentCooldown = MaxCooldown;
+        if (entry == null)
+        {
+            CurrentCooldown = MaxCooldown;
+            return;
+        }
+
+        CurrentCooldown = DiscombobulatorHooks.ModifySiphonCooldown(entry, MaxCooldown, out var cooldownModifiers);
+        entry.CooldownApplied = CurrentCooldown;
+        
+        SlottedRelicNodes.FindOrb(this)?.UpdateVisuals(isEvoking: false);
+
+        await DiscombobulatorHooks.AfterModifyingSiphonCooldown(choiceContext, entry, cooldownModifiers);
+        await DiscombobulatorHooks.AfterSiphoned(choiceContext, entry);
     }
 }

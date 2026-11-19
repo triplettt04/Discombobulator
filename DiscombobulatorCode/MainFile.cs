@@ -6,6 +6,7 @@ using HarmonyLib;
 using MegaCrit.Sts2.Core.Modding;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Multiplayer.Serialization;
+using MegaCrit.Sts2.Core.Runs;
 
 namespace Discombobulator.DiscombobulatorCode;
 
@@ -35,5 +36,7 @@ public partial class MainFile : Node
         field.Deserializer = static reader => reader.ReadFullModelIdList();
 
         ExtendedSaveTypes.RegisterListSaveType<ModelId>();
+        
+        RunManager.Instance.RoomEntered += SlottedRelicCatalog.UnslotAllIfNoAccess;
     }
 }

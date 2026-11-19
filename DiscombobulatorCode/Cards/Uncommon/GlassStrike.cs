@@ -35,7 +35,7 @@ public class GlassStrike() : DiscombobulatorCard(1,
         await TransferCmd.Transfer(
             this,
             DynamicVars[TransferVar.Key].BaseValue,
-            true,
+            TransferKind.Damage,
             choiceContext,
             Owner,
             this);

@@ -20,12 +20,17 @@ public static class CardSelectorPrefsExtension
 
     public static LocString TransferBlockFromSelectionPrompt => new LocString("card_selection", "TO_TRANSFER_BLOCK_FROM");
 
-    public static LocString TransferSelectionPrompt(AbstractModel source, bool isDamage,
+    public static LocString TransferSelectionPrompt(AbstractModel source, TransferKind transferKind,
         TransferSelectionKind kind = TransferSelectionKind.FromTo)
     {
-        LocString prompt = kind == TransferSelectionKind.From
-            ? isDamage ? TransferDamageFromSelectionPrompt() : TransferBlockFromSelectionPrompt
-            : isDamage ? TransferDamageSelectionPrompt : TransferBlockSelectionPrompt;
+        bool from = kind == TransferSelectionKind.From;
+        LocString prompt = transferKind switch
+        {
+            TransferKind.Damage => from ? TransferDamageFromSelectionPrompt() : TransferDamageSelectionPrompt,
+            TransferKind.Block => from ? TransferBlockFromSelectionPrompt : TransferBlockSelectionPrompt,
+            _ => throw new ArgumentOutOfRangeException(nameof(transferKind), transferKind,
+                "Energy transfers use TransferEnergyPrompt")
+        };
         
         if (source is CardModel)
         {

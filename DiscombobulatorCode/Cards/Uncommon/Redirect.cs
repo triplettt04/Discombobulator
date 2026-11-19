@@ -1,6 +1,6 @@
-﻿using Discombobulator.DiscombobulatorCode.Cards;
-using Discombobulator.DiscombobulatorCode.Commands;
-using Discombobulator.DiscombobulatorCode.Extensions;
+﻿using Discombobulator.DiscombobulatorCode.Extensions;
+using Discombobulator.DiscombobulatorCode.History;
+using Discombobulator.DiscombobulatorCode.Hooks;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
@@ -12,7 +12,7 @@ namespace Discombobulator.DiscombobulatorCode.Cards.Uncommon;
 
 public class Redirect() : DiscombobulatorCard(0,
     CardType.Attack, CardRarity.Uncommon,
-    TargetType.AnyEnemy)
+    TargetType.AnyEnemy), IAfterTransferred
 {
     protected override IEnumerable<IHoverTip> ExtraHoverTips =>
         [HoverTipFactory.FromKeyword(DiscombobulatorKeywords.Transfer)];
@@ -30,19 +30,13 @@ public class Redirect() : DiscombobulatorCard(0,
             .Execute(choiceContext);
     }
     
-    public override async Task AfterCardPlayedLate(
+    public async Task AfterTransferred(
         PlayerChoiceContext choiceContext,
-        CardPlay cardPlay)
+        TransferredEntry transfer)
     {
-        if (cardPlay.Card.Owner != Owner || !cardPlay.Card.DynamicVars.TryGetValue(TransferVar.Key, out var dynamicVar))
+        if (transfer.Player != Owner || Pile?.Type != PileType.Discard)
             return;
-        if (((TransferVar)dynamicVar).ActualTransfers.Last().transfer == 0)
-            return;
-        
-        CardPile pile = Pile;
-        if ((pile != null ? (pile.Type != PileType.Discard ? 1 : 0) : 1) != 0)
-            return;
-        
+
         await CardPileCmd.Add(this, PileType.Hand);
     }
 

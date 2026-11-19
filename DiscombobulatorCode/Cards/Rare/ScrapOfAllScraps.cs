@@ -33,20 +33,20 @@ public class ScrapOfAllScraps() : DiscombobulatorCard(2,
         
         await CreatureCmd.GainBlock(Owner.Creature, DynamicVars.Block, play);
 
-        TransferCmd.TransferToTargets(
+        await TransferCmd.TransferToTargets(
             this,
             play.Player.PlayerCombatState.AllCards.Where(TransferCmd.HasZeroAttack),
             DynamicVars[TransferVar.Key].BaseValue,
-            true,
+            TransferKind.Damage,
             choiceContext,
             play.Player,
             this);
         
-        TransferCmd.TransferToTargets(
+        await TransferCmd.TransferToTargets(
             this,
             play.Player.PlayerCombatState.AllCards.Where(TransferCmd.HasZeroBlock),
             DynamicVars[TransferVar.Key].BaseValue,
-            false,
+            TransferKind.Block,
             choiceContext,
             play.Player,
             this);

@@ -9,7 +9,7 @@ public class RelicSurge() : DiscombobulatorCard(-1,
     CardType.Skill, CardRarity.Uncommon,
     TargetType.Self)
 {
-    protected override IEnumerable<DynamicVar> CanonicalVars => [];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new SiphonVar(0)];
     
     protected override bool HasEnergyCostX => true;
 

@@ -34,7 +34,7 @@ public class StepPower() : DiscombobulatorPower
         await TransferCmd.Transfer(
             null,
             Amount,
-            false,
+            TransferKind.Block,
             choiceContext,
             player,
             this);

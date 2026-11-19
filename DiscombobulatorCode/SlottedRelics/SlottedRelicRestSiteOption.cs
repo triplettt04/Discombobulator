@@ -5,12 +5,11 @@ using Discombobulator.DiscombobulatorCode.Nodes;
 using MegaCrit.Sts2.Core.Context;
 using MegaCrit.Sts2.Core.GameActions;
 using MegaCrit.Sts2.Core.Entities.Players;
-using MegaCrit.Sts2.Core.Entities.Relics;
 using MegaCrit.Sts2.Core.Entities.RestSite;
 using MegaCrit.Sts2.Core.Localization;
 using MegaCrit.Sts2.Core.Logging;
-using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Multiplayer.Game;
+using MegaCrit.Sts2.Core.Rooms;
 using MegaCrit.Sts2.Core.Runs;
 
 namespace Discombobulator.DiscombobulatorCode.SlottedRelics;
@@ -113,12 +112,9 @@ public class SlottedRelicRestSiteSingleton() : CustomSingletonModel(HookType.Run
 
     public static void MarkJustSlotted(Player player) => JustSlotted.Add(player);
 
-    private static bool IsDiscombobulator(Player player) =>
-        player.Character.Id.Entry == ModelDb.GetId<Character.Discombobulator>().Entry;
-
     public override bool TryModifyRestSiteOptions(Player player, ICollection<RestSiteOption> options)
     {
-        if (!IsDiscombobulator(player))
+        if (!SlottedRelicCatalog.CanSlot(player))
             return false;
 
         options.Add(new SlottedRelicRestSiteOption(player));
@@ -128,5 +124,11 @@ public class SlottedRelicRestSiteSingleton() : CustomSingletonModel(HookType.Run
     public override bool ShouldDisableRemainingRestSiteOptions(Player player)
     {
         return !JustSlotted.Remove(player);
+    }
+
+    public override Task BeforeRoomEntered(AbstractRoom room)
+    {
+        SlottedRelicCatalog.UnslotAllIfNoAccess();
+        return Task.CompletedTask;
     }
 }

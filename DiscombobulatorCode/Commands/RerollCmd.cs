@@ -1,6 +1,8 @@
 ﻿using BaseLib.Abstracts;
 using BaseLib.Extensions;
 using Discombobulator.DiscombobulatorCode.Extensions;
+using Discombobulator.DiscombobulatorCode.History;
+using Discombobulator.DiscombobulatorCode.Hooks;
 using Discombobulator.DiscombobulatorCode.Powers;
 using MegaCrit.Sts2.Core.CardSelection;
 using MegaCrit.Sts2.Core.Commands;
@@ -31,8 +33,9 @@ public class RerollCmd
         
         List<CardModel> cards = GetRerollCards(card, player, cardModifier);
         CardModel? chosenCard;
+        bool wasRandom = withoutSelection || player.HasPower<OverusePower>();
 
-        if (withoutSelection || player.HasPower<OverusePower>())
+        if (wasRandom)
             chosenCard = cards.ElementAt(player.PlayerRng.GetRng(PlayerRngType.Transformations).NextInt(cards.Count));
         else
             chosenCard = await CardSelectCmd.FromChooseACardScreen(choiceContext, cards, player);
@@ -50,6 +53,9 @@ public class RerollCmd
         //Add to removal/addition queue
         RerollQueueSingleton.AddToDeck.Add(chosenCard);
         RerollQueueSingleton.AddToDeck.Remove(card);
+
+        if (ModCombatHistory.Rerolled(card, chosenCard, wasRandom, player, source) is { } entry)
+            await DiscombobulatorHooks.AfterRerolled(choiceContext, entry);
     }
 
     public static List<CardModel> GetRerollCards(

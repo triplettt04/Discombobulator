@@ -27,14 +27,12 @@ public partial class SlotRelicScreen : Control, IOverlayScreen
     private const string PromptSourceScene = "screens/card_selection/deck_upgrade_select_screen";
     private const string BackButtonScenePath = "res://scenes/ui/back_button.tscn";
     private const string LocTable = "rest_site_ui";
-    private const string TipTable = "static_hover_tips";
 
     private const int GridColumns = 5;
     private const float CellSize = 130f;
     private const float RelicScale = 1.6f;
     private const float FallbackIconSize = 94f * 0.35f;
     
-    private const string GreyNoteTag = "[color=#8a8a8a]";
 
     private static readonly Dictionary<NRelicBasicHolder, List<IHoverTip>> HolderTips = new();
 
@@ -69,9 +67,6 @@ public partial class SlotRelicScreen : Control, IOverlayScreen
     
     public static bool TryGetHoverTips(NRelicBasicHolder holder, out List<IHoverTip> tips) =>
         HolderTips.TryGetValue(holder, out tips!);
-    
-    private static IHoverTip TipFromKey(string key) =>
-        new HoverTip(new LocString(TipTable, key + ".title"), new LocString(TipTable, key + ".description"), null);
 
     public NetScreenType ScreenType => NetScreenType.CardSelection;
 
@@ -267,7 +262,6 @@ public partial class SlotRelicScreen : Control, IOverlayScreen
         {
             var relic = relics[i];
             bool selectable = SlottedRelicCatalog.IsSlottable(relic);
-            var slotted = selectable ? SlottedRelicCatalog.ForRelic(relic) : null;
 
             var holder = NRelicBasicHolder.Create(relic);
             if (holder == null)
@@ -288,7 +282,7 @@ public partial class SlotRelicScreen : Control, IOverlayScreen
 
             var entry = new RelicEntry(i, relic, holder, selectable);
             _relics.Add(entry);
-            HolderTips[holder] = BuildSlottedTips(slotted);
+            HolderTips[holder] = BuildSlottedTips(relic);
             holder.Connect(NClickableControl.SignalName.Released,
                 Callable.From<NClickableControl>(_ => OnRelicPressed(entry)));
         }
@@ -301,38 +295,12 @@ public partial class SlotRelicScreen : Control, IOverlayScreen
         holder.Position = (new Vector2(CellSize, CellSize) - holder.Size * holder.Scale) / 2;
     }
     
-    private static List<IHoverTip> BuildSlottedTips(DiscombobulatorSlottedRelic? slotted)
+    private static List<IHoverTip> BuildSlottedTips(RelicModel relic)
     {
-        if (slotted == null)
-            return [TipFromKey("DISCOMBOBULATOR-NOT_SLOTTABLE")];
+        if (!SlottedRelicCatalog.IsSlottable(relic))
+            return [SlottedRelicCatalog.UnslottableHoverTip];
 
-        string mainTitle = slotted.Title.GetFormattedText();
-        var slottedTitle = new LocString(LocTable, "SLOT_RELIC_SCREEN.slotted_tip_title");
-        slottedTitle.Add("Name", mainTitle);
-
-        var tips = new List<IHoverTip>();
-        foreach (var tip in slotted.HoverTips)
-        {
-            if (tip is HoverTip hoverTip && hoverTip.Title == mainTitle)
-            {
-                hoverTip.Title = slottedTitle.GetFormattedText();
-                var cooldown = new LocString(LocTable, "SLOT_RELIC_SCREEN.slotted_tip_cooldown");
-                cooldown.Add("MaxCooldown", slotted.MaxCooldown);
-                hoverTip.Description = InsertBeforeGreyNote(hoverTip.Description, cooldown.GetFormattedText());
-                tips.Add(hoverTip);
-                break;
-            }
-        }
-
-        return tips;
-    }
-
-    private static string InsertBeforeGreyNote(string description, string line)
-    {
-        int noteStart = description.LastIndexOf("\n" + GreyNoteTag, StringComparison.Ordinal);
-        return noteStart < 0
-            ? description + "\n" + line
-            : description.Insert(noteStart, "\n" + line);
+        return SlottedRelicCatalog.SlottedHoverTip(relic) is { } tip ? [tip] : [];
     }
 
     // --- Bottom prompt + back button ---

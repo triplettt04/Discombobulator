@@ -37,7 +37,7 @@ public class Split() : DiscombobulatorCard(1,
         await TransferCmd.Transfer(
             this,
             DynamicVars[TransferVar.Key].BaseValue,
-            false,
+            TransferKind.Block,
             choiceContext,
             Owner,
             this,
