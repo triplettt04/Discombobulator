@@ -17,6 +17,8 @@ public class RustyChain() : DiscombobulatorCard(2,
         new SiphonVar(1)
     ];
 
+    public override bool GainsBlock => true;
+
     protected override async Task OnPlay(
         PlayerChoiceContext choiceContext,
         CardPlay play)

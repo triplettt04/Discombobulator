@@ -22,6 +22,7 @@ public class DreamCatcherSlotted() : DiscombobulatorSlottedRelic(
         var card = CardFactory.GetDistinctForCombat(Owner, options, 1, Owner.RunState.Rng.CombatCardGeneration).FirstOrDefault();
         if (card == null)
             return;
+        card.SetToFreeThisTurn();
         await CardPileCmd.AddGeneratedCardToCombat(card, PileType.Hand, Owner);
     }
 }

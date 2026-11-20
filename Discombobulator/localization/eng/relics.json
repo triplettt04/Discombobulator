@@ -1,8 +1,11 @@
 {
   "DISCOMBOBULATOR-RELIC_SHAPED_PEBBLE.description": "At the start of combat, gain a [gold]Pebble[/gold].",
-  "DISCOMBOBULATOR-RELIC_SHAPED_PEBBLE.flavor": "How many pebbles does it take to make a Relic shape?",
+  "DISCOMBOBULATOR-RELIC_SHAPED_PEBBLE.flavor": "How many pebbles does it take to make a relic shape?",
   "DISCOMBOBULATOR-RELIC_SHAPED_PEBBLE.title": "Relic-Shaped Pebble",
-  "DISCOMBOBULATOR-PEBBLE_POUCH.description": "Start with a [gold]Relic-Shaped Pebble[/gold] in a relic slot.",
-  "DISCOMBOBULATOR-PEBBLE_POUCH.flavor": "Somehow, there's always one more pebble.",
-  "DISCOMBOBULATOR-PEBBLE_POUCH.title": "Pebble Pouch"
+  "DISCOMBOBULATOR-SIDE_POUCH.description": "[gold]Slot[/gold] a [gold]Relic-Shaped Pebble[/gold] and a [gold]Relic-Shaped Bark[/gold].",
+  "DISCOMBOBULATOR-SIDE_POUCH.flavor": "Somehow, there's always tree bark sticking out of the top and handfuls of pebbles at the bottom.",
+  "DISCOMBOBULATOR-SIDE_POUCH.title": "Side Pouch",
+  "DISCOMBOBULATOR-RELIC_SHAPED_BARK.description": "At the start of combat, gain a [gold]Tree Bark[/gold].",
+  "DISCOMBOBULATOR-RELIC_SHAPED_BARK.flavor": "Maybe that one looks like a relic? Making one out of pebbles might be easier.",
+  "DISCOMBOBULATOR-RELIC_SHAPED_BARK.title": "Relic-Shaped Bark"
 }

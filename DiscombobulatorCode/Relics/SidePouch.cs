@@ -6,7 +6,7 @@ using MegaCrit.Sts2.Core.Models;
 
 namespace Discombobulator.DiscombobulatorCode.Relics;
 
-public class PebblePouch() : DiscombobulatorRelic
+public class SidePouch() : DiscombobulatorRelic
 {
     public override RelicRarity Rarity =>
         RelicRarity.Starter;
@@ -18,9 +18,15 @@ public class PebblePouch() : DiscombobulatorRelic
     public override Task AfterObtained()
     {
         var pebbleId = ModelDb.GetId<RelicShapedPebble>();
+        var barkId = ModelDb.GetId<RelicShapedBark>();
         var slottedRelics = SlottedRelicCatalog.SlottedIds(Owner);
+        
         if (!slottedRelics.Contains(pebbleId))
             slottedRelics.Add(pebbleId);
+        
+        if (!slottedRelics.Contains(barkId))
+            slottedRelics.Add(barkId);
+        
         return Task.CompletedTask;
     }
 }

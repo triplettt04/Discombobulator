@@ -23,6 +23,7 @@ public class JewelryBoxSlotted() : DiscombobulatorSlottedRelic(
         if (card == null)
             return;
         CardCmd.Upgrade(card);
+        card.SetToFreeThisTurn();
         await CardPileCmd.AddGeneratedCardToCombat(card, PileType.Hand, Owner);
     }
 }

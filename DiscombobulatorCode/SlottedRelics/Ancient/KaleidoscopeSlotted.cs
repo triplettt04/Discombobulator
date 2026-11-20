@@ -22,6 +22,7 @@ public class KaleidoscopeSlotted() : DiscombobulatorSlottedRelic(
             .SelectMany(p => p.GetUnlockedCards(Owner.UnlockState, Owner.RunState.CardMultiplayerConstraint)), 1, Owner.RunState.Rng.CombatCardGeneration).FirstOrDefault();
         if (card == null)
             return;
+        card.SetToFreeThisTurn();
         await CardPileCmd.AddGeneratedCardToCombat(card, PileType.Hand, Owner);
     }
 }

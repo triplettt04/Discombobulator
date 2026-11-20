@@ -61,6 +61,8 @@ public abstract class DiscombobulatorSlottedRelic(int maxCooldown, int currentCo
         get
         {
             var description = new LocString(CooldownTipTable, CooldownTipKey + ".description");
+            // At 0 it's ready now, so the text drops "in N turns".
+            description.Add("OnCooldown", CurrentCooldown > 0);
             description.Add("CurrentCooldown", CurrentCooldown);
             description.Add("MaxCooldown", MaxCooldown);
             return new HoverTip(new LocString(CooldownTipTable, CooldownTipKey + ".title"), description, null);

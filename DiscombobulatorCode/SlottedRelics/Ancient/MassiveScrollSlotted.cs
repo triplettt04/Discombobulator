@@ -23,7 +23,9 @@ public class MassiveScrollSlotted() : DiscombobulatorSlottedRelic(
             .SelectMany(p => p.GetUnlockedCards(Owner.UnlockState, Owner.RunState.CardMultiplayerConstraint))
             .Where(c => c.MultiplayerConstraint == CardMultiplayerConstraint.MultiplayerOnly);
         var card = CardFactory.GetDistinctForCombat(Owner, options, 1, Owner.RunState.Rng.CombatCardGeneration).FirstOrDefault();
-        if (card != null)
-            await CardPileCmd.AddGeneratedCardToCombat(card, PileType.Hand, Owner);
+        if (card == null)
+            return;
+        card.SetToFreeThisTurn();
+        await CardPileCmd.AddGeneratedCardToCombat(card, PileType.Hand, Owner);
     }
 }

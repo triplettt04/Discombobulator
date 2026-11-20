@@ -22,7 +22,9 @@ public class LastingCandySlotted() : DiscombobulatorSlottedRelic(
             .GetUnlockedCards(Owner.UnlockState, Owner.RunState.CardMultiplayerConstraint)
             .Where(c => c.Type == CardType.Power);
         var card = CardFactory.GetDistinctForCombat(Owner, powers, 1, Owner.RunState.Rng.CombatCardGeneration).FirstOrDefault();
-        if (card != null)
-            await CardPileCmd.AddGeneratedCardToCombat(card, PileType.Hand, Owner);
+        if (card == null)
+            return;
+        card.SetToFreeThisTurn();
+        await CardPileCmd.AddGeneratedCardToCombat(card, PileType.Hand, Owner);
     }
 }

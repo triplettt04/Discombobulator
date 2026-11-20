@@ -2,9 +2,10 @@
 using Discombobulator.DiscombobulatorCode.Relics;
 using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
+using MegaCrit.Sts2.Core.HoverTips;
 using MegaCrit.Sts2.Core.Models;
 
-namespace Discombobulator.DiscombobulatorCode.SlottedRelics;
+namespace Discombobulator.DiscombobulatorCode.SlottedRelics.Basic;
 
 public class RelicShapedPebbleSlotted() : DiscombobulatorSlottedRelic(
     maxCooldown: 0,
@@ -12,6 +13,10 @@ public class RelicShapedPebbleSlotted() : DiscombobulatorSlottedRelic(
     relicId: ModelDb.GetId<RelicShapedPebble>()
 )
 {
+    protected override IEnumerable<IHoverTip> ExtraHoverTips => [
+        HoverTipFactory.FromCard<Pebble>()
+    ];
+    
     public override async Task Passive(PlayerChoiceContext choiceContext, Creature? target)
     {
         await Pebble.CreateInHand(Owner, 1, CombatState);

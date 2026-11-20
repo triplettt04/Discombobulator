@@ -139,18 +139,47 @@ public static class SlottedRelicCatalog
     }
 
     private static HashSet<ModelId>? _unslottable;
-    
+
+    // The only relics that can't be slotted. Every other relic (including new game relics and other mods'
+    // relics) can be: those without their own slotted version slot as More Pebbles (see ForRelic).
     private static HashSet<ModelId> Unslottable => _unslottable ??=
     [
-        ModelDb.GetId<PebblePouch>(),
+        ModelDb.GetId<SidePouch>(),
         ModelDb.GetId<BoundPhylactery>(),
         ModelDb.GetId<Byrdine>(),
         ModelDb.GetId<Byrdpip>(),
         ModelDb.GetId<PaelsLegion>(),
         ModelDb.GetId<Wuppy>(),
+        ModelDb.GetId<ArchaicTooth>(),
+        ModelDb.GetId<BeatingRemnant>(),
+        ModelDb.GetId<BlackBlood>(),
+        ModelDb.GetId<BurningBlood>(),
+        ModelDb.GetId<CrackedCore>(),
+        ModelDb.GetId<DeprecatedRelic>(),
+        ModelDb.GetId<DivineDestiny>(),
+        ModelDb.GetId<DivineRight>(),
+        ModelDb.GetId<InfusedCore>(),
+        ModelDb.GetId<LizardTail>(),
+        ModelDb.GetId<PaelsEye>(),
+        ModelDb.GetId<PhylacteryUnbound>(),
+        ModelDb.GetId<RingOfTheDrake>(),
+        ModelDb.GetId<RingOfTheSnake>(),
+        ModelDb.GetId<RoyalPoison>(),
+        ModelDb.GetId<RunicPyramid>(),
+        ModelDb.GetId<SongBow>(),
+        ModelDb.GetId<Storyteller>(),
+        ModelDb.GetId<SwordOfStone>(),
+        ModelDb.GetId<TeaOfDiscourtesy>(),
+        ModelDb.GetId<TouchOfOrobas>(),
+        ModelDb.GetId<WingedBoots>(),
     ];
 
-    public static bool IsSlottable(RelicModel relic) => !Unslottable.Contains(relic.Id);
+    /// <summary>
+    /// Every relic is slottable except those in <see cref="Unslottable"/> and melted relics
+    /// (a melted relic would come back unmelted when swapped out, since ReturnToRelics creates a fresh copy).
+    /// </summary>
+    public static bool IsSlottable(RelicModel relic) =>
+        !Unslottable.Contains(relic.Id) && !relic.IsMelted;
     
     public static void TakeFromRelics(Player player, RelicModel relic)
     {

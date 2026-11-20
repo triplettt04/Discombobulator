@@ -105,7 +105,7 @@
   "DISCOMBOBULATOR-SPRINKLER.title": "Sprinkler",
   "DISCOMBOBULATOR-OIL_CHANGE.description": "Whenever you play a card that has 0 base damage or [gold]Block[/gold], draw a card.",
   "DISCOMBOBULATOR-OIL_CHANGE.title": "Oil Change",
-  "DISCOMBOBULATOR-MULCH.description": "Gain {Block:diff()} [gold]Block[/gold].\nGain {TemporaryDexterityPower:diff()} [gold]Dexterity[/gold] this turn.",
+  "DISCOMBOBULATOR-MULCH.description": "Gain {Block:diff()} [gold]Block[/gold].\nGain {DexterityPower:diff()} [gold]Dexterity[/gold] this turn.",
   "DISCOMBOBULATOR-MULCH.title": "Mulch",
   "DISCOMBOBULATOR-SPLIT.description": "Gain {Block:diff()} [gold]Block[/gold]. Add a [gold]Scrap[/gold] to your [gold]Hand[/gold] and [gold]Transfer[/gold] {Transfer:diff()} [gold]Block[/gold] to it.",
   "DISCOMBOBULATOR-SPLIT.title": "Split",
@@ -174,8 +174,10 @@
   "DISCOMBOBULATOR-RECHARGE.title": "Recharge",
   "DISCOMBOBULATOR-RUSTY_CHAIN.description": "Deal {Damage:diff()} damage.\nGain {Block:diff()} [gold]Block[/gold].\n[gold]Siphon[/gold] {Siphon:diff()}.",
   "DISCOMBOBULATOR-RUSTY_CHAIN.title": "Rusty Chain",
-  "DISCOMBOBULATOR-TINKERER_FORM.description": "At the start of your turn, reduce the [gold]Cooldown[/gold] of all [gold]Slotted[/gold] relics by {Cooldown:diff()} and [gold]Siphon[/gold] {Siphon:diff()}.",
+  "DISCOMBOBULATOR-TINKERER_FORM.description": "At the start of your turn, reduce the [gold]Cooldown[/gold] of all [gold]Slotted[/gold] relics by {TinkererFormPower:diff()} and [gold]Siphon[/gold] 1.",
   "DISCOMBOBULATOR-TINKERER_FORM.title": "Tinkerer Form",
   "DISCOMBOBULATOR-RELIC_RUSH.description": "Draw {Cards:diff()} cards.\n[gold]Siphon[/gold] {Siphon:diff()}.",
-  "DISCOMBOBULATOR-RELIC_RUSH.title": "Relic Rush"
+  "DISCOMBOBULATOR-RELIC_RUSH.title": "Relic Rush",
+  "DISCOMBOBULATOR-TREE_BARK.description": "Gain {Block:diff()} [gold]Block[/gold].",
+  "DISCOMBOBULATOR-TREE_BARK.title": "Tree Bark"
 }

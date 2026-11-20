@@ -77,7 +77,7 @@ public class MushroomPower() : DiscombobulatorPower
         
         MethodInfo closedApply = applyDefinition.MakeGenericMethod(power.PowerType);
         decimal multiplier = CombatState.Players.Count;
-        decimal scale = player.Creature.IsEnemy ? power.EnemyAmount : power.PlayerAmount;
+        decimal scale = Owner.IsEnemy ? power.EnemyAmount : power.PlayerAmount;
         
         var task = (Task)closedApply.Invoke(
             null,

@@ -9,7 +9,7 @@
   "DISCOMBOBULATOR-SLOTTED.title": "Slotted",
   "DISCOMBOBULATOR-COOLDOWN.description": "How many turns until a [gold]Slotted[/gold] relic can be [gold]Siphoned[/gold].",
   "DISCOMBOBULATOR-COOLDOWN.title": "Cooldown",
-  "DISCOMBOBULATOR-SLOTTED_COOLDOWN.description": "When Siphoned, goes to sleep for [blue]{MaxCooldown}[/blue] turns.\nReady to be [gold]Siphoned[/gold] in [blue]{CurrentCooldown}[/blue] turn(s).",
+  "DISCOMBOBULATOR-SLOTTED_COOLDOWN.description": "When Siphoned, goes to sleep for [blue]{MaxCooldown}[/blue] {MaxCooldown:plural:turn|turns}.\nReady to be [gold]Siphoned[/gold]{OnCooldown: in [blue]{CurrentCooldown}[/blue] {CurrentCooldown:plural:turn|turns}|}.",
   "DISCOMBOBULATOR-SLOTTED_COOLDOWN.title": "Cooldown",
   "DISCOMBOBULATOR-NOT_SLOTTABLE.title": "Not Slottable",
   "DISCOMBOBULATOR-NOT_SLOTTABLE.description": "This relic can't be [gold]Slotted[/gold]."

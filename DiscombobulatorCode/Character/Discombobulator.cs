@@ -35,7 +35,7 @@ public class Discombobulator : PlaceholderCharacterModel
 
     public override IReadOnlyList<RelicModel> StartingRelics =>
     [
-        ModelDb.Relic<PebblePouch>()
+        ModelDb.Relic<SidePouch>()
     ];
 
     public override CardPoolModel CardPool => ModelDb.CardPool<DiscombobulatorCardPool>();
