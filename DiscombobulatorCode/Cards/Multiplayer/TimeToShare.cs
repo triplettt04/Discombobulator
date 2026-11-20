@@ -30,7 +30,7 @@ public class TimeToShare() : DiscombobulatorCard(2,
         CardModel? card = (await CardSelectCmd.FromHand(
             choiceContext,
             play.Target.Player,
-            new CardSelectorPrefs(CardSelectorPrefsExtension.TransferDamageFromSelectionPrompt(false), 1),
+            new CardSelectorPrefs(CardSelectorPrefsExtension.TransferDamageFromSelectionPrompt(false, transferAll: true), 1),
             c => c.Type == CardType.Attack,
             this)).FirstOrDefault();
 
@@ -49,7 +49,7 @@ public class TimeToShare() : DiscombobulatorCard(2,
                 
         }
         
-        await TransferCmd.TransferToTargets(card, targetCards, TransferCmd.CardDamage(card), TransferKind.Damage, choiceContext, Owner, this);
+        await TransferCmd.TransferToTargets(card, targetCards, TransferCmd.CardDamage(card), TransferKind.Damage, choiceContext, Owner, this, transferAll: true);
     }
 
     protected override void OnUpgrade()

@@ -17,7 +17,7 @@ public class Amalgamate() : DiscombobulatorCard(1,
     
     protected override IEnumerable<DynamicVar> CanonicalVars => [
         new CardsVar(1),
-        new TransferVar(1000000)];
+        new TransferVar(0)];
 
     protected override async Task OnPlay(
         PlayerChoiceContext choiceContext,
@@ -40,7 +40,8 @@ public class Amalgamate() : DiscombobulatorCard(1,
             choiceContext,
             play.Player,
             this,
-            true);
+            allTargets: true,
+            transferAll: true);
     }
 
     protected override void OnUpgrade()

@@ -17,7 +17,7 @@ public class Discombobulator : PlaceholderCharacterModel
 
     public override Color NameColor => Color;
     public override CharacterGender Gender => CharacterGender.Masculine;
-    public override int StartingHp => 60;
+    public override int StartingHp => 65;
 
     public override IEnumerable<CardModel> StartingDeck =>
     [

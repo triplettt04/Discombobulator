@@ -22,7 +22,8 @@ public sealed class TransferSelection(
     decimal amount,
     TransferKind transferKind,
     Player player,
-    AbstractModel source)
+    AbstractModel source,
+    bool transferAll = false)
 {
     public static TransferSelection? Current { get; private set; }
     public TransferSelectionKind Kind { get; } = kind;
@@ -33,6 +34,7 @@ public sealed class TransferSelection(
     public TransferKind TransferKind { get; } = transferKind;
     public Player Player { get; } = player;
     public AbstractModel Source { get; } = source;
+    public bool TransferAll { get; } = transferAll;
 
     public IDisposable Begin()
     {
@@ -43,7 +45,7 @@ public sealed class TransferSelection(
 
     public void ApplyGiverPreview(CardModel preview)
     {
-        if (TransferCmd.ComputeTransfer(preview, Amount, TransferKind, Player, Source) is not { } transfer)
+        if (TransferCmd.ComputeTransfer(preview, Amount, TransferKind, Player, Source, TransferAll) is not { } transfer)
             return;
 
         var value = preview.DynamicVars[transfer.VarName];
@@ -62,7 +64,8 @@ public sealed class TransferSelection(
             return;
 
         decimal added = giver != null
-            ? TransferCmd.ComputeTransfer(giver, Amount, TransferKind, Player, Source)?.Added ?? 0
+            ? TransferCmd.ComputeTransfer(giver, Amount, TransferKind, Player, Source, TransferAll)?.Added ?? 0
+            : TransferAll ? 0 // Unknown until the giver is chosen
             : Amount + TransferCmd.OverchargeBonus(Player);
         if (added == 0)
             return;

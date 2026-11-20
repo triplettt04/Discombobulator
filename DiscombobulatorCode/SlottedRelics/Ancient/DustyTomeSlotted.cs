@@ -18,9 +18,16 @@ public class DustyTomeSlotted() : DiscombobulatorSlottedRelic(
         PlayerChoiceContext choiceContext,
         Creature? target)
     {
-        var card = CardFactory.GetDistinctForCombat(Owner, Owner.Character.CardPool.GetUnlockedCards(Owner.UnlockState, Owner.RunState.CardMultiplayerConstraint).Where(c => c.Rarity == CardRarity.Ancient), 1, Owner.RunState.Rng.CombatCardGeneration).FirstOrDefault();
-        if (card == null)
+        var options = Owner.UnlockState.CharacterCardPools
+            .SelectMany(p => p.GetUnlockedCards(Owner.UnlockState, Owner.RunState.CardMultiplayerConstraint))
+            .Where(c => c.Rarity == CardRarity.Ancient &&
+                        c.CanBeGeneratedInCombat &&
+                        c.IsAllowedInRun(Owner.RunState) &&
+                        !ArchaicTooth.TranscendenceCards.Contains(c))
+            .ToList();
+        var canonical = Owner.RunState.Rng.CombatCardGeneration.NextItem(options);
+        if (canonical == null)
             return;
-        await CardPileCmd.AddGeneratedCardToCombat(card, PileType.Hand, Owner);
+        await CardPileCmd.AddGeneratedCardToCombat(CombatState.CreateCard(canonical, Owner), PileType.Hand, Owner);
     }
 }

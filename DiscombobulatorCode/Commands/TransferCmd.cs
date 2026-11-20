@@ -1,5 +1,4 @@
-﻿using Discombobulator.DiscombobulatorCode.Cards.Ancient;
-using Discombobulator.DiscombobulatorCode.Extensions;
+﻿using Discombobulator.DiscombobulatorCode.Extensions;
 using Discombobulator.DiscombobulatorCode.History;
 using Discombobulator.DiscombobulatorCode.Hooks;
 using Discombobulator.DiscombobulatorCode.Powers;
@@ -16,6 +15,7 @@ using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Multiplayer.Game;
+using MegaCrit.Sts2.Core.Nodes.Cards.Holders;
 using MegaCrit.Sts2.Core.Nodes.Combat;
 using MegaCrit.Sts2.Core.Nodes.Rooms;
 using MegaCrit.Sts2.Core.Runs;
@@ -109,15 +109,16 @@ public class TransferCmd
         decimal transferAmount,
         TransferKind kind,
         Player player,
-        AbstractModel source)
+        AbstractModel source,
+        bool transferAll = false)
     {
         var varName = VarNames(giver, kind).FirstOrDefault();
         if (varName == null)
             return null;
 
         var baseValue = giver.DynamicVars[varName].BaseValue;
-        var removed = player.Creature.HasPower<LoneSharkPower>()
-            ? source is Amalgamate ? baseValue : transferAmount
+        var removed = transferAll ? baseValue
+            : player.Creature.HasPower<LoneSharkPower>() ? transferAmount
             : Math.Min(baseValue, transferAmount);
 
         return new TransferAmounts(varName, removed, removed + OverchargeBonus(player));
@@ -131,11 +132,12 @@ public class TransferCmd
         Player player,
         AbstractModel source,
         bool allTargets = false,
-        CardModel? targetCard = null
+        CardModel? targetCard = null,
+        bool transferAll = false
     )
     {
         allTargets = allTargets || TransfersToAll(player, kind);
-        var cards = await GetTargets(giver, transferAmount, kind, choiceContext, player, source, allTargets, targetCard);
+        var cards = await GetTargets(giver, transferAmount, kind, choiceContext, player, source, allTargets, targetCard, transferAll);
         IEnumerable<CardModel> targets;
         
         if (cards.Count() == 0)
@@ -154,9 +156,9 @@ public class TransferCmd
         if (!targets.Any())
             return;
 
-        await TransferToTargets(giver, targets, transferAmount, kind, choiceContext, player, source);
+        await TransferToTargets(giver, targets, transferAmount, kind, choiceContext, player, source, transferAll);
     }
-    
+
     public static async Task TransferToTargets(
         CardModel giver,
         IEnumerable<CardModel> targets,
@@ -164,13 +166,15 @@ public class TransferCmd
         TransferKind kind,
         PlayerChoiceContext choiceContext,
         Player player,
-        AbstractModel source
+        AbstractModel source,
+        bool transferAll = false
     )
     {
-        if (ComputeTransfer(giver, transferAmount, kind, player, source) is not { } transfer)
+        if (ComputeTransfer(giver, transferAmount, kind, player, source, transferAll) is not { } transfer)
             return;
 
-        giver.DynamicVars[transfer.VarName].BaseValue -= transfer.Removed;
+        var giverValue = giver.DynamicVars[transfer.VarName];
+        giverValue.BaseValue = Math.Max(0, giverValue.BaseValue - transfer.Removed);
 
         List<CardModel> receivers = [];
         foreach (CardModel target in targets)
@@ -182,7 +186,19 @@ public class TransferCmd
             receivers.Add(target);
         }
 
+        if (transfer.Added != 0)
+            FlashInHand(receivers);
+
         await RecordTransfer(kind, giver, receivers, transfer.Removed, transfer.Added, choiceContext, player, source);
+    }
+    
+    public static void FlashInHand(IEnumerable<CardModel> cards)
+    {
+        if (NPlayerHand.Instance is not { } hand)
+            return;
+
+        foreach (var card in cards)
+            (hand.GetCardHolder(card) as NHandCardHolder)?.Flash();
     }
 
     private static async Task RecordTransfer(
@@ -210,7 +226,8 @@ public class TransferCmd
         Player player,
         AbstractModel source,
         bool allTargets,
-        CardModel? targetCard)
+        CardModel? targetCard,
+        bool transferAll = false)
     {
         if (targetCard != null && !allTargets)
             return [targetCard];
@@ -228,11 +245,11 @@ public class TransferCmd
                 choiceContext,
                 player,
                 new CardSelectorPrefs(
-                    CardSelectorPrefsExtension.TransferSelectionPrompt(source, kind, selectionKind, transferAmount),
+                    CardSelectorPrefsExtension.TransferSelectionPrompt(source, kind, selectionKind, transferAmount, transferAll),
                     numSelect),
                 CanTransferFilter(kind),
                 source,
-                new TransferSelection(selectionKind, giver, transferAmount, kind, player, source))).ToList();
+                new TransferSelection(selectionKind, giver, transferAmount, kind, player, source, transferAll))).ToList();
 
         if (giver == null)
         {

@@ -8,31 +8,46 @@ namespace Discombobulator.DiscombobulatorCode.Extensions;
 
 public static class CardSelectorPrefsExtension
 {
-    public static LocString TransferDamageSelectionPrompt => new LocString("card_selection", "TO_TRANSFER_DAMAGE");
-    
-    public static LocString TransferBlockSelectionPrompt => new LocString("card_selection", "TO_TRANSFER_BLOCK");
-
-    public static LocString TransferDamageFromSelectionPrompt(bool local = true)
+    private static LocString TransferPrompt(string key, bool transferAll)
     {
-        var prompt = new LocString("card_selection", "TO_TRANSFER_DAMAGE_FROM");
+        var prompt = new LocString("card_selection", key);
+        prompt.Add("TransferAll", transferAll);
+        return prompt;
+    }
+
+    public static LocString TransferDamageSelectionPrompt(bool transferAll = false) =>
+        TransferPrompt("TO_TRANSFER_DAMAGE", transferAll);
+
+    public static LocString TransferBlockSelectionPrompt(bool transferAll = false) =>
+        TransferPrompt("TO_TRANSFER_BLOCK", transferAll);
+
+    public static LocString TransferDamageFromSelectionPrompt(bool local = true, bool transferAll = false)
+    {
+        var prompt = TransferPrompt("TO_TRANSFER_DAMAGE_FROM", transferAll);
         prompt.Add("isLocal", local);
         return prompt;
     }
 
-    public static LocString TransferBlockFromSelectionPrompt => new LocString("card_selection", "TO_TRANSFER_BLOCK_FROM");
+    public static LocString TransferBlockFromSelectionPrompt(bool transferAll = false) =>
+        TransferPrompt("TO_TRANSFER_BLOCK_FROM", transferAll);
 
     public static LocString TransferSelectionPrompt(AbstractModel source, TransferKind transferKind,
-        TransferSelectionKind kind = TransferSelectionKind.FromTo, decimal? transferAmount = null)
+        TransferSelectionKind kind = TransferSelectionKind.FromTo, decimal? transferAmount = null,
+        bool transferAll = false)
     {
         bool from = kind == TransferSelectionKind.From;
         LocString prompt = transferKind switch
         {
-            TransferKind.Damage => from ? TransferDamageFromSelectionPrompt() : TransferDamageSelectionPrompt,
-            TransferKind.Block => from ? TransferBlockFromSelectionPrompt : TransferBlockSelectionPrompt,
+            TransferKind.Damage => from
+                ? TransferDamageFromSelectionPrompt(transferAll: transferAll)
+                : TransferDamageSelectionPrompt(transferAll),
+            TransferKind.Block => from
+                ? TransferBlockFromSelectionPrompt(transferAll)
+                : TransferBlockSelectionPrompt(transferAll),
             _ => throw new ArgumentOutOfRangeException(nameof(transferKind), transferKind,
                 "Energy transfers use TransferEnergyPrompt")
         };
-        
+
         if (source is CardModel)
         {
             prompt.Add(((CardModel)source).DynamicVars[TransferVar.Key]);

@@ -1,4 +1,5 @@
 ﻿using BaseLib.Abstracts;
+using BaseLib.Extensions;
 using Discombobulator.DiscombobulatorCode.Extensions;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
@@ -67,6 +68,43 @@ public class RerollModifier : CardModifier
         RerollCard = card;
         CardSelection = modifier.CardSelection;
     }
+    
+    private const string SaveType = "RerollType";
+    private const string SaveRarity = "RerollRarity";
+    private const string SaveAllowedTypes = "RerollAllowedTypes";
+    private const string SaveAllowedRarities = "RerollAllowedRarities";
+    private const string SaveCardSelection = "RerollCardSelection";
+
+    public override void StoreSaveData(ModifierSave save)
+    {
+        save.IntProperties ??= [];
+        save.IntProperties[SaveType] = (int)Type;
+        save.IntProperties[SaveRarity] = (int)Rarity;
+        save.IntProperties[SaveAllowedTypes] = ToMask(AllowedTypes);
+        save.IntProperties[SaveAllowedRarities] = ToMask(AllowedRarities);
+        save.IntProperties[SaveCardSelection] = CardSelection;
+    }
+
+    public override void LoadSaveData(ModifierSave save)
+    {
+        if (save.IntProperties is { } props && props.ContainsKey(SaveRarity))
+        {
+            Type = (CardType)props[SaveType];
+            Rarity = (CardRarity)props[SaveRarity];
+            AllowedTypes = FromMask<CardType>(props[SaveAllowedTypes]);
+            AllowedRarities = FromMask<CardRarity>(props[SaveAllowedRarities]);
+            CardSelection = props[SaveCardSelection];
+        }
+
+        if (Owner != null)
+            RerollCard = Owner;
+    }
+
+    private static int ToMask<T>(IEnumerable<T> values) where T : Enum =>
+        values.Aggregate(0, (mask, v) => mask | (1 << Convert.ToInt32(v)));
+
+    private static List<T> FromMask<T>(int mask) where T : struct, Enum =>
+        Enum.GetValues<T>().Where(v => (mask & (1 << Convert.ToInt32(v))) != 0).ToList();
 
     public override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {

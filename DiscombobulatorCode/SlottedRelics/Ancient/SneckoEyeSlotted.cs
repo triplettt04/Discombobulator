@@ -21,7 +21,7 @@ public class SneckoEyeSlotted() : DiscombobulatorSlottedRelic(
         var slither = ModelDb.Enchantment<Slither>();
         foreach (var card in PileType.Hand.GetPile(Owner).Cards.Where(slither.CanEnchant).ToList())
         {
-            card.EnergyCost.SetThisCombat(Owner.RunState.Rng.CombatEnergyCosts.NextInt(4), false);
+            card.EnergyCost.SetThisTurn(Owner.RunState.Rng.CombatEnergyCosts.NextInt(4), false);
             NCard.FindOnTable(card)?.PlayRandomizeCostAnim();
         }
         return Task.CompletedTask;

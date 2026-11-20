@@ -32,6 +32,7 @@ public partial class SlotRelicScreen : Control, IOverlayScreen
     private const float CellSize = 130f;
     private const float RelicScale = 1.6f;
     private const float FallbackIconSize = 94f * 0.35f;
+    private const float GlowPadding = 32f;
     
 
     private static readonly Dictionary<NRelicBasicHolder, List<IHoverTip>> HolderTips = new();
@@ -244,18 +245,28 @@ public partial class SlotRelicScreen : Control, IOverlayScreen
         scroll.AnchorRight = 0.95f;
         scroll.AnchorTop = 0.2f;
         scroll.AnchorBottom = 0.82f;
-        scroll.OffsetLeft = scroll.OffsetRight = scroll.OffsetTop = scroll.OffsetBottom = 0;
+        scroll.OffsetLeft = scroll.OffsetTop = -GlowPadding;
+        scroll.OffsetRight = scroll.OffsetBottom = GlowPadding;
+
+        var padding = new MarginContainer
+        {
+            Name = "RelicGridPadding",
+            MouseFilter = MouseFilterEnum.Pass,
+            SizeFlagsHorizontal = SizeFlags.ShrinkCenter
+        };
+        foreach (var side in new[] { "margin_left", "margin_top", "margin_right", "margin_bottom" })
+            padding.AddThemeConstantOverride(side, (int)GlowPadding);
+        scroll.AddChild(padding);
 
         var grid = new GridContainer
         {
             Name = "RelicGrid",
             Columns = GridColumns,
-            MouseFilter = MouseFilterEnum.Pass,
-            SizeFlagsHorizontal = SizeFlags.ShrinkCenter
+            MouseFilter = MouseFilterEnum.Pass
         };
         grid.AddThemeConstantOverride("h_separation", 8);
         grid.AddThemeConstantOverride("v_separation", 8);
-        scroll.AddChild(grid);
+        padding.AddChild(grid);
 
         var relics = _player.Relics.ToList();
         for (int i = 0; i < relics.Count; i++)

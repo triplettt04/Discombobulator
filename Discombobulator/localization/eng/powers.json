@@ -54,7 +54,7 @@
   "DISCOMBOBULATOR-DEJA_VU_POWER.smartDescription": "[gold]Siphons[/gold] trigger an additional [blue]{Amount}[/blue] {Amount:plural:time|times}.",
   "DISCOMBOBULATOR-DEJA_VU_POWER.title": "Déjà Vu",
   "DISCOMBOBULATOR-RELIC_CIRCLE_POWER.description": "Your first [gold]Siphon[/gold] each turn does not reset the [gold]Cooldown[/gold].",
-  "DISCOMBOBULATOR-RELIC_CIRCLE_POWER.smartDescription": "Your first [blue]{Amount}[/blue] [gold]{Amount:plural:Siphon|Siphons}[/gold] each turn does not reset the [gold]Cooldown[/gold].",
+  "DISCOMBOBULATOR-RELIC_CIRCLE_POWER.smartDescription": "Your first [blue]{Amount}[/blue] [gold]{Amount:plural:Siphon|Siphons}[/gold] each turn {Amount:plural:does|do} not reset the [gold]Cooldown[/gold].",
   "DISCOMBOBULATOR-RELIC_CIRCLE_POWER.title": "Relic Circle",
   "DISCOMBOBULATOR-ALL_MINE_POWER.description": "At the start of your next turn, gain [gold]Ringing[/gold].",
   "DISCOMBOBULATOR-ALL_MINE_POWER.smartDescription": "At the start of your next turn, gain [gold]Ringing[/gold].",
