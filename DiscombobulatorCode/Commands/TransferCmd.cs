@@ -159,6 +159,31 @@ public class TransferCmd
         await TransferToTargets(giver, targets, transferAmount, kind, choiceContext, player, source, transferAll);
     }
 
+    public static async Task TransferAllFromAll(
+        CardModel receiver,
+        PileType pileType,
+        TransferKind kind,
+        PlayerChoiceContext choiceContext,
+        Player player,
+        AbstractModel source)
+    {
+        var targets = player.PlayerCombatState.AllCards
+            .Where(c => c.Pile.Type == pileType &&
+                        (kind == TransferKind.Block ? c.GainsBlock : c.Type == CardType.Attack));
+        
+        foreach (var giver in targets)
+        {
+            await TransferToTargets(
+                giver,
+                [receiver],
+                kind == TransferKind.Block ? CardBlock(giver) : CardDamage(giver),
+                kind,
+                choiceContext,
+                player,
+                source);
+        }
+    }
+
     public static async Task TransferToTargets(
         CardModel giver,
         IEnumerable<CardModel> targets,
@@ -337,7 +362,7 @@ public class TransferCmd
         return result;
     }
     
-    public static decimal TotalTransfers(CardModel cardModel, Creature? creature, TransferKind kind) => 
+    public static decimal TotalTransfers(CardModel cardModel, Creature? creature, TransferKind? kind = null) => 
         ModCombatHistory.Transfers(cardModel.Owner, kind).Sum(e => e.Added);
 
     public static async Task TransferEnergy(

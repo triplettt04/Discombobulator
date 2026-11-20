@@ -30,6 +30,6 @@ public class Recycle() : DiscombobulatorCard(1,
 
     protected override void OnUpgrade()
     {
-        DynamicVars[OvergrowthPower.Name].UpgradeValueBy(1);
+        DynamicVars[RecyclePower.Name].UpgradeValueBy(1);
     }
 }

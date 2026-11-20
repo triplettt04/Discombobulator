@@ -13,7 +13,7 @@ public class LiftAndLoad() : DiscombobulatorCard(1,
 {
     protected override IEnumerable<DynamicVar> CanonicalVars => [
         new BlockVar(4, ValueProp.Move),
-        new RerollVar(this, cardType: CardType.Skill)
+        new RerollVar(cardType: CardType.Skill)
     ];
     
     public override bool GainsBlock => true;

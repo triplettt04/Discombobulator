@@ -18,7 +18,7 @@ public class EnergizedShot() : DiscombobulatorCard(1,
     {
         await DamageCmd
             .Attack(DynamicVars.Damage.BaseValue)
-            .WithHitCount(DynamicVars.Damage.BaseValue > 12 ? 2 : 1)
+            .WithHitCount(DynamicVars.Damage.BaseValue >= 12 ? 2 : 1)
             .FromCard(this, play)
             .Targeting(play.Target)
             .WithHitFx("vfx/vfx_attack_slash")

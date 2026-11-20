@@ -13,10 +13,8 @@ public class StruckGold() : DiscombobulatorCard(2,
 {
     protected override IEnumerable<DynamicVar> CanonicalVars => [
         new DamageVar(20, ValueProp.Move),
-        new RerollVar(this, 
-            allowedTypes: new List<CardType> {CardType.Attack}, 
-            allowedRarities: new List<CardRarity>{CardRarity.Rare}, 
-            cardRarity: CardRarity.Rare)];
+        new RerollVar(allowedTypes: new List<CardType> {CardType.Attack}, 
+            cardRarity: CardRarity.Rare, allowedRarities: new List<CardRarity>{CardRarity.Rare})];
 
     protected override async Task OnPlay(
         PlayerChoiceContext choiceContext,

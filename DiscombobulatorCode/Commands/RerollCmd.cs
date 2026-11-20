@@ -218,6 +218,9 @@ public class RerollCmd
         List<CardRarity>? allowedRarities = null,
         decimal rerollAmount = 2)
     {
+        if (!card.IsMutable)
+            return;
+
         CardModifier.AddModifier<RerollModifier>(card);
         var rerollModifier = card.GetModifier<RerollModifier>();
         if (rerollModifier == null)

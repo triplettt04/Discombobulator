@@ -1,6 +1,8 @@
 ﻿using Discombobulator.DiscombobulatorCode.Commands;
+using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
+using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.Entities.Powers;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 
@@ -13,12 +15,24 @@ public class FreshOilPower() : DiscombobulatorPower
 
     public override PowerStackType StackType =>
         PowerStackType.Counter;
+
+    private int _count = 0;
     
     public static string Name => "FreshOilPower";
 
     public override async Task AfterCardPlayed(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
-        if (TransferCmd.HasZeroAttackOrBlock(cardPlay.Card))
+        if (_count < Amount && TransferCmd.HasZeroAttackOrBlock(cardPlay.Card))
+        {
             await CardPileCmd.Draw(choiceContext, Amount, cardPlay.Player);
+            _count++;
+        }
+    }
+
+    public override Task BeforeSideTurnStart(PlayerChoiceContext choiceContext, CombatSide side, IReadOnlyList<Creature> participants,
+        ICombatState combatState)
+    {
+        _count = 0;
+        return Task.CompletedTask;
     }
 }

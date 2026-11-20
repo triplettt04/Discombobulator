@@ -39,6 +39,7 @@ public class PreparingShot() : DiscombobulatorCard(1,
 
     protected override void OnUpgrade()
     {
-        DynamicVars[TransferVar.Key].UpgradeValueBy(2);
+        DynamicVars.Damage.UpgradeValueBy(2);
+        DynamicVars[TransferVar.Key].UpgradeValueBy(1);
     }
 }

@@ -32,7 +32,7 @@ public class MushroomPower() : DiscombobulatorPower
         new (typeof(StrengthPower), -1, -1, false),
         new (typeof(DexterityPower), -1, -3, true),
         new (typeof(DemisePower), 1, 2, true),
-        new (typeof(DoomPower), 5, 10, true),
+        new (typeof(DoomPower), 3, 10, true),
         new (typeof(PoisonPower), 2, 4, true),
         new (typeof(ShrinkPower), 1, 1, false),
         new (typeof(VulnerablePower), 1, 1, false),
@@ -40,21 +40,16 @@ public class MushroomPower() : DiscombobulatorPower
         new (typeof(ManglePower), 2, 3, false),
         new (typeof(DebilitatePower), 1, 1, false),
         new (typeof(FrailPower), 1, 2, false),
-        new (typeof(TaintedPower), 3, 3, true),
-        new (typeof(StranglePower), 2, 2, true), 
+        new (typeof(TaintedPower), 2, 3, true),
+        new (typeof(StranglePower), 1, 2, true), 
     ];
 
-    public override async Task AfterPlayerTurnStart(PlayerChoiceContext choiceContext, Player player)
+    public static int AmountAfterTrigger(int amount) => amount <= 1 ? 0 : (amount + 1) / 2;
+
+    public static int DebuffsPerTrigger(int amount) => amount - AmountAfterTrigger(amount);
+
+    private static readonly Lazy<MethodInfo> ApplyDefinition = new(() =>
     {
-        int nextRng = CombatState.RunState.Rng.Niche.NextInt(SupportedPowers.Count());
-        
-        var power = SupportedPowers
-            .ElementAt(nextRng);
-        
-        if (!typeof(PowerModel).IsAssignableFrom(power.PowerType) || power.PowerType.IsAbstract)
-            throw new ArgumentException("Not a mapped PowerModel type.", nameof(power.PowerType));
-        
-        //Build the generic method for Apply<T>(...) for whichever power is selected
         var signature = new[]
         {
             typeof(PlayerChoiceContext),
@@ -64,8 +59,8 @@ public class MushroomPower() : DiscombobulatorPower
             typeof(CardModel),
             typeof(bool)
         };
-        
-        MethodInfo applyDefinition = typeof(PowerCmd)
+
+        return typeof(PowerCmd)
             .GetMethods(BindingFlags.Public | BindingFlags.Static)
             .Single(method =>
                 method.Name == nameof(PowerCmd.Apply) &&
@@ -74,8 +69,32 @@ public class MushroomPower() : DiscombobulatorPower
                 method.GetParameters()
                     .Select(parameter => parameter.ParameterType)
                     .SequenceEqual(signature));
+    });
+
+    public override async Task AfterPlayerTurnStart(PlayerChoiceContext choiceContext, Player player)
+    {
+        int debuffs = DebuffsPerTrigger(Amount);
+
+        for (int i = 0; i < debuffs && Owner.IsAlive; i++)
+            await ApplyRandomDebuff();
+
+        if (Owner.IsAlive)
+            await PowerCmd.ModifyAmount(new ThrowingPlayerChoiceContext(), this, -debuffs, null, null);
+        else
+            await Cmd.CustomScaledWait(0.1f, 0.25f);
+    }
+
+    private async Task ApplyRandomDebuff()
+    {
+        int nextRng = CombatState.RunState.Rng.Niche.NextInt(SupportedPowers.Count());
         
-        MethodInfo closedApply = applyDefinition.MakeGenericMethod(power.PowerType);
+        var power = SupportedPowers
+            .ElementAt(nextRng);
+        
+        if (!typeof(PowerModel).IsAssignableFrom(power.PowerType) || power.PowerType.IsAbstract)
+            throw new ArgumentException("Not a mapped PowerModel type.", nameof(power.PowerType));
+        
+        MethodInfo closedApply = ApplyDefinition.Value.MakeGenericMethod(power.PowerType);
         decimal multiplier = CombatState.Players.Count;
         decimal scale = Owner.IsEnemy ? power.EnemyAmount : power.PlayerAmount;
         
@@ -91,10 +110,5 @@ public class MushroomPower() : DiscombobulatorPower
             ])!;
 
         await task;
-
-        if (Owner.IsAlive)
-            await PowerCmd.Decrement(this);
-        else
-            await Cmd.CustomScaledWait(0.1f, 0.25f);
     }
 }

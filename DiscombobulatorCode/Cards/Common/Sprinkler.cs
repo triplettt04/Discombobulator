@@ -34,6 +34,6 @@ public class Sprinkler() : DiscombobulatorCard(1,
 
     protected override void OnUpgrade()
     {
-        DynamicVars.Block.UpgradeValueBy(2);
+        DynamicVars.Block.UpgradeValueBy(3);
     }
 }

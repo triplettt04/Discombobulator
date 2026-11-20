@@ -17,8 +17,8 @@ public class AbsorbingShot() : DiscombobulatorCard(3,
     
     protected override IEnumerable<DynamicVar> CanonicalVars => [
         new CalculationBaseVar(4),
-        new ExtraDamageVar(0.5M),
-        new CalculatedDamageVar(ValueProp.Move).WithMultiplier((x, creature) => TransferCmd.TotalTransfers(x, creature, TransferKind.Damage))
+        new ExtraDamageVar(1),
+        new CalculatedDamageVar(ValueProp.Move).WithMultiplier((x, creature) => TransferCmd.TotalTransfers(x, creature))
     ];
 
     protected override async Task OnPlay(

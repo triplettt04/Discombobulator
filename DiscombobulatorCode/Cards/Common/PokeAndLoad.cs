@@ -13,7 +13,7 @@ public class PokeAndLoad() : DiscombobulatorCard (1,
 {
     protected override IEnumerable<DynamicVar> CanonicalVars => [
         new DamageVar(5, ValueProp.Move),
-        new RerollVar(this)
+        new RerollVar()
     ];
 
     protected override async Task OnPlay(

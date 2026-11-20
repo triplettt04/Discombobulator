@@ -30,14 +30,27 @@ static class RerollDescriptionPatch
     [HarmonyPostfix]
     public static void Postfix(CardModel __instance, ref string __result)
     {
-        RerollModifier? rerollModifier = __instance.GetModifier<RerollModifier>();
-        if (rerollModifier == null)
+        CardRarity rarity;
+        CardType type;
+
+        if (__instance.GetModifier<RerollModifier>() is { } rerollModifier)
+        {
+            rarity = rerollModifier.Rarity;
+            type = rerollModifier.Type;
+        }
+        // Canonical cards (e.g. transform previews) can't carry the modifier; fall back to the var's defaults.
+        else if (__instance.DynamicVars.TryGetValue(RerollVar.Key, out DynamicVar? dynVar) && dynVar is RerollVar rerollVar)
+        {
+            rarity = rerollVar.Rarity;
+            type = rerollVar.Type;
+        }
+        else
             return;
-        
+
         LocString rerollText = new LocString("card_keywords", "REROLLED_CARD");
         rerollText.Add(new IfUpgradedVar(__instance.IsUpgraded ? UpgradeDisplay.Upgraded : UpgradeDisplay.Normal));
-        rerollText.Add("Rarity", rerollModifier.Rarity.ToString());
-        rerollText.Add("Type", rerollModifier.Type.ToString());
+        rerollText.Add("Rarity", rarity.ToString());
+        rerollText.Add("Type", type.ToString());
 
         __result = string.Join("\n", __result, rerollText.GetFormattedText());
     }
