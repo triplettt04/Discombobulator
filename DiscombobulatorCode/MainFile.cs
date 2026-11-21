@@ -31,9 +31,11 @@ public partial class MainFile : Node
 
         harmony.PatchAll(assembly);
         
-        var field = SlottedRelicsSpire.SlottedRelics;
-        field.Serializer = static (ids, writer) => writer.WriteFullModelIdList(ids);
-        field.Deserializer = static reader => reader.ReadFullModelIdList();
+        foreach (var field in new[] { SlottedRelicsSpire.SlottedRelics, SlottedRelicsSpire.RestSiteTally })
+        {
+            field.Serializer = static (ids, writer) => writer.WriteFullModelIdList(ids);
+            field.Deserializer = static reader => reader.ReadFullModelIdList();
+        }
 
         ExtendedSaveTypes.RegisterListSaveType<ModelId>();
         
