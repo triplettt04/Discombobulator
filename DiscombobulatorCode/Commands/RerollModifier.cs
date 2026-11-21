@@ -11,9 +11,6 @@ namespace Discombobulator.DiscombobulatorCode.Commands;
 
 public class RerollModifier : CardModifier
 {
-    //TODO: Might need to differentiate between cards with reroll that are in the deck and those without
-    // ie. use card.DeckVersion == null ?
-    // Need a visual
     public int CardSelection = 2;
     
     private CardModel? _rerollCard;

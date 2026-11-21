@@ -3,6 +3,7 @@ using BaseLib.Extensions;
 using Discombobulator.DiscombobulatorCode.Extensions;
 using Discombobulator.DiscombobulatorCode.History;
 using Discombobulator.DiscombobulatorCode.Hooks;
+using Discombobulator.DiscombobulatorCode.Nodes;
 using Discombobulator.DiscombobulatorCode.Powers;
 using MegaCrit.Sts2.Core.CardSelection;
 using MegaCrit.Sts2.Core.Commands;
@@ -181,8 +182,7 @@ public class RerollCmd
             return;
 
         CardModifier.RemoveModifier(card, cardModifier);
-        //TODO: Test if the overlay reloads properly
-        //NCard.FindOnTable(card)?.ReloadOverlay();
+        RerollOverlay.RefreshOnTable(card);
     }
     
     public static async Task SelectAddRerollAndReroll(
@@ -225,6 +225,7 @@ public class RerollCmd
         var rerollModifier = card.GetModifier<RerollModifier>();
         if (rerollModifier == null)
             return;
+        RerollOverlay.RefreshOnTable(card);
         
         rerollModifier.Type = cardType;
         if(allowedTypes != null)
