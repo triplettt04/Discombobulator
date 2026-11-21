@@ -1,0 +1,42 @@
+{
+  "card_id": "CARD.DISCOMBOBULATOR-BOOMERANG_SHOT",
+  "portrait_path": "res://images/atlases/card_atlas.sprites/defect/ftl.tres",
+  "tint": "#ffffff",
+  "hue": 1,
+  "saturation": 0.58,
+  "value": 1.11,
+  "gamma": 0.82,
+  "red": 0.93,
+  "red_offset": 0.87,
+  "green": 1.12,
+  "green_offset": 0.89,
+  "blue": 1.21,
+  "blue_offset": 0.75,
+  "contrast": 1.21,
+  "selective_1": {
+    "color": "#ff0000",
+    "width": 0.3,
+    "shift": 1,
+    "saturation": 1,
+    "brightness": 1,
+    "softness": 0.5
+  },
+  "selective_2": {
+    "color": "#ff0000",
+    "width": 0.3,
+    "shift": 1,
+    "saturation": 1,
+    "brightness": 1,
+    "softness": 0.5
+  },
+  "selective_3": {
+    "color": "#ff0000",
+    "width": 0.3,
+    "shift": 1,
+    "saturation": 1,
+    "brightness": 1,
+    "softness": 0.5
+  },
+  "flip_h": true,
+  "flip_v": false
+}

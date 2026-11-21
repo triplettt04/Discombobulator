@@ -1,0 +1,42 @@
+{
+  "card_id": "CARD.DISCOMBOBULATOR-SWINGING",
+  "portrait_path": "res://images/atlases/card_atlas.sprites/silent/haze.tres",
+  "tint": "#fbdb7a",
+  "hue": 0.45,
+  "saturation": 1,
+  "value": 1.1,
+  "gamma": 1.12,
+  "red": 0.99,
+  "red_offset": 1.11,
+  "green": 0.5,
+  "green_offset": 1.17,
+  "blue": 1,
+  "blue_offset": 1,
+  "contrast": 1,
+  "selective_1": {
+    "color": "#ff0000",
+    "width": 0.3,
+    "shift": 1,
+    "saturation": 1,
+    "brightness": 1,
+    "softness": 0.5
+  },
+  "selective_2": {
+    "color": "#ff0000",
+    "width": 0.3,
+    "shift": 1,
+    "saturation": 1,
+    "brightness": 1,
+    "softness": 0.5
+  },
+  "selective_3": {
+    "color": "#ff0000",
+    "width": 0.3,
+    "shift": 1,
+    "saturation": 1,
+    "brightness": 1,
+    "softness": 0.5
+  },
+  "flip_h": true,
+  "flip_v": false
+}

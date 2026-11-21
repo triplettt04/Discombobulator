@@ -1,0 +1,42 @@
+{
+  "card_id": "CARD.DISCOMBOBULATOR-POWER_THE_RELIC",
+  "portrait_path": "res://images/atlases/card_atlas.sprites/regent/supermassive.tres",
+  "tint": "#ffc920",
+  "hue": 0.83,
+  "saturation": 0.6,
+  "value": 1.22,
+  "gamma": 1,
+  "red": 0.85,
+  "red_offset": 0.93,
+  "green": 0.88,
+  "green_offset": 0.98,
+  "blue": 1.27,
+  "blue_offset": 1.03,
+  "contrast": 1.34,
+  "selective_1": {
+    "color": "#ff0000",
+    "width": 0.3,
+    "shift": 1,
+    "saturation": 1,
+    "brightness": 1,
+    "softness": 0.5
+  },
+  "selective_2": {
+    "color": "#ff0000",
+    "width": 0.3,
+    "shift": 1,
+    "saturation": 1,
+    "brightness": 1,
+    "softness": 0.5
+  },
+  "selective_3": {
+    "color": "#ff0000",
+    "width": 0.3,
+    "shift": 1,
+    "saturation": 1,
+    "brightness": 1,
+    "softness": 0.5
+  },
+  "flip_h": false,
+  "flip_v": true
+}

@@ -1,0 +1,42 @@
+{
+  "card_id": "CARD.DISCOMBOBULATOR-CASH_OUT",
+  "portrait_path": "res://images/atlases/card_atlas.sprites/ironclad/stoke.tres",
+  "tint": "#ffffff",
+  "hue": 0.82,
+  "saturation": 1,
+  "value": 1,
+  "gamma": 0.82,
+  "red": 0.7,
+  "red_offset": 1,
+  "green": 1,
+  "green_offset": 0.95,
+  "blue": 0.82,
+  "blue_offset": 1,
+  "contrast": 1,
+  "selective_1": {
+    "color": "#ff0000",
+    "width": 0.3,
+    "shift": 1,
+    "saturation": 1,
+    "brightness": 1,
+    "softness": 0.5
+  },
+  "selective_2": {
+    "color": "#ff0000",
+    "width": 0.3,
+    "shift": 1,
+    "saturation": 1,
+    "brightness": 1,
+    "softness": 0.5
+  },
+  "selective_3": {
+    "color": "#ff0000",
+    "width": 0.3,
+    "shift": 1,
+    "saturation": 1,
+    "brightness": 1,
+    "softness": 0.5
+  },
+  "flip_h": true,
+  "flip_v": false
+}

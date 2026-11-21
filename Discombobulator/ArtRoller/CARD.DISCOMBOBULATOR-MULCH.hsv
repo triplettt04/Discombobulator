@@ -1,0 +1,42 @@
+{
+  "card_id": "CARD.DISCOMBOBULATOR-MULCH",
+  "portrait_path": "res://images/atlases/card_atlas.sprites/defect/uproar.tres",
+  "tint": "#ffffff",
+  "hue": 0.37,
+  "saturation": 0.63,
+  "value": 0.89,
+  "gamma": 0.92,
+  "red": 1,
+  "red_offset": 1,
+  "green": 0.91,
+  "green_offset": 0.99,
+  "blue": 1,
+  "blue_offset": 1,
+  "contrast": 1,
+  "selective_1": {
+    "color": "#ff0000",
+    "width": 0.3,
+    "shift": 1,
+    "saturation": 1,
+    "brightness": 1,
+    "softness": 0.5
+  },
+  "selective_2": {
+    "color": "#ff0000",
+    "width": 0.3,
+    "shift": 1,
+    "saturation": 1,
+    "brightness": 1,
+    "softness": 0.5
+  },
+  "selective_3": {
+    "color": "#ff0000",
+    "width": 0.3,
+    "shift": 1,
+    "saturation": 1,
+    "brightness": 1,
+    "softness": 0.5
+  },
+  "flip_h": false,
+  "flip_v": true
+}

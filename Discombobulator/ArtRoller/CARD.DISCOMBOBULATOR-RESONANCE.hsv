@@ -1,0 +1,42 @@
+{
+  "card_id": "CARD.DISCOMBOBULATOR-RESONANCE",
+  "portrait_path": "res://images/atlases/card_atlas.sprites/regent/glow.tres",
+  "tint": "#ffffff",
+  "hue": 0.54,
+  "saturation": 0.83,
+  "value": 1,
+  "gamma": 1.28,
+  "red": 1,
+  "red_offset": 0.95,
+  "green": 1.26,
+  "green_offset": 1,
+  "blue": 1.53,
+  "blue_offset": 1,
+  "contrast": 1.64,
+  "selective_1": {
+    "color": "#ff0000",
+    "width": 0.3,
+    "shift": 1,
+    "saturation": 1,
+    "brightness": 1,
+    "softness": 0.5
+  },
+  "selective_2": {
+    "color": "#ff0000",
+    "width": 0.3,
+    "shift": 1,
+    "saturation": 1,
+    "brightness": 1,
+    "softness": 0.5
+  },
+  "selective_3": {
+    "color": "#ff0000",
+    "width": 0.3,
+    "shift": 1,
+    "saturation": 1,
+    "brightness": 1,
+    "softness": 0.5
+  },
+  "flip_h": true,
+  "flip_v": true
+}
