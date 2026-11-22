@@ -5,7 +5,7 @@ using MegaCrit.Sts2.Core.Localization.DynamicVars;
 
 namespace Discombobulator.DiscombobulatorCode.Cards.Rare;
 
-public class Resonance() : DiscombobulatorCard(1,
+public class Resonant() : DiscombobulatorCard(1,
     CardType.Skill, CardRarity.Rare,
     TargetType.Self)
 {
