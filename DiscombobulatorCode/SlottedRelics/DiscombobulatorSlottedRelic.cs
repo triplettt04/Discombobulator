@@ -41,18 +41,24 @@ public abstract class DiscombobulatorSlottedRelic(int maxCooldown, int currentCo
         };
         container.AddChild(relicSprite);
         
-        // Glass orb (almost see-through)
+        // Glass orb SpineSkeleton
         string glassPath = SceneHelper.GetScenePath("orbs/orb_visuals/glass_orb");
-        Node2D orbTexture = PreloadManager.Cache.GetScene(glassPath)
+        Node2D glassOrb = PreloadManager.Cache.GetScene(glassPath)
             .Instantiate<Node2D>(PackedScene.GenEditState.Disabled);
-        new MegaSprite(orbTexture.GetNode("SpineSkeleton"))
-            .GetAnimationState().SetAnimation("idle_loop");
-        orbTexture.Modulate = new Color(0.8f, 0.8f, 0.8f, 0.1f);
-        orbTexture.Scale = new Vector2(1.1f, 1.1f);
-        container.AddChild(orbTexture);
-        
+        var skeleton = glassOrb.GetNode<Node2D>("SpineSkeleton");
+        glassOrb.RemoveChild(skeleton);
+        glassOrb.QueueFree();
+
+        skeleton.Owner = null;
+        skeleton.Modulate = new Color(0.8f, 0.8f, 0.8f, 0.1f);
+        skeleton.Scale *= 1.1f;
+        container.AddChild(skeleton);
+        new MegaSprite(skeleton).GetAnimationState().SetAnimation("idle_loop");
+
         return container;
     }
+
+    public override string? CustomChannelSfx => "event:/sfx/characters/defect/defect_glass_channel";
 
     private const string CooldownTipTable = "static_hover_tips";
     private const string CooldownTipKey = "DISCOMBOBULATOR-SLOTTED_COOLDOWN";

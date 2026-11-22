@@ -5,6 +5,7 @@ using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Nodes.Cards.Holders;
 using MegaCrit.Sts2.Core.Nodes.Combat;
 using MegaCrit.Sts2.Core.Nodes.Potions;
+using MegaCrit.Sts2.Core.Nodes.Rooms;
 
 namespace Discombobulator.DiscombobulatorCode.Patches;
 
@@ -82,5 +83,20 @@ public static class SiphonEndTurnLockPatch
     {
         if (SiphonCmd.IsLockingInput)
             __instance.Disable();
+    }
+}
+
+/// <summary>
+/// While a local relic pick is open, keyboard/controller focus belongs on the pickable orbs, not the (locked) hand,
+/// if anything asks the combat room for its default focus mid-pick.
+/// </summary>
+[HarmonyPatch(typeof(NCombatRoom), nameof(NCombatRoom.DefaultFocusedControl), MethodType.Getter)]
+public static class SiphonPickFocusPatch
+{
+    [HarmonyPostfix]
+    public static void Postfix(ref Control __result)
+    {
+        if (SiphonCmd.PickFocusedControl is { } orb)
+            __result = orb;
     }
 }

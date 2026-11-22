@@ -115,6 +115,7 @@ public partial class RelicPickScreen : Control, IOverlayScreen
             Name = "RelicScroll",
             HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled,
             VerticalScrollMode = ScrollContainer.ScrollMode.Auto,
+            FollowFocus = true,
             MouseFilter = MouseFilterEnum.Pass
         };
         AddChild(scroll);

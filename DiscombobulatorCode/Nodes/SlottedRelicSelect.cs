@@ -1,6 +1,7 @@
 using Godot;
 using MegaCrit.Sts2.Core.HoverTips;
 using MegaCrit.Sts2.Core.Models;
+using MegaCrit.Sts2.Core.Nodes.GodotExtensions;
 using MegaCrit.Sts2.Core.Nodes.HoverTips;
 using MegaCrit.Sts2.Core.Nodes.Orbs;
 
@@ -34,8 +35,33 @@ public partial class SlottedRelicSelect : Control
         _naturalOutlineVisible = orb._outline?.Visible ?? false;
     }
 
+    public NOrb? Orb => _orb;
+
+    /// <summary>
+    /// Links <paramref name="orbs"/> for keyboard/controller like <c>NOrbManager.UpdateControllerNavigation</c>
+    /// (orb 0 is the right-most, left/right wrap), but only between these orbs, and up/down stay put.
+    /// </summary>
+    public static void LinkFocus(IReadOnlyList<NOrb> orbs)
+    {
+        for (int i = 0; i < orbs.Count; i++)
+        {
+            orbs[i].FocusNeighborRight = orbs[Mathf.PosMod(i - 1, orbs.Count)].GetPath();
+            orbs[i].FocusNeighborLeft = orbs[Mathf.PosMod(i + 1, orbs.Count)].GetPath();
+            orbs[i].FocusNeighborTop = orbs[i].GetPath();
+            orbs[i].FocusNeighborBottom = orbs[i].GetPath();
+        }
+    }
+
     public override void _Ready()
     {
+        // Keyboard/controller: the orb itself takes focus (it shows its own tips); Space/A on it emits Released.
+        if (_orb != null)
+        {
+            _orb.Connect(Control.SignalName.FocusEntered, Callable.From(OnOrbFocused));
+            _orb.Connect(Control.SignalName.FocusExited, Callable.From(OnOrbUnfocused));
+            _orb.Connect(NClickableControl.SignalName.Released, Callable.From<NClickableControl>(OnOrbReleased));
+        }
+
         var hitTarget = GetNode<TextureButton>("HitTarget");
         hitTarget.Pressed += OnHitTargetPressed;
         hitTarget.MouseEntered += () =>
@@ -71,7 +97,27 @@ public partial class SlottedRelicSelect : Control
     public override void _ExitTree()
     {
         _glow?.Stop();
+        if (_orb != null && IsInstanceValid(_orb))
+        {
+            _orb.Disconnect(Control.SignalName.FocusEntered, Callable.From(OnOrbFocused));
+            _orb.Disconnect(Control.SignalName.FocusExited, Callable.From(OnOrbUnfocused));
+            _orb.Disconnect(NClickableControl.SignalName.Released, Callable.From<NClickableControl>(OnOrbReleased));
+        }
     }
+
+    private void OnOrbFocused()
+    {
+        if (Visible)
+            _glow?.FadeTo(OutlineGlow.HoverColor);
+    }
+
+    private void OnOrbUnfocused()
+    {
+        if (Visible)
+            _glow?.FadeTo(OutlineGlow.IdleColor);
+    }
+
+    private void OnOrbReleased(NClickableControl _) => OnHitTargetPressed();
 
     public void Activate()
     {

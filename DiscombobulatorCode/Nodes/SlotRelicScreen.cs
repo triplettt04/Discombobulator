@@ -1,5 +1,6 @@
 using Discombobulator.DiscombobulatorCode.SlottedRelics;
 using Godot;
+using MegaCrit.Sts2.Core.ControllerInput;
 using MegaCrit.Sts2.Core.Entities.Multiplayer;
 using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.HoverTips;
@@ -68,11 +69,38 @@ public partial class SlotRelicScreen : Control, IOverlayScreen
 
     public bool UseSharedBackstop => true;
 
-    public Control? DefaultFocusedControl => _relics.FirstOrDefault()?.Holder ?? (Control?)_backButton;
-    
-    public void AfterOverlayShown() => Visible = true;
+    private Control? _lastFocusedHolder;
+    private Control? _lastFocusedOrb;
+    private NHotkeyIcon? _toggleIcon;
 
-    public void AfterOverlayHidden() => Visible = false;
+    private const string HotkeyIconScenePath = "res://scenes/ui/hotkey_icon.tscn";
+    private static readonly StringName ToggleHotkey = MegaInput.viewExhaustPileAndTabRight;
+
+    /// <summary>
+    /// Choosing a relic: the last focused relic, else the first one that can be slotted.
+    /// Choosing a slot: the last focused slot, else the first empty one.
+    /// </summary>
+    public Control? DefaultFocusedControl =>
+        _selected != null
+            ? _lastFocusedOrb ?? DefaultSlot()
+            : SlotsFocusable ? _lastFocusedOrb ?? DefaultSlot()
+            : _lastFocusedHolder ?? _relics.FirstOrDefault(r => r.Selectable)?.Holder
+              ?? _relics.FirstOrDefault()?.Holder ?? (Control?)_backButton;
+
+    private Control? DefaultSlot() => (_slots.FirstOrDefault(s => s.Current == null) ?? _slots.FirstOrDefault())?.Orb;
+    
+    public void AfterOverlayShown()
+    {
+        Visible = true;
+        // Claim tab right (F / X / RB) while showing, like the Settings tabs; this screen leaves tab left (Q) to the deck.
+        NHotkeyManager.Instance?.PushHotkeyPressedBinding(ToggleHotkey, ToggleSection);
+    }
+
+    public void AfterOverlayHidden()
+    {
+        Visible = false;
+        NHotkeyManager.Instance?.RemoveHotkeyPressedBinding(ToggleHotkey, ToggleSection);
+    }
     
     public static async Task<SlotRelicChoice?> Show(Player player)
     {
@@ -105,6 +133,7 @@ public partial class SlotRelicScreen : Control, IOverlayScreen
         BuildRelicGrid();
         BuildPrompt();
         BuildBackButton();
+        BuildToggleIcon();
         UpdatePrompt();
     }
 
@@ -116,6 +145,13 @@ public partial class SlotRelicScreen : Control, IOverlayScreen
             RelicHolderTips.Remove(entry.Holder);
         }
         // Closed from outside (e.g. the room changed): treat as cancelled.
+        NHotkeyManager.Instance?.RemoveHotkeyPressedBinding(ToggleHotkey, ToggleSection);
+        if (NControllerManager.Instance is { } controllers)
+        {
+            controllers.Disconnect(NControllerManager.SignalName.MouseDetected, Callable.From(UpdateToggleIcon));
+            controllers.Disconnect(NControllerManager.SignalName.ControllerDetected, Callable.From(UpdateToggleIcon));
+        }
+        NInputManager.Instance?.Disconnect(NInputManager.SignalName.InputRebound, Callable.From(UpdateToggleIcon));
         _completion.TrySetResult(null);
     }
 
@@ -181,7 +217,18 @@ public partial class SlotRelicScreen : Control, IOverlayScreen
             int slotIndex = i;
             target.Selected += _ => OnSlotPressed(slotIndex);
             _slots.Add(new SlotEntry(orb, target, current));
+
+            // Slots are only reachable by keyboard/controller once a relic is picked (see SetSlotsFocusable).
+            orb.FocusMode = FocusModeEnum.None;
+            orb.Connect(Control.SignalName.FocusEntered, Callable.From(() => _lastFocusedOrb = orb));
         }
+        SlottedRelicSelect.LinkFocus(_slots.Select(s => s.Orb).ToList());
+    }
+
+    private void SetSlotsFocusable(bool focusable)
+    {
+        foreach (var slot in _slots)
+            slot.Orb.FocusMode = focusable ? FocusModeEnum.All : FocusModeEnum.None;
     }
 
     /// <summary> Hide empty orb slots' passive/evoke labels </summary>
@@ -233,6 +280,7 @@ public partial class SlotRelicScreen : Control, IOverlayScreen
             Name = "RelicScroll",
             HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled,
             VerticalScrollMode = ScrollContainer.ScrollMode.Auto,
+            FollowFocus = true,
             MouseFilter = MouseFilterEnum.Pass
         };
         AddChild(scroll);
@@ -291,6 +339,7 @@ public partial class SlotRelicScreen : Control, IOverlayScreen
             RelicHolderTips.Set(holder, BuildSlottedTips(relic));
             holder.Connect(NClickableControl.SignalName.Released,
                 Callable.From<NClickableControl>(_ => OnRelicPressed(entry)));
+            holder.Connect(Control.SignalName.FocusEntered, Callable.From(() => OnHolderFocused(holder)));
         }
     }
 
@@ -396,6 +445,11 @@ public partial class SlotRelicScreen : Control, IOverlayScreen
         foreach (var slot in _slots)
             slot.Target.Activate();
         UpdatePrompt();
+
+        // Keyboard/controller: move to the slots (arrows move between them, Escape goes back to the relic).
+        _lastFocusedOrb = null;
+        SetSlotsFocusable(true);
+        DefaultSlot()?.TryGrabFocus();
     }
 
     private void Deselect()
@@ -403,13 +457,20 @@ public partial class SlotRelicScreen : Control, IOverlayScreen
         if (_selected == null)
             return;
 
+        var holder = _selected.Holder;
+        bool slotHadFocus = _slots.Any(s => s.Orb.HasFocus());
+
         _selected.Glow?.Stop();
         _selected.Glow = null;
         _selected = null;
 
         foreach (var slot in _slots)
             slot.Target.Deactivate();
+        SetSlotsFocusable(false);
         UpdatePrompt();
+
+        if (slotHadFocus)
+            holder.TryGrabFocus();
     }
 
     private async void OnSlotPressed(int slotIndex)
@@ -469,8 +530,85 @@ public partial class SlotRelicScreen : Control, IOverlayScreen
 
         if (_selected != null)
             Deselect();
+        else if (_slots.Any(s => s.Orb.HasFocus()))
+            FocusRelics();
         else
             Complete(null);
+    }
+
+    // --- Section toggle (keyboard/controller) ---
+
+    private bool SlotsFocusable => _slots.Any(s => s.Orb.FocusMode == FocusModeEnum.All);
+
+    private void OnHolderFocused(Control holder)
+    {
+        _lastFocusedHolder = holder;
+        // Back in the grid without a relic picked: the slots were only open for a look, so close them again.
+        if (_selected == null)
+            SetSlotsFocusable(false);
+    }
+
+    /// <summary>
+    /// Tab right swaps focus between the relic grid and the slots. Without a relic picked the slots are only for
+    /// reading their tips (Space does nothing there); Escape or tab right goes back to the grid.
+    /// </summary>
+    private void ToggleSection()
+    {
+        if (_confirming || _completion.Task.IsCompleted)
+            return;
+
+        if (_slots.Any(s => s.Orb.HasFocus()))
+            FocusRelics();
+        else
+            FocusSlots();
+    }
+
+    private void FocusSlots()
+    {
+        SetSlotsFocusable(true);
+        (_lastFocusedOrb ?? DefaultSlot())?.TryGrabFocus();
+    }
+
+    private void FocusRelics() =>
+        (_selected?.Holder ?? _lastFocusedHolder ?? _relics.FirstOrDefault(r => r.Selectable)?.Holder
+            ?? _relics.FirstOrDefault()?.Holder)?.TryGrabFocus();
+
+    private void BuildToggleIcon()
+    {
+        try
+        {
+            _toggleIcon = GD.Load<PackedScene>(HotkeyIconScenePath).Instantiate<NHotkeyIcon>();
+            _toggleIcon.Name = "SectionToggleIcon";
+            _toggleIcon.MouseFilter = MouseFilterEnum.Ignore;
+            AddChild(_toggleIcon);
+            // Between the slots (left) and the relic grid (right).
+            _toggleIcon.AnchorLeft = _toggleIcon.AnchorRight = 0.46f;
+            _toggleIcon.AnchorTop = _toggleIcon.AnchorBottom = 0.5f;
+        }
+        catch (Exception e)
+        {
+            Log.Warn("Slot Relic: couldn't create the section toggle icon: " + e.Message);
+            _toggleIcon = null;
+            return;
+        }
+
+        if (NControllerManager.Instance is { } controllers)
+        {
+            controllers.Connect(NControllerManager.SignalName.MouseDetected, Callable.From(UpdateToggleIcon));
+            controllers.Connect(NControllerManager.SignalName.ControllerDetected, Callable.From(UpdateToggleIcon));
+        }
+        NInputManager.Instance?.Connect(NInputManager.SignalName.InputRebound, Callable.From(UpdateToggleIcon));
+        UpdateToggleIcon();
+    }
+
+    /// <summary> Same as the Settings tab icons: only shown with a controller or in keyboard-only mode. </summary>
+    private void UpdateToggleIcon()
+    {
+        if (_toggleIcon == null || !IsInstanceValid(_toggleIcon))
+            return;
+
+        _toggleIcon.Visible = NControllerManager.Instance?.IsUsingDirectionalNavigation ?? false;
+        _toggleIcon.UpdateInput(ToggleHotkey);
     }
 
     private void Complete(SlotRelicChoice? choice)

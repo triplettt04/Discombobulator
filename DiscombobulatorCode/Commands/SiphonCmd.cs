@@ -17,7 +17,9 @@ using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Multiplayer.Game;
 using MegaCrit.Sts2.Core.Nodes.Combat;
 using MegaCrit.Sts2.Core.Nodes.Orbs;
+using MegaCrit.Sts2.Core.Nodes.GodotExtensions;
 using MegaCrit.Sts2.Core.Nodes.Rooms;
+using MegaCrit.Sts2.Core.Nodes.Screens.ScreenContext;
 using MegaCrit.Sts2.Core.Runs;
 
 namespace Discombobulator.DiscombobulatorCode.Commands;
@@ -324,10 +326,12 @@ public class SiphonCmd
             ShowPrompt(prompt);
             TuckPlayedCardsAway();
             LockHandInput();
+            StartControllerPick(orbManager, targets);
             return await selection.Task;
         }
         finally
         {
+            EndControllerPick(orbManager);
             HidePrompt();
             foreach (var target in targets)
             {
@@ -336,6 +340,66 @@ public class SiphonCmd
             }
         }
     }
+
+    /// <summary> The orbs that can be picked while a local relic pick is open (for <see cref="PickFocusedControl"/>). </summary>
+    private static List<NOrb>? _pickOrbs;
+    private static NOrb? _lastPickFocus;
+    private static readonly List<(NOrb Orb, Callable OnFocus)> PickFocusCallbacks = [];
+
+    /// <summary>
+    /// Keyboard/controller, like the base game's card targeting (NControllerCardPlay): restrict navigation to the
+    /// pickable orbs, link them left/right, and focus the first one. Space/A on an orb picks it (SlottedRelicSelect).
+    /// </summary>
+    private static void StartControllerPick(NOrbManager orbManager, List<SlottedRelicSelect> targets)
+    {
+        var orbs = targets.Select(t => t.Orb).OfType<NOrb>().ToList();
+        if (orbs.Count == 0)
+            return;
+
+        _pickOrbs = orbs;
+        _lastPickFocus = null;
+        foreach (var orb in orbs)
+        {
+            var onFocus = Callable.From(() => _lastPickFocus = orb);
+            orb.Connect(Control.SignalName.FocusEntered, onFocus);
+            PickFocusCallbacks.Add((orb, onFocus));
+        }
+
+        // Hand and creatures off; then the local player's orbs back on (the whitelist only takes hitboxes).
+        NCombatRoom.Instance?.RestrictControllerNavigation([]);
+        orbManager.SetFocusBehaviorRecursive(Control.FocusBehaviorRecursiveEnum.Inherited);
+        SlottedRelicSelect.LinkFocus(orbs);
+        orbs[0].TryGrabFocus();
+    }
+
+    private static void EndControllerPick(NOrbManager orbManager)
+    {
+        if (_pickOrbs == null)
+            return;
+
+        bool hadFocus = _pickOrbs.Any(o => GodotObject.IsInstanceValid(o) && o.HasFocus());
+        _pickOrbs = null;
+        _lastPickFocus = null;
+        foreach (var (orb, onFocus) in PickFocusCallbacks)
+        {
+            if (GodotObject.IsInstanceValid(orb) && orb.IsConnected(Control.SignalName.FocusEntered, onFocus))
+                orb.Disconnect(Control.SignalName.FocusEntered, onFocus);
+        }
+        PickFocusCallbacks.Clear();
+
+        if (GodotObject.IsInstanceValid(orbManager))
+            orbManager.UpdateControllerNavigation();
+        NCombatRoom.Instance?.EnableControllerNavigation();
+        // Back to the hand, like the base game after card targeting.
+        if (hadFocus)
+            ActiveScreenContext.Instance.FocusOnDefaultControl();
+    }
+
+    /// <summary> While a local relic pick is open, the orb focus should return to (e.g. after a tooltip/overlay). </summary>
+    public static Control? PickFocusedControl =>
+        _pickOrbs == null ? null
+            : _lastPickFocus is { } last && GodotObject.IsInstanceValid(last) ? last
+            : _pickOrbs.FirstOrDefault(GodotObject.IsInstanceValid);
     
     private static void ShowPrompt(LocString prompt)
     {
