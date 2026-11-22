@@ -76,8 +76,6 @@ public class SlottedRelicRestSiteOption(Player owner) : RestSiteOption(owner)
             return false;
         }
 
-        SlottedRelicCatalog.TakeFromRelics(Owner, relic);
-
         var ids = SlottedRelicCatalog.SlottedIds(Owner);
         if (slotIndex < ids.Count)
         {
@@ -89,6 +87,8 @@ public class SlottedRelicRestSiteOption(Player owner) : RestSiteOption(owner)
         {
             ids.Add(relic.Id);
         }
+
+        SlottedRelicCatalog.TakeFromRelics(Owner, relic);
 
         SlottedRelicsSpire.SlottedRelics[Owner] = ids;
         if (Owner.RunState.CurrentRoom is RestSiteRoom)

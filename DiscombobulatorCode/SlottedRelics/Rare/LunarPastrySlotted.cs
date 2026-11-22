@@ -1,6 +1,7 @@
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
+using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Models.Relics;
 
@@ -12,10 +13,12 @@ public class LunarPastrySlotted() : DiscombobulatorSlottedRelic(
     relicId: ModelDb.GetId<LunarPastry>()
 )
 {
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new StarsVar(4)];
+
     public override async Task Passive(
         PlayerChoiceContext choiceContext,
         Creature? target)
     {
-        await PlayerCmd.GainStars(4, Owner);
+        await PlayerCmd.GainStars(Amount(DynamicVars.Stars), Owner);
     }
 }

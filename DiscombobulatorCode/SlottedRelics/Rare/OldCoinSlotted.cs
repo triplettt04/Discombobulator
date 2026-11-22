@@ -1,6 +1,7 @@
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
+using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Models.Relics;
 
@@ -12,10 +13,12 @@ public class OldCoinSlotted() : DiscombobulatorSlottedRelic(
     relicId: ModelDb.GetId<OldCoin>()
 )
 {
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new GoldVar(30)];
+
     public override async Task Passive(
         PlayerChoiceContext choiceContext,
         Creature? target)
     {
-        await PlayerCmd.GainGold(30, Owner);
+        await PlayerCmd.GainGold(Amount(DynamicVars.Gold), Owner);
     }
 }

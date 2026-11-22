@@ -3,6 +3,7 @@ using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.Factories;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
+using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Models.Relics;
 
@@ -14,6 +15,8 @@ public class LordsParasolSlotted() : DiscombobulatorSlottedRelic(
     relicId: ModelDb.GetId<LordsParasol>()
 )
 {
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new RepeatVar(1)];
+
     public override async Task Passive(
         PlayerChoiceContext choiceContext,
         Creature? target)

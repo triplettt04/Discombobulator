@@ -1,6 +1,7 @@
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
+using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Models.Relics;
 
@@ -12,11 +13,13 @@ public class BoomingConchSlotted() : DiscombobulatorSlottedRelic(
     relicId: ModelDb.GetId<BoomingConch>()
 )
 {
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new CardsVar(2), new EnergyVar(1)];
+
     public override async Task Passive(
         PlayerChoiceContext choiceContext,
         Creature? target)
     {
-        await CardPileCmd.Draw(choiceContext, 2, Owner);
-        await PlayerCmd.GainEnergy(1, Owner);
+        await CardPileCmd.Draw(choiceContext, Amount(DynamicVars.Cards), Owner);
+        await PlayerCmd.GainEnergy(Amount(DynamicVars.Energy), Owner);
     }
 }

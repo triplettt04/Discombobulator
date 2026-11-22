@@ -1,6 +1,7 @@
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
+using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Models.Relics;
 
@@ -12,12 +13,14 @@ public class StorybookSlotted() : DiscombobulatorSlottedRelic(
     relicId: ModelDb.GetId<Storybook>()
 )
 {
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new EnergyVar(1), new CardsVar(1), new MaxHpVar(1)];
+
     public override async Task Passive(
         PlayerChoiceContext choiceContext,
         Creature? target)
     {
-        await PlayerCmd.GainEnergy(1, Owner);
-        await CardPileCmd.Draw(choiceContext, 1, Owner);
-        await CreatureCmd.LoseMaxHp(choiceContext, Owner.Creature, 1, null);
+        await PlayerCmd.GainEnergy(Amount(DynamicVars.Energy), Owner);
+        await CardPileCmd.Draw(choiceContext, Amount(DynamicVars.Cards), Owner);
+        await CreatureCmd.LoseMaxHp(choiceContext, Owner.Creature, Amount(DynamicVars.MaxHp), null);
     }
 }

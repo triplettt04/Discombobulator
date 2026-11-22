@@ -3,6 +3,7 @@ using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
+using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Models.Relics;
 
@@ -14,11 +15,13 @@ public class YummyCookieSlotted() : DiscombobulatorSlottedRelic(
     relicId: ModelDb.GetId<YummyCookie>()
 )
 {
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new CardsVar(2)];
+
     public override async Task Passive(
         PlayerChoiceContext choiceContext,
         Creature? target)
     {
-        var count = Math.Min(2, PileType.Hand.GetPile(Owner).Cards.Count(c => c.IsUpgradable));
+        var count = Math.Min(Amount(DynamicVars.Cards), PileType.Hand.GetPile(Owner).Cards.Count(c => c.IsUpgradable));
         if (count == 0)
             return;
         var cards = await CardSelectCmd.FromHand(

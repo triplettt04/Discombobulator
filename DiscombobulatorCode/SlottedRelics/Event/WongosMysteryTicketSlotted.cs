@@ -1,6 +1,7 @@
 using Discombobulator.DiscombobulatorCode.Commands;
 using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
+using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Models.Relics;
 
@@ -12,11 +13,13 @@ public class WongosMysteryTicketSlotted() : DiscombobulatorSlottedRelic(
     relicId: ModelDb.GetId<WongosMysteryTicket>()
 )
 {
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new CooldownVar(1)];
+
     public override async Task Passive(
         PlayerChoiceContext choiceContext,
         Creature? target)
     {
-        await SiphonCmd.CooldownAll(1, CooldownType.Current, Owner);
+        await SiphonCmd.CooldownAll(Amount(DynamicVars.Cooldown()), DynamicVars.Cooldown().Type, Owner);
         await SiphonCmd.SiphonAll(choiceContext, Owner, this);
     }
 }

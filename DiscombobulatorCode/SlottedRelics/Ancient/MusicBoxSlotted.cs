@@ -2,6 +2,7 @@
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
+using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Models.Relics;
 
@@ -13,6 +14,8 @@ public class MusicBoxSlotted() : DiscombobulatorSlottedRelic(
     relicId: ModelDb.GetId<MusicBox>()
 )
 {
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new PowerVar<MusicBoxPower>(1)];
+
     public override async Task Passive(
         PlayerChoiceContext choiceContext,
         Creature? target)
@@ -20,7 +23,7 @@ public class MusicBoxSlotted() : DiscombobulatorSlottedRelic(
         await PowerCmd.Apply<MusicBoxPower>(
             choiceContext, 
             Owner.Creature, 
-            1, 
+            Amount(DynamicVars["MusicBoxPower"]), 
             Owner.Creature, 
             null);
     }

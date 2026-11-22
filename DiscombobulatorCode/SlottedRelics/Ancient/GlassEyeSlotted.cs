@@ -1,8 +1,10 @@
+using Discombobulator.DiscombobulatorCode.Commands;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.Factories;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
+using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Models.Relics;
 
@@ -14,6 +16,8 @@ public class GlassEyeSlotted() : DiscombobulatorSlottedRelic(
     relicId: ModelDb.GetId<GlassEye>()
 )
 {
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new PicksVar(1)];
+
     public override async Task Passive(
         PlayerChoiceContext choiceContext,
         Creature? target)
@@ -24,8 +28,7 @@ public class GlassEyeSlotted() : DiscombobulatorSlottedRelic(
             .ToList();
         if (options.Count == 0)
             return;
-        var card = await CardSelectCmd.FromChooseACardScreen(choiceContext, options, Owner, false);
-        if (card != null)
+        foreach (var card in await ChooseCards(choiceContext, options, false))
             await CardPileCmd.AddGeneratedCardToCombat(card, PileType.Hand, Owner);
     }
 }

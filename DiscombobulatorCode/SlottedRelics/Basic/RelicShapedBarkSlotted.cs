@@ -4,6 +4,7 @@ using Discombobulator.DiscombobulatorCode.SlottedRelics;
 using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.HoverTips;
+using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models;
 
 namespace Discombobulator.DiscombobulatorCode.SlottedRelics.Basic;
@@ -14,6 +15,8 @@ public class RelicShapedBarkSlotted() : DiscombobulatorSlottedRelic(
     relicId: ModelDb.GetId<RelicShapedBark>()
 )
 {
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new RepeatVar(1)];
+
     protected override IEnumerable<IHoverTip> ExtraHoverTips => [
         HoverTipFactory.FromCard<TreeBark>()
     ];

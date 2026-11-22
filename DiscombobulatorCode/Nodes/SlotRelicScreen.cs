@@ -35,8 +35,6 @@ public partial class SlotRelicScreen : Control, IOverlayScreen
     private const float GlowPadding = 32f;
     
 
-    private static readonly Dictionary<NRelicBasicHolder, List<IHoverTip>> HolderTips = new();
-
     private sealed class RelicEntry(int index, RelicModel relic, NRelicBasicHolder holder, bool selectable)
     {
         public readonly int Index = index;
@@ -66,9 +64,6 @@ public partial class SlotRelicScreen : Control, IOverlayScreen
     private NBackButton? _backButton;
     private Tween? _fadeTween;
     
-    public static bool TryGetHoverTips(NRelicBasicHolder holder, out List<IHoverTip> tips) =>
-        HolderTips.TryGetValue(holder, out tips!);
-
     public NetScreenType ScreenType => NetScreenType.CardSelection;
 
     public bool UseSharedBackstop => true;
@@ -118,7 +113,7 @@ public partial class SlotRelicScreen : Control, IOverlayScreen
         foreach (var entry in _relics)
         {
             entry.Glow?.Stop();
-            HolderTips.Remove(entry.Holder);
+            RelicHolderTips.Remove(entry.Holder);
         }
         // Closed from outside (e.g. the room changed): treat as cancelled.
         _completion.TrySetResult(null);
@@ -167,7 +162,7 @@ public partial class SlotRelicScreen : Control, IOverlayScreen
         for (int i = 0; i < count; i++)
         {
             var current = i < slottedIds.Count
-                ? SlottedRelicCatalog.Create(slottedIds[i])
+                ? SlottedRelicCatalog.Create(slottedIds[i], _player)
                 : null;
 
             var orb = current != null ? NOrb.Create(true, current) : NOrb.Create(true);
@@ -293,7 +288,7 @@ public partial class SlotRelicScreen : Control, IOverlayScreen
 
             var entry = new RelicEntry(i, relic, holder, selectable);
             _relics.Add(entry);
-            HolderTips[holder] = BuildSlottedTips(relic);
+            RelicHolderTips.Set(holder, BuildSlottedTips(relic));
             holder.Connect(NClickableControl.SignalName.Released,
                 Callable.From<NClickableControl>(_ => OnRelicPressed(entry)));
         }
@@ -306,7 +301,7 @@ public partial class SlotRelicScreen : Control, IOverlayScreen
         holder.Position = (new Vector2(CellSize, CellSize) - holder.Size * holder.Scale) / 2;
     }
     
-    private static List<IHoverTip> BuildSlottedTips(RelicModel relic)
+    private List<IHoverTip> BuildSlottedTips(RelicModel relic)
     {
         if (!SlottedRelicCatalog.IsSlottable(relic))
             return [SlottedRelicCatalog.UnslottableHoverTip];

@@ -116,7 +116,13 @@ public static class SlottedRelicCooldownTipPatch
     [HarmonyPostfix]
     public static void Postfix(OrbModel __instance, ref IEnumerable<IHoverTip> __result)
     {
-        if (__instance is DiscombobulatorSlottedRelic slottedRelic)
-            __result = __result.Append(slottedRelic.CooldownHoverTip);
+        if (__instance is not DiscombobulatorSlottedRelic slottedRelic)
+            return;
+
+        var tips = __result.ToList();
+        if (tips.Count > 0)
+            tips[^1] = new HoverTip(slottedRelic, slottedRelic.DynamicDescription);
+        tips.Add(slottedRelic.CooldownHoverTip);
+        __result = tips;
     }
 }

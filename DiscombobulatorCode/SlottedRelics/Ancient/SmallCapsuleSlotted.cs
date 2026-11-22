@@ -1,6 +1,7 @@
 using Discombobulator.DiscombobulatorCode.Commands;
 using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
+using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Models.Relics;
 
@@ -12,10 +13,12 @@ public class SmallCapsuleSlotted() : DiscombobulatorSlottedRelic(
     relicId: ModelDb.GetId<SmallCapsule>()
 )
 {
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new CooldownVar(1)];
+
     public override async Task Passive(
         PlayerChoiceContext choiceContext,
         Creature? target)
     {
-        await SiphonCmd.Cooldown(1, CooldownType.Current, true, choiceContext, Owner, this);
+        await SiphonCmd.Cooldown(Amount(DynamicVars.Cooldown()), DynamicVars.Cooldown().Type, true, choiceContext, Owner, this);
     }
 }

@@ -13,7 +13,7 @@ public static class SlotRelicHolderTipPatch
     [HarmonyPatch("OnFocus")]
     public static void OnFocus(NRelicBasicHolder __instance)
     {
-        if (!SlotRelicScreen.TryGetHoverTips(__instance, out var slottedTips) || __instance._relic?.Model is not { } relic)
+        if (!RelicHolderTips.TryGet(__instance, out var slottedTips) || __instance._relic?.Model is not { } relic)
             return;
 
         List<IHoverTip> tips = [.. slottedTips, relic.HoverTip];

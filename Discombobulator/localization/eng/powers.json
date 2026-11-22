@@ -66,7 +66,7 @@
   "DISCOMBOBULATOR-STRIKE_DUMMY_POWER.smartDescription": "Cards containing “Strike” deal [blue]{Amount}[/blue] additional damage.",
   "DISCOMBOBULATOR-STRIKE_DUMMY_POWER.title": "Strike Dummy",
   "DISCOMBOBULATOR-PEN_NIB_POWER.description": "Your next Attack deals double damage.",
-  "DISCOMBOBULATOR-PEN_NIB_POWER.smartDescription": "Your next Attack deals double damage.",
+  "DISCOMBOBULATOR-PEN_NIB_POWER.smartDescription": "Your next {Amount:plural:Attack deals|[blue]{}[/blue] Attacks deal} double damage.",
   "DISCOMBOBULATOR-PEN_NIB_POWER.title": "Pen Nib",
   "DISCOMBOBULATOR-MUSIC_BOX_POWER.description": "Create an [gold]Ethereal[/gold] copy of the next [blue]1[/blue] Attack you play.",
   "DISCOMBOBULATOR-MUSIC_BOX_POWER.smartDescription": "Create an [gold]Ethereal[/gold] copy of the next [blue]{Amount}[/blue] {Amount:plural:Attack|Attacks} you play.",
@@ -91,5 +91,8 @@
   "DISCOMBOBULATOR-VITRUVIAN_MINION_POWER.title": "Vitruvian Minion",
   "DISCOMBOBULATOR-EXTRA_CARD_REWARD_POWER.description": "Gain an additional card reward after this combat.",
   "DISCOMBOBULATOR-EXTRA_CARD_REWARD_POWER.smartDescription": "Gain {Amount:plural:an additional card reward|[blue]{}[/blue] additional card rewards} after this combat.",
-  "DISCOMBOBULATOR-EXTRA_CARD_REWARD_POWER.title": "Extra Card Reward"
+  "DISCOMBOBULATOR-EXTRA_CARD_REWARD_POWER.title": "Extra Card Reward",
+  "DISCOMBOBULATOR-PRIMED_POWER.description": "Increase the effect of [gold]Siphons[/gold] by [blue]1[/blue].",
+  "DISCOMBOBULATOR-PRIMED_POWER.smartDescription": "Increase the effect of [gold]Siphons[/gold] by [blue]{Amount}[/blue].",
+  "DISCOMBOBULATOR-PRIMED_POWER.title": "Primed"
 }

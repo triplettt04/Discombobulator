@@ -1,6 +1,7 @@
 ﻿using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
+using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Models.Powers;
 using MegaCrit.Sts2.Core.Models.Relics;
@@ -13,6 +14,8 @@ public class MightyWingsSlotted() : DiscombobulatorSlottedRelic(
     relicId: ModelDb.GetId<MightyWings>()
 )
 {
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new PowerVar<StrengthPower>(2)];
+
     public override async Task Passive(
         PlayerChoiceContext choiceContext,
         Creature? target)
@@ -20,7 +23,7 @@ public class MightyWingsSlotted() : DiscombobulatorSlottedRelic(
         await PowerCmd.Apply<StrengthPower>(
             choiceContext, 
             Owner.Creature, 
-            2, 
+            Amount(DynamicVars.Strength), 
             Owner.Creature, 
             null);
     }

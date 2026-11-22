@@ -1,0 +1,134 @@
+using MegaCrit.Sts2.Core.Entities.Players;
+using MegaCrit.Sts2.Core.Models;
+
+namespace Discombobulator.DiscombobulatorCode.SlottedRelics;
+
+public interface IUpgradableRelic
+{
+    int MaxUpgradeLevel { get; }
+
+    /// <summary> Applies one upgrade level (<paramref name="newLevel"/> is the level being reached). Change DynamicVars here. </summary>
+    void OnUpgrade(int newLevel);
+}
+
+/// <summary>
+/// Upgrades of relics in the inventory. The level is saved on the relic instance
+/// (<see cref="SlottedRelicsSpire.RelicLevel"/>) and moves to <see cref="SlottedRelicUpgrades"/> while the relic is slotted.
+/// <para>
+/// The relic-form effect comes from <see cref="IUpgradableRelic"/> (mod relics) or the relic's slotted variant's
+/// <see cref="DiscombobulatorSlottedRelic.UpgradeRelic"/> (by default mirroring the slotted upgrade onto same-named vars).
+/// Vanilla relics read their numbers from DynamicVars when their hooks run, so changing BaseValue changes behaviour.
+/// </para>
+/// </summary>
+public static class RelicUpgrades
+{
+    public static int GetLevel(RelicModel relic) => SlottedRelicsSpire.RelicLevel[relic];
+
+    public static void SetLevel(RelicModel relic, int level)
+    {
+        SlottedRelicsSpire.RelicLevel[relic] = Math.Max(level, 0);
+        Sync(relic);
+    }
+
+    public static int MaxLevel(RelicModel relic) =>
+        relic is IUpgradableRelic upgradable ? upgradable.MaxUpgradeLevel : SlottedDefinition(relic.Id)?.MaxUpgradeLevel ?? 0;
+
+    public static bool CanUpgrade(RelicModel relic) => GetLevel(relic) < MaxLevel(relic);
+
+    /// <summary> Upgrades a relic in the inventory once. </summary>
+    public static bool Upgrade(RelicModel relic)
+    {
+        if (!CanUpgrade(relic))
+            return false;
+        SetLevel(relic, GetLevel(relic) + 1);
+        return true;
+    }
+
+    public static bool Upgrade(Player player, ModelId relicId)
+    {
+        if (SlottedRelicCatalog.SlottedIds(player).Contains(relicId))
+            return SlottedRelicUpgrades.Upgrade(player, relicId);
+
+        return player.Relics.FirstOrDefault(r => r.Id == relicId) is { } relic && Upgrade(relic);
+    }
+
+    public static void TransferLevel(RelicModel from, RelicModel to)
+    {
+        int level = GetLevel(from);
+        if (level > 0)
+            SetLevel(to, Math.Max(level, GetLevel(to)));
+    }
+
+    /// <summary>
+    /// Applies the upgrades this instance hasn't received yet. Only ever adds, so calling it again is harmless;
+    /// it never resets vars, since some relics write runtime state into their vars.
+    /// </summary>
+    public static void Sync(RelicModel relic)
+    {
+        int target = Math.Min(GetLevel(relic), MaxLevel(relic));
+        int applied = SlottedRelicsSpire.AppliedRelicLevel[relic];
+        if (applied >= target)
+            return;
+
+        while (applied < target)
+            ApplyOne(relic, ++applied);
+
+        SlottedRelicsSpire.AppliedRelicLevel[relic] = applied;
+        relic.DynamicVars.FinalizeUpgrade();
+    }
+
+    /// <summary> Whether the title shows as upgraded ("Anchor+"). </summary>
+    public static bool ShowsUpgraded(RelicModel relic) =>
+        relic.IsMutable && GetLevel(relic) > 0 && HasRelicUpgrade(relic.Id);
+
+    private static readonly Dictionary<ModelId, bool> HasRelicUpgradeCache = new();
+
+    /// <summary>
+    /// Whether upgrading this relic changes anything in its relic form. True if any var has changed.
+    /// </summary>
+    public static bool HasRelicUpgrade(ModelId relicId)
+    {
+        if (HasRelicUpgradeCache.TryGetValue(relicId, out bool cached))
+            return cached;
+
+        var canonical = ModelDb.GetById<RelicModel>(relicId);
+        bool result;
+        if (canonical is IUpgradableRelic)
+        {
+            result = true;
+        }
+        else if (SlottedDefinition(relicId) == null)
+        {
+            result = false;
+        }
+        else
+        {
+            try
+            {
+                var probe = canonical.ToMutable();
+                var before = probe.DynamicVars.Values.ToDictionary(v => v.Name, v => v.BaseValue);
+                ApplyOne(probe, 1);
+                result = probe.DynamicVars.Values.Any(v => !before.TryGetValue(v.Name, out var old) || old != v.BaseValue);
+            }
+            catch (Exception e)
+            {
+                MainFile.Logger.Warn($"Couldn't probe relic upgrade for {relicId}: {e.Message}");
+                result = true;
+            }
+        }
+
+        HasRelicUpgradeCache[relicId] = result;
+        return result;
+    }
+
+    private static void ApplyOne(RelicModel relic, int newLevel)
+    {
+        if (relic is IUpgradableRelic upgradable)
+            upgradable.OnUpgrade(newLevel);
+        else
+            SlottedDefinition(relic.Id)?.UpgradeRelic(relic, newLevel);
+    }
+
+    private static DiscombobulatorSlottedRelic? SlottedDefinition(ModelId relicId) =>
+        SlottedRelicCatalog.ForRelic(relicId) is var slotted and not MorePebbles ? slotted : null;
+}

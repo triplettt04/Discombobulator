@@ -1,6 +1,7 @@
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
+using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Models.Relics;
 
@@ -12,6 +13,8 @@ public class StoneHumidifierSlotted() : DiscombobulatorSlottedRelic(
     relicId: ModelDb.GetId<StoneHumidifier>()
 )
 {
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new MaxHpVar(1)];
+
     public override async Task Passive(
         PlayerChoiceContext choiceContext,
         Creature? target)
@@ -19,6 +22,6 @@ public class StoneHumidifierSlotted() : DiscombobulatorSlottedRelic(
         var count = SlottedRelicRestSiteTally.Count(Owner, RelicId);
         if (count == 0)
             return;
-        await CreatureCmd.GainMaxHp(Owner.Creature, count);
+        await CreatureCmd.GainMaxHp(Owner.Creature, count * Amount(DynamicVars.MaxHp));
     }
 }

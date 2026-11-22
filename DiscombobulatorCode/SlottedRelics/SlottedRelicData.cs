@@ -15,6 +15,58 @@ public class SlottedRelicsSpire
     public static readonly SavedSpireField<Player, List<ModelId>> SlottedRelics = new(() => [], "DISCOMBOBULATOR-SLOTTED_RELICS");
     public static readonly SavedSpireField<Player, List<ModelId>> RestSiteTally = new(() => [], "DISCOMBOBULATOR-REST_SITE_TALLY");
     public static readonly SavedSpireField<Player, int> LastTalliedFloor = new(() => -1, "DISCOMBOBULATOR-LAST_TALLIED_REST_FLOOR");
+
+    public static readonly SavedSpireField<Player, List<ModelId>> SlottedRelicLevels = new(() => [], "DISCOMBOBULATOR-SLOTTED_RELIC_LEVELS");
+    public static readonly SavedSpireField<RelicModel, int> RelicLevel = new(() => 0, "DISCOMBOBULATOR-RELIC_LEVEL");
+    public static readonly SpireField<RelicModel, int> AppliedRelicLevel = new(() => 0);
+
+    /// <summary> Relic slots bought from the merchant, on top of the character's base slots. </summary>
+    public static readonly SavedSpireField<Player, int> ExtraSlots = new(() => 0, "DISCOMBOBULATOR-EXTRA_SLOTS");
+
+    static SlottedRelicsSpire()
+    {
+        RelicLevel.CopyOnClone((_, dst, level) => RelicLevel[dst] = level);
+        AppliedRelicLevel.CopyOnClone((_, dst, level) => AppliedRelicLevel[dst] = level);
+    }
+}
+
+public static class SlottedRelicUpgrades
+{
+    public static int Level(Player player, ModelId relicId) =>
+        SlottedRelicsSpire.SlottedRelicLevels[player]?.Count(id => id == relicId) ?? 0;
+
+    public static void SetLevel(Player player, ModelId relicId, int level)
+    {
+        var levels = SlottedRelicsSpire.SlottedRelicLevels[player] ?? [];
+        levels.RemoveAll(id => id == relicId);
+        levels.AddRange(Enumerable.Repeat(relicId, Math.Max(level, 0)));
+        SlottedRelicsSpire.SlottedRelicLevels[player] = levels;
+    }
+
+    public static bool CanUpgrade(Player player, ModelId relicId) =>
+        Level(player, relicId) < SlottedRelicCatalog.ForRelic(relicId).MaxUpgradeLevel;
+
+    public static bool Upgrade(Player player, ModelId relicId)
+    {
+        if (!CanUpgrade(player, relicId))
+            return false;
+
+        SetLevel(player, relicId, Level(player, relicId) + 1);
+
+        var orbs = player.PlayerCombatState?.OrbQueue.Orbs
+            .OfType<DiscombobulatorSlottedRelic>()
+            .Where(s => s.RelicId == relicId) ?? [];
+        foreach (var slotted in orbs)
+        {
+            slotted.UpgradeInternal();
+            Nodes.SlottedRelicNodes.FindOrb(slotted)?.UpdateVisuals(isEvoking: false);
+        }
+
+        return true;
+    }
+
+    public static void Apply(Player player, DiscombobulatorSlottedRelic slotted) =>
+        slotted.ApplyUpgradeLevels(Level(player, slotted.RelicId));
 }
 
 public static class SlottedRelicRestSiteTally
@@ -61,6 +113,14 @@ public class SlottedRelicSingleton() : CustomSingletonModel(HookType.Combat)
 
     private static async Task LoadSlottedRelics(PlayerChoiceContext choiceContext, Player player)
     {
+        // Bought slots aren't part of the character's orb slots, so add them for this combat.
+        if (SlottedRelicsSpire.ExtraSlots[player] > 0 && player.PlayerCombatState is { } combatState)
+        {
+            int missing = SlottedRelicCatalog.SlotCount(player) - combatState.OrbQueue.Capacity;
+            if (missing > 0)
+                await OrbCmd.AddSlots(player, missing);
+        }
+
         foreach (var relicId in SlottedRelicCatalog.SlottedIds(player).ToList())
         {
             var legacyRelic = player.Relics.FirstOrDefault(r => r.Id == relicId);
@@ -71,7 +131,7 @@ public class SlottedRelicSingleton() : CustomSingletonModel(HookType.Combat)
             }
 
             //Insert slotted relics into combat
-            var slottedRelic = SlottedRelicCatalog.Create(relicId);
+            var slottedRelic = SlottedRelicCatalog.Create(relicId, player);
             await OrbCmd.Channel(choiceContext, slottedRelic, player);
         }
     }

@@ -1,6 +1,7 @@
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
+using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Models.Relics;
 
@@ -12,6 +13,8 @@ public class TheCourierSlotted() : DiscombobulatorSlottedRelic(
     relicId: ModelDb.GetId<TheCourier>()
 )
 {
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new GoldVar(15)];
+
     public override async Task Passive(
         PlayerChoiceContext choiceContext,
         Creature? target)
@@ -19,6 +22,6 @@ public class TheCourierSlotted() : DiscombobulatorSlottedRelic(
         var count = SlottedRelicMerchantSpire.PurchaseCount[Owner];
         if (count == 0)
             return;
-        await PlayerCmd.GainGold(15 * count, Owner);
+        await PlayerCmd.GainGold(Amount(DynamicVars.Gold) * count, Owner);
     }
 }

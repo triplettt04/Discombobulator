@@ -16,6 +16,8 @@ public class TingshaSlotted() : DiscombobulatorSlottedRelic(
     relicId: ModelDb.GetId<Tingsha>()
 )
 {
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new DamageVar(3, ValueProp.Unpowered)];
+
     public override async Task Passive(
         PlayerChoiceContext choiceContext,
         Creature? target)
@@ -30,7 +32,7 @@ public class TingshaSlotted() : DiscombobulatorSlottedRelic(
             if (randomTarget == null)
                 return;
             VfxCmd.PlayOnCreatureCenter(randomTarget, "vfx/vfx_attack_blunt");
-            await CreatureCmd.Damage(choiceContext, randomTarget, new DamageVar(3, ValueProp.Unpowered), Owner.Creature);
+            await CreatureCmd.Damage(choiceContext, randomTarget, Amount(DynamicVars.Damage), ValueProp.Unpowered, Owner.Creature);
         }
     }
 }

@@ -1,7 +1,9 @@
+using Discombobulator.DiscombobulatorCode.Commands;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.Factories;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
+using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Models.Relics;
 
@@ -13,11 +15,14 @@ public class TinyMailboxSlotted() : DiscombobulatorSlottedRelic(
     relicId: ModelDb.GetId<TinyMailbox>()
 )
 {
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new PotionsVar(2)];
+
     public override async Task Passive(
         PlayerChoiceContext choiceContext,
         Creature? target)
     {
-        for (int i = 0; i < 2; i++)
+        var potions = Amount(DynamicVars.Potions());
+        for (int i = 0; i < potions; i++)
         {
             var potion = PotionFactory.CreateRandomPotionInCombat(Owner, Owner.RunState.Rng.CombatPotionGeneration).ToMutable();
             await PotionCmd.TryToProcure(potion, Owner);

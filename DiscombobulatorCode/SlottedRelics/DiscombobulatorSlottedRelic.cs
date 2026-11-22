@@ -1,14 +1,17 @@
 using BaseLib.Abstracts;
+using Discombobulator.DiscombobulatorCode.Commands;
 using Discombobulator.DiscombobulatorCode.History;
 using Discombobulator.DiscombobulatorCode.Hooks;
 using Discombobulator.DiscombobulatorCode.Nodes;
 using Godot;
+using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Assets;
 using MegaCrit.Sts2.Core.Bindings.MegaSpine;
 using MegaCrit.Sts2.Core.Helpers;
 using MegaCrit.Sts2.Core.HoverTips;
 using MegaCrit.Sts2.Core.Localization;
+using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models;
 
 namespace Discombobulator.DiscombobulatorCode.SlottedRelics;
@@ -72,9 +75,182 @@ public abstract class DiscombobulatorSlottedRelic(int maxCooldown, int currentCo
     public override decimal PassiveVal => MaxCooldown;
     public override decimal EvokeVal => CurrentCooldown;
 
-    /// <summary> How many turns after the relic is siphoned that it can be siphoned again. 0 = no cooldown. </summary>
-    public int MaxCooldown = maxCooldown;
+    public const string MaxCooldownKey = "MaxCooldown";
+    public const string RepeatKey = RepeatVar.defaultName;
     
+    protected virtual IEnumerable<DynamicVar> CanonicalVars => [];
+    private DynamicVarSet? _dynamicVars;
+
+    public DynamicVarSet DynamicVars
+    {
+        get
+        {
+            if (_dynamicVars != null)
+                return _dynamicVars;
+            _dynamicVars = new DynamicVarSet(CanonicalVars.Append(new DynamicVar(MaxCooldownKey, maxCooldown)));
+            _dynamicVars.InitializeWithOwner(this);
+            return _dynamicVars;
+        }
+    }
+
+    protected override void DeepCloneFields()
+    {
+        base.DeepCloneFields();
+        _dynamicVars = DynamicVars.Clone(this);
+    }
+
+    /// <summary> How many turns after the relic is siphoned that it can be siphoned again. 0 = no cooldown. </summary>
+    public int MaxCooldown
+    {
+        get => DynamicVars[MaxCooldownKey].IntValue;
+        set => DynamicVars[MaxCooldownKey].BaseValue = value;
+    }
+
+    public int RepeatCount => DynamicVars.TryGetValue(RepeatKey, out var repeat) ? Amount(repeat) : 1;
+
+    /// <summary> Times a siphon fires its effect (Déjà Vu etc.); 1 outside combat. </summary>
+    public int TriggerCount => TriggerCountWithModifiers(out _);
+
+    private int TriggerCountWithModifiers(out List<AbstractModel> modifiers)
+    {
+        if (!IsMutable || Owner?.Creature.CombatState == null)
+        {
+            modifiers = [];
+            return 1;
+        }
+        return DiscombobulatorHooks.ModifySiphonTriggerCount(this, 1, out modifiers);
+    }
+
+    /// <summary> Total effect runs per siphon: triggers × Repeat. Shown on every relic as "Repeat this N-1 times." </summary>
+    public int TimesPerSiphon => TriggerCount * RepeatCount;
+
+    private const string RepeatsKey = "Repeats";
+    private const string TimesDescriptionKey = "DISCOMBOBULATOR-SLOTTED_TIMES";
+
+    /// <summary> Whether "increase the effect of your Siphons" style modifiers apply to this var. </summary>
+    protected virtual bool IsScaling(DynamicVar dynamicVar) =>
+        dynamicVar.Name != MaxCooldownKey && dynamicVar is not OptionsVar;
+
+    /// <summary>
+    /// Shows <paramref name="options"/> on the choose-a-card screen once per <see cref="PicksVar"/>, removing each
+    /// chosen card, so "Choose 2 of 3" takes two different cards. Stops early on skip or when no options are left.
+    /// </summary>
+    protected async Task<List<CardModel>> ChooseCards(PlayerChoiceContext choiceContext, List<CardModel> options, bool canSkip)
+    {
+        var chosen = new List<CardModel>();
+        int picks = Amount(DynamicVars.Picks());
+        for (int i = 0; i < picks && options.Count > 0; i++)
+        {
+            var card = await CardSelectCmd.FromChooseACardScreen(choiceContext, options, Owner, canSkip);
+            if (card == null)
+                break;
+            options.Remove(card);
+            chosen.Add(card);
+        }
+        return chosen;
+    }
+
+    /// <summary> The value to use when the relic is siphoned: base value (incl. upgrades) plus combat modifiers. </summary>
+    protected int Amount(DynamicVar dynamicVar) => (int)ModifiedValue(dynamicVar);
+
+    private decimal ModifiedValue(DynamicVar dynamicVar)
+    {
+        var combatState = IsMutable ? Owner?.Creature.CombatState : null;
+        return combatState != null && IsScaling(dynamicVar)
+            ? DiscombobulatorHooks.ModifySlottedRelicVar(combatState, this, dynamicVar, dynamicVar.BaseValue)
+            : dynamicVar.BaseValue;
+    }
+
+    /// <summary>
+    /// Resets every var to its base value, then writes the combat-modified value into PreviewValue so
+    /// <c>:diff()</c> shows it green/red.
+    /// </summary>
+    public void RecalculateVars()
+    {
+        foreach (var dynamicVar in DynamicVars.Values)
+        {
+            dynamicVar.ResetToBase();
+            dynamicVar.PreviewValue = ModifiedValue(dynamicVar);
+        }
+    }
+
+    /// <summary> Description with this relic's vars filled in. </summary>
+    public LocString DynamicDescription
+    {
+        get
+        {
+            RecalculateVars();
+            var description = Description;
+            DynamicVars.AddTo(description);
+
+            // Repeat (scaled by Primed etc.) and triggers (Déjà Vu) both show as one "Repeat this N times." line,
+            // counting the extra runs after the first. Hidden at 0, green when boosted above the relic's own count.
+            var repeats = new DynamicVar(RepeatsKey, (DynamicVars.TryGetValue(RepeatKey, out var repeat) ? repeat.BaseValue : 1) - 1)
+            {
+                PreviewValue = TimesPerSiphon - 1
+            };
+            var wrapped = new LocString(LocTable, TimesDescriptionKey);
+            wrapped.Add("Description", description);
+            wrapped.Add(repeats);
+            return wrapped;
+        }
+    }
+
+    /// <summary> Times this slotted relic has been upgraded. Persisted per player by <see cref="SlottedRelicUpgrades"/>. </summary>
+    public int UpgradeLevel { get; private set; }
+
+    public virtual int MaxUpgradeLevel => 1;
+
+    public bool IsUpgradable => UpgradeLevel < MaxUpgradeLevel;
+
+    /// <summary>
+    /// Applies one upgrade level. Default: reduce max cooldown by 1 (relics without a cooldown do nothing).
+    /// Override to upgrade the relic's own vars, e.g. <c>DynamicVars.Gold.UpgradeValueBy(5)</c>.
+    /// </summary>
+    protected virtual void OnUpgrade()
+    {
+        if (MaxCooldown > 0)
+            DynamicVars[MaxCooldownKey].UpgradeValueBy(-1);
+    }
+
+    /// <summary> Upgrades this instance once. Does not persist; use <see cref="RelicUpgrades.Upgrade(MegaCrit.Sts2.Core.Entities.Players.Player, ModelId)"/> for that. </summary>
+    public void UpgradeInternal()
+    {
+        AssertMutable();
+        if (!IsUpgradable)
+            return;
+
+        UpgradeLevel++;
+        OnUpgrade();
+        DynamicVars.FinalizeUpgrade();
+        CurrentCooldown = Math.Min(CurrentCooldown, MaxCooldown);
+    }
+
+    /// <summary> Upgrades a fresh instance up to <paramref name="level"/> (capped at <see cref="MaxUpgradeLevel"/>). </summary>
+    public void ApplyUpgradeLevels(int level)
+    {
+        for (int i = UpgradeLevel; i < level && IsUpgradable; i++)
+            UpgradeInternal();
+    }
+
+    /// <summary>
+    /// Upgrades the normal (unslotted) relic once. Default: apply the same change
+    /// the slotted upgrade makes to every var the relic also has under the same name.
+    /// </summary>
+    public virtual void UpgradeRelic(RelicModel relic, int newLevel)
+    {
+        var probe = SlottedRelicCatalog.Create(relic.Id, newLevel - 1);
+        var before = probe.DynamicVars.Values.ToDictionary(v => v.Name, v => v.BaseValue);
+        probe.UpgradeInternal();
+
+        foreach (var upgraded in probe.DynamicVars.Values)
+        {
+            decimal delta = upgraded.BaseValue - before[upgraded.Name];
+            if (upgraded.Name != MaxCooldownKey && delta != 0 && relic.DynamicVars.TryGetValue(upgraded.Name, out var target))
+                target.UpgradeValueBy(delta);
+        }
+    }
+
     /// <summary> How many turns until the relic can be siphoned again. 0 = ready. </summary>
     public int CurrentCooldown = currentCooldown;
 
@@ -96,8 +272,18 @@ public abstract class DiscombobulatorSlottedRelic(int maxCooldown, int currentCo
         IsSiphoning = true;
         try
         {
+            int triggers = TriggerCountWithModifiers(out var triggerModifiers);
+            await DiscombobulatorHooks.AfterModifyingSiphonTriggerCount(choiceContext, this, triggerModifiers);
+
             using (SlottedRelicCardSource.Begin(this))
-                await Passive(choiceContext, null);
+            {
+                for (int trigger = 0; trigger < triggers; trigger++)
+                {
+                    int repeats = RepeatCount;
+                    for (int i = 0; i < repeats; i++)
+                        await Passive(choiceContext, null);
+                }
+            }
         }
         finally
         {

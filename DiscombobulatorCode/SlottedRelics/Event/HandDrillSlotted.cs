@@ -1,6 +1,7 @@
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
+using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Models.Powers;
 using MegaCrit.Sts2.Core.Models.Relics;
@@ -13,6 +14,8 @@ public class HandDrillSlotted() : DiscombobulatorSlottedRelic(
     relicId: ModelDb.GetId<HandDrill>()
 )
 {
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new PowerVar<VulnerablePower>(1)];
+
     public override async Task Passive(
         PlayerChoiceContext choiceContext,
         Creature? target)
@@ -20,6 +23,6 @@ public class HandDrillSlotted() : DiscombobulatorSlottedRelic(
         var enemy = Owner.RunState.Rng.CombatTargets.NextItem(CombatState.HittableEnemies);
         if (enemy == null)
             return;
-        await PowerCmd.Apply<VulnerablePower>(choiceContext, enemy, 1, Owner.Creature, null);
+        await PowerCmd.Apply<VulnerablePower>(choiceContext, enemy, Amount(DynamicVars.Vulnerable), Owner.Creature, null);
     }
 }

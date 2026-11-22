@@ -1,6 +1,7 @@
 using Discombobulator.DiscombobulatorCode.Commands;
 using Discombobulator.DiscombobulatorCode.Relics;
 using MegaCrit.Sts2.Core.Context;
+using MegaCrit.Sts2.Core.Entities.Orbs;
 using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.HoverTips;
 using MegaCrit.Sts2.Core.Localization;
@@ -36,10 +37,21 @@ public static class SlottedRelicCatalog
 
     public static DiscombobulatorSlottedRelic ForRelic(RelicModel relic) => ForRelic(relic.Id);
 
-    public static DiscombobulatorSlottedRelic Create(ModelId relicId)
+    /// <summary> Creates a mutable slotted relic. Pass the player to apply their saved upgrade levels. </summary>
+    public static DiscombobulatorSlottedRelic Create(ModelId relicId, Player? player = null)
     {
         var slotted = (DiscombobulatorSlottedRelic)ForRelic(relicId).ToMutable();
         slotted.RelicId = relicId;
+        if (player != null)
+            SlottedRelicUpgrades.Apply(player, slotted);
+        return slotted;
+    }
+
+    /// <summary> Creates a mutable slotted relic upgraded to <paramref name="level"/>. </summary>
+    public static DiscombobulatorSlottedRelic Create(ModelId relicId, int level)
+    {
+        var slotted = Create(relicId);
+        slotted.ApplyUpgradeLevels(level);
         return slotted;
     }
 
@@ -82,32 +94,34 @@ public static class SlottedRelicCatalog
             new LocString("static_hover_tips", "DISCOMBOBULATOR-NOT_SLOTTABLE.description"),
             null);
 
-    public static int SlotCount(Player player) =>
-        CanSlot(player) ? Math.Max(player.Character.BaseOrbSlotCount, MinSlotCount) : 0;
+    public const int MaxSlotCount = OrbQueue.maxCapacity;
 
+    /// <summary> Base slots (the character's orb slots, at least <see cref="MinSlotCount"/>) plus slots bought from the merchant. </summary>
+    public static int SlotCount(Player player) =>
+        CanSlot(player)
+            ? Math.Min(Math.Max(player.Character.BaseOrbSlotCount, MinSlotCount) + SlottedRelicsSpire.ExtraSlots[player], MaxSlotCount)
+            : 0;
+
+    /// <summary>
+    /// Out-of-combat tip describing what the relic does when slotted. An inventory relic (mutable) shows its own
+    /// upgrade level; a canonical relic shows the base version.
+    /// </summary>
     public static IHoverTip? SlottedHoverTip(RelicModel relic)
     {
         if (!IsSlottable(relic))
             return null;
 
-        var slotted = ForRelic(relic);
-        string mainTitle = slotted.Title.GetFormattedText();
-        foreach (var tip in slotted.HoverTips)
-        {
-            if (tip is not HoverTip hoverTip || hoverTip.Title != mainTitle)
-                continue;
+        var slotted = relic.IsMutable ? Create(relic.Id, RelicUpgrades.GetLevel(relic)) : ForRelic(relic);
+        var hoverTip = new HoverTip(slotted, slotted.DynamicDescription);
 
-            var slottedTitle = new LocString(TipLocTable, "SLOT_RELIC_SCREEN.slotted_tip_title");
-            slottedTitle.Add("Name", mainTitle);
-            hoverTip.Title = slottedTitle.GetFormattedText();
+        var slottedTitle = new LocString(TipLocTable, "SLOT_RELIC_SCREEN.slotted_tip_title");
+        slottedTitle.Add("Name", slotted.Title.GetFormattedText());
+        hoverTip.Title = slottedTitle.GetFormattedText();
 
-            var cooldown = new LocString(TipLocTable, "SLOT_RELIC_SCREEN.slotted_tip_cooldown");
-            cooldown.Add("MaxCooldown", slotted.MaxCooldown);
-            hoverTip.Description = InsertBeforeGreyNote(hoverTip.Description, cooldown.GetFormattedText());
-            return hoverTip;
-        }
-
-        return null;
+        var cooldown = new LocString(TipLocTable, "SLOT_RELIC_SCREEN.slotted_tip_cooldown");
+        cooldown.Add("MaxCooldown", slotted.MaxCooldown);
+        hoverTip.Description = InsertBeforeGreyNote(hoverTip.Description, cooldown.GetFormattedText());
+        return hoverTip;
     }
 
     private const string TipLocTable = "rest_site_ui";
@@ -181,16 +195,26 @@ public static class SlottedRelicCatalog
     public static bool IsSlottable(RelicModel relic) =>
         !Unslottable.Contains(relic.Id) && !relic.IsMelted;
     
+    /// <summary>
+    /// Removes the relic from the inventory to be slotted, moving its upgrade level to <see cref="SlottedRelicUpgrades"/>.
+    /// When swapping, call <see cref="ReturnToRelics"/> for the outgoing relic first: levels are keyed by relic id.
+    /// </summary>
     public static void TakeFromRelics(Player player, RelicModel relic)
     {
-        if (player.Relics.Contains(relic))
-            player.RemoveRelicInternal(relic);
+        if (!player.Relics.Contains(relic))
+            return;
+
+        SlottedRelicUpgrades.SetLevel(player, relic.Id, RelicUpgrades.GetLevel(relic));
+        player.RemoveRelicInternal(relic);
     }
 
+    /// <summary> Puts a slotted relic back in the inventory as a fresh copy, carrying its upgrade level over. </summary>
     public static void ReturnToRelics(Player player, ModelId relicId)
     {
         var relic = ModelDb.GetById<RelicModel>(relicId).ToMutable();
         relic.FloorAddedToDeck = player.RunState.TotalFloor;
+        RelicUpgrades.SetLevel(relic, SlottedRelicUpgrades.Level(player, relicId));
+        SlottedRelicUpgrades.SetLevel(player, relicId, 0);
         player.AddRelicInternal(relic);
 
         if (LocalContext.IsMe(player))

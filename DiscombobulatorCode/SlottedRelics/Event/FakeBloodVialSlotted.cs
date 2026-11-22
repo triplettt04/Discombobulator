@@ -1,6 +1,7 @@
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
+using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Models.Relics;
 
@@ -12,10 +13,12 @@ public class FakeBloodVialSlotted() : DiscombobulatorSlottedRelic(
     relicId: ModelDb.GetId<FakeBloodVial>()
 )
 {
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new HealVar(1)];
+
     public override async Task Passive(
         PlayerChoiceContext choiceContext,
         Creature? target)
     {
-        await CreatureCmd.Heal(Owner.Creature, 1, true);
+        await CreatureCmd.Heal(Owner.Creature, Amount(DynamicVars.Heal), true);
     }
 }

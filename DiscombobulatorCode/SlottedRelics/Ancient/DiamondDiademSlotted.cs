@@ -1,6 +1,7 @@
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
+using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Models.Powers;
 using MegaCrit.Sts2.Core.Models.Relics;
@@ -14,11 +15,13 @@ public class DiamondDiademSlotted() : DiscombobulatorSlottedRelic(
     relicId: ModelDb.GetId<DiamondDiadem>()
 )
 {
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new BlockVar(10, ValueProp.Unpowered), new PowerVar<BlurPower>(1)];
+
     public override async Task Passive(
         PlayerChoiceContext choiceContext,
         Creature? target)
     {
-        await CreatureCmd.GainBlock(Owner.Creature, 10, ValueProp.Unpowered, null);
-        await PowerCmd.Apply<BlurPower>(choiceContext, Owner.Creature, 1, Owner.Creature, null);
+        await CreatureCmd.GainBlock(Owner.Creature, Amount(DynamicVars.Block), ValueProp.Unpowered, null);
+        await PowerCmd.Apply<BlurPower>(choiceContext, Owner.Creature, Amount(DynamicVars["BlurPower"]), Owner.Creature, null);
     }
 }

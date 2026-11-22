@@ -3,6 +3,7 @@ using MegaCrit.Sts2.Core.CardSelection;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
+using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Models.Relics;
 
@@ -14,6 +15,8 @@ public class PaelsWingSlotted() : DiscombobulatorSlottedRelic(
     relicId: ModelDb.GetId<PaelsWing>()
 )
 {
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new SiphonVar(2)];
+
     public override async Task Passive(
         PlayerChoiceContext choiceContext,
         Creature? target)
@@ -27,6 +30,6 @@ public class PaelsWingSlotted() : DiscombobulatorSlottedRelic(
             .FirstOrDefault();
         if (card != null)
             await CardCmd.Exhaust(choiceContext, card);
-        await SiphonCmd.Siphon(2, choiceContext, Owner, this);
+        await SiphonCmd.Siphon(Amount(DynamicVars.Siphon()), choiceContext, Owner, this);
     }
 }

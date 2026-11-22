@@ -12,9 +12,11 @@ public static class SlottedRelicLocPatch
     [HarmonyPatch(nameof(OrbModel.Title), MethodType.Getter)]
     public static bool Title(OrbModel __instance, ref LocString __result)
     {
-        if (__instance is not DiscombobulatorSlottedRelic)
+        if (__instance is not DiscombobulatorSlottedRelic slotted)
             return true;
         __result = new LocString(DiscombobulatorSlottedRelic.LocTable, __instance.Id.Entry + ".title");
+        if (slotted.UpgradeLevel > 0)
+            __result = RelicUpgradeTitlePatch.Upgraded(__result);
         return false;
     }
 

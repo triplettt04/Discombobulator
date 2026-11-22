@@ -1,8 +1,10 @@
+using Discombobulator.DiscombobulatorCode.Commands;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.Factories;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
+using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Models.Relics;
 
@@ -14,6 +16,8 @@ public class WhiteStarSlotted() : DiscombobulatorSlottedRelic(
     relicId: ModelDb.GetId<WhiteStar>()
 )
 {
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new OptionsVar(3), new PicksVar(1)];
+
     public override async Task Passive(
         PlayerChoiceContext choiceContext,
         Creature? target)
@@ -21,9 +25,8 @@ public class WhiteStarSlotted() : DiscombobulatorSlottedRelic(
         var rares = Owner.Character.CardPool
             .GetUnlockedCards(Owner.UnlockState, Owner.RunState.CardMultiplayerConstraint)
             .Where(c => c.Rarity == CardRarity.Rare);
-        var options = CardFactory.GetDistinctForCombat(Owner, rares, 3, Owner.RunState.Rng.CombatCardGeneration).ToList();
-        var card = await CardSelectCmd.FromChooseACardScreen(choiceContext, options, Owner, false);
-        if (card != null)
+        var options = CardFactory.GetDistinctForCombat(Owner, rares, Amount(DynamicVars.Options()), Owner.RunState.Rng.CombatCardGeneration).ToList();
+        foreach (var card in await ChooseCards(choiceContext, options, false))
             await CardPileCmd.AddGeneratedCardToCombat(card, PileType.Hand, Owner);
     }
 }

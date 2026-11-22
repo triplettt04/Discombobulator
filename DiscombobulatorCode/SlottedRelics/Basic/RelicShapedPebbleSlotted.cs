@@ -3,6 +3,7 @@ using Discombobulator.DiscombobulatorCode.Relics;
 using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.HoverTips;
+using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models;
 
 namespace Discombobulator.DiscombobulatorCode.SlottedRelics.Basic;
@@ -13,6 +14,8 @@ public class RelicShapedPebbleSlotted() : DiscombobulatorSlottedRelic(
     relicId: ModelDb.GetId<RelicShapedPebble>()
 )
 {
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new RepeatVar(1)];
+
     protected override IEnumerable<IHoverTip> ExtraHoverTips => [
         HoverTipFactory.FromCard<Pebble>()
     ];

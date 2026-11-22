@@ -2,6 +2,8 @@ using Discombobulator.DiscombobulatorCode.History;
 using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Hooks;
+using MegaCrit.Sts2.Core.Localization.DynamicVars;
+using Discombobulator.DiscombobulatorCode.SlottedRelics;
 using MegaCrit.Sts2.Core.Models;
 
 namespace Discombobulator.DiscombobulatorCode.Hooks;
@@ -28,8 +30,68 @@ public interface IModifySiphonCooldown
     Task AfterModifyingSiphonCooldown(PlayerChoiceContext choiceContext, SiphonedEntry siphon) => Task.CompletedTask;
 }
 
+public interface IModifySiphonTriggerCount
+{
+    int ModifySiphonTriggerCount(DiscombobulatorSlottedRelic slottedRelic, int triggerCount);
+
+    Task AfterModifyingSiphonTriggerCount(PlayerChoiceContext choiceContext, DiscombobulatorSlottedRelic slottedRelic) => Task.CompletedTask;
+}
+
+public interface IModifySlottedRelicVar
+{
+    decimal ModifySlottedRelicVar(DiscombobulatorSlottedRelic slottedRelic, DynamicVar dynamicVar, decimal amount);
+}
+
 public static class DiscombobulatorHooks
 {
+    public static decimal ModifySlottedRelicVar(
+        ICombatState combatState,
+        DiscombobulatorSlottedRelic relic,
+        DynamicVar dynamicVar,
+        decimal amount)
+    {
+        foreach (AbstractModel model in Hook.IterateCombatHookListeners(combatState))
+        {
+            if (model is IModifySlottedRelicVar listener)
+                amount = listener.ModifySlottedRelicVar(relic, dynamicVar, amount);
+        }
+
+        return Math.Max(amount, 0);
+    }
+
+    public static int ModifySiphonTriggerCount(
+        DiscombobulatorSlottedRelic slottedRelic,
+        int triggerCount,
+        out List<AbstractModel> modifiers)
+    {
+        modifiers = [];
+        if (slottedRelic.Owner.Creature.CombatState is not { } combatState)
+            return triggerCount;
+
+        foreach (AbstractModel model in Hook.IterateCombatHookListeners(combatState))
+        {
+            if (model is not IModifySiphonTriggerCount listener)
+                continue;
+
+            int modified = Math.Max(listener.ModifySiphonTriggerCount(slottedRelic, triggerCount), 0);
+            if (modified != triggerCount)
+                modifiers.Add(model);
+            triggerCount = modified;
+        }
+
+        return triggerCount;
+    }
+
+    public static Task AfterModifyingSiphonTriggerCount(
+        PlayerChoiceContext choiceContext,
+        DiscombobulatorSlottedRelic slottedRelic,
+        IReadOnlyCollection<AbstractModel> modifiers) =>
+        modifiers.Count == 0
+            ? Task.CompletedTask
+            : Dispatch<IModifySiphonTriggerCount>(choiceContext, slottedRelic.Owner.Creature.CombatState,
+                l => l.AfterModifyingSiphonTriggerCount(choiceContext, slottedRelic),
+                modifiers.Contains);
+
     public static int ModifySiphonCooldown(SiphonedEntry siphon, int cooldown, out List<AbstractModel> modifiers)
     {
         modifiers = [];

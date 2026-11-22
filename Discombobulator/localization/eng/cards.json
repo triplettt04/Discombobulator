@@ -179,5 +179,7 @@
   "DISCOMBOBULATOR-RELIC_RUSH.description": "Draw {Cards:diff()} cards.\n[gold]Siphon[/gold] {Siphon:diff()}.",
   "DISCOMBOBULATOR-RELIC_RUSH.title": "Relic Rush",
   "DISCOMBOBULATOR-TREE_BARK.description": "Gain {Block:diff()} [gold]Block[/gold].",
-  "DISCOMBOBULATOR-TREE_BARK.title": "Tree Bark"
+  "DISCOMBOBULATOR-TREE_BARK.title": "Tree Bark",
+  "DISCOMBOBULATOR-PRIMED.description": "Increase the effect of [gold]Siphons[/gold] by {PrimedPower:diff()}.",
+  "DISCOMBOBULATOR-PRIMED.title": "Primed"
 }

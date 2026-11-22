@@ -1,6 +1,7 @@
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
+using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Map;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Models.Relics;
@@ -14,6 +15,8 @@ public class JuzuBraceletSlotted() : DiscombobulatorSlottedRelic(
     relicId: ModelDb.GetId<JuzuBracelet>()
 )
 {
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new DamageVar(1, ValueProp.Unpowered)];
+
     public override async Task Passive(
         PlayerChoiceContext choiceContext,
         Creature? target)
@@ -24,7 +27,7 @@ public class JuzuBraceletSlotted() : DiscombobulatorSlottedRelic(
             var enemy = Owner.RunState.Rng.CombatTargets.NextItem(CombatState.HittableEnemies);
             if (enemy == null)
                 return;
-            await CreatureCmd.Damage(choiceContext, enemy, 1, ValueProp.Unpowered, Owner.Creature);
+            await CreatureCmd.Damage(choiceContext, enemy, Amount(DynamicVars.Damage), ValueProp.Unpowered, Owner.Creature);
         }
     }
 }

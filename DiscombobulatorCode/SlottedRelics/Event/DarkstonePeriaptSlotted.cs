@@ -3,6 +3,7 @@ using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
+using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Models.Cards;
 using MegaCrit.Sts2.Core.Models.Relics;
@@ -15,11 +16,13 @@ public class DarkstonePeriaptSlotted() : DiscombobulatorSlottedRelic(
     relicId: ModelDb.GetId<DarkstonePeriapt>()
 )
 {
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new MaxHpVar(6)];
+
     public override async Task Passive(
         PlayerChoiceContext choiceContext,
         Creature? target)
     {
-        await CreatureCmd.GainMaxHp(Owner.Creature, 6);
+        await CreatureCmd.GainMaxHp(Owner.Creature, Amount(DynamicVars.MaxHp));
         var card = Owner.RunState.Rng.CombatCardSelection.NextItem(PileType.Hand.GetPile(Owner).Cards.Where(c => c is not Clumsy));
         if (card == null)
             return;
