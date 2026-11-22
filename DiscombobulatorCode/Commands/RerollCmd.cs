@@ -6,6 +6,7 @@ using Discombobulator.DiscombobulatorCode.Hooks;
 using Discombobulator.DiscombobulatorCode.Nodes;
 using Discombobulator.DiscombobulatorCode.Powers;
 using MegaCrit.Sts2.Core.CardSelection;
+using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.Players;
@@ -29,10 +30,14 @@ public class RerollCmd
         bool withoutSelection = false
     )
     {
+        // The card's own effect may have ended the fight; don't open the Reroll screen over the end of combat.
+        if (CombatManager.Instance.IsOverOrEnding)
+            return;
+
         RerollModifier? cardModifier = card.GetModifier<RerollModifier>();
         if (cardModifier == null)
             return;
-        
+
         List<CardModel> cards = GetRerollCards(card, player, cardModifier);
         CardModel? chosenCard;
         bool wasRandom = withoutSelection || player.HasPower<OverusePower>();

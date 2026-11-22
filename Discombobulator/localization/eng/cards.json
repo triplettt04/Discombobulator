@@ -139,7 +139,7 @@
   "DISCOMBOBULATOR-RELIC_SURGE.description": "[gold]Siphon[/gold] X{IfUpgraded:show:+1|} times.",
   "DISCOMBOBULATOR-RELIC_SURGE.title": "Relic Surge",
   "DISCOMBOBULATOR-RESONANT.description": "Reduce the max [gold]Cooldown[/gold] of {IfUpgraded:show:ALL [gold]Slotted[/gold] relics|a [gold]Slotted[/gold] relic} by 1.",
-  "DISCOMBOBULATOR-RESONANT.title": "Resonance",
+  "DISCOMBOBULATOR-RESONANT.title": "Resonant",
   "DISCOMBOBULATOR-FUNGI_SOUP.description": "Give {MushroomPower:diff()} [gold]Mushrooms[/gold].",
   "DISCOMBOBULATOR-FUNGI_SOUP.title": "Fungi Soup",
   "DISCOMBOBULATOR-UNBURDEN.description": "[gold]Exhaust[/gold] X{IfUpgraded:show:+1|} cards in your [gold]Discard Pile[/gold].\nGain {energyPrefix:energyIcons(1)} for each [gold]Exhausted[/gold].",

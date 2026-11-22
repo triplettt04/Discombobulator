@@ -1,7 +1,5 @@
 ﻿using Discombobulator.DiscombobulatorCode.Commands;
-using MegaCrit.Sts2.Core.Combat;
-using MegaCrit.Sts2.Core.Entities.Creatures;
-using MegaCrit.Sts2.Core.Entities.Multiplayer;
+using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.Entities.Powers;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 
@@ -14,20 +12,18 @@ public class TinkererFormPower() : DiscombobulatorPower
 
     public override PowerStackType StackType =>
         PowerStackType.Counter;
-    
+
     public static string Name => "TinkererFormPower";
 
-    public override async Task AfterSideTurnStart(CombatSide side, IReadOnlyList<Creature> participants, ICombatState combatState)
+    // AfterPlayerTurnStart supplies a choice context the game has wired up, which the Siphon pick prompt needs.
+    // A hand-made HookPlayerChoiceContext never gets its task assigned, so the prompt stalls before it appears.
+    public override async Task AfterPlayerTurnStart(PlayerChoiceContext choiceContext, Player player)
     {
-        if (!participants.Contains(Owner))
+        if (player != Owner.Player)
             return;
         Flash();
 
-        await SiphonCmd.CooldownAll(Amount, CooldownType.Current, Owner.Player);
-
-        await SiphonCmd.Siphon(
-            1, 
-            new HookPlayerChoiceContext(Owner.Player, Owner.Player.NetId, GameActionType.Combat),
-            Owner.Player, this);
+        await SiphonCmd.CooldownAll(Amount, CooldownType.Current, player);
+        await SiphonCmd.Siphon(1, choiceContext, player, this);
     }
 }

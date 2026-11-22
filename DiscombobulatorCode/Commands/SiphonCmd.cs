@@ -1,4 +1,4 @@
-using Discombobulator.DiscombobulatorCode.Extensions;
+﻿using Discombobulator.DiscombobulatorCode.Extensions;
 using Discombobulator.DiscombobulatorCode.Nodes;
 using Discombobulator.DiscombobulatorCode.SlottedRelics;
 using Godot;
@@ -107,18 +107,18 @@ public class SiphonCmd
         bool random,
         PlayerChoiceContext choiceContext,
         Player player,
-        AbstractModel source,
-        bool quiet = false
+        AbstractModel source
     )
     {
         try
         {
+            // No "no relics" bubble for cooldowns: it fires too often to be useful.
             var chosen = await SelectSlottedRelic(
                 choiceContext,
                 player,
                 r => CanReduceCooldown(r, type),
                 CardSelectorPrefsExtension.CooldownSelectionPrompt(amount, type),
-                quiet ? null : type == CooldownType.Max ? "NO_MAX_COOLDOWN_RELICS" : "NO_COOLDOWN_RELICS",
+                null,
                 random);
             if (chosen == null)
                 return;
@@ -137,7 +137,8 @@ public class SiphonCmd
         Player player
     )
     {
-        var slottedRelics = GetSlottedRelics(player, false);
+        // ignoreCooldown: true — every slotted relic, not just the ones already at 0.
+        var slottedRelics = GetSlottedRelics(player, true);
         foreach (var slottedRelic in slottedRelics)
         {
             ReduceCooldown(slottedRelic, type, (int)amount);
@@ -397,33 +398,67 @@ public class SiphonCmd
     }
 
     /// <summary>
-    /// Blocks playing cards and ending the turn until every Siphon pick (and its effect) is done
+    /// True from the first Siphon pick until the Siphon (and its effect) finishes.
+    /// Patches use this to block potions and the End Turn button, like a hand card selection does.
+    /// </summary>
+    public static bool IsLockingInput { get; private set; }
+
+    /// <summary>
+    /// Blocks playing cards, using potions and ending the turn until every Siphon pick (and its effect) is done.
+    /// The hand and End Turn dim the way the base game does on the enemy turn; potions only have Use disabled,
+    /// like the base game (see SiphonPotionLockPatch).
     /// </summary>
     private static void LockHandInput()
     {
-        var hand = NPlayerHand.Instance;
-        if (hand == null || hand.CurrentMode == NPlayerHand.Mode.None)
+        if (IsLockingInput)
             return;
+        IsLockingInput = true;
 
-        _modeBeforeSiphon ??= hand.CurrentMode;
-        hand.CurrentMode = NPlayerHand.Mode.None;
+        var hand = NPlayerHand.Instance;
+        if (hand != null && GodotObject.IsInstanceValid(hand))
+        {
+            if (hand.CurrentMode != NPlayerHand.Mode.None)
+            {
+                _modeBeforeSiphon = hand.CurrentMode;
+                hand.CurrentMode = NPlayerHand.Mode.None;
+            }
+            hand.AnimDisable();
+            RefreshHandGlow(hand);
+        }
+
         RefreshEndTurnButton();
     }
 
     private static void UnlockHandInput()
     {
-        if (_modeBeforeSiphon is not { } previous)
+        if (!IsLockingInput)
             return;
-        _modeBeforeSiphon = null;
+        IsLockingInput = false;
 
         var hand = NPlayerHand.Instance;
-        if (hand == null || !GodotObject.IsInstanceValid(hand))
-            return;
+        if (hand != null && GodotObject.IsInstanceValid(hand))
+        {
+            // Only undo our own lock; leave any mode something else has set since.
+            if (_modeBeforeSiphon is { } previous && hand.CurrentMode == NPlayerHand.Mode.None)
+                hand.CurrentMode = previous;
 
-        // Only undo our own lock; leave any mode something else has set since.
-        if (hand.CurrentMode == NPlayerHand.Mode.None)
-            hand.CurrentMode = previous;
+            // Let the base game decide whether the hand should stay dimmed (e.g. the enemy turn started).
+            if (hand._combatState is { } state)
+                hand.UpdateHandDisabledState(state);
+            else
+                hand.AnimEnable();
+            RefreshHandGlow(hand);
+        }
+        _modeBeforeSiphon = null;
+
         RefreshEndTurnButton();
+    }
+
+    /// <summary> Re-runs each hand card's glow check (SiphonHandGlowPatch hides it while locked). </summary>
+    private static void RefreshHandGlow(NPlayerHand hand)
+    {
+        foreach (var holder in hand.Holders)
+            holder.UpdateCard();
     }
 
     private static void RefreshEndTurnButton()

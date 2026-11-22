@@ -22,6 +22,6 @@ public class EfficiencyPower() : DiscombobulatorPower
         if (!participants.Contains(Owner) || Owner.Player is not { } player)
             return;
 
-        await SiphonCmd.Cooldown(Amount, CooldownType.Current, true, choiceContext, player, this, true);
+        await SiphonCmd.Cooldown(Amount, CooldownType.Current, true, choiceContext, player, this);
     }
 }

@@ -24,7 +24,7 @@ public class FreshOilPower() : DiscombobulatorPower
     {
         if (_count < Amount && TransferCmd.HasZeroAttackOrBlock(cardPlay.Card))
         {
-            await CardPileCmd.Draw(choiceContext, Amount, cardPlay.Player);
+            await CardPileCmd.Draw(choiceContext, 1, cardPlay.Player);
             _count++;
         }
     }

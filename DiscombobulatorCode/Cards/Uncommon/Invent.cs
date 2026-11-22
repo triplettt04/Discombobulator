@@ -45,7 +45,7 @@ public class Invent() : DiscombobulatorCard(1,
             return;
         
         card.SetToFreeThisTurn();
-
+        await CardPileCmd.AddGeneratedCardToCombat(card, PileType.Hand, Owner);
     }
 
     protected override void OnUpgrade()
