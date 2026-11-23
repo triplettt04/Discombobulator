@@ -10,7 +10,7 @@ public class FungiSoup() : DiscombobulatorCard(1,
     CardType.Skill, CardRarity.Common,
     TargetType.AnyEnemy)
 {
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new PowerVar<MushroomPower>(3)];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new PowerVar<MushroomPower>(4)];
     
     public override IEnumerable<CardKeyword> CanonicalKeywords => [CardKeyword.Exhaust];
 
@@ -28,6 +28,6 @@ public class FungiSoup() : DiscombobulatorCard(1,
 
     protected override void OnUpgrade()
     {
-        DynamicVars[MushroomPower.Name].UpgradeValueBy(1);
+        DynamicVars[MushroomPower.Name].UpgradeValueBy(2);
     }
 }

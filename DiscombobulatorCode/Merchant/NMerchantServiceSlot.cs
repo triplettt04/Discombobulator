@@ -11,6 +11,8 @@ using MegaCrit.Sts2.Core.Nodes.GodotExtensions;
 using MegaCrit.Sts2.Core.Nodes.HoverTips;
 using MegaCrit.Sts2.Core.Nodes.Rooms;
 using MegaCrit.Sts2.Core.Nodes.Screens.ScreenContext;
+using MegaCrit.Sts2.Core.Nodes.Screens.Shops;
+using MegaCrit.Sts2.Core.Random;
 using MegaCrit.Sts2.Core.Runs;
 
 namespace Discombobulator.DiscombobulatorCode.Merchant;
@@ -254,8 +256,12 @@ public partial class NMerchantServiceSlot : Control
         }
     }
 
-    // The merchant's reply comes from the inventory's own dialogue, which is subscribed to every entry.
-    private void OnPurchaseCompleted(PurchaseStatus status, MerchantEntry _) => UpdateVisual();
+    private void OnPurchaseCompleted(PurchaseStatus status, MerchantEntry _)
+    {
+        UpdateVisual();
+        SfxCmd.Play("event:/sfx/npcs/merchant/merchant_thank_yous");
+        PlayMerchantLine(status);
+    }
 
     private void OnPurchaseFailed(PurchaseStatus status)
     {
@@ -266,6 +272,13 @@ public partial class NMerchantServiceSlot : Control
         _wiggleTween = CreateTween();
         _wiggleTween.TweenMethod(Callable.From<float>(Wiggle), 0f, 2f, 0.4).SetEase(Tween.EaseType.Out).SetTrans(Tween.TransitionType.Quad);
         SfxCmd.Play("event:/sfx/npcs/merchant/merchant_dissapointment");
+        PlayMerchantLine(status);
+    }
+
+    private void PlayMerchantLine(PurchaseStatus status)
+    {
+        if (IsInstanceValid(_room) && _room._dialogue is { } dialogue)
+            _room.MerchantButton.PlayDialogue(Rng.Chaotic.NextItem(dialogue.GetPurchaseSuccessLines(status)));
     }
 
     private void Wiggle(float progress)
@@ -377,6 +390,28 @@ public static class MerchantServiceRoomPatch
         var entries = inventory.ServiceEntries().ToList();
         if (entries.Count > 0)
             NMerchantServiceRow.AddTo(__instance, entries);
+    }
+}
+
+/// <summary>
+/// The rug subscribes its purchase handling (thank-you sound and its dialogue box) to every entry; the box sits where
+/// it fits the open rug, so for the coins it points at nothing. Detach it from service entries, whose coin plays the
+/// merchant's own bubble instead.
+/// </summary>
+[HarmonyPatch(typeof(NMerchantInventory), nameof(NMerchantInventory.SubscribeToEntries))]
+public static class MerchantServiceDialoguePatch
+{
+    [HarmonyPostfix]
+    public static void Postfix(NMerchantInventory __instance)
+    {
+        if (__instance.Inventory is not { } inventory)
+            return;
+
+        foreach (var entry in inventory.ServiceEntries())
+        {
+            entry.PurchaseCompleted -= __instance.OnPurchaseCompleted;
+            entry.PurchaseFailed -= __instance._merchantDialogue.ShowForPurchaseAttempt;
+        }
     }
 }
 

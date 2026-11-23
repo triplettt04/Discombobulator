@@ -12,7 +12,7 @@
   "DISCOMBOBULATOR-MUSHROOM_POWER.smartDescription": "At the start of your turn, halve [gold]Mushroom[/gold] (rounded up). {OnPlayer:You gain|It gains} a random debuff for each [gold]Mushroom[/gold] lost.",
   "DISCOMBOBULATOR-MUSHROOM_POWER.title": "Mushroom",
   "DISCOMBOBULATOR-OVERGROWTH_POWER.description": "Gives [gold]Mushroom[/] to a random enemy at the start of your turn.",
-  "DISCOMBOBULATOR-OVERGROWTH_POWER.smartDescription": "At the start of {OnPlayer:your|its} turn, give a [gold]Mushroom[/gold] to a random enemy [blue]{Amount}[/blue] {Amount:plural:time|times}.",
+  "DISCOMBOBULATOR-OVERGROWTH_POWER.smartDescription": "At the start of {OnPlayer:your|its} turn, give [blue]2[/blue] [gold]Mushrooms[/gold] to a random enemy [blue]{Amount}[/blue] {Amount:plural:time|times}.",
   "DISCOMBOBULATOR-OVERGROWTH_POWER.title": "Overgrowth",
   "DISCOMBOBULATOR-LOCKED_AND_LOADED_POWER.description": "Reduces the cost of [gold]Reroll[/gold] cards by [blue]1[/blue].",
   "DISCOMBOBULATOR-LOCKED_AND_LOADED_POWER.smartDescription": "Your next [blue]{Amount}[/blue] [gold]Reroll[/gold] cards cost [blue]1[/blue] less this turn.",

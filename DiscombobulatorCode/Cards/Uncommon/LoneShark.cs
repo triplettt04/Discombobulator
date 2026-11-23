@@ -8,7 +8,7 @@ using MegaCrit.Sts2.Core.Localization.DynamicVars;
 
 namespace Discombobulator.DiscombobulatorCode.Cards.Uncommon;
 
-public class LoneShark() : DiscombobulatorCard(0,
+public class LoneShark() : DiscombobulatorCard(1,
     CardType.Power, CardRarity.Uncommon,
     TargetType.Self)
 {

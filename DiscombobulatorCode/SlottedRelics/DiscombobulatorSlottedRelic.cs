@@ -189,6 +189,14 @@ public abstract class DiscombobulatorSlottedRelic(int maxCooldown, int currentCo
             var description = Description;
             DynamicVars.AddTo(description);
 
+            if ((IsMutable ? Owner : null)?.Character.CardPool is { } pool)
+            {
+                string prefix = EnergyIconHelper.GetPrefix(pool);
+                description.Add("energyPrefix", prefix);
+                foreach (var energyVar in description.Variables.Values.OfType<EnergyVar>())
+                    energyVar.ColorPrefix = prefix;
+            }
+
             // Repeat (scaled by Primed etc.) and triggers (Déjà Vu) both show as one "Repeat this N times." line,
             // counting the extra runs after the first. Hidden at 0, green when boosted above the relic's own count.
             var repeats = new DynamicVar(RepeatsKey, (DynamicVars.TryGetValue(RepeatKey, out var repeat) ? repeat.BaseValue : 1) - 1)

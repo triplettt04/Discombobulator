@@ -45,7 +45,7 @@
   "DISCOMBOBULATOR-FLING.title": "Fling",
   "DISCOMBOBULATOR-MUSHROOM_STRIKE.description": "Deal {Damage:diff()} damage.\nGive 2 [gold]Mushrooms[/gold].",
   "DISCOMBOBULATOR-MUSHROOM_STRIKE.title": "Mushroom Strike",
-  "DISCOMBOBULATOR-OVERGROWTH.description": "At the start of your turn, give a [gold]Mushroom[/gold] to a random enemy{IfUpgraded:show: twice|}.",
+  "DISCOMBOBULATOR-OVERGROWTH.description": "At the start of your turn, give 2 [gold]Mushrooms[/gold] to a random enemy{IfUpgraded:show: twice|}.",
   "DISCOMBOBULATOR-OVERGROWTH.title": "Overgrowth",
   "DISCOMBOBULATOR-STOMACH_ACHE.description": "Eat 1 [gold]Mushroom[/gold].\nGive {MushroomPower:diff()} [gold]Mushrooms[/gold] to ALL enemies.",
   "DISCOMBOBULATOR-STOMACH_ACHE.title": "Stomach Ache",

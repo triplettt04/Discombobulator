@@ -13,7 +13,7 @@ public class TinkererForm() : DiscombobulatorCard(3,
     TargetType.Self)
 {
     protected override IEnumerable<DynamicVar> CanonicalVars => [
-        new PowerVar<TinkererFormPower>(1)
+        new PowerVar<TinkererFormPower>(2)
     ];
     
     protected override IEnumerable<IHoverTip> ExtraHoverTips => [

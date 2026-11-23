@@ -10,7 +10,7 @@ public class StomachAche() : DiscombobulatorCard(0,
     CardType.Skill, CardRarity.Rare,
     TargetType.Self)
 {
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new PowerVar<MushroomPower>(3)];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new PowerVar<MushroomPower>(4)];
 
     protected override async Task OnPlay(
         PlayerChoiceContext choiceContext,
@@ -33,6 +33,6 @@ public class StomachAche() : DiscombobulatorCard(0,
 
     protected override void OnUpgrade()
     {
-        DynamicVars[MushroomPower.Name].UpgradeValueBy(1);
+        DynamicVars[MushroomPower.Name].UpgradeValueBy(2);
     }
 }
