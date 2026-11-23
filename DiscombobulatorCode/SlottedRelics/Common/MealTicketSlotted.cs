@@ -9,12 +9,12 @@ using MegaCrit.Sts2.Core.Models.Relics;
 namespace Discombobulator.DiscombobulatorCode.SlottedRelics.Common;
 
 public class MealTicketSlotted() : DiscombobulatorSlottedRelic(
-    maxCooldown: 6,
+    maxCooldown: 8,
     currentCooldown: 0,
     relicId: ModelDb.GetId<MealTicket>()
 )
 {
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new HealVar(5)];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new HealVar(3)];
 
     public override async Task Passive(
         PlayerChoiceContext choiceContext,

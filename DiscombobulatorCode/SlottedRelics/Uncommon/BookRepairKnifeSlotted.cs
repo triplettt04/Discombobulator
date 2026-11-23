@@ -14,7 +14,7 @@ public class BookRepairKnifeSlotted() : DiscombobulatorSlottedRelic(
     relicId: ModelDb.GetId<BookRepairKnife>()
 )
 {
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new HealVar(6), new PowerVar<DoomPower>(50)];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new HealVar(6), new PowerVar<DoomPower>(15)];
 
     public override async Task Passive(
         PlayerChoiceContext choiceContext,

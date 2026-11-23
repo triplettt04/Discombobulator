@@ -1,4 +1,4 @@
-using Discombobulator.DiscombobulatorCode.Commands;
+﻿using Discombobulator.DiscombobulatorCode.Commands;
 using Godot;
 using HarmonyLib;
 using MegaCrit.Sts2.Core.Models;
@@ -36,7 +36,7 @@ public static class SiphonHandSelectionPatch
         if (!SiphonCmd.IsLockingInput)
             return;
 
-        __instance.AnimEnable();
+        SiphonCmd.DimHandCards(__instance, false);
         __result = RedimAfter(__instance, __result);
     }
 

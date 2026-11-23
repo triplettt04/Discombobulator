@@ -518,7 +518,7 @@ public class SiphonCmd
                 _modeBeforeSiphon = hand.CurrentMode;
                 hand.CurrentMode = NPlayerHand.Mode.None;
             }
-            hand.AnimDisable();
+            DimHandCards(hand, true);
             RefreshHandGlow(hand);
         }
 
@@ -535,7 +535,7 @@ public class SiphonCmd
             _modeBeforeSiphon ??= NPlayerHand.Mode.Play;
             hand.CurrentMode = NPlayerHand.Mode.None;
         }
-        hand.AnimDisable();
+        DimHandCards(hand, true);
         RefreshHandGlow(hand);
     }
 
@@ -552,6 +552,8 @@ public class SiphonCmd
             if (_modeBeforeSiphon is { } previous && hand.CurrentMode == NPlayerHand.Mode.None)
                 hand.CurrentMode = previous;
 
+            DimHandCards(hand, false);
+
             // Let the base game decide whether the hand should stay dimmed (e.g. the enemy turn started).
             if (hand._combatState is { } state)
                 hand.UpdateHandDisabledState(state);
@@ -565,6 +567,44 @@ public class SiphonCmd
         _modeBeforeSiphon = null;
 
         RefreshEndTurnButton();
+    }
+
+    private static Tween? _handDimTween;
+    private static Vector2? _cardsRestPosition;
+
+    /// <summary>
+    /// Lowers and greys just the hand's cards, with the same offset, colour and timing as the base game's
+    /// NPlayerHand.AnimDisable (enemy turn). Dimming the whole hand node would also lower and grey the selection
+    /// header, which the Siphon prompt reuses.
+    /// </summary>
+    public static void DimHandCards(NPlayerHand hand, bool dim)
+    {
+        Control cards = hand.CardHolderContainer;
+        if (cards == null || !GodotObject.IsInstanceValid(cards))
+            return;
+        if (dim == _cardsRestPosition.HasValue)
+            return;
+
+        if (dim)
+        {
+            _cardsRestPosition = cards.Position;
+            hand.DisableControllerNavigation();
+        }
+
+        Vector2 rest = _cardsRestPosition!.Value;
+        if (!dim)
+        {
+            _cardsRestPosition = null;
+            if (!hand._isDisabled)
+                hand.EnableControllerNavigation();
+        }
+
+        _handDimTween?.Kill();
+        _handDimTween = cards.CreateTween().SetParallel();
+        _handDimTween.TweenProperty(cards, "position", dim ? rest + NPlayerHand._disablePosition : rest, 0.2)
+            .SetEase(Tween.EaseType.Out).SetTrans(Tween.TransitionType.Cubic);
+        _handDimTween.TweenProperty(cards, "modulate", dim ? NPlayerHand._disableModulate : Colors.White, 0.2)
+            .SetEase(Tween.EaseType.Out).SetTrans(Tween.TransitionType.Cubic);
     }
 
     /// <summary> Re-runs each hand card's glow check (SiphonHandGlowPatch hides it while locked). </summary>

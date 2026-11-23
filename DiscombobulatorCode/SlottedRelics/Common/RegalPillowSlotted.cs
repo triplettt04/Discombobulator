@@ -13,7 +13,7 @@ public class RegalPillowSlotted() : DiscombobulatorSlottedRelic(
     relicId: ModelDb.GetId<RegalPillow>()
 )
 {
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new HealVar(5)];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new HealVar(3)];
 
     public override async Task Passive(
         PlayerChoiceContext choiceContext,

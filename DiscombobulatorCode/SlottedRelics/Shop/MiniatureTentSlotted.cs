@@ -14,7 +14,7 @@ public class MiniatureTentSlotted() : DiscombobulatorSlottedRelic(
     relicId: ModelDb.GetId<MiniatureTent>()
 )
 {
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new HealVar(3), new SiphonVar(1)];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new HealVar(2), new SiphonVar(1)];
 
     public override async Task Passive(
         PlayerChoiceContext choiceContext,

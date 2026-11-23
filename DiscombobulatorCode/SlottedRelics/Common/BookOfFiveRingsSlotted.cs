@@ -8,7 +8,7 @@ using MegaCrit.Sts2.Core.Models.Relics;
 namespace Discombobulator.DiscombobulatorCode.SlottedRelics.Common;
 
 public class BookOfFiveRingsSlotted() : DiscombobulatorSlottedRelic(
-    maxCooldown: 5,
+    maxCooldown: 8,
     currentCooldown: 0,
     relicId: ModelDb.GetId<BookOfFiveRings>()
 )
