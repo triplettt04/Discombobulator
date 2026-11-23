@@ -1,4 +1,5 @@
 ﻿using Discombobulator.DiscombobulatorCode.Commands;
+using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.Entities.Powers;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
@@ -15,15 +16,25 @@ public class TinkererFormPower() : DiscombobulatorPower
 
     public static string Name => "TinkererFormPower";
 
-    // AfterPlayerTurnStart supplies a choice context the game has wired up, which the Siphon pick prompt needs.
-    // A hand-made HookPlayerChoiceContext never gets its task assigned, so the prompt stalls before it appears.
     public override async Task AfterPlayerTurnStart(PlayerChoiceContext choiceContext, Player player)
     {
         if (player != Owner.Player)
             return;
-        Flash();
 
+        // Breathing room after the previous start-of-turn effect, then show the cooldowns ticking down.
+        await Cmd.CustomScaledWait(StartDelayFastSeconds, StartDelaySeconds);
+        Flash();
         await SiphonCmd.CooldownAll(Amount, CooldownType.Current, player);
+        await Cmd.CustomScaledWait(StartDelayFastSeconds, StartDelaySeconds);
+
         await SiphonCmd.Siphon(1, choiceContext, player, this);
+
+        // Let the siphoned effect finish animating before the next start-of-turn action.
+        await Cmd.CustomScaledWait(EndDelayFastSeconds, EndDelaySeconds);
     }
+
+    private const float StartDelaySeconds = 0.4f;
+    private const float StartDelayFastSeconds = 0.15f;
+    private const float EndDelaySeconds = 0.5f;
+    private const float EndDelayFastSeconds = 0.2f;
 }

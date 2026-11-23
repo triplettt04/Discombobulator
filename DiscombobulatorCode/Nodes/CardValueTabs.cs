@@ -1,4 +1,4 @@
-using Discombobulator.DiscombobulatorCode.Commands;
+﻿using Discombobulator.DiscombobulatorCode.Commands;
 using Godot;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Helpers;
@@ -100,7 +100,9 @@ public partial class CardValueTabs : Node2D
 
     private void UpdateValues()
     {
-        Tab[] tabs = _card is { } card && IsInstanceValid(card) && card.Model is { } model ? ComputeTabs(model) : [];
+        Tab[] tabs = DiscombobulatorConfig.ShowValueTabs && _card is { } card && IsInstanceValid(card) && card.Model is { } model
+            ? ComputeTabs(model)
+            : [];
         Visible = tabs.Length > 0;
 
         if (!tabs.SequenceEqual(_tabs))
@@ -126,13 +128,14 @@ public partial class CardValueTabs : Node2D
             bool wanted = kind == TransferKind.Damage ? attack : card.GainsBlock;
             if (!wanted ||
                 TransferCmd.ReceivingVarName(card, kind) is not { } varName ||
-                !card.DynamicVars.TryGetValue(varName, out var dynVar))
+                !card.DynamicVars.TryGetValue(varName, out var dynVar) ||
+                TransferCmd.DisplayVar(card, kind) is not { } shownVar)
                 continue;
 
             int change = Reference(card) is { } reference && reference.DynamicVars.TryGetValue(varName, out var refVar)
                 ? Math.Sign(dynVar.BaseValue - refVar.BaseValue)
                 : 0;
-            tabs.Add(new Tab(kind, (int)dynVar.PreviewValue, change));
+            tabs.Add(new Tab(kind, (int)shownVar.PreviewValue, change));
         }
         return [.. tabs];
     }

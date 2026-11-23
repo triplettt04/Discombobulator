@@ -1,4 +1,4 @@
-using BaseLib.Extensions;
+﻿using BaseLib.Extensions;
 using Discombobulator.DiscombobulatorCode.Commands;
 using Godot;
 using MegaCrit.Sts2.Core.Models;
@@ -104,7 +104,7 @@ public partial class RerollOverlay : Node2D
 
     private void Refresh()
     {
-        bool show = _card is { } card && IsInstanceValid(card) && card.Model is { } model &&
+        bool show = DiscombobulatorConfig.ShowRerollDie && _card is { } card && IsInstanceValid(card) && card.Model is { } model &&
                     model.GetModifier<RerollModifier>() != null;
         if (show && !Visible)
             QueueRedraw();

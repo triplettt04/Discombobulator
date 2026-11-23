@@ -39,6 +39,9 @@ public class RerollCmd
             return;
 
         List<CardModel> cards = GetRerollCards(card, player, cardModifier);
+        if (cards.Count == 0)
+            return;
+
         CardModel? chosenCard;
         bool wasRandom = withoutSelection || player.HasPower<OverusePower>();
 
@@ -87,7 +90,7 @@ public class RerollCmd
         Player player,
         RerollModifier cardModifier)
     {
-        int numCards = player.HasPower<GardeningGlovesPower>() ? 3 : cardModifier.CardSelection;
+        int numCards = player.HasPower<GardeningGlovesPower>() ? GardeningGlovesPower.Options : cardModifier.CardSelection;
         List<CardModel> cards =
         [
             .. CardFactory.GetDistinctForCombat(
@@ -97,7 +100,8 @@ public class RerollCmd
                         player.RunState.CardMultiplayerConstraint)
                     .Union(player.Creature.HasPower<FluctuatingPower>() ? ModelDb.CardPool<ColorlessCardPool>()
                         .GetUnlockedCards(player.UnlockState, CardMultiplayerConstraint.None) : [])
-                    .Where(c => cardModifier.Type == c.Type &&
+                    .Where(c => c.Id != card.Id &&
+                                cardModifier.Type == c.Type &&
                                 cardModifier.Rarity == c.Rarity),
                 numCards,
                 player.RunState.Rng.CombatCardGeneration)

@@ -11,7 +11,9 @@ namespace Discombobulator.DiscombobulatorCode.Commands;
 
 public class RerollModifier : CardModifier
 {
-    public int CardSelection = 2;
+    public const int DefaultCardSelection = 2;
+
+    public int CardSelection = DefaultCardSelection;
     
     private CardModel? _rerollCard;
 

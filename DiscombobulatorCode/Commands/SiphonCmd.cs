@@ -56,26 +56,20 @@ public class SiphonCmd
         bool random = false
     )
     {
-        try
+        using var chain = BeginChain(player);
+        for (int i = 0; i < amount; i++)
         {
-            for (int i = 0; i < amount; i++)
-            {
-                var chosen = await SelectSlottedRelic(
-                    choiceContext,
-                    player,
-                    IsReady,
-                    CardSelectorPrefsExtension.SiphonSelectionPrompt(amount - i),
-                    "NO_SIPHONABLE_RELICS",
-                    random);
-                if (chosen == null)
-                    return;
+            var chosen = await SelectSlottedRelic(
+                choiceContext,
+                player,
+                IsReady,
+                CardSelectorPrefsExtension.SiphonSelectionPrompt(amount - i),
+                "NO_SIPHONABLE_RELICS",
+                random);
+            if (chosen == null)
+                return;
 
-                await chosen.Siphon(choiceContext, source);
-            }
-        }
-        finally
-        {
-            EndLocalSelection(player);
+            await chosen.Siphon(choiceContext, source);
         }
     }
 
@@ -93,10 +87,12 @@ public class SiphonCmd
 
         if (readyRelics.Count == 0)
         {
-            ThinkCmd.Play(new LocString("combat_messages", "NO_SIPHONABLE_RELICS"), player.Creature, 2.0);
+            ThinkCmd.Play(new LocString("combat_messages", "NO_SIPHONABLE_RELICS"), player.Creature, SiphonTiming.NothingToChooseThinkSeconds);
             return;
         }
 
+        // One chain across every relic, so picks opened by their effects count together.
+        using var chain = BeginChain(player);
         foreach (var readyRelic in readyRelics)
         {
             await readyRelic.Siphon(choiceContext, source);
@@ -112,23 +108,70 @@ public class SiphonCmd
         AbstractModel source
     )
     {
-        try
+        using var chain = BeginChain(player);
+        var chosen = await SelectSlottedRelic(
+            choiceContext,
+            player,
+            r => CanReduceCooldown(r, type),
+            CardSelectorPrefsExtension.CooldownSelectionPrompt(amount, type),
+            null,
+            random);
+        if (chosen == null)
+            return;
+
+        ReduceCooldown(chosen, type, (int)amount);
+    }
+
+    /// <summary> Per-player state for the Siphon/Cooldown chain currently resolving (see <see cref="BeginChain"/>). </summary>
+    private sealed class SiphonChain(object? combat)
+    {
+        public readonly object? Combat = combat;
+        public int Depth;
+
+        /// <summary> Set once any pick in the chain was made by the player; every later pick then asks too. </summary>
+        public bool HasAsked;
+    }
+
+    private static readonly Dictionary<Player, SiphonChain> Chains = new();
+
+    /// <summary>
+    /// Groups Siphon/Cooldown picks into one chain, including ones nested inside a siphoned relic's effect
+    /// or its after-siphon hooks. Within a chain:
+    /// <list type="bullet">
+    /// <item>A lone candidate is only auto-picked while every earlier pick in the chain was automatic too;
+    /// once the player has been asked, later picks always ask (even with one candidate).</item>
+    /// <item>The input lock from the first asked pick stays on until the outermost chain ends,
+    /// so cards/potions generated mid-chain can't be played (or glow) between picks.</item>
+    /// </list>
+    /// Siphon and Cooldown open one themselves; wrap several calls that should act as one chain
+    /// (e.g. a card that Cools down then Siphons) in an outer <c>using (SiphonCmd.BeginChain(player))</c>.
+    /// The state is per player and only depends on the commands run, so it stays in sync in multiplayer.
+    /// </summary>
+    public static IDisposable BeginChain(Player player)
+    {
+        object? combat = player.Creature.CombatState;
+        if (!Chains.TryGetValue(player, out var chain) || chain.Combat != combat)
+            Chains[player] = chain = new SiphonChain(combat);
+
+        chain.Depth++;
+        return new ChainScope(player, chain);
+    }
+
+    private sealed class ChainScope(Player player, SiphonChain chain) : IDisposable
+    {
+        private bool _disposed;
+
+        public void Dispose()
         {
-            // No "no relics" bubble for cooldowns: it fires too often to be useful.
-            var chosen = await SelectSlottedRelic(
-                choiceContext,
-                player,
-                r => CanReduceCooldown(r, type),
-                CardSelectorPrefsExtension.CooldownSelectionPrompt(amount, type),
-                null,
-                random);
-            if (chosen == null)
+            if (_disposed)
+                return;
+            _disposed = true;
+
+            if (--chain.Depth > 0)
                 return;
 
-            ReduceCooldown(chosen, type, (int)amount);
-        }
-        finally
-        {
+            if (Chains.TryGetValue(player, out var current) && current == chain)
+                Chains.Remove(player);
             EndLocalSelection(player);
         }
     }
@@ -196,11 +239,12 @@ public class SiphonCmd
         if (candidates.Count == 0)
         {
             if (noneMessageKey != null)
-                ThinkCmd.Play(new LocString("combat_messages", noneMessageKey), player.Creature, 2.0);
+                ThinkCmd.Play(new LocString("combat_messages", noneMessageKey), player.Creature, SiphonTiming.NothingToChooseThinkSeconds);
             return null;
         }
 
-        if (random || candidates.Count == 1)
+        Chains.TryGetValue(player, out var chain);
+        if (random || (candidates.Count == 1 && chain is not { HasAsked: true }))
         {
             var picked = candidates.Count == 1
                 ? candidates[0]
@@ -209,6 +253,9 @@ public class SiphonCmd
             // TODO: Delete? await SiphonTiming.WaitAfterAutoPick();
             return picked;
         }
+
+        if (chain != null)
+            chain.HasAsked = true;
 
         bool isLocalChooser = IsLocalChooser(player);
 
@@ -253,7 +300,7 @@ public class SiphonCmd
         }
     }
 
-    private static bool IsLocalChooser(Player player) =>
+    internal static bool IsLocalChooser(Player player) =>
         LocalContext.IsMe(player) && RunManager.Instance.NetService.Type != NetGameType.Replay;
 
     /// <summary> Undoes the card tuck and hand lock from a local relic selection. </summary>
@@ -346,10 +393,6 @@ public class SiphonCmd
     private static NOrb? _lastPickFocus;
     private static readonly List<(NOrb Orb, Callable OnFocus)> PickFocusCallbacks = [];
 
-    /// <summary>
-    /// Keyboard/controller, like the base game's card targeting (NControllerCardPlay): restrict navigation to the
-    /// pickable orbs, link them left/right, and focus the first one. Space/A on an orb picks it (SlottedRelicSelect).
-    /// </summary>
     private static void StartControllerPick(NOrbManager orbManager, List<SlottedRelicSelect> targets)
     {
         var orbs = targets.Select(t => t.Orb).OfType<NOrb>().ToList();
@@ -365,10 +408,8 @@ public class SiphonCmd
             PickFocusCallbacks.Add((orb, onFocus));
         }
 
-        // Hand and creatures off; then the local player's orbs back on (the whitelist only takes hitboxes).
-        NCombatRoom.Instance?.RestrictControllerNavigation([]);
-        orbManager.SetFocusBehaviorRecursive(Control.FocusBehaviorRecursiveEnum.Inherited);
-        SlottedRelicSelect.LinkFocus(orbs);
+        NCombatRoom.Instance?.EnableControllerNavigation();
+        orbManager.UpdateControllerNavigation();
         orbs[0].TryGrabFocus();
     }
 
@@ -401,7 +442,7 @@ public class SiphonCmd
             : _lastPickFocus is { } last && GodotObject.IsInstanceValid(last) ? last
             : _pickOrbs.FirstOrDefault(GodotObject.IsInstanceValid);
     
-    private static void ShowPrompt(LocString prompt)
+    internal static void ShowPrompt(LocString prompt)
     {
         var header = NPlayerHand.Instance?._selectionHeader;
         if (header == null || !GodotObject.IsInstanceValid(header))
@@ -411,7 +452,7 @@ public class SiphonCmd
         header.Visible = true;
     }
 
-    private static void HidePrompt()
+    internal static void HidePrompt()
     {
         var hand = NPlayerHand.Instance;
         var header = hand?._selectionHeader;
@@ -423,7 +464,7 @@ public class SiphonCmd
     }
 
     /// <summary> Shrinks the card being played to the side using the base game's peek animation. </summary>
-    private static void TuckPlayedCardsAway()
+    internal static void TuckPlayedCardsAway()
     {
         if (_playedCardsTucked)
             return;
@@ -461,18 +502,9 @@ public class SiphonCmd
         ui.OnPeekButtonToggled(peek);
     }
 
-    /// <summary>
-    /// True from the first Siphon pick until the Siphon (and its effect) finishes.
-    /// Patches use this to block potions and the End Turn button, like a hand card selection does.
-    /// </summary>
     public static bool IsLockingInput { get; private set; }
 
-    /// <summary>
-    /// Blocks playing cards, using potions and ending the turn until every Siphon pick (and its effect) is done.
-    /// The hand and End Turn dim the way the base game does on the enemy turn; potions only have Use disabled,
-    /// like the base game (see SiphonPotionLockPatch).
-    /// </summary>
-    private static void LockHandInput()
+    internal static void LockHandInput()
     {
         if (IsLockingInput)
             return;
@@ -491,6 +523,20 @@ public class SiphonCmd
         }
 
         RefreshEndTurnButton();
+    }
+    
+    public static void ReapplyHandLock(NPlayerHand hand)
+    {
+        if (!IsLockingInput || !GodotObject.IsInstanceValid(hand))
+            return;
+
+        if (hand.CurrentMode == NPlayerHand.Mode.Play)
+        {
+            _modeBeforeSiphon ??= NPlayerHand.Mode.Play;
+            hand.CurrentMode = NPlayerHand.Mode.None;
+        }
+        hand.AnimDisable();
+        RefreshHandGlow(hand);
     }
 
     private static void UnlockHandInput()
@@ -511,6 +557,9 @@ public class SiphonCmd
                 hand.UpdateHandDisabledState(state);
             else
                 hand.AnimEnable();
+
+            if (hand._isDisabled)
+                hand.DisableControllerNavigation();
             RefreshHandGlow(hand);
         }
         _modeBeforeSiphon = null;

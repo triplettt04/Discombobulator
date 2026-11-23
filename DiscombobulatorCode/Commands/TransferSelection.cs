@@ -1,4 +1,4 @@
-using Discombobulator.DiscombobulatorCode.Patches;
+﻿using Discombobulator.DiscombobulatorCode.Patches;
 using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.Models;
 
@@ -54,7 +54,9 @@ public sealed class TransferSelection(
             return;
 
         value.BaseValue = after;
-        TransferPreviewHighlight.MarkDecreased(value);
+        TransferCmd.SyncCalculated(preview, TransferKind);
+        if (TransferCmd.DisplayVar(preview, TransferKind) is { } shown)
+            TransferPreviewHighlight.MarkDecreased(shown);
     }
     
     public void ApplyReceiverPreview(CardModel preview, CardModel? giver)
@@ -72,6 +74,7 @@ public sealed class TransferSelection(
 
         // UpgradeValueBy also flags the value as changed, so it shows green like an upgrade.
         preview.DynamicVars[varName].UpgradeValueBy(added);
+        TransferCmd.SyncCalculated(preview, TransferKind, highlight: true);
     }
 
     private sealed class Scope(TransferSelection? previous) : IDisposable

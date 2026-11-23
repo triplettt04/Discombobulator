@@ -2,6 +2,7 @@
 using Discombobulator.DiscombobulatorCode.Powers;
 using Discombobulator.DiscombobulatorCode.SlottedRelics;
 using MegaCrit.Sts2.Core.Localization;
+using MegaCrit.Sts2.Core.Helpers;
 using MegaCrit.Sts2.Core.Models;
 
 namespace Discombobulator.DiscombobulatorCode.Extensions;
@@ -64,10 +65,11 @@ public static class CardSelectorPrefsExtension
         return prompt;
     }
     
-    public static LocString TransferEnergyPrompt(int amount)
+    public static LocString TransferEnergyPrompt(int amount, AbstractModel iconSource)
     {
         LocString prompt = new LocString("card_selection", "TO_TRANSFER_ENERGY");
-        prompt.Add("EnergyTransfer", amount);
+        prompt.Add("EnergyTransfer", amount == 1 ? "" : $"[blue]{amount}[/blue] ");
+        prompt.Add("energyPrefix", EnergyIconHelper.GetPrefix(iconSource));
 
         return prompt;
     }

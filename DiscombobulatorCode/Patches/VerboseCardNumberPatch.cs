@@ -9,6 +9,9 @@ public class VerboseCardNumberPatch
     [HarmonyPostfix]
     public static void Postfix(DynamicVar __instance, ref string __result)
     {
+        if (!DiscombobulatorConfig.ShowValueBreakdown)
+            return;
+
         List<string> supportedTypes = [
             DamageVar.defaultName, 
             CalculatedDamageVar.defaultName, 

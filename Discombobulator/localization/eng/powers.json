@@ -44,8 +44,8 @@
   "DISCOMBOBULATOR-OVERUSE_POWER.description": "[gold]Rerolls[/gold] are randomly selected.",
   "DISCOMBOBULATOR-OVERUSE_POWER.smartDescription": "[gold]Rerolls[/gold] are randomly selected.",
   "DISCOMBOBULATOR-OVERUSE_POWER.title": "Overuse",
-  "DISCOMBOBULATOR-GARDENING_GLOVES_POWER.description": "You get 3 options when [gold]Rerolling[/gold].",
-  "DISCOMBOBULATOR-GARDENING_GLOVES_POWER.smartDescription": "You get 3 options when [gold]Rerolling[/gold].",
+  "DISCOMBOBULATOR-GARDENING_GLOVES_POWER.description": "You get {Options} options when [gold]Rerolling[/gold].",
+  "DISCOMBOBULATOR-GARDENING_GLOVES_POWER.smartDescription": "You get {Options} options when [gold]Rerolling[/gold].",
   "DISCOMBOBULATOR-GARDENING_GLOVES_POWER.title": "Gardening Gloves",
   "DISCOMBOBULATOR-EFFICIENCY_POWER.description": "At the start of your turn, reduce the [gold]Cooldown[/gold] of a random [gold]Slotted[/gold] relic by [blue]1[/blue].",
   "DISCOMBOBULATOR-EFFICIENCY_POWER.smartDescription": "At the start of your turn, reduce the [gold]Cooldown[/gold] of a random [gold]Slotted[/gold] relic by [blue]{Amount}[/blue].",
@@ -94,5 +94,8 @@
   "DISCOMBOBULATOR-EXTRA_CARD_REWARD_POWER.title": "Extra Card Reward",
   "DISCOMBOBULATOR-PRIMED_POWER.description": "Increase the effect of [gold]Siphons[/gold] by [blue]1[/blue].",
   "DISCOMBOBULATOR-PRIMED_POWER.smartDescription": "Increase the effect of [gold]Siphons[/gold] by [blue]{Amount}[/blue].",
-  "DISCOMBOBULATOR-PRIMED_POWER.title": "Primed"
+  "DISCOMBOBULATOR-PRIMED_POWER.title": "Primed",
+  "DISCOMBOBULATOR-FORAGE_POWER.description": "After you [gold]Siphon[/gold], draw [blue]1[/blue] card.",
+  "DISCOMBOBULATOR-FORAGE_POWER.smartDescription": "After you [gold]Siphon[/gold], draw [blue]{Amount}[/blue] {Amount:plural:card|cards}.",
+  "DISCOMBOBULATOR-FORAGE_POWER.title": "Forage"
 }

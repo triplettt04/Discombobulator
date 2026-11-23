@@ -26,7 +26,7 @@ public class AbsorbingShot() : DiscombobulatorCard(3,
         CardPlay play)
     {
         await DamageCmd
-            .Attack(DynamicVars.CalculatedDamage.BaseValue)
+            .Attack(DynamicVars.CalculatedDamage)
             .FromCard(this, play)
             .Targeting(play.Target)
             .WithHitFx("vfx/vfx_attack_slash")

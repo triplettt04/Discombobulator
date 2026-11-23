@@ -71,41 +71,61 @@ public class MushroomPower() : DiscombobulatorPower
                     .SequenceEqual(signature));
     });
 
-    public override async Task AfterPlayerTurnStart(PlayerChoiceContext choiceContext, Player player)
+    public override async Task AfterPlayerTurnStartEarly(PlayerChoiceContext choiceContext, Player player)
+    {
+        await Trigger();
+    }
+
+    public async Task<IReadOnlyList<MushroomPowers>> Trigger(
+        IEnumerable<Creature>? spreadTo = null,
+        CardModel? cardSource = null)
     {
         int debuffs = DebuffsPerTrigger(Amount);
+        var rolled = new List<MushroomPowers>();
+        var others = spreadTo?.Where(creature => creature != Owner).ToList() ?? [];
 
         for (int i = 0; i < debuffs && Owner.IsAlive; i++)
-            await ApplyRandomDebuff();
+        {
+            var power = RollDebuff();
+            rolled.Add(power);
+
+            await ApplyDebuff(power, Owner, cardSource);
+
+            foreach (var other in others.Where(creature => creature.IsAlive))
+                await ApplyDebuff(power, other, cardSource);
+        }
 
         if (Owner.IsAlive)
             await PowerCmd.ModifyAmount(new ThrowingPlayerChoiceContext(), this, -debuffs, null, null);
         else
             await Cmd.CustomScaledWait(0.1f, 0.25f);
+
+        return rolled;
     }
 
-    private async Task ApplyRandomDebuff()
+    private MushroomPowers RollDebuff()
     {
         int nextRng = CombatState.RunState.Rng.Niche.NextInt(SupportedPowers.Count());
-        
-        var power = SupportedPowers
-            .ElementAt(nextRng);
-        
+        return SupportedPowers.ElementAt(nextRng);
+    }
+
+    private async Task ApplyDebuff(MushroomPowers power, Creature target, CardModel? cardSource)
+    {
         if (!typeof(PowerModel).IsAssignableFrom(power.PowerType) || power.PowerType.IsAbstract)
             throw new ArgumentException("Not a mapped PowerModel type.", nameof(power.PowerType));
         
         MethodInfo closedApply = ApplyDefinition.Value.MakeGenericMethod(power.PowerType);
         decimal multiplier = CombatState.Players.Count;
-        decimal scale = Owner.IsEnemy ? power.EnemyAmount : power.PlayerAmount;
+        decimal scale = target.IsEnemy ? power.EnemyAmount : power.PlayerAmount;
         
         var task = (Task)closedApply.Invoke(
             null,
             [
                 new ThrowingPlayerChoiceContext(),
-                Owner,
+                target,
                 power.ScalesWithMultiplayer ? scale * multiplier : scale,
                 Applier,
-                null,
+                cardSource,
                 false
             ])!;
 

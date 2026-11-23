@@ -51,7 +51,7 @@ public class TransferCmd
 
     public static bool HasZeroAttackOrBlock(CardModel card) => HasZeroAttack(card) || HasZeroBlock(card);
     public static bool HasZeroAttack(CardModel card) => card.Type == CardType.Attack && CardDamage(card) == 0;
-    public static bool HasZeroBlock(CardModel card) => card.GainsBlock && card.DynamicVars.Block.BaseValue == 0;
+    public static bool HasZeroBlock(CardModel card) => card.GainsBlock && CardBlock(card) == 0;
 
     public static decimal OverchargeBonus(Player player) =>
         player.Creature.GetPower<OverchargePower>()?.Amount ?? 0;
@@ -63,24 +63,13 @@ public class TransferCmd
         return owner.PlayerCombatState.AllCards.Where((c => c.Pile.Type != PileType.Exhaust && HasZeroAttackOrBlock(c)));
     }
 
-    public static Decimal CardDamage(CardModel card)
-    {
-        if (!card.DynamicVars.TryGetValue(DamageVar.defaultName, out DynamicVar? value))
-        {
-            return card.DynamicVars.CalculatedDamage.BaseValue;
-        }
-        return value.BaseValue;
-    }
+    public static Decimal CardDamage(CardModel card) => StoredValue(card, TransferKind.Damage);
 
-    public static Decimal CardBlock(CardModel card)
-    {
-        if (!card.DynamicVars.TryGetValue(BlockVar.defaultName, out DynamicVar? value))
-        {
-            return card.DynamicVars.CalculatedBlock.BaseValue;
-        } 
-        return value.BaseValue;
-    }
-    
+    public static Decimal CardBlock(CardModel card) => StoredValue(card, TransferKind.Block);
+
+    private static decimal StoredValue(CardModel card, TransferKind kind) =>
+        ReceivingVarName(card, kind) is { } name ? card.DynamicVars[name].BaseValue : 0;
+
     public static List<string> VarNames(CardModel card, TransferKind? kind = null)
     {
         List<string> varNames = [];
@@ -89,21 +78,50 @@ public class TransferCmd
         {
             if (card.DynamicVars.ContainsKey(BlockVar.defaultName))
                 varNames.Add(BlockVar.defaultName);
-            if (card.DynamicVars.ContainsKey(CalculatedBlockVar.defaultName))
-                varNames.Add(CalculatedBlockVar.defaultName);
+            else if (UsesCalculationBase(card, TransferKind.Block))
+                varNames.Add(CalculationBaseVar.defaultName);
         }
 
         if (kind is null or TransferKind.Damage)
         {
             if (card.DynamicVars.ContainsKey(DamageVar.defaultName))
                 varNames.Add(DamageVar.defaultName);
-            if (card.DynamicVars.ContainsKey(CalculatedDamageVar.defaultName))
-                varNames.Add(CalculatedDamageVar.defaultName);
+            else if (UsesCalculationBase(card, TransferKind.Damage) && !varNames.Contains(CalculationBaseVar.defaultName))
+                varNames.Add(CalculationBaseVar.defaultName);
         }
-        
+
         return varNames;
     }
+
+    private static bool UsesCalculationBase(CardModel card, TransferKind kind) =>
+        CalculatedVarFor(card, kind) != null && card.DynamicVars.ContainsKey(CalculationBaseVar.defaultName);
+
+    public static CalculatedVar? CalculatedVarFor(CardModel card, TransferKind kind)
+    {
+        var name = kind == TransferKind.Block ? CalculatedBlockVar.defaultName : CalculatedDamageVar.defaultName;
+        return card.DynamicVars.TryGetValue(name, out var value) ? value as CalculatedVar : null;
+    }
+
+    public static DynamicVar? DisplayVar(CardModel card, TransferKind kind)
+    {
+        if (ReceivingVarName(card, kind) is not { } name)
+            return null;
+        return name == CalculationBaseVar.defaultName
+            ? CalculatedVarFor(card, kind)
+            : card.DynamicVars[name];
+    }
     
+    public static void SyncCalculated(CardModel card, TransferKind kind, bool highlight = false)
+    {
+        if (ReceivingVarName(card, kind) != CalculationBaseVar.defaultName || CalculatedVarFor(card, kind) is not { } calculated)
+            return;
+
+        if (highlight)
+            calculated.RecalculateForUpgradeOrEnchant();
+        else
+            calculated.BaseValue = card.DynamicVars.CalculationBase.BaseValue;
+    }
+
     public static TransferAmounts? ComputeTransfer(
         CardModel giver,
         decimal transferAmount,
@@ -169,7 +187,8 @@ public class TransferCmd
     {
         var targets = player.PlayerCombatState.AllCards
             .Where(c => c.Pile.Type == pileType &&
-                        (kind == TransferKind.Block ? c.GainsBlock : c.Type == CardType.Attack));
+                        (kind == TransferKind.Block ? c.GainsBlock : c.Type == CardType.Attack))
+            .ToList();
         
         foreach (var giver in targets)
         {
@@ -200,6 +219,7 @@ public class TransferCmd
 
         var giverValue = giver.DynamicVars[transfer.VarName];
         giverValue.BaseValue = Math.Max(0, giverValue.BaseValue - transfer.Removed);
+        SyncCalculated(giver, kind);
 
         List<CardModel> receivers = [];
         foreach (CardModel target in targets)
@@ -208,6 +228,7 @@ public class TransferCmd
             if (targetName == null)
                 continue;
             target.DynamicVars[targetName].BaseValue += transfer.Added;
+            SyncCalculated(target, kind);
             receivers.Add(target);
         }
 
@@ -371,11 +392,14 @@ public class TransferCmd
         Player player,
         AbstractModel source)
     {
-        var amount = giver.EnergyCost._base;
+        var amount = giver.EnergyCost.GetWithModifiers(CostModifiers.Local);
+        if (amount <= 0)
+            return;
+
         CardModel? target = (await CardSelectCmd.FromHand(
             context,
             player,
-            new CardSelectorPrefs(CardSelectorPrefsExtension.TransferEnergyPrompt(amount), 1),
+            new CardSelectorPrefs(CardSelectorPrefsExtension.TransferEnergyPrompt(amount, giver), 1),
             CanTransferEnergy,
             source)).FirstOrDefault();
 
@@ -383,7 +407,7 @@ public class TransferCmd
             return;
         
         giver.EnergyCost.SetThisCombat(0);
-        target.EnergyCost.SetThisCombat(target.EnergyCost._base+amount);
+        target.EnergyCost.AddThisCombat(amount);
 
         await RecordTransfer(TransferKind.Energy, giver, [target], amount, amount, context, player, source);
     }

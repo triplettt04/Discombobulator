@@ -43,12 +43,7 @@ public static class SiphonHandSelectionPatch
     private static async Task<IEnumerable<CardModel>> RedimAfter(NPlayerHand hand, Task<IEnumerable<CardModel>> selection)
     {
         var picked = await selection;
-        if (SiphonCmd.IsLockingInput && GodotObject.IsInstanceValid(hand))
-        {
-            hand.AnimDisable();
-            foreach (var holder in hand.Holders)
-                holder.UpdateCard();
-        }
+        SiphonCmd.ReapplyHandLock(hand);
         return picked;
     }
 }
@@ -84,6 +79,13 @@ public static class SiphonEndTurnLockPatch
         if (SiphonCmd.IsLockingInput)
             __instance.Disable();
     }
+}
+
+[HarmonyPatch(typeof(NPlayerHand), nameof(NPlayerHand.DisableControllerNavigation))]
+public static class SiphonHandFocusPatch
+{
+    [HarmonyPrefix]
+    public static bool Prefix() => !SiphonCmd.IsLockingInput;
 }
 
 /// <summary>

@@ -10,7 +10,10 @@ public class GardeningGloves() : DiscombobulatorCard(2,
     CardType.Power, CardRarity.Rare,
     TargetType.Self)
 {
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new PowerVar<GardeningGlovesPower>(1)];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [
+        new PowerVar<GardeningGlovesPower>(1),
+        new DynamicVar(GardeningGlovesPower.OptionsVar, GardeningGlovesPower.Options)
+    ];
 
     protected override async Task OnPlay(
         PlayerChoiceContext choiceContext,

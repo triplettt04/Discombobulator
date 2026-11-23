@@ -18,6 +18,8 @@ public class Quickstep() : DiscombobulatorCard(1,
         PlayerChoiceContext choiceContext,
         CardPlay play)
     {
+        using var chain = SiphonCmd.BeginChain(play.Player);
+
         await SiphonCmd.Cooldown(
             DynamicVars[CooldownVar.Key].BaseValue,
             ((CooldownVar)DynamicVars[CooldownVar.Key]).Type,

@@ -27,7 +27,7 @@ public class Jeer() : DiscombobulatorCard(1,
         await PowerCmd.Apply<VulnerablePower>(
             choiceContext, 
             play.Target, 
-            DynamicVars.Weak.BaseValue, 
+            DynamicVars.Vulnerable.BaseValue, 
             Owner.Creature, 
             this);
     }

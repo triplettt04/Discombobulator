@@ -1,4 +1,5 @@
 ﻿using System.Reflection;
+using Discombobulator.DiscombobulatorCode.Commands;
 using Discombobulator.DiscombobulatorCode.Nodes;
 using Discombobulator.DiscombobulatorCode.SlottedRelics;
 using HarmonyLib;
@@ -66,7 +67,7 @@ public static class SlottedRelicChannelPatch
         if (!orbQueue.Orbs.All(o => o is DiscombobulatorSlottedRelic))
             return true;
 
-        ThinkCmd.Play(new LocString("combat_messages", "NO_ORB_SLOTS"), player.Creature, 2.0);
+        ThinkCmd.Play(new LocString("combat_messages", "NO_ORB_SLOTS"), player.Creature, SiphonTiming.NothingToChooseThinkSeconds);
         __result = Task.CompletedTask;
         return false;
     }

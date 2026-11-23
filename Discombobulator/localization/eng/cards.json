@@ -1,5 +1,5 @@
 {
-  "DISCOMBOBULATOR-DISCOMBOBULATE.description": "[gold]Transfer[/gold] ALL base damage from ALL Attacks in your [gold]Hand[/gold] to this.\nDeal {Damage:diff()} damage for each card [gold]Rerolled[/gold] this combat.", 
+  "DISCOMBOBULATOR-DISCOMBOBULATE.description": "[gold]Transfer[/gold] damage from ALL Attacks in your [gold]Hand[/gold].\nDeal damage multiplied by [gold]Rerolls[/gold] this combat.{InCombat:\n(Deals {CalculatedDamage:diff()} damage)|}", 
   "DISCOMBOBULATOR-DISCOMBOBULATE.title": "Discombobulate",
   "DISCOMBOBULATOR-STRIKE.description": "Deal {Damage:diff()} damage.",
   "DISCOMBOBULATOR-STRIKE.title": "Strike",
@@ -122,7 +122,7 @@
   "DISCOMBOBULATOR-INFUSED_SHOT.title": "Infused Shot",
   "DISCOMBOBULATOR-OVERUSE.description": "[gold]Reroll[/gold] a Curse or Status in your [gold]Hand[/gold] as a [gold]Common Attack[/gold].\n[gold]Rerolls[/gold] are randomly selected.",
   "DISCOMBOBULATOR-OVERUSE.title": "Overuse",
-  "DISCOMBOBULATOR-GARDENING_GLOVES.description": "You get 3 options when [gold]Rerolling[/gold].",
+  "DISCOMBOBULATOR-GARDENING_GLOVES.description": "You get {Options} options when [gold]Rerolling[/gold].",
   "DISCOMBOBULATOR-GARDENING_GLOVES.title": "Gardening Gloves",
   "DISCOMBOBULATOR-OVERCONFIDENT.description": "Siphon ALL of your [gold]Slotted[/gold] relics.\n[gold]Reroll[/gold] a {IfUpgraded:show:|random }card in your [gold]Hand[/gold] into [gold]Clumsy[/gold].",
   "DISCOMBOBULATOR-OVERCONFIDENT.title": "Overconfident",
@@ -152,7 +152,7 @@
   "DISCOMBOBULATOR-BYPASS_LINE.title": "Bypass Line",
   "DISCOMBOBULATOR-RELIC_CIRCLE.description": "Your first {RelicCirclePower:diff()} [gold]{RelicCirclePower:plural:Siphon|Siphons}[/gold] each turn {RelicCirclePower:plural:does|do} not reset the [gold]Cooldown[/gold].",
   "DISCOMBOBULATOR-RELIC_CIRCLE.title": "Relic Circle",
-  "DISCOMBOBULATOR-IMITATING_ALLURE.description": "Gain {Energy:energyIcons()}.\nDraw {Cards:diff()} cards.\nYou can only play {EncorePower:diff()} more {EncorePower:plural:card|cards} this turn.",
+  "DISCOMBOBULATOR-IMITATING_ALLURE.description": "Gain {Energy:energyIcons()}.\nDraw {Cards:diff()} {Cards:plural:card|cards}.\nYou can only play {EncorePower:diff()} more {EncorePower:plural:card|cards} this turn.",
   "DISCOMBOBULATOR-IMITATING_ALLURE.title": "Imitating Allure",
   "DISCOMBOBULATOR-LAYERED_DEFENSE.description": "Gain {CalculationBase:diff()} [gold]Block[/gold].\nGained an additional time for for every [gold]Block[/gold] card played this turn.",
   "DISCOMBOBULATOR-LAYERED_DEFENSE.title": "Layered Defense",
@@ -181,5 +181,11 @@
   "DISCOMBOBULATOR-TREE_BARK.description": "Gain {Block:diff()} [gold]Block[/gold].",
   "DISCOMBOBULATOR-TREE_BARK.title": "Tree Bark",
   "DISCOMBOBULATOR-PRIMED.description": "Increase the effect of [gold]Siphons[/gold] by {PrimedPower:diff()}.",
-  "DISCOMBOBULATOR-PRIMED.title": "Primed"
+  "DISCOMBOBULATOR-PRIMED.title": "Primed",
+  "DISCOMBOBULATOR-VEGGIES_FIRST.description": "Apply {MushroomPower:diff()} [gold]{MushroomPower:plural:Mushroom|Mushrooms}[/gold] and trigger its effect. Any debuffs are applied to ALL enemies.",
+  "DISCOMBOBULATOR-VEGGIES_FIRST.title": "Veggies First",
+  "DISCOMBOBULATOR-SHAKE_AND_STIR.description": "[gold]Reroll[/gold] a potion.",
+  "DISCOMBOBULATOR-SHAKE_AND_STIR.title": "Shake And Stir",
+  "DISCOMBOBULATOR-FORAGE.description": "After you [gold]Siphon[/gold], draw {ForagePower:diff()} {ForagePower:plural:card|cards}.",
+  "DISCOMBOBULATOR-FORAGE.title": "Forage"
 }

@@ -1,7 +1,7 @@
 {
   "DISCOMBOBULATOR-RELIC_SLOT_SERVICE.title": "Relic Slot Service",
-  "DISCOMBOBULATOR-RELIC_SLOT_SERVICE.description": "Gain an extra [gold]Slot[/gold] for the rest of this run. The cost of this service increases by [blue]{Amount}[/blue] for the rest of this run.",
-  "DISCOMBOBULATOR-RELIC_SLOT_SERVICE.unavailable": "You already have the maximum number of [gold]Slots[/gold].",
+  "DISCOMBOBULATOR-RELIC_SLOT_SERVICE.description": "Gain an extra [gold]Relic Slot[/gold]. The cost of this service increases by [blue]{Amount}[/blue] for the rest of this run.",
+  "DISCOMBOBULATOR-RELIC_SLOT_SERVICE.unavailable": "You already have the maximum number of [gold]Relic Slots[/gold].",
   "DISCOMBOBULATOR-RELIC_UPGRADE_SERVICE.title": "Relic Upgrade Service",
   "DISCOMBOBULATOR-RELIC_UPGRADE_SERVICE.description": "Upgrade a relic. The cost of this service increases by [blue]{Amount}[/blue] for the rest of this run.",
   "DISCOMBOBULATOR-RELIC_UPGRADE_SERVICE.unavailable": "You have no relics that can be upgraded.",

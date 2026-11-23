@@ -1,4 +1,5 @@
-using System.Reflection;
+﻿using System.Reflection;
+using BaseLib.Config;
 using BaseLib.Patches.Saves;
 using Discombobulator.DiscombobulatorCode.SlottedRelics;
 using Godot;
@@ -30,6 +31,8 @@ public partial class MainFile : Node
         Harmony harmony = new(ModId);
 
         harmony.PatchAll(assembly);
+
+        ModConfigRegistry.Register(ModId, new DiscombobulatorConfig());
         
         foreach (var field in new[] { SlottedRelicsSpire.SlottedRelics, SlottedRelicsSpire.RestSiteTally })
         {

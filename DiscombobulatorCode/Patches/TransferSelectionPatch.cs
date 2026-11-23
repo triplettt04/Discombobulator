@@ -136,23 +136,20 @@ public static class TransferSelectionPatch
         if (selection.Kind == TransferSelectionKind.FromTo)
         {
             var giver = card;
-            AddSlot(__instance, __instance._before, Preview(giver, p => selection.ApplyGiverPreview(p)), true);
+            AddSlot(__instance, __instance._before, Preview(giver, p => selection.ApplyGiverPreview(p)), true, PileOf(giver));
 
             var receiver = hand._selectedCards.Count > 1 ? hand._selectedCards[1] : null;
             if (receiver != null)
                 AddSlot(__instance, __instance._after,
-                    Preview(receiver, p => selection.ApplyReceiverPreview(p, giver)), true);
+                    Preview(receiver, p => selection.ApplyReceiverPreview(p, giver)), true, PileOf(receiver));
             return false;
         }
 
         // One card: the real card on the left, its value after the transfer on the right.
-        var before = AddSlot(__instance, __instance._before, card, true, showAsPreview: false);
-        if (card.Pile != null)
-            before?.CardNode?.UpdateVisuals(card.Pile.Type, CardPreviewMode.Normal);
-
+        AddSlot(__instance, __instance._before, card, true, PileOf(card));
         AddSlot(__instance, __instance._after, selection.Kind == TransferSelectionKind.From
             ? Preview(card, p => selection.ApplyGiverPreview(p))
-            : Preview(card, p => selection.ApplyReceiverPreview(p, selection.Giver)), false);
+            : Preview(card, p => selection.ApplyReceiverPreview(p, selection.Giver)), false, PileOf(card));
         return false;
     }
 
@@ -166,8 +163,10 @@ public static class TransferSelectionPatch
         return preview;
     }
     
+    private static PileType PileOf(CardModel card) => card.Pile?.Type ?? PileType.None;
+    
     private static NPreviewCardHolder? AddSlot(NUpgradePreview preview, Control slot, CardModel card, bool clickable,
-        bool showAsPreview = true)
+        PileType pile)
     {
         var node = NCard.Create(card, ModelVisibility.Visible);
         if (node == null)
@@ -181,8 +180,7 @@ public static class TransferSelectionPatch
         holder.FocusMode = clickable ? Control.FocusModeEnum.All : Control.FocusModeEnum.None;
         if (clickable)
             holder.Connect(NCardHolder.SignalName.Pressed, Callable.From<NCardHolder>(preview.ReturnCard));
-        if (showAsPreview)
-            holder.CardNode?.ShowUpgradePreview();
+        holder.CardNode?.UpdateVisuals(pile, CardPreviewMode.Normal);
         return holder;
     }
 }

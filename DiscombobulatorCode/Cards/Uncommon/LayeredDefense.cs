@@ -14,8 +14,9 @@ public class LayeredDefense() : DiscombobulatorCard(1,
 {
     protected override IEnumerable<DynamicVar> CanonicalVars => [
         new CalculationBaseVar(6),
-        new CalculationExtraVar(6),
+        new CalculationExtraVar(1),
         new CalculatedBlockVar(ValueProp.Move).WithMultiplier(static (card, _) =>
+            card.DynamicVars.CalculationBase.BaseValue *
             CombatManager.Instance.History.Entries.OfType<BlockGainedEntry>().Count(e =>
                 e.HappenedThisTurn(card.CombatState) &&
                 e.CardPlay != null &&
@@ -29,12 +30,12 @@ public class LayeredDefense() : DiscombobulatorCard(1,
         PlayerChoiceContext choiceContext,
         CardPlay play)
     {
-        await CreatureCmd.GainBlock(play.Player.Creature, DynamicVars.CalculatedBlock.BaseValue, ValueProp.Move, play);
+        var block = DynamicVars.CalculatedBlock;
+        await CreatureCmd.GainBlock(play.Player.Creature, block.Calculate(play.Player.Creature), block.Props, play);
     }
 
     protected override void OnUpgrade()
     {
         DynamicVars.CalculationBase.UpgradeValueBy(2);
-        DynamicVars.CalculationExtra.UpgradeValueBy(2);
     }
 }

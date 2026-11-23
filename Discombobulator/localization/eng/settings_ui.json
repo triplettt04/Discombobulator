@@ -1,0 +1,9 @@
+{
+  "DISCOMBOBULATOR-CARDS.title": "Cards",
+  "DISCOMBOBULATOR-SHOW_VALUE_BREAKDOWN.title": "Show Damage/Block Breakdown",
+  "DISCOMBOBULATOR-SHOW_VALUE_BREAKDOWN.hover.desc": "Shows \"<total> (<base> + <modified>)\" in card descriptions, such as \"9 (6 + 3)\" for a Strike when you have 3 [gold]Strength[/gold].\nUseful for tracking [gold]Transfers[/gold].",
+  "DISCOMBOBULATOR-SHOW_VALUE_TABS.title": "Show Damage/Block Tabs",
+  "DISCOMBOBULATOR-SHOW_VALUE_TABS.hover.desc": "Shows tabs on the side of cards with their current Damage and [gold]Block[/gold].\nUseful for adding damage/block in your [gold]Hand[/gold] after [gold]Transfers[/gold].",
+  "DISCOMBOBULATOR-SHOW_REROLL_DIE.title": "Show Reroll Die",
+  "DISCOMBOBULATOR-SHOW_REROLL_DIE.hover.desc": "Shows an animated die on top of cards that have [gold]Reroll[/gold].\nCan help remind you when a card is permanent or not."
+}
