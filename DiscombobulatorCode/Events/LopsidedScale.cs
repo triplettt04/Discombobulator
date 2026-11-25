@@ -52,24 +52,32 @@ public sealed class LopsidedScale() : DiscombobulatorEvent("tinker_time")
         var giver = (await CardSelectCmd.FromDeckGeneric(Player,
             new CardSelectorPrefs(Prompt($"TO_SCALE_TAKE_{kindKey}"), 1),
             givers.Contains)).FirstOrDefault();
-        var receiver = giver == null ? null : (await CardSelectCmd.FromDeckGeneric(Player,
-            new CardSelectorPrefs(Prompt($"TO_SCALE_GIVE_{kindKey}"), 1),
-            c => c != giver && receivers.Contains(c))).FirstOrDefault();
+        var receiverCards = giver == null ? null : await CardSelectCmd.FromDeckGeneric(Player,
+            new CardSelectorPrefs(Prompt($"TO_SCALE_GIVE_{kindKey}"), 2),
+            c => c != giver && receivers.Contains(c));
 
-        if (giver == null || receiver == null)
+        if (giver == null || receiverCards == null)
         {
             SetEventState(InitialDescription, GenerateInitialOptions());
             return;
         }
 
+        
         decimal moved = Math.Min(TransferAmount, BaseValue(giver, kind));
         PermanentTransferModifier.Add(giver, kind, -moved);
-        PermanentTransferModifier.Add(receiver, kind, moved);
-        CardCmd.Preview([giver, receiver], 2f, CardPreviewStyle.EventLayout);
+        
+        List<CardModel> previewCards = [giver];
+
+        foreach (var receiverCard in receiverCards)
+        {
+            PermanentTransferModifier.Add(receiverCard, kind, moved);
+            previewCards.Add(receiverCard);
+        }
+            
+        CardCmd.Preview(previewCards, 2f, CardPreviewStyle.EventLayout);
 
         var description = Page(kind == TransferKind.Damage ? "TIP_THE_SCALE" : "BALANCE_IT");
         description.Add("Giver", giver.Title);
-        description.Add("Receiver", receiver.Title);
         description.Add("Moved", moved);
         SetEventFinished(description);
     }

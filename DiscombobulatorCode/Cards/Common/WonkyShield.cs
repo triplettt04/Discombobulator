@@ -12,8 +12,6 @@ public class WonkyShield() : DiscombobulatorCard(1,
     CardType.Skill, CardRarity.Common,
     TargetType.Self)
 {
-    public override IEnumerable<CardKeyword> CanonicalKeywords => [DiscombobulatorKeywords.Transfer];
-    
     protected override IEnumerable<DynamicVar> CanonicalVars => [new BlockVar(5, ValueProp.Move), new TransferVar(2)];
     
     public override bool GainsBlock => true;

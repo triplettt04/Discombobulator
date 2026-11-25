@@ -9,7 +9,7 @@ using MegaCrit.Sts2.Core.ValueProps;
 
 namespace Discombobulator.DiscombobulatorCode.Cards.Token;
 
-public class Scrap() : DiscombobulatorCard(0,
+public class Scrap() : DiscombobulatorCard(1,
     CardType.Attack, CardRarity.Token,
     TargetType.AnyEnemy)
 {

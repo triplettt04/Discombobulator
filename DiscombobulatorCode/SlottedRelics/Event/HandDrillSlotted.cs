@@ -9,12 +9,12 @@ using MegaCrit.Sts2.Core.Models.Relics;
 namespace Discombobulator.DiscombobulatorCode.SlottedRelics.Event;
 
 public class HandDrillSlotted() : DiscombobulatorSlottedRelic(
-    maxCooldown: 0,
+    maxCooldown: 2,
     currentCooldown: 0,
     relicId: ModelDb.GetId<HandDrill>()
 )
 {
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new PowerVar<VulnerablePower>(1)];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new PowerVar<VulnerablePower>(2)];
 
     public override async Task Passive(
         PlayerChoiceContext choiceContext,

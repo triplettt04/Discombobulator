@@ -9,7 +9,7 @@ using MegaCrit.Sts2.Core.Models.Relics;
 namespace Discombobulator.DiscombobulatorCode.SlottedRelics.Ancient;
 
 public class PaelsTearsSlotted() : DiscombobulatorSlottedRelic(
-    maxCooldown: 2,
+    maxCooldown: 1,
     currentCooldown: 0,
     relicId: ModelDb.GetId<PaelsTears>()
 )

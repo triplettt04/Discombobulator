@@ -510,7 +510,7 @@
   "DISCOMBOBULATOR-MYSTIC_LIGHTER_SLOTTED.title": "Mystic Lighter",
   "DISCOMBOBULATOR-MYSTIC_LIGHTER_SLOTTED.description": "[gold]Siphon:[/gold] [gold]Enchanted Attacks[/gold] deal [blue]{MysticLighterPower:diff()}[/blue] additional damage.",
   "DISCOMBOBULATOR-MINIATURE_CANNON_SLOTTED.title": "Miniature Cannon",
-  "DISCOMBOBULATOR-MINIATURE_CANNON_SLOTTED.description": "[gold]Siphon:[/gold] [gold]Upgraded Attacks[/gold] deal [blue]{MiniatureCannonPower:diff()}[/blue] additional damage.",
+  "DISCOMBOBULATOR-MINIATURE_CANNON_SLOTTED.description": "[gold]Siphon:[/gold] [gold]Upgraded[/gold] Attacks deal [blue]{MiniatureCannonPower:diff()}[/blue] additional damage.",
   "DISCOMBOBULATOR-REGALITE_SLOTTED.description": "[gold]Siphon:[/gold] Gain [blue]{Block:diff()}[/blue] [gold]Block[/gold] for each card created this combat.",
   "DISCOMBOBULATOR-REGALITE_SLOTTED.title": "Regalite",
   "DISCOMBOBULATOR-TOUGH_BANDAGES_SLOTTED.description": "[gold]Siphon:[/gold] Gain [blue]{Block:diff()}[/blue] [gold]Block[/gold] for each card Discarded this combat.",

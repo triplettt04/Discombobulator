@@ -27,7 +27,12 @@ public class SeaGlassSlotted() : DiscombobulatorSlottedRelic(
             .ToList()
             .UnstableShuffle(Owner.RunState.Rng.CombatCardGeneration)
             .Take(Amount(DynamicVars.Options()))
-            .Select(p => CardFactory.GetDistinctForCombat(Owner, p.GetUnlockedCards(Owner.UnlockState, Owner.RunState.CardMultiplayerConstraint), 1, Owner.RunState.Rng.CombatCardGeneration).FirstOrDefault())
+            .Select(p => CardFactory.GetDistinctForCombat(
+                Owner, 
+                p.GetUnlockedCards(Owner.UnlockState, Owner.RunState.CardMultiplayerConstraint)
+                    .Where(c => c.Rarity != CardRarity.Token), 
+                1, 
+                Owner.RunState.Rng.CombatCardGeneration).FirstOrDefault())
             .OfType<CardModel>()
             .ToList();
         if (options.Count == 0)

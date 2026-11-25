@@ -47,6 +47,7 @@ public class Stepping() : DiscombobulatorCard(1,
     
     protected override void OnUpgrade()
     {
-        DynamicVars[StepPower.Name].UpgradeValueBy(1);
+        DynamicVars.Dexterity.UpgradeValueBy(1);
+        DynamicVars[StepPower.Name].UpgradeValueBy(2);
     }
 }

@@ -93,13 +93,13 @@ public partial class SlotRelicScreen : Control, IOverlayScreen
     {
         Visible = true;
         // Claim tab right (F / X / RB) while showing, like the Settings tabs; this screen leaves tab left (Q) to the deck.
-        NHotkeyManager.Instance?.PushHotkeyPressedBinding(ToggleHotkey, ToggleSection);
+        NHotkeyManager.Instance?.PushHotkeyPressedBinding(ToggleHotkey, this, ToggleSection);
     }
 
     public void AfterOverlayHidden()
     {
         Visible = false;
-        NHotkeyManager.Instance?.RemoveHotkeyPressedBinding(ToggleHotkey, ToggleSection);
+        NHotkeyManager.Instance?.RemoveHotkeyPressedBinding(ToggleHotkey, this, ToggleSection);
     }
     
     public static async Task<SlotRelicChoice?> Show(Player player)
@@ -145,7 +145,7 @@ public partial class SlotRelicScreen : Control, IOverlayScreen
             RelicHolderTips.Remove(entry.Holder);
         }
         // Closed from outside (e.g. the room changed): treat as cancelled.
-        NHotkeyManager.Instance?.RemoveHotkeyPressedBinding(ToggleHotkey, ToggleSection);
+        NHotkeyManager.Instance?.RemoveHotkeyPressedBinding(ToggleHotkey, this, ToggleSection);
         if (NControllerManager.Instance is { } controllers)
         {
             controllers.Disconnect(NControllerManager.SignalName.MouseDetected, Callable.From(UpdateToggleIcon));

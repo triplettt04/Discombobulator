@@ -22,7 +22,13 @@ public class ScrollBoxesSlotted() : DiscombobulatorSlottedRelic(
         PlayerChoiceContext choiceContext,
         Creature? target)
     {
-        var options = CardFactory.GetDistinctForCombat(Owner, Owner.Character.CardPool.GetUnlockedCards(Owner.UnlockState, Owner.RunState.CardMultiplayerConstraint), Amount(DynamicVars.Options()), Owner.RunState.Rng.CombatCardGeneration).ToList();
+        var options = CardFactory.GetDistinctForCombat(
+            Owner, 
+            Owner.Character.CardPool.GetUnlockedCards(Owner.UnlockState, Owner.RunState.CardMultiplayerConstraint)
+                .Where(c => c.Rarity != CardRarity.Token), 
+            Amount(DynamicVars.Options()), 
+            Owner.RunState.Rng.CombatCardGeneration)
+            .ToList();
         if (options.Count == 0)
             return;
         foreach (var card in await ChooseCards(choiceContext, options, false))

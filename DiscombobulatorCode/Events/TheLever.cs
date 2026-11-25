@@ -33,7 +33,7 @@ public sealed class TheLever() : DiscombobulatorEvent("endless_conveyor")
     protected override IEnumerable<DynamicVar> CanonicalVars =>
     [
         new DynamicVar(GoldKey, 30),
-        new DynamicVar(HpLossKey, 6),
+        new DynamicVar(HpLossKey, 3),
         new DynamicVar(HurtChanceKey, 20),
         new StringVar(RerollTypeKey, nameof(CardType.Attack)),
         new StringVar(RerollRarityKey, nameof(CardRarity.Common))

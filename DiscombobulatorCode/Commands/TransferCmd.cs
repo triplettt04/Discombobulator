@@ -42,12 +42,7 @@ public class TransferCmd
 
     public static Func<CardModel, bool> CanTransferFilter(TransferKind kind) => card => CanTransfer(card, kind);
 
-    public static bool TransfersToAll(Player player, TransferKind kind) => kind switch
-    {
-        TransferKind.Damage => player.Creature.HasPower<DistributionPower>(),
-        TransferKind.Block => player.Creature.HasPower<DispersionPower>(),
-        _ => false
-    };
+    public static bool TransfersToAll(Player player) => player.Creature.HasPower<DistributionPower>();
 
     public static bool HasZeroAttackOrBlock(CardModel card) => HasZeroAttack(card) || HasZeroBlock(card);
     public static bool HasZeroAttack(CardModel card) => card.Type == CardType.Attack && CardDamage(card) == 0;
@@ -154,7 +149,7 @@ public class TransferCmd
         bool transferAll = false
     )
     {
-        allTargets = allTargets || TransfersToAll(player, kind);
+        allTargets = allTargets || TransfersToAll(player);
         var cards = await GetTargets(giver, transferAmount, kind, choiceContext, player, source, allTargets, targetCard, transferAll);
         IEnumerable<CardModel> targets;
         

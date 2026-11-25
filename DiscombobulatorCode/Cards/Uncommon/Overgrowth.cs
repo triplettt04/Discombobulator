@@ -10,7 +10,7 @@ public class Overgrowth() : DiscombobulatorCard(2,
     CardType.Power, CardRarity.Uncommon,
     TargetType.Self)
 {
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new PowerVar<OvergrowthPower>(1)];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new PowerVar<OvergrowthPower>(2)];
 
     protected override async Task OnPlay(
         PlayerChoiceContext choiceContext,

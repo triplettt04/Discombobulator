@@ -29,11 +29,11 @@ public class Unburden() : DiscombobulatorCard(-1,
             choiceContext, 
             PileType.Discard.GetPile(Owner), 
             Owner,
-            new CardSelectorPrefs(CardSelectorPrefsExtension.ExhaustDiscardPrompt, count));
+            new CardSelectorPrefs(CardSelectorPrefsExtension.ExhaustDiscardPrompt, 0, count));
 
         foreach (var card in cards)
             await CardCmd.Exhaust(choiceContext, card);
 
-        await PlayerCmd.GainEnergy(cards.Count(), Owner);
+        await PlayerCmd.GainEnergy(cards.Count() * 2, Owner);
     }
 }

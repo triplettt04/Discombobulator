@@ -13,7 +13,7 @@ public class WarningShot() : DiscombobulatorCard(1,
     TargetType.AnyEnemy)
 {
     protected override IEnumerable<DynamicVar> CanonicalVars => [
-        new DamageVar(4, ValueProp.Move),
+        new DamageVar(6, ValueProp.Move),
         new PowerVar<WeakPower>(1)
     ];
     

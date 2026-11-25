@@ -13,7 +13,7 @@ public class ExpansionModule() : DiscombobulatorRelic, IUpgradableRelic
 
     public const string SlotsKey = "Slots";
 
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new DynamicVar(SlotsKey, 1)];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new DynamicVar(SlotsKey, 2)];
 
     public override Task AfterObtained()
     {

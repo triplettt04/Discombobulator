@@ -22,7 +22,10 @@ public class PowerCellSlotted() : DiscombobulatorSlottedRelic(
         Creature? target)
     {
         var options = Owner.Character.CardPool.GetUnlockedCards(Owner.UnlockState, Owner.RunState.CardMultiplayerConstraint)
-            .Where(c => !c.EnergyCost.CostsX && c.EnergyCost.GetWithModifiers(CostModifiers.None) == 0 && !c.Keywords.Contains(CardKeyword.Unplayable));
+            .Where(c => !c.EnergyCost.CostsX 
+                        && c.EnergyCost.GetWithModifiers(CostModifiers.None) == 0 
+                        && !c.Keywords.Contains(CardKeyword.Unplayable)
+                        && c.Rarity != CardRarity.Token);
         var card = CardFactory.GetDistinctForCombat(Owner, options, 1, Owner.RunState.Rng.CombatCardGeneration).FirstOrDefault();
         if (card == null)
             return;

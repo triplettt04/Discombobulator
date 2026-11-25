@@ -14,5 +14,8 @@ public class DistributionPower() : DiscombobulatorPower
 
     public static string Name => "DistributionPower";
 
-    protected override IEnumerable<IHoverTip> ExtraHoverTips => [HoverTipFactory.FromKeyword(DiscombobulatorKeywords.Transfer)];
+    protected override IEnumerable<IHoverTip> ExtraHoverTips => [
+        HoverTipFactory.FromKeyword(DiscombobulatorKeywords.Transfer),
+        HoverTipFactory.Static(StaticHoverTip.Block)
+    ];
 }

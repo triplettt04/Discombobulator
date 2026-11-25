@@ -26,14 +26,14 @@ public class Swinging() : DiscombobulatorCard(1,
         CardPlay play)
     {
         await CreatureCmd.TriggerAnim(
-            this.Owner.Creature, 
+            Owner.Creature, 
             "PowerUp", 
-            this.Owner.Character.PowerUpAnimDelay);
+            Owner.Character.PowerUpAnimDelay);
         
         await PowerCmd.Apply<StrengthPower>(
             choiceContext, 
             Owner.Creature, 
-            DynamicVars["StrengthPower"].BaseValue, 
+            DynamicVars.Strength.BaseValue, 
             Owner.Creature, 
             this);
 
@@ -47,6 +47,7 @@ public class Swinging() : DiscombobulatorCard(1,
 
     protected override void OnUpgrade()
     {
-        DynamicVars[SwingPower.Key].UpgradeValueBy(1);
+        DynamicVars.Strength.UpgradeValueBy(1);
+        DynamicVars[SwingPower.Key].UpgradeValueBy(2);
     }
 }

@@ -40,7 +40,7 @@ public class OvergrowthPower() : DiscombobulatorPower
             await PowerCmd.Apply<MushroomPower>(
                 new ThrowingPlayerChoiceContext(),
                 target,
-                2,
+                1,
                 Owner,
                 null);
         }
