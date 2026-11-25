@@ -1,10 +1,11 @@
-﻿using BaseLib.Abstracts;
+using BaseLib.Abstracts;
 using BaseLib.Extensions;
 using Discombobulator.DiscombobulatorCode.Extensions;
 using Discombobulator.DiscombobulatorCode.History;
 using Discombobulator.DiscombobulatorCode.Hooks;
 using Discombobulator.DiscombobulatorCode.Nodes;
 using Discombobulator.DiscombobulatorCode.Powers;
+using Discombobulator.DiscombobulatorCode.Relics;
 using MegaCrit.Sts2.Core.CardSelection;
 using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Commands;
@@ -30,7 +31,6 @@ public class RerollCmd
         bool withoutSelection = false
     )
     {
-        // The card's own effect may have ended the fight; don't open the Reroll screen over the end of combat.
         if (CombatManager.Instance.IsOverOrEnding)
             return;
 
@@ -57,8 +57,11 @@ public class RerollCmd
         if (card.DeckVersion != null)
             RerollQueueSingleton.RemoveFromDeck.Add(card.DeckVersion);
         
-        //Add to discard pile
-        CardCmd.PreviewCardPileAdd(await CardPileCmd.Add(chosenCard, PileType.Discard), 1);
+        //Add to discard pile unless they have TrickCard
+        if (player.Relics.Any(r => r is TrickCard))
+            await CardPileCmd.Add(chosenCard, PileType.Hand);
+        else
+            CardCmd.PreviewCardPileAdd(await CardPileCmd.Add(chosenCard, PileType.Discard), 1);
 
         //Add to removal/addition queue
         RerollQueueSingleton.AddToDeck.Add(chosenCard);
@@ -90,7 +93,8 @@ public class RerollCmd
         Player player,
         RerollModifier cardModifier)
     {
-        int numCards = player.HasPower<GardeningGlovesPower>() ? GardeningGlovesPower.Options : cardModifier.CardSelection;
+        int numCards = DiscombobulatorHooks.ModifyRerollOptions(player, card,
+            player.HasPower<GardeningGlovesPower>() ? GardeningGlovesPower.Options : cardModifier.CardSelection);
         List<CardModel> cards =
         [
             .. CardFactory.GetDistinctForCombat(
@@ -114,7 +118,7 @@ public class RerollCmd
         var cardOdds = new List<(CardRarity, CardType)>();
         CardRarity rarity;
         CardType cardType;
-        for (int i = 0; i < numCards; i++)
+        for (int i = 0; i < Math.Min(numCards,cards.Count); i++)
         {
             rarity = GetRerollRarity(player, cardModifier.AllowedRarities);
 
@@ -123,7 +127,7 @@ public class RerollCmd
         }
         
         RerollModifier? rerollModifier;
-        for(int i = 0; i < numCards; i++)
+        for(int i = 0; i < cards.Count; i++)
         {
             if(card.IsUpgraded)
                 CardCmd.Upgrade(cards[i]);

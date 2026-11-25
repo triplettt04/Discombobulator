@@ -1,4 +1,4 @@
-﻿using BaseLib.Abstracts;
+using BaseLib.Abstracts;
 using BaseLib.Utils;
 using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Commands;
@@ -22,6 +22,21 @@ public class SlottedRelicsSpire
 
     /// <summary> Relic slots bought from the merchant, on top of the character's base slots. </summary>
     public static readonly SavedSpireField<Player, int> ExtraSlots = new(() => 0, "DISCOMBOBULATOR-EXTRA_SLOTS");
+
+    /// <summary> Relic slots given up (Rusted Workbench's Overclock). Kept apart from <see cref="ExtraSlots"/>, which prices the slot service. </summary>
+    public static readonly SavedSpireField<Player, int> LostSlots = new(() => 0, "DISCOMBOBULATOR-LOST_SLOTS");
+
+    /// <summary> Relic slots gained from events (The Relic Fence's Pry Open). Kept apart from <see cref="ExtraSlots"/>, which prices the slot service. </summary>
+    public static readonly SavedSpireField<Player, int> GainedSlots = new(() => 0, "DISCOMBOBULATOR-GAINED_SLOTS");
+
+    /// <summary> Permanent max Cooldown reductions by relic id, one entry per point (Rusted Workbench's Tune Up). </summary>
+    public static readonly SavedSpireField<Player, List<ModelId>> CooldownReductions = new(() => [], "DISCOMBOBULATOR-COOLDOWN_REDUCTIONS");
+
+    /// <summary> Permanent max Cooldown increases by relic id, one entry per point (The Relic Fence's trades). </summary>
+    public static readonly SavedSpireField<Player, List<ModelId>> CooldownPenalties = new(() => [], "DISCOMBOBULATOR-COOLDOWN_PENALTIES");
+
+    /// <summary> Relics whose Siphon effect permanently triggers twice (Rusted Workbench's Overclock). </summary>
+    public static readonly SavedSpireField<Player, List<ModelId>> DoubledRelics = new(() => [], "DISCOMBOBULATOR-DOUBLED_RELICS");
 
     static SlottedRelicsSpire()
     {
@@ -69,6 +84,51 @@ public static class SlottedRelicUpgrades
         slotted.ApplyUpgradeLevels(Level(player, slotted.RelicId));
 }
 
+public static class SlottedRelicModifications
+{
+    public static int CooldownReduction(Player player, ModelId relicId) =>
+        SlottedRelicsSpire.CooldownReductions[player]?.Count(id => id == relicId) ?? 0;
+
+    public static void ReduceCooldown(Player player, ModelId relicId, int amount)
+    {
+        var reductions = SlottedRelicsSpire.CooldownReductions[player] ?? [];
+        reductions.AddRange(Enumerable.Repeat(relicId, amount));
+        SlottedRelicsSpire.CooldownReductions[player] = reductions;
+    }
+
+    public static int CooldownPenalty(Player player, ModelId relicId) =>
+        SlottedRelicsSpire.CooldownPenalties[player]?.Count(id => id == relicId) ?? 0;
+
+    public static void IncreaseCooldown(Player player, ModelId relicId, int amount)
+    {
+        var penalties = SlottedRelicsSpire.CooldownPenalties[player] ?? [];
+        penalties.AddRange(Enumerable.Repeat(relicId, amount));
+        SlottedRelicsSpire.CooldownPenalties[player] = penalties;
+    }
+
+    public static bool IsDoubled(Player player, ModelId relicId) =>
+        SlottedRelicsSpire.DoubledRelics[player]?.Contains(relicId) ?? false;
+
+    public static void SetDoubled(Player player, ModelId relicId)
+    {
+        var doubled = SlottedRelicsSpire.DoubledRelics[player] ?? [];
+        if (!doubled.Contains(relicId))
+            doubled.Add(relicId);
+        SlottedRelicsSpire.DoubledRelics[player] = doubled;
+    }
+
+    public static void Apply(Player player, DiscombobulatorSlottedRelic slotted)
+    {
+        int change = CooldownPenalty(player, slotted.RelicId) - CooldownReduction(player, slotted.RelicId);
+        if (change != 0)
+        {
+            slotted.MaxCooldown = Math.Max(slotted.MaxCooldown + change, 0);
+            slotted.CurrentCooldown = Math.Min(slotted.CurrentCooldown, slotted.MaxCooldown);
+        }
+        slotted.IsDoubled = IsDoubled(player, slotted.RelicId);
+    }
+}
+
 public static class SlottedRelicRestSiteTally
 {
     public static int Count(Player player, ModelId relicId) =>
@@ -113,12 +173,15 @@ public class SlottedRelicSingleton() : CustomSingletonModel(HookType.Combat)
 
     private static async Task LoadSlottedRelics(PlayerChoiceContext choiceContext, Player player)
     {
-        // Bought slots aren't part of the character's orb slots, so add them for this combat.
-        if (SlottedRelicsSpire.ExtraSlots[player] > 0 && player.PlayerCombatState is { } combatState)
+        if (player.PlayerCombatState is { } combatState &&
+            (SlottedRelicsSpire.ExtraSlots[player] > 0 || SlottedRelicsSpire.GainedSlots[player] > 0 ||
+             SlottedRelicsSpire.LostSlots[player] > 0))
         {
             int missing = SlottedRelicCatalog.SlotCount(player) - combatState.OrbQueue.Capacity;
             if (missing > 0)
                 await OrbCmd.AddSlots(player, missing);
+            else if (missing < 0)
+                OrbCmd.RemoveSlots(player, -missing);
         }
 
         foreach (var relicId in SlottedRelicCatalog.SlottedIds(player).ToList())

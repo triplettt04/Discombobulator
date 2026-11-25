@@ -1,5 +1,6 @@
 using Discombobulator.DiscombobulatorCode.Commands;
 using Discombobulator.DiscombobulatorCode.Relics;
+using Discombobulator.DiscombobulatorCode.SlottedRelics.Custom.Basic;
 using MegaCrit.Sts2.Core.Context;
 using MegaCrit.Sts2.Core.Entities.Orbs;
 using MegaCrit.Sts2.Core.Entities.Players;
@@ -42,8 +43,12 @@ public static class SlottedRelicCatalog
     {
         var slotted = (DiscombobulatorSlottedRelic)ForRelic(relicId).ToMutable();
         slotted.RelicId = relicId;
+        slotted.ForPlayer = player;
         if (player != null)
+        {
             SlottedRelicUpgrades.Apply(player, slotted);
+            SlottedRelicModifications.Apply(player, slotted);
+        }
         return slotted;
     }
 
@@ -96,10 +101,13 @@ public static class SlottedRelicCatalog
 
     public const int MaxSlotCount = OrbQueue.maxCapacity;
 
-    /// <summary> Base slots (the character's orb slots, at least <see cref="MinSlotCount"/>) plus slots bought from the merchant. </summary>
     public static int SlotCount(Player player) =>
         CanSlot(player)
-            ? Math.Min(Math.Max(player.Character.BaseOrbSlotCount, MinSlotCount) + SlottedRelicsSpire.ExtraSlots[player], MaxSlotCount)
+            ? Math.Clamp(
+                Math.Max(player.Character.BaseOrbSlotCount, MinSlotCount)
+                + SlottedRelicsSpire.ExtraSlots[player] + SlottedRelicsSpire.GainedSlots[player]
+                - SlottedRelicsSpire.LostSlots[player],
+                MinSlotCount, MaxSlotCount)
             : 0;
 
     /// <summary>
@@ -112,6 +120,8 @@ public static class SlottedRelicCatalog
             return null;
 
         var slotted = relic.IsMutable ? Create(relic.Id, RelicUpgrades.GetLevel(relic)) : ForRelic(relic);
+        if (relic.IsMutable)
+            slotted.ForPlayer = relic.Owner;
         var hoverTip = new HoverTip(slotted, slotted.DynamicDescription);
 
         var slottedTitle = new LocString(TipLocTable, "SLOT_RELIC_SCREEN.slotted_tip_title");
@@ -159,6 +169,8 @@ public static class SlottedRelicCatalog
     private static HashSet<ModelId> Unslottable => _unslottable ??=
     [
         ModelDb.GetId<SidePouch>(),
+        ModelDb.GetId<ToolBelt>(),
+        ModelDb.GetId<TrickCard>(),
         ModelDb.GetId<BoundPhylactery>(),
         ModelDb.GetId<Byrdine>(),
         ModelDb.GetId<Byrdpip>(),

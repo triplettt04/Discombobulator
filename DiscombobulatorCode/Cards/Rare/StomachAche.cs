@@ -1,4 +1,4 @@
-﻿using Discombobulator.DiscombobulatorCode.Powers;
+using Discombobulator.DiscombobulatorCode.Powers;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
@@ -23,7 +23,7 @@ public class StomachAche() : DiscombobulatorCard(0,
             Owner.Creature, 
             this);
         
-        await PowerCmd.Apply<MushroomPower>(
+        await MushroomPower.GiveToAll(
             choiceContext, 
             CombatState?.HittableEnemies, 
             DynamicVars[MushroomPower.Name].BaseValue, 

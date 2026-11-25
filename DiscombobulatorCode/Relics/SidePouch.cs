@@ -15,6 +15,8 @@ public class SidePouch() : DiscombobulatorRelic
         HoverTipFactory.FromKeyword(DiscombobulatorKeywords.Slotted)
     ];
 
+    public override bool HasUponPickupEffect => true;
+
     public override Task AfterObtained()
     {
         var pebbleId = ModelDb.GetId<RelicShapedPebble>();

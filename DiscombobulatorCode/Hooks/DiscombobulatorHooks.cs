@@ -5,6 +5,8 @@ using MegaCrit.Sts2.Core.Hooks;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using Discombobulator.DiscombobulatorCode.SlottedRelics;
 using MegaCrit.Sts2.Core.Models;
+using MegaCrit.Sts2.Core.Entities.Players;
+using Discombobulator.DiscombobulatorCode.Commands;
 
 namespace Discombobulator.DiscombobulatorCode.Hooks;
 
@@ -37,6 +39,16 @@ public interface IModifySiphonTriggerCount
     Task AfterModifyingSiphonTriggerCount(PlayerChoiceContext choiceContext, DiscombobulatorSlottedRelic slottedRelic) => Task.CompletedTask;
 }
 
+public interface IModifyTransferBonus
+{
+    decimal ModifyTransferBonus(Player player, TransferKind kind, decimal bonus);
+}
+
+public interface IModifyRerollOptions
+{
+    int ModifyRerollOptions(Player player, CardModel card, int options);
+}
+
 public interface IModifySlottedRelicVar
 {
     decimal ModifySlottedRelicVar(DiscombobulatorSlottedRelic slottedRelic, DynamicVar dynamicVar, decimal amount);
@@ -57,6 +69,34 @@ public static class DiscombobulatorHooks
         }
 
         return Math.Max(amount, 0);
+    }
+
+    public static decimal ModifyTransferBonus(Player player, TransferKind kind, decimal bonus)
+    {
+        if (player.Creature.CombatState is not { } combatState)
+            return bonus;
+
+        foreach (AbstractModel model in Hook.IterateCombatHookListeners(combatState))
+        {
+            if (model is IModifyTransferBonus listener)
+                bonus = listener.ModifyTransferBonus(player, kind, bonus);
+        }
+
+        return bonus;
+    }
+
+    public static int ModifyRerollOptions(Player player, CardModel card, int options)
+    {
+        if (player.Creature.CombatState is not { } combatState)
+            return options;
+
+        foreach (AbstractModel model in Hook.IterateCombatHookListeners(combatState))
+        {
+            if (model is IModifyRerollOptions listener)
+                options = listener.ModifyRerollOptions(player, card, options);
+        }
+
+        return Math.Max(options, 1);
     }
 
     public static int ModifySiphonTriggerCount(

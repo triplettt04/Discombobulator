@@ -1,3 +1,4 @@
+using Discombobulator.DiscombobulatorCode.SlottedRelics.Custom.Basic;
 using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.Models;
 
@@ -5,7 +6,7 @@ namespace Discombobulator.DiscombobulatorCode.SlottedRelics;
 
 public interface IUpgradableRelic
 {
-    int MaxUpgradeLevel { get; }
+    int MaxUpgradeLevel => 1;
 
     /// <summary> Applies one upgrade level (<paramref name="newLevel"/> is the level being reached). Change DynamicVars here. </summary>
     void OnUpgrade(int newLevel);

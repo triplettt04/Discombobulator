@@ -53,8 +53,8 @@ public class TransferCmd
     public static bool HasZeroAttack(CardModel card) => card.Type == CardType.Attack && CardDamage(card) == 0;
     public static bool HasZeroBlock(CardModel card) => card.GainsBlock && CardBlock(card) == 0;
 
-    public static decimal OverchargeBonus(Player player) =>
-        player.Creature.GetPower<OverchargePower>()?.Amount ?? 0;
+    public static decimal TransferBonus(Player player, TransferKind kind) =>
+        DiscombobulatorHooks.ModifyTransferBonus(player, kind, player.Creature.GetPower<OverchargePower>()?.Amount ?? 0);
     
     public static string? ReceivingVarName(CardModel card, TransferKind kind) => VarNames(card, kind).FirstOrDefault();
     
@@ -139,7 +139,7 @@ public class TransferCmd
             : player.Creature.HasPower<LoneSharkPower>() ? transferAmount
             : Math.Min(baseValue, transferAmount);
 
-        return new TransferAmounts(varName, removed, removed + OverchargeBonus(player));
+        return new TransferAmounts(varName, removed, removed + TransferBonus(player, kind));
     }
     
     public static async Task Transfer(
@@ -177,6 +177,8 @@ public class TransferCmd
         await TransferToTargets(giver, targets, transferAmount, kind, choiceContext, player, source, transferAll);
     }
 
+    public static readonly EffectBatch FromAllBatch = new();
+
     public static async Task TransferAllFromAll(
         CardModel receiver,
         PileType pileType,
@@ -186,10 +188,11 @@ public class TransferCmd
         AbstractModel source)
     {
         var targets = player.PlayerCombatState.AllCards
-            .Where(c => c.Pile.Type == pileType &&
+            .Where(c => c != receiver && c.Pile.Type == pileType &&
                         (kind == TransferKind.Block ? c.GainsBlock : c.Type == CardType.Attack))
             .ToList();
         
+        using var batch = FromAllBatch.Begin();
         foreach (var giver in targets)
         {
             await TransferToTargets(

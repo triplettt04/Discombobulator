@@ -1,4 +1,5 @@
-﻿using System.Reflection;
+using System.Reflection;
+using Discombobulator.DiscombobulatorCode.Commands;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.Entities.Players;
@@ -43,6 +44,15 @@ public class MushroomPower() : DiscombobulatorPower
         new (typeof(TaintedPower), 2, 3, true),
         new (typeof(StranglePower), 1, 2, true), 
     ];
+
+    public static readonly EffectBatch GiveBatch = new();
+
+    public static async Task GiveToAll(PlayerChoiceContext choiceContext, IEnumerable<Creature>? targets, decimal amount,
+        Creature? applier, CardModel? cardSource)
+    {
+        using (GiveBatch.Begin())
+            await PowerCmd.Apply<MushroomPower>(choiceContext, targets, amount, applier, cardSource);
+    }
 
     public static int AmountAfterTrigger(int amount) => amount <= 1 ? 0 : (amount + 1) / 2;
 
@@ -103,11 +113,8 @@ public class MushroomPower() : DiscombobulatorPower
         return rolled;
     }
 
-    private MushroomPowers RollDebuff()
-    {
-        int nextRng = CombatState.RunState.Rng.Niche.NextInt(SupportedPowers.Count());
-        return SupportedPowers.ElementAt(nextRng);
-    }
+    private MushroomPowers RollDebuff() =>
+        MushroomPool.Roll(Applier?.Player, max => CombatState.RunState.Rng.Niche.NextInt(max));
 
     private async Task ApplyDebuff(MushroomPowers power, Creature target, CardModel? cardSource)
     {

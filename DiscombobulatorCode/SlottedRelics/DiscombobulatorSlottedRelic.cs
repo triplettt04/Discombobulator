@@ -5,6 +5,7 @@ using Discombobulator.DiscombobulatorCode.Hooks;
 using Discombobulator.DiscombobulatorCode.Nodes;
 using Godot;
 using MegaCrit.Sts2.Core.Commands;
+using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Assets;
 using MegaCrit.Sts2.Core.Bindings.MegaSpine;
@@ -19,6 +20,15 @@ namespace Discombobulator.DiscombobulatorCode.SlottedRelics;
 public abstract class DiscombobulatorSlottedRelic(int maxCooldown, int currentCooldown, ModelId relicId) : CustomOrbModel
 {
     public ModelId RelicId = relicId;
+
+    /// <summary>
+    /// The player this instance describes, for relics whose text depends on the player's run state (e.g. their
+    /// Mushroom pool). Set by <see cref="SlottedRelicCatalog.Create(ModelId, Player?)"/>; in combat it's the Owner.
+    /// </summary>
+    public Player? ForPlayer;
+
+    /// <summary> The owner in combat, otherwise <see cref="ForPlayer"/> (null on canonical instances). </summary>
+    public Player? DescribedPlayer => IsMutable && _owner != null ? _owner : ForPlayer;
     
     public override Color DarkenedColor => new("008585");
     
@@ -114,7 +124,12 @@ public abstract class DiscombobulatorSlottedRelic(int maxCooldown, int currentCo
 
     public int RepeatCount => DynamicVars.TryGetValue(RepeatKey, out var repeat) ? Amount(repeat) : 1;
 
-    /// <summary> Times a siphon fires its effect (Déjà Vu etc.); 1 outside combat. </summary>
+    /// <summary> Permanently triggers twice per Siphon (Rusted Workbench). Set by <see cref="SlottedRelicModifications.Apply"/>. </summary>
+    public bool IsDoubled;
+
+    private int BaseTriggerCount => IsDoubled ? 2 : 1;
+
+    /// <summary> Times a siphon fires its effect (Déjà Vu etc.); outside combat only the relic's own count. </summary>
     public int TriggerCount => TriggerCountWithModifiers(out _);
 
     private int TriggerCountWithModifiers(out List<AbstractModel> modifiers)
@@ -122,9 +137,9 @@ public abstract class DiscombobulatorSlottedRelic(int maxCooldown, int currentCo
         if (!IsMutable || Owner?.Creature.CombatState == null)
         {
             modifiers = [];
-            return 1;
+            return BaseTriggerCount;
         }
-        return DiscombobulatorHooks.ModifySiphonTriggerCount(this, 1, out modifiers);
+        return DiscombobulatorHooks.ModifySiphonTriggerCount(this, BaseTriggerCount, out modifiers);
     }
 
     /// <summary> Total effect runs per siphon: triggers × Repeat. Shown on every relic as "Repeat this N-1 times." </summary>
@@ -225,6 +240,12 @@ public abstract class DiscombobulatorSlottedRelic(int maxCooldown, int currentCo
     {
         if (MaxCooldown > 0)
             DynamicVars[MaxCooldownKey].UpgradeValueBy(-1);
+        else
+        {
+            foreach (var dynamicVar in DynamicVars.Values)
+                if(dynamicVar is not OptionsVar)
+                    dynamicVar.UpgradeValueBy(1);
+        }
     }
 
     /// <summary> Upgrades this instance once. Does not persist; use <see cref="RelicUpgrades.Upgrade(MegaCrit.Sts2.Core.Entities.Players.Player, ModelId)"/> for that. </summary>

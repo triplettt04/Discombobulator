@@ -21,13 +21,6 @@ public class HitAndHide() : DiscombobulatorCard(1,
         PlayerChoiceContext choiceContext,
         CardPlay play)
     {
-        await DamageCmd
-            .Attack(DynamicVars.Damage.BaseValue)
-            .FromCard(this, play)
-            .Targeting(play.Target)
-            .WithHitFx("vfx/vfx_attack_slash")
-            .Execute(choiceContext);
-
         for (int i = 0; i < DynamicVars[RepeatVar.defaultName].IntValue; i++)
         {
             await DamageCmd

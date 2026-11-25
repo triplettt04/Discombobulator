@@ -1,4 +1,4 @@
-﻿using Discombobulator.DiscombobulatorCode.Patches;
+using Discombobulator.DiscombobulatorCode.Patches;
 using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.Models;
 
@@ -68,7 +68,7 @@ public sealed class TransferSelection(
         decimal added = giver != null
             ? TransferCmd.ComputeTransfer(giver, Amount, TransferKind, Player, Source, TransferAll)?.Added ?? 0
             : TransferAll ? 0 // Unknown until the giver is chosen
-            : Amount + TransferCmd.OverchargeBonus(Player);
+            : Amount + TransferCmd.TransferBonus(Player, TransferKind);
         if (added == 0)
             return;
 

@@ -1,4 +1,7 @@
-﻿using System.Reflection;
+﻿using System.Runtime.CompilerServices;
+using Discombobulator.DiscombobulatorCode.Powers;
+using Discombobulator.DiscombobulatorCode.Relics;
+using System.Reflection;
 using BaseLib.Config;
 using BaseLib.Patches.Saves;
 using Discombobulator.DiscombobulatorCode.SlottedRelics;
@@ -41,6 +44,9 @@ public partial class MainFile : Node
         }
 
         ExtendedSaveTypes.RegisterListSaveType<ModelId>();
+
+        RuntimeHelpers.RunClassConstructor(typeof(FairyRingSpire).TypeHandle);
+        RuntimeHelpers.RunClassConstructor(typeof(MushroomPoolSpire).TypeHandle);
         
         RunManager.Instance.RoomEntered += SlottedRelicCatalog.UnslotAllIfNoAccess;
     }

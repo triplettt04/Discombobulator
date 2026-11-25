@@ -20,6 +20,6 @@ public class GoldenCompassSlotted() : DiscombobulatorSlottedRelic(
         PlayerChoiceContext choiceContext,
         Creature? target)
     {
-        await PowerCmd.Apply<MushroomPower>(choiceContext, CombatState.HittableEnemies, Amount(DynamicVars["MushroomPower"]), Owner.Creature, null);
+        await MushroomPower.GiveToAll(choiceContext, CombatState.HittableEnemies, Amount(DynamicVars["MushroomPower"]), Owner.Creature, null);
     }
 }

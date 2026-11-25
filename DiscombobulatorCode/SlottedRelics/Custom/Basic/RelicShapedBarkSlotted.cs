@@ -6,22 +6,24 @@ using MegaCrit.Sts2.Core.HoverTips;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models;
 
-namespace Discombobulator.DiscombobulatorCode.SlottedRelics.Basic;
+namespace Discombobulator.DiscombobulatorCode.SlottedRelics.Custom.Basic;
 
-public class RelicShapedPebbleSlotted() : DiscombobulatorSlottedRelic(
-    maxCooldown: 0,
+public class RelicShapedBarkSlotted() : DiscombobulatorSlottedRelic(
+    maxCooldown: 2,
     currentCooldown: 0,
-    relicId: ModelDb.GetId<RelicShapedPebble>()
+    relicId: ModelDb.GetId<RelicShapedBark>()
 )
 {
     protected override IEnumerable<DynamicVar> CanonicalVars => [new RepeatVar(1)];
 
     protected override IEnumerable<IHoverTip> ExtraHoverTips => [
-        HoverTipFactory.FromCard<Pebble>()
+        HoverTipFactory.FromCard<TreeBark>()
     ];
     
-    public override async Task Passive(PlayerChoiceContext choiceContext, Creature? target)
+    public override async Task Passive(
+        PlayerChoiceContext choiceContext,
+        Creature? target)
     {
-        await Pebble.CreateInHand(Owner, 1, CombatState);
+        await TreeBark.CreateInHand(Owner, 1, CombatState);
     }
 }

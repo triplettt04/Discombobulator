@@ -1,0 +1,22 @@
+using Discombobulator.DiscombobulatorCode.Commands;
+using Discombobulator.DiscombobulatorCode.Relics;
+using MegaCrit.Sts2.Core.Entities.Creatures;
+using MegaCrit.Sts2.Core.GameActions.Multiplayer;
+using MegaCrit.Sts2.Core.Localization.DynamicVars;
+using MegaCrit.Sts2.Core.Models;
+
+namespace Discombobulator.DiscombobulatorCode.SlottedRelics.Custom.Event;
+
+public class GreaseCanSlotted() : DiscombobulatorSlottedRelic(
+    maxCooldown: 2,
+    currentCooldown: 0,
+    relicId: ModelDb.GetId<GreaseCan>()
+)
+{
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new CooldownVar(1)];
+
+    public override async Task Passive(PlayerChoiceContext choiceContext, Creature? target)
+    {
+        await SiphonCmd.CooldownAll(Amount(DynamicVars.Cooldown()), DynamicVars.Cooldown().Type, Owner);
+    }
+}
