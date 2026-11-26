@@ -19,10 +19,10 @@ public class OvergrowthPower() : DiscombobulatorPower
 
     protected override IEnumerable<IHoverTip> ExtraHoverTips => [HoverTipFactory.FromPower<MushroomPower>()];
 
-    public override async Task AfterSideTurnStart(
-        CombatSide side,
-        IReadOnlyList<Creature> participants,
-        ICombatState combatState)
+    public override async Task AfterSideTurnEnd(
+        PlayerChoiceContext choiceContext, 
+        CombatSide side, 
+        IEnumerable<Creature> participants)
     {
         if (!participants.Contains(Owner))
             return;

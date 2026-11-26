@@ -12,7 +12,7 @@ public class Fling() : DiscombobulatorCard(2,
     TargetType.AllEnemies)
 {
     protected override IEnumerable<DynamicVar> CanonicalVars => [
-        new DamageVar(6, ValueProp.Move), 
+        new DamageVar(8, ValueProp.Move), 
         new PowerVar<MushroomPower>(1)];
 
     protected override async Task OnPlay(

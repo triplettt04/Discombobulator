@@ -12,7 +12,7 @@ public class Recycle() : DiscombobulatorCard(1,
     CardType.Power, CardRarity.Uncommon,
     TargetType.Self)
 {
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new PowerVar<RecyclePower>(1)];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new PowerVar<RecyclePower>(2)];
     
     protected override IEnumerable<IHoverTip> ExtraHoverTips => [HoverTipFactory.FromCard<Scrap>()];
 

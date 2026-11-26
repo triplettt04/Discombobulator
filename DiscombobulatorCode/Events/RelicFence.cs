@@ -150,13 +150,11 @@ public sealed class RelicFence() : DiscombobulatorEvent("relic_trader")
         var ownedRelic = ModelDb.GetById<RelicModel>(owned.RelicId);
         
         tips.Add(ownedRelic.HoverTip);
-        if (SlottedRelicCatalog.SlottedHoverTip(ownedRelic) is { } ownedTip)
-            tips.Add(ownedTip);
-        
+        tips.AddRange(SlottedRelicTips.SlottedList(ownedRelic));
+
         var newRelic = NewRelics[index];
         tips.Add(newRelic.HoverTip);
-        if (SlottedRelicCatalog.SlottedHoverTip(newRelic) is { } newTip)
-            tips.Add(newTip);
+        tips.AddRange(SlottedRelicTips.SlottedList(newRelic));
         return tips;
     }
 }

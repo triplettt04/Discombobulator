@@ -6,7 +6,7 @@ using MegaCrit.Sts2.Core.Localization.DynamicVars;
 
 namespace Discombobulator.DiscombobulatorCode.Cards.Rare;
 
-public class DejaVu() : DiscombobulatorCard(2,
+public class DejaVu() : DiscombobulatorCard(3,
     CardType.Power, CardRarity.Rare,
     TargetType.Self)
 {

@@ -30,6 +30,22 @@ public static class CardOverlayGeometry
         return (new Rect2(topLeft, bottomRight - topLeft), tab.Visible);
     }
 
+    /// <summary>
+    /// While the enchant animation plays (NCardEnchantVfx), the rect of the animated enchantment tab: a tab-sized rect
+    /// centred on EnchantmentVfxOverride, which draws the tab in the middle of its texture. Null when no animation is shown.
+    /// </summary>
+    public static Rect2? EnchantmentVfxTab(CanvasItem overlay, NCard card)
+    {
+        if (card.EnchantmentVfxOverride is not { } vfx || !GodotObject.IsInstanceValid(vfx) || !vfx.Visible ||
+            card.EnchantmentTab is not { } tab || !GodotObject.IsInstanceValid(tab))
+            return null;
+
+        Transform2D toOverlay = ToLocal(overlay) * vfx.GetGlobalTransform();
+        Vector2 topLeft = toOverlay * ((vfx.Size - tab.Size) / 2);
+        Vector2 bottomRight = toOverlay * ((vfx.Size + tab.Size) / 2);
+        return new Rect2(topLeft, bottomRight - topLeft);
+    }
+
     /// <summary> Left and right edges of the card's energy icon, or null if it isn't available. </summary>
     public static (float Left, float Right)? EnergyIconSpan(CanvasItem overlay, NCard card)
     {

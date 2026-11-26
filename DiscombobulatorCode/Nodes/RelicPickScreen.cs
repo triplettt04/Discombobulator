@@ -101,8 +101,6 @@ public partial class RelicPickScreen : Control, IOverlayScreen
 
     public override void _ExitTree()
     {
-        foreach (var holder in _holders)
-            RelicHolderTips.Remove(holder);
         _completion.TrySetResult(null);
     }
 
@@ -169,7 +167,7 @@ public partial class RelicPickScreen : Control, IOverlayScreen
             Callable.From(() => CenterAt(holder, new Vector2(CellSize, CellSize) / 2)).CallDeferred();
 
             _holders.Add(holder);
-            RelicHolderTips.Set(holder, option.GridTips);
+            NodeHoverTips.Set(holder, [.. option.GridTips, option.Relic.HoverTip]);
             int index = i;
             holder.Connect(NClickableControl.SignalName.Released,
                 Callable.From<NClickableControl>(_ => ShowPreview(index)));

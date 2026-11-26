@@ -49,7 +49,7 @@
   "DISCOMBOBULATOR-RELIC_FENCE.pages.INITIAL.description": "A shifty figure leans against a cart piled high with relics, most of them still faintly warm. Their eyes go straight to your contraption. [jitter]\"Nice slots. I could do you a deal.\"[/jitter]",
   "DISCOMBOBULATOR-RELIC_FENCE.pages.INITIAL.options.LEAVE.title": "Leave",
   "DISCOMBOBULATOR-RELIC_FENCE.pages.INITIAL.options.LEAVE.description": "You have nothing they want.",
-  "DISCOMBOBULATOR-RELIC_FENCE.pages.INITIAL.options.TRADE.title": "Trade",
+  "DISCOMBOBULATOR-RELIC_FENCE.pages.INITIAL.options.TRADE.title": "Trade a Slotted Relic",
   "DISCOMBOBULATOR-RELIC_FENCE.pages.INITIAL.options.TRADE.description": "Lose [gold]{Owned}[/gold]. Slot [gold]{New}[/gold] with [red]+{CooldownIncrease}[/red] [gold]Cooldown[/gold].",
   "DISCOMBOBULATOR-RELIC_FENCE.pages.INITIAL.options.PRY_OPEN.title": "Pry Open a Slot",
   "DISCOMBOBULATOR-RELIC_FENCE.pages.INITIAL.options.PRY_OPEN.description": "Gain a relic slot. Add [red]{Curse}[/red] to your [gold]Deck[/gold].",

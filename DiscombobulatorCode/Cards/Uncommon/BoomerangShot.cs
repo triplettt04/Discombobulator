@@ -19,7 +19,7 @@ public class BoomerangShot() : DiscombobulatorCard(1,
         new DamageVar(5, ValueProp.Move),
         new CalculationBaseVar(0),
         new CalculationExtraVar(1),
-        new CalculatedVar("CalculatedHits").WithMultiplier(
+        new CalculatedHitCountVar(_calculatedHitsKey).WithMultiplier(
             (card, _) => CombatManager.Instance.History.CardPlaysFinished.Count(
                 e => e.HappenedThisTurn(card.CombatState) 
                      && e.CardPlay.Card.Type == CardType.Attack 

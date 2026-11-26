@@ -81,8 +81,8 @@ public partial class SlottedRelicSelect : Control
         if (_orb?._bounds is not { } bounds || !IsInstanceValid(bounds))
             return;
 
-        IEnumerable<IHoverTip> tips = _orb.Model != null
-            ? _orb.Model.HoverTips
+        IEnumerable<IHoverTip> tips = NodeHoverTips.TryGet(_orb, out var overrideTips) ? overrideTips
+            : _orb.Model != null ? _orb.Model.HoverTips
             : [OrbModel.EmptySlotHoverTipHoverTip];
         NHoverTipSet.Remove(bounds);
         NHoverTipSet.CreateAndShow(bounds, tips, HoverTip.GetHoverTipAlignment(bounds, 0.75f))?.SetFollowOwner();

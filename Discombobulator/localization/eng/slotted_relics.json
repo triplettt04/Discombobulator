@@ -1,5 +1,5 @@
 {
-  "DISCOMBOBULATOR-SLOTTED_TIMES": "{Description}{Repeats:choose(0):|\nRepeat this [blue]{Repeats:diff()}[/blue] {Repeats:plural:time|times}.}",
+  "DISCOMBOBULATOR-SLOTTED_TIMES": "{Description}{Repeats:choose(0):|\nRepeat [blue]{Repeats:diff()}[/blue] {Repeats:plural:time|times}.}",
   "DISCOMBOBULATOR-UPGRADED_TITLE": "{Title}+",
   "DISCOMBOBULATOR-MORE_PEBBLES.description": "[gold]Siphon:[/gold] Add a [gold]Pebble[/gold] into your [gold]Hand[/gold].\n[color=#8a8a8a]This relic has no Slotted variant.[/color]",
   "DISCOMBOBULATOR-MORE_PEBBLES.title": "More Pebbles",

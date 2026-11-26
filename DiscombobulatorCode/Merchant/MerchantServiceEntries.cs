@@ -114,9 +114,8 @@ public abstract class MerchantServiceEntry(Player player) : MerchantEntry(player
         return (await synchronizer.WaitForRemoteChoice(_player, choiceId)).AsIndexOrNull();
     }
 
-    /// <summary> Grid tips: the slotted description (the relic's own tip is added after it by the holder patch). </summary>
     protected List<IHoverTip> GridTips(RelicModel relic) =>
-        SlottedRelicCatalog.CanSlot(_player) && SlottedRelicCatalog.SlottedHoverTip(relic) is { } tip ? [tip] : [];
+        SlottedRelicCatalog.CanSlot(_player) ? SlottedRelicTips.SlottedList(relic) : [];
 
     /// <summary> Preview tips: the relic's normal description, then its slotted description if the player can slot. </summary>
     protected List<IHoverTip> PreviewTips(RelicModel relic) => [relic.HoverTip, .. GridTips(relic)];

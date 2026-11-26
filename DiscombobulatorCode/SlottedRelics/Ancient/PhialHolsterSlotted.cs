@@ -10,12 +10,12 @@ using MegaCrit.Sts2.Core.Models.Relics;
 namespace Discombobulator.DiscombobulatorCode.SlottedRelics.Ancient;
 
 public class PhialHolsterSlotted() : DiscombobulatorSlottedRelic(
-    maxCooldown: 4,
+    maxCooldown: 3,
     currentCooldown: 0,
     relicId: ModelDb.GetId<PhialHolster>()
 )
 {
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new PotionsVar(2)];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new PotionsVar(1)];
 
     public override async Task Passive(
         PlayerChoiceContext choiceContext,

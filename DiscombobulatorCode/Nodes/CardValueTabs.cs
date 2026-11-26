@@ -174,9 +174,13 @@ public partial class CardValueTabs : Node2D
         var (slot, enchanted) = enchantmentTab;
         var (left, right) = energy;
 
-        // While the enchant animation plays, the game hides the tab and shows the animation in its place.
-        if (_card.EnchantmentVfxOverride is { } vfx && IsInstanceValid(vfx) && vfx.Visible)
+        // While the enchant animation plays, the game hides the tab and shows the animation in its place: stack below
+        // the animation wherever it actually is, so the tabs follow it even if it isn't where the tab will end up.
+        if (CardOverlayGeometry.EnchantmentVfxTab(this, _card) is { } vfxTab)
+        {
+            slot = vfxTab;
             enchanted = true;
+        }
 
         // Vertically the tabs use the enchantment slot (NCard positions it even when hidden); horizontally they span
         // the energy icon, so their edges and numbers line up under the cost.

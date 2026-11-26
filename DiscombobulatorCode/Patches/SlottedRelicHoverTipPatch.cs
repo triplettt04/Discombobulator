@@ -30,10 +30,7 @@ public static class SlottedRelicHoverTipPatch
         if (ViewingPlayer(relic) is not { } player || !SlottedRelicCatalog.CanSlot(player))
             return tips;
 
-        if (!SlottedRelicCatalog.IsSlottable(relic))
-            return tips.Append(SlottedRelicCatalog.UnslottableHoverTip);
-
-        return SlottedRelicCatalog.SlottedHoverTip(relic) is { } slottedTip ? tips.Append(slottedTip) : tips;
+        return tips.Append(SlottedRelicTips.ForRelic(relic));
     }
 
     private static Player? ViewingPlayer(RelicModel relic)

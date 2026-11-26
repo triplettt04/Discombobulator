@@ -93,12 +93,6 @@ public static class SlottedRelicCatalog
             UnslotIfNoAccess(player);
     }
 
-    public static IHoverTip UnslottableHoverTip =>
-        new HoverTip(
-            new LocString("static_hover_tips", "DISCOMBOBULATOR-NOT_SLOTTABLE.title"),
-            new LocString("static_hover_tips", "DISCOMBOBULATOR-NOT_SLOTTABLE.description"),
-            null);
-
     public const int MaxSlotCount = OrbQueue.maxCapacity;
 
     public static int SlotCount(Player player) =>
@@ -109,41 +103,6 @@ public static class SlottedRelicCatalog
                 - SlottedRelicsSpire.LostSlots[player],
                 MinSlotCount, MaxSlotCount)
             : 0;
-
-    /// <summary>
-    /// Out-of-combat tip describing what the relic does when slotted. An inventory relic (mutable) shows its own
-    /// upgrade level; a canonical relic shows the base version.
-    /// </summary>
-    public static IHoverTip? SlottedHoverTip(RelicModel relic)
-    {
-        if (!IsSlottable(relic))
-            return null;
-
-        var slotted = relic.IsMutable ? Create(relic.Id, RelicUpgrades.GetLevel(relic)) : ForRelic(relic);
-        if (relic.IsMutable)
-            slotted.ForPlayer = relic.Owner;
-        var hoverTip = new HoverTip(slotted, slotted.DynamicDescription);
-
-        var slottedTitle = new LocString(TipLocTable, "SLOT_RELIC_SCREEN.slotted_tip_title");
-        slottedTitle.Add("Name", slotted.Title.GetFormattedText());
-        hoverTip.Title = slottedTitle.GetFormattedText();
-
-        var cooldown = new LocString(TipLocTable, "SLOT_RELIC_SCREEN.slotted_tip_cooldown");
-        cooldown.Add("MaxCooldown", slotted.MaxCooldown);
-        hoverTip.Description = InsertBeforeGreyNote(hoverTip.Description, cooldown.GetFormattedText());
-        return hoverTip;
-    }
-
-    private const string TipLocTable = "rest_site_ui";
-    private const string GreyNoteTag = "[color=#8a8a8a]";
-
-    private static string InsertBeforeGreyNote(string description, string line)
-    {
-        int noteStart = description.LastIndexOf("\n" + GreyNoteTag, StringComparison.Ordinal);
-        return noteStart < 0
-            ? description + "\n" + line
-            : description.Insert(noteStart, "\n" + line);
-    }
 
     public static List<ModelId> SlottedIds(Player player)
     {
@@ -218,6 +177,17 @@ public static class SlottedRelicCatalog
 
         SlottedRelicUpgrades.SetLevel(player, relic.Id, RelicUpgrades.GetLevel(relic));
         player.RemoveRelicInternal(relic);
+    }
+
+    /// <summary>
+    /// The relic form of one of <paramref name="player"/>'s slotted relics, at its slotted upgrade level, for display
+    /// only (not added to the inventory).
+    /// </summary>
+    public static RelicModel RelicFormForDisplay(Player player, ModelId relicId)
+    {
+        var relic = ModelDb.GetById<RelicModel>(relicId).ToMutable();
+        RelicUpgrades.SetLevel(relic, SlottedRelicUpgrades.Level(player, relicId));
+        return relic;
     }
 
     /// <summary> Puts a slotted relic back in the inventory as a fresh copy, carrying its upgrade level over. </summary>

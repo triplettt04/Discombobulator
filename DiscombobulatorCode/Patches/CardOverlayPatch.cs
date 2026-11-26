@@ -1,4 +1,5 @@
 using Discombobulator.DiscombobulatorCode.Nodes;
+using Godot;
 using HarmonyLib;
 using MegaCrit.Sts2.Core.Nodes.Cards;
 
@@ -43,3 +44,23 @@ public static class CardTabsLayoutPatch
     [HarmonyPostfix]
     public static void Postfix(NCard __instance) => CardValueTabs.OnEnchantmentVisualsUpdated(__instance);
 }
+
+// /// <summary>
+// /// Base-game fix: NCard moves the enchantment tab 45px up on cards without a star cost, but not the
+// /// EnchantmentVfxOverride that stands in for it during the enchant animation (NCardEnchantVfx). The animation
+// /// then plays 45px below where the tab ends up. Centre the override on the tab (as it is in card.tscn).
+// /// Computed only from where the tab is now, so if the game fixes this itself, the patch changes nothing.
+// /// </summary>
+// [HarmonyPatch(typeof(NCard), "UpdateEnchantmentVisuals")]
+// public static class EnchantmentVfxPositionPatch
+// {
+//     [HarmonyPostfix]
+//     public static void Postfix(NCard __instance)
+//     {
+//         if (__instance.EnchantmentVfxOverride is not { } vfx || !GodotObject.IsInstanceValid(vfx) ||
+//             __instance.EnchantmentTab is not { } tab || !GodotObject.IsInstanceValid(tab))
+//             return;
+//
+//         vfx.Position = tab.Position + (tab.Size - vfx.Size) / 2;
+//     }
+// }

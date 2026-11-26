@@ -140,10 +140,7 @@ public partial class SlotRelicScreen : Control, IOverlayScreen
     public override void _ExitTree()
     {
         foreach (var entry in _relics)
-        {
             entry.Glow?.Stop();
-            RelicHolderTips.Remove(entry.Holder);
-        }
         // Closed from outside (e.g. the room changed): treat as cancelled.
         NHotkeyManager.Instance?.RemoveHotkeyPressedBinding(ToggleHotkey, this, ToggleSection);
         if (NControllerManager.Instance is { } controllers)
@@ -209,7 +206,10 @@ public partial class SlotRelicScreen : Control, IOverlayScreen
             angle -= step;
 
             if (current != null)
+            {
                 ShowSlottedRelic(orb, current);
+                NodeHoverTips.Set(orb, SlottedRelicTips.ForSlot(_player, current));
+            }
             else
                 HideOrbValues(orb);
 
@@ -336,7 +336,7 @@ public partial class SlotRelicScreen : Control, IOverlayScreen
 
             var entry = new RelicEntry(i, relic, holder, selectable);
             _relics.Add(entry);
-            RelicHolderTips.Set(holder, BuildSlottedTips(relic));
+            NodeHoverTips.Set(holder, [SlottedRelicTips.ForRelic(relic), relic.HoverTip]);
             holder.Connect(NClickableControl.SignalName.Released,
                 Callable.From<NClickableControl>(_ => OnRelicPressed(entry)));
             holder.Connect(Control.SignalName.FocusEntered, Callable.From(() => OnHolderFocused(holder)));
@@ -350,14 +350,6 @@ public partial class SlotRelicScreen : Control, IOverlayScreen
         holder.Position = (new Vector2(CellSize, CellSize) - holder.Size * holder.Scale) / 2;
     }
     
-    private List<IHoverTip> BuildSlottedTips(RelicModel relic)
-    {
-        if (!SlottedRelicCatalog.IsSlottable(relic))
-            return [SlottedRelicCatalog.UnslottableHoverTip];
-
-        return SlottedRelicCatalog.SlottedHoverTip(relic) is { } tip ? [tip] : [];
-    }
-
     // --- Bottom prompt + back button ---
     
     private void BuildPrompt()

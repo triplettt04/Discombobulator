@@ -7,7 +7,7 @@ using MegaCrit.Sts2.Core.Models;
 
 namespace Discombobulator.DiscombobulatorCode.Cards.Uncommon;
 
-public class TossScraps() : DiscombobulatorCard(1,
+public class TossScraps() : DiscombobulatorCard(0,
     CardType.Skill, CardRarity.Uncommon,
     TargetType.Self)
 {
@@ -32,6 +32,6 @@ public class TossScraps() : DiscombobulatorCard(1,
 
     protected override void OnUpgrade()
     {
-        EnergyCost.UpgradeBy(-1);
+        RemoveKeyword(CardKeyword.Exhaust);
     }
 }

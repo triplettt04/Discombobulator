@@ -195,7 +195,14 @@ public class RerollCmd
             return;
 
         CardModifier.RemoveModifier(card, cardModifier);
+        RemoveRerollKeyword(card);
         RerollOverlay.RefreshOnTable(card);
+    }
+
+    private static void RemoveRerollKeyword(CardModel card)
+    {
+        if (card.IsMutable && card.Keywords.Contains(DiscombobulatorKeywords.Reroll))
+            card.RemoveKeyword(DiscombobulatorKeywords.Reroll);
     }
     
     public static async Task SelectAddRerollAndReroll(
@@ -264,6 +271,7 @@ public class RerollCmd
             return;
 
         CardModifier.DirectModifiers(card).Remove(cardModifier);
+        RemoveRerollKeyword(card);
     }
     
     public static void ApplyRigging(CardModel card)
