@@ -110,19 +110,13 @@ public class RerollModifier : CardModifier
         await RerollCmd.Reroll(cardPlay.Card, choiceContext, cardPlay.Player, cardPlay.Card);
     }
 
-    public override async Task AfterCombatEnd(CombatRoom room)
+    internal void CopySettingsFrom(RerollModifier source, CardModel card)
     {
-        foreach (CardModel c in RerollQueueSingleton.AddToDeck)
-        {
-            if(RerollCard != null && RerollCard.RunState != null)
-                await CardPileCmd.Add(RerollCard.RunState.CloneCard(c), PileType.Deck);
-        }
-        foreach (CardModel c in RerollQueueSingleton.RemoveFromDeck)
-        {
-            await CardPileCmd.RemoveFromDeck(c, false);
-        }
-
-        RerollQueueSingleton.AddToDeck = [];
-        RerollQueueSingleton.RemoveFromDeck = [];
+        Type = source.Type;
+        Rarity = source.Rarity;
+        AllowedTypes = source.AllowedTypes;
+        AllowedRarities = source.AllowedRarities;
+        CardSelection = source.CardSelection;
+        RerollCard = card;
     }
 }

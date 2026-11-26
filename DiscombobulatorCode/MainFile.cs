@@ -46,7 +46,8 @@ public partial class MainFile : Node
         ExtendedSaveTypes.RegisterListSaveType<ModelId>();
 
         RuntimeHelpers.RunClassConstructor(typeof(FairyRingSpire).TypeHandle);
-        RuntimeHelpers.RunClassConstructor(typeof(MushroomPoolSpire).TypeHandle);
+        RuntimeHelpers.RunClassConstructor(typeof(MushroomPower).TypeHandle);
+        RuntimeHelpers.RunClassConstructor(typeof(HerbPower).TypeHandle);
         
         RunManager.Instance.RoomEntered += SlottedRelicCatalog.UnslotAllIfNoAccess;
     }

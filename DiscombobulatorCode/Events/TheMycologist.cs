@@ -1,4 +1,5 @@
 using Discombobulator.DiscombobulatorCode.Powers;
+using Discombobulator.DiscombobulatorCode.Powers.RollingEffects;
 using Discombobulator.DiscombobulatorCode.Relics;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Events;
@@ -13,7 +14,7 @@ public sealed class TheMycologist() : DiscombobulatorEvent("hungry_for_mushrooms
 {
     private static readonly bool[] IsPrune = [true, true, false, false];
 
-    private List<MushroomPower.MushroomPowers>? _offered;
+    private List<RollableEffect>? _offered;
 
     public override bool IsAllowed(IRunState runState)
     {
@@ -22,14 +23,14 @@ public sealed class TheMycologist() : DiscombobulatorEvent("hungry_for_mushrooms
                 c => c.DynamicVars.ContainsKey(MushroomPower.Name)));
     }
 
-    private List<MushroomPower.MushroomPowers> Offered
+    private List<RollableEffect> Offered
     {
         get
         {
             if (_offered != null)
                 return _offered;
 
-            var available = MushroomPool.Available(Player)
+            var available = MushroomPower.Pool.Available(Player)
                 .OrderBy(p => p.PowerType.FullName, StringComparer.Ordinal)
                 .ToList();
             
@@ -45,7 +46,7 @@ public sealed class TheMycologist() : DiscombobulatorEvent("hungry_for_mushrooms
     protected override IReadOnlyList<EventOption> GenerateInitialOptions()
     {
         var options = new List<EventOption>();
-        bool canPrune = MushroomPool.Available(Player).Count > 1;
+        bool canPrune = MushroomPower.Pool.Available(Player).Count > 1;
         
         for (int i = 0; i < Offered.Count; i++)
         {
@@ -56,11 +57,11 @@ public sealed class TheMycologist() : DiscombobulatorEvent("hungry_for_mushrooms
 
             List<IHoverTip> tips =
             [
-                HoverTipFactory.FromPower(MushroomPool.Model(Offered[i])),
+                HoverTipFactory.FromPower(Offered[i].Model),
                 .. prune ? HoverTipFactory.FromRelic<PruningShears>() : HoverTipFactory.FromRelic<SporeCulture>()
             ];
             var option = new EventOption(this, () => Choose(index), Options + (prune ? "PRUNE" : "CULTIVATE"), tips);
-            option.Description.Add("Debuff", MushroomPool.Title(Offered[i]));
+            option.Description.Add("Debuff", Offered[i].Title);
             options.Add(option);
         }
 
@@ -74,16 +75,16 @@ public sealed class TheMycologist() : DiscombobulatorEvent("hungry_for_mushrooms
         var power = Offered[index];
         bool prune = IsPrune[index];
         if (prune)
-            MushroomPool.Remove(Player, power);
+            MushroomPower.Pool.Remove(Player, power);
         else
-            MushroomPool.Boost(Player, power);
+            MushroomPower.Pool.Boost(Player, power);
 
         RelicModel relic = prune ? ModelDb.Relic<PruningShears>() : ModelDb.Relic<SporeCulture>();
         if (Player.Relics.All(r => r.Id != relic.Id))
             await RelicCmd.Obtain(relic.ToMutable(), Player);
 
         var description = Page(prune ? "PRUNE" : "CULTIVATE");
-        description.Add("Debuff", MushroomPool.Title(power));
+        description.Add("Debuff", power.Title);
         SetEventFinished(description);
     }
 }

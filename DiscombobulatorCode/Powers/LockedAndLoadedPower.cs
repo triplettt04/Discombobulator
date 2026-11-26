@@ -20,34 +20,30 @@ public class LockedAndLoadedPower() : DiscombobulatorPower
     public override PowerStackType StackType =>
         PowerStackType.Counter;
 
+    private int _decrementAmount = 0;
+
     public override bool TryModifyEnergyCostInCombat(
         CardModel card,
         Decimal originalCost,
         out Decimal modifiedCost)
     {
         RerollModifier? modifier = card.GetModifier<RerollModifier>();
-        if (card.Owner.Creature != Owner || modifier == null)
+        if (card.Owner.Creature != Owner || modifier == null || originalCost == 0)
         {
             modifiedCost = originalCost;
             return false;
         }
-        modifiedCost = Math.Max(originalCost-1, 0);
+        modifiedCost = originalCost - 1;
+        _decrementAmount++;
         return true;
     }
 
     public override async Task AfterCardPlayed(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
-        if(cardPlay.Card.GetModifier<RerollModifier>() != null)
+        while (_decrementAmount > 0)
+        {
+            _decrementAmount--;
             await PowerCmd.Decrement(this);
-    }
-    
-    public override async Task AfterSideTurnEnd(
-        PlayerChoiceContext choiceContext,
-        CombatSide side,
-        IEnumerable<Creature> participants)
-    {
-        if (side != CombatSide.Enemy)
-            return;
-        await PowerCmd.Remove(this);
+        }
     }
 }

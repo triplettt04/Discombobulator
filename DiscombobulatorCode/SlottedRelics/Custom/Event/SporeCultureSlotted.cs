@@ -15,11 +15,11 @@ public class SporeCultureSlotted() : DiscombobulatorSlottedRelic(
 )
 {
     protected override IEnumerable<DynamicVar> CanonicalVars =>
-        [new MushroomDebuffVar(relic => MushroomDebuffVar.Describe(relic, MushroomPool.Cultivated(relic.DescribedPlayer), amount: null))];
+        [new MushroomDebuffVar(relic => MushroomDebuffVar.Describe(relic, MushroomPower.Pool.BoostedEffects(relic.DescribedPlayer), amount: null))];
 
     public override async Task Passive(PlayerChoiceContext choiceContext, Creature? target)
     {
-        var ids = MushroomPool.Cultivated(Owner).Select(p => MushroomPool.Model(p).Id).ToHashSet();
+        var ids = MushroomPower.Pool.BoostedEffects(Owner).Select(p => p.Id).ToHashSet();
         var targets = CombatState.HittableEnemies
             .SelectMany(enemy => enemy.Powers.Where(p => ids.Contains(p.Id) && p.Amount != 0))
             .ToList();

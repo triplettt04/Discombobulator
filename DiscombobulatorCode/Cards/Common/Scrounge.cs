@@ -1,4 +1,5 @@
 ﻿using Discombobulator.DiscombobulatorCode.Cards.Token;
+using Discombobulator.DiscombobulatorCode.Powers;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
@@ -13,18 +14,22 @@ public class Scrounge() : DiscombobulatorCard(1,
 {
     protected override IEnumerable<IHoverTip> ExtraHoverTips => [HoverTipFactory.FromCard<Scrap>()];
     
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new CardsVar(2)];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new PowerVar<HerbPower>(2)];
 
     protected override async Task OnPlay(
         PlayerChoiceContext choiceContext,
         CardPlay play)
     {
-        await CardPileCmd.Draw(choiceContext, DynamicVars[CardsVar.defaultName].BaseValue, Owner);
-        await Scrap.CreateInHand(Owner, 1, CombatState);
+        await PowerCmd.Apply<HerbPower>(
+            choiceContext,
+            Owner.Creature,
+            DynamicVars[HerbPower.Name].BaseValue,
+            Owner.Creature,
+            null);
     }
 
     protected override void OnUpgrade()
     {
-        DynamicVars[CardsVar.defaultName].UpgradeValueBy(1);
+        DynamicVars[HerbPower.Name].UpgradeValueBy(1);
     }
 }

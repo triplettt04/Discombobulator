@@ -11,11 +11,14 @@
   "DISCOMBOBULATOR-MUSHROOM_POWER.description": "At the start of their turn, [gold]Mushroom[/gold] is halved (rounded up) and the creature gains a random debuff for each [gold]Mushroom[/gold] lost.",
   "DISCOMBOBULATOR-MUSHROOM_POWER.smartDescription": "At the start of your turn, halve [gold]Mushroom[/gold] (rounded up). {OnPlayer:You gain|It gains} a random debuff for each [gold]Mushroom[/gold] lost.",
   "DISCOMBOBULATOR-MUSHROOM_POWER.title": "Mushroom",
+  "DISCOMBOBULATOR-HERB_POWER.description": "At the start of their turn, [gold]Herb[/gold] is halved (rounded up) and the creature gains a random buff for each [gold]Herb[/gold] lost.",
+  "DISCOMBOBULATOR-HERB_POWER.smartDescription": "At the start of your turn, halve [gold]Herb[/gold] (rounded up). {OnPlayer:You gain|It gains} a random buff for each [gold]Herb[/gold] lost.",
+  "DISCOMBOBULATOR-HERB_POWER.title": "Herb",
   "DISCOMBOBULATOR-OVERGROWTH_POWER.description": "Gives [gold]Mushroom[/] to a random enemy at the end of your turn.",
   "DISCOMBOBULATOR-OVERGROWTH_POWER.smartDescription": "At the end of {OnPlayer:your|its} turn, give [blue]1[/blue] [gold]Mushroom[/gold] to a random enemy [blue]{Amount}[/blue] {Amount:plural:time|times}.",
   "DISCOMBOBULATOR-OVERGROWTH_POWER.title": "Overgrowth",
-  "DISCOMBOBULATOR-LOCKED_AND_LOADED_POWER.description": "Reduces the cost of [gold]Reroll[/gold] cards by [blue]1[/blue].",
-  "DISCOMBOBULATOR-LOCKED_AND_LOADED_POWER.smartDescription": "Your next [blue]{Amount}[/blue] [gold]Reroll[/gold] cards cost [blue]1[/blue] less this turn.",
+  "DISCOMBOBULATOR-LOCKED_AND_LOADED_POWER.description": "Reduces the cost of your next [gold]Reroll[/gold] card by [blue]1[/blue].",
+  "DISCOMBOBULATOR-LOCKED_AND_LOADED_POWER.smartDescription": "Your next [blue]{Amount}[/blue] [gold]Reroll[/gold] cards cost [blue]1[/blue] less.",
   "DISCOMBOBULATOR-LOCKED_AND_LOADED_POWER.title": "Locked And Loaded",
   "DISCOMBOBULATOR-RECYCLE_POWER.description": "At the start of your turn, gain [blue]1[/blue] [gold]Scrap[/gold] and draw [blue]1[/blue] card.",
   "DISCOMBOBULATOR-RECYCLE_POWER.smartDescription": "At the start of your turn, gain [blue]1[/blue] [gold]Scrap[/gold] and draw [blue]{Amount}[/blue] card{Amount:plural:|s}.",
@@ -94,5 +97,8 @@
   "DISCOMBOBULATOR-PRIMED_POWER.title": "Primed",
   "DISCOMBOBULATOR-FORAGE_POWER.description": "After you [gold]Siphon[/gold], draw [blue]1[/blue] card.",
   "DISCOMBOBULATOR-FORAGE_POWER.smartDescription": "After you [gold]Siphon[/gold], draw [blue]{Amount}[/blue] {Amount:plural:card|cards}.",
-  "DISCOMBOBULATOR-FORAGE_POWER.title": "Forage"
+  "DISCOMBOBULATOR-FORAGE_POWER.title": "Forage",
+  "DISCOMBOBULATOR-HANDFUL_OF_HERBS_POWER.description": "You aren't affected by [gold]Mushrooms[/gold].\nAt the end of your turn, eat [blue]1[/blue] [gold]Herb[/gold].",
+  "DISCOMBOBULATOR-HANDFUL_OF_HERBS_POWER.smartDescription": "You aren't affected by [gold]Mushrooms[/gold].\nAt the end of your turn, eat [blue]{Amount}[/blue] [gold]{Amount:plural:Herb|Herbs}[/gold].",
+  "DISCOMBOBULATOR-HANDFUL_OF_HERBS_POWER.title": "Handful Of Herbs"
 }

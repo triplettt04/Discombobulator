@@ -10,7 +10,7 @@ using MegaCrit.Sts2.Core.Localization.DynamicVars;
 
 namespace Discombobulator.DiscombobulatorCode.Cards.Uncommon;
 
-public class Overuse() : DiscombobulatorCard(3,
+public class Overuse() : DiscombobulatorCard(2,
     CardType.Skill, CardRarity.Uncommon,
     TargetType.Self)
 {

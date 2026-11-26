@@ -73,6 +73,9 @@ public abstract class DiscombobulatorSlottedRelic(int maxCooldown, int currentCo
     private const string CooldownTipTable = "static_hover_tips";
     private const string CooldownTipKey = "DISCOMBOBULATOR-SLOTTED_COOLDOWN";
     public const string LocTable = "slotted_relics";
+    
+    public List<IHoverTip> OrbHoverTips =>
+        [.. ExtraHoverTips, new HoverTip(this, DynamicDescription), CooldownHoverTip];
 
     /// <summary> HoverTip that appends after OrbModel.HoverTips </summary>
     public IHoverTip CooldownHoverTip

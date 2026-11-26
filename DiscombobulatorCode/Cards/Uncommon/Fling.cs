@@ -13,7 +13,9 @@ public class Fling() : DiscombobulatorCard(2,
 {
     protected override IEnumerable<DynamicVar> CanonicalVars => [
         new DamageVar(8, ValueProp.Move), 
-        new PowerVar<MushroomPower>(1)];
+        new PowerVar<MushroomPower>(1),
+        new PowerVar<HerbPower>(1)
+    ];
 
     protected override async Task OnPlay(
         PlayerChoiceContext choiceContext,
@@ -29,6 +31,13 @@ public class Fling() : DiscombobulatorCard(2,
             choiceContext, 
             CombatState?.HittableEnemies, 
             DynamicVars[MushroomPower.Name].BaseValue, 
+            Owner.Creature, 
+            this);
+        
+        await PowerCmd.Apply<HerbPower>(
+            choiceContext, 
+            Owner.Creature, 
+            DynamicVars[HerbPower.Name].BaseValue, 
             Owner.Creature, 
             this);
     }

@@ -262,7 +262,7 @@ public class RerollCmd
     public static bool PlayableNonReroll(CardModel card) => !card.Keywords.Contains(CardKeyword.Unplayable) &&
                                                             card.GetModifier<RerollModifier>() == null;
     
-    public static bool StatusOrCurse(CardModel card) => card.Type == CardType.Status || card.Type == CardType.Curse;
+    public static bool StatusOrCurse(CardModel card) => (card.Type == CardType.Status || card.Type == CardType.Curse) && !card.Keywords.Contains(CardKeyword.Eternal);
     
     public static async Task RemoveRerollFromDeck(CardModel card)
     {

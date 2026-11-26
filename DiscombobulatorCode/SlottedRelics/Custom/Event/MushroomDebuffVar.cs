@@ -1,4 +1,4 @@
-using Discombobulator.DiscombobulatorCode.Powers;
+using Discombobulator.DiscombobulatorCode.Powers.RollingEffects;
 using MegaCrit.Sts2.Core.Localization;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
 
@@ -15,14 +15,14 @@ public sealed class MushroomDebuffVar(Func<DiscombobulatorSlottedRelic, string> 
     private static string Fallback => new LocString("relics", "DISCOMBOBULATOR-MYCOLOGIST.aDebuff").GetFormattedText();
 
     /// <summary> "[blue]4[/blue] Poison or [blue]3[/blue] Mangle" (or without amounts), or "a debuff" if there are none. </summary>
-    public static string Describe(DiscombobulatorSlottedRelic relic, List<MushroomPower.MushroomPowers> powers,
-        Func<MushroomPower.MushroomPowers, decimal>? amount)
+    public static string Describe(DiscombobulatorSlottedRelic relic, List<RollableEffect> powers,
+        Func<RollableEffect, decimal>? amount)
     {
         if (powers.Count == 0)
             return Fallback;
 
         return string.Join(" or ", powers.Select(p => amount != null
-            ? $"[blue]{amount(p):0.##}[/blue] [gold]{MushroomPool.Title(p)}[/gold]"
-            : $"[gold]{MushroomPool.Title(p)}[/gold]"));
+            ? $"[blue]{amount(p):0.##}[/blue] [gold]{p.Title}[/gold]"
+            : $"[gold]{p.Title}[/gold]"));
     }
 }

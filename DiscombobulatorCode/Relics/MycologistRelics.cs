@@ -3,6 +3,7 @@ using BaseLib.Extensions;
 using BaseLib.Utils;
 using Discombobulator.DiscombobulatorCode.Extensions;
 using Discombobulator.DiscombobulatorCode.Powers;
+using Discombobulator.DiscombobulatorCode.Powers.RollingEffects;
 using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.Entities.Relics;
 using MegaCrit.Sts2.Core.HoverTips;
@@ -30,9 +31,9 @@ public abstract class MycologistRelic : CustomRelicModel
     protected override IEnumerable<DynamicVar> CanonicalVars => [new DebuffListVar(this)];
 
     protected override IEnumerable<IHoverTip> ExtraHoverTips =>
-        [HoverTipFactory.FromPower<MushroomPower>(), .. Debuffs(OwnerOrNull(this)).Select(p => HoverTipFactory.FromPower(MushroomPool.Model(p)))];
+        [HoverTipFactory.FromPower<MushroomPower>(), .. Debuffs(OwnerOrNull(this)).Select(p => HoverTipFactory.FromPower(p.Model))];
 
-    protected abstract IEnumerable<MushroomPower.MushroomPowers> Debuffs(Player? player);
+    protected abstract IEnumerable<RollableEffect> Debuffs(Player? player);
 
     private static Player? OwnerOrNull(RelicModel relic) => relic.IsMutable ? relic.Owner : null;
 
@@ -49,7 +50,7 @@ public abstract class MycologistRelic : CustomRelicModel
 
         public override string ToString()
         {
-            var titles = _relic.Debuffs(OwnerOrNull(_relic)).Select(MushroomPool.Title).Distinct().ToList();
+            var titles = _relic.Debuffs(OwnerOrNull(_relic)).Select(p => p.Title).Distinct().ToList();
             return titles.Count > 0
                 ? string.Join(", ", titles)
                 : new LocString("relics", "DISCOMBOBULATOR-MYCOLOGIST.aDebuff").GetFormattedText();
@@ -60,11 +61,11 @@ public abstract class MycologistRelic : CustomRelicModel
 /// <summary> The Mycologist's "Prune": your Mushrooms no longer give the chosen debuff. </summary>
 public sealed class PruningShears : MycologistRelic
 {
-    protected override IEnumerable<MushroomPower.MushroomPowers> Debuffs(Player? player) => MushroomPool.Pruned(player);
+    protected override IEnumerable<RollableEffect> Debuffs(Player? player) => MushroomPower.Pool.RemovedEffects(player);
 }
 
 /// <summary> The Mycologist's "Cultivate": your Mushrooms give the chosen debuff twice as often. </summary>
 public sealed class SporeCulture : MycologistRelic
 {
-    protected override IEnumerable<MushroomPower.MushroomPowers> Debuffs(Player? player) => MushroomPool.Cultivated(player);
+    protected override IEnumerable<RollableEffect> Debuffs(Player? player) => MushroomPower.Pool.BoostedEffects(player);
 }

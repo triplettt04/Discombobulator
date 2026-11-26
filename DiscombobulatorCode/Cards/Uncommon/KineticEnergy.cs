@@ -7,10 +7,10 @@ using MegaCrit.Sts2.Core.HoverTips;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.ValueProps;
 
-namespace Discombobulator.DiscombobulatorCode.Cards.Rare;
+namespace Discombobulator.DiscombobulatorCode.Cards.Uncommon;
 
 public class KineticEnergy() : DiscombobulatorCard(2,
-    CardType.Attack, CardRarity.Rare,
+    CardType.Attack, CardRarity.Uncommon,
     TargetType.AnyEnemy)
 {
     protected override IEnumerable<DynamicVar> CanonicalVars => [
