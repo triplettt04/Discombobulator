@@ -8,11 +8,11 @@ using MegaCrit.Sts2.Core.Localization.DynamicVars;
 
 namespace Discombobulator.DiscombobulatorCode.Cards.Rare;
 
-public class FluctuatingModule() : DiscombobulatorCard(2,
+public class MagneticDice() : DiscombobulatorCard(1,
     CardType.Power, CardRarity.Rare,
     TargetType.Self)
 {
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new PowerVar<FluctuatingPower>(1)];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new PowerVar<MagneticDicePower>(1)];
     
     protected override IEnumerable<IHoverTip> ExtraHoverTips => [HoverTipFactory.FromKeyword(DiscombobulatorKeywords.Reroll)];
 
@@ -20,16 +20,16 @@ public class FluctuatingModule() : DiscombobulatorCard(2,
         PlayerChoiceContext choiceContext,
         CardPlay play)
     {
-        await PowerCmd.Apply<FluctuatingPower>(
-            choiceContext, 
-            Owner.Creature, 
-            DynamicVars[FluctuatingPower.Name].BaseValue, 
-            Owner.Creature, 
+        await PowerCmd.Apply<MagneticDicePower>(
+            choiceContext,
+            Owner.Creature,
+            DynamicVars[MagneticDicePower.Name].BaseValue,
+            Owner.Creature,
             this);
     }
 
     protected override void OnUpgrade()
     {
-        EnergyCost.UpgradeBy(-1);
+        AddKeyword(CardKeyword.Innate);
     }
 }

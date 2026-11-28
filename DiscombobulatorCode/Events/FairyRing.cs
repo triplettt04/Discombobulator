@@ -1,5 +1,6 @@
 using Discombobulator.DiscombobulatorCode.Cards.Common;
 using Discombobulator.DiscombobulatorCode.Relics;
+using Discombobulator.DiscombobulatorCode.Relics.Event;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Events;

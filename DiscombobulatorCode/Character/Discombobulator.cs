@@ -3,6 +3,7 @@ using BaseLib.Utils.NodeFactories;
 using Discombobulator.DiscombobulatorCode.Cards.Basic;
 using Discombobulator.DiscombobulatorCode.Extensions;
 using Discombobulator.DiscombobulatorCode.Relics;
+using Discombobulator.DiscombobulatorCode.Relics.Basic;
 using Godot;
 using MegaCrit.Sts2.Core.Entities.Characters;
 using MegaCrit.Sts2.Core.Models;

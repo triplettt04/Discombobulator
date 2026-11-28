@@ -95,10 +95,13 @@
   "DISCOMBOBULATOR-PRIMED_POWER.description": "Increase the effect of [gold]Siphons[/gold] by [blue]1[/blue].",
   "DISCOMBOBULATOR-PRIMED_POWER.smartDescription": "Increase the effect of [gold]Siphons[/gold] by [blue]{Amount}[/blue].",
   "DISCOMBOBULATOR-PRIMED_POWER.title": "Primed",
-  "DISCOMBOBULATOR-FORAGE_POWER.description": "After you [gold]Siphon[/gold], draw [blue]1[/blue] card.",
-  "DISCOMBOBULATOR-FORAGE_POWER.smartDescription": "After you [gold]Siphon[/gold], draw [blue]{Amount}[/blue] {Amount:plural:card|cards}.",
+  "DISCOMBOBULATOR-FORAGE_POWER.description": "After you [gold]Siphon[/gold], gain [blue]1[/blue] [gold]Block[/gold].",
+  "DISCOMBOBULATOR-FORAGE_POWER.smartDescription": "After you [gold]Siphon[/gold], gain [blue]{Amount}[/blue] [gold]Block[/gold].",
   "DISCOMBOBULATOR-FORAGE_POWER.title": "Forage",
   "DISCOMBOBULATOR-HANDFUL_OF_HERBS_POWER.description": "You aren't affected by [gold]Mushrooms[/gold].\nAt the end of your turn, eat [blue]1[/blue] [gold]Herb[/gold].",
   "DISCOMBOBULATOR-HANDFUL_OF_HERBS_POWER.smartDescription": "You aren't affected by [gold]Mushrooms[/gold].\nAt the end of your turn, eat [blue]{Amount}[/blue] [gold]{Amount:plural:Herb|Herbs}[/gold].",
-  "DISCOMBOBULATOR-HANDFUL_OF_HERBS_POWER.title": "Handful Of Herbs"
+  "DISCOMBOBULATOR-HANDFUL_OF_HERBS_POWER.title": "Handful Of Herbs",
+  "DISCOMBOBULATOR-MAGNETIC_DICE_POWER.description": "[gold]Rerolled[/gold] cards go into your [gold]Hand[/gold] instead of your [gold]Discard Pile[/gold].",
+  "DISCOMBOBULATOR-MAGNETIC_DICE_POWER.smartDescription": "[gold]Rerolled[/gold] cards go into your [gold]Hand[/gold] instead of your [gold]Discard Pile[/gold].",
+  "DISCOMBOBULATOR-MAGNETIC_DICE_POWER.title": "Magnetic Dice"
 }

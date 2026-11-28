@@ -28,7 +28,7 @@
   "DISCOMBOBULATOR-COUNTERWEIGHT.description": "Your first [gold]Transfer[/gold] each turn gives [blue]{Transfer}[/blue] more.",
   "DISCOMBOBULATOR-COUNTERWEIGHT.flavor": "For when one side of the scale needs a little encouragement.",
   "DISCOMBOBULATOR-LOADED_DICE.title": "Loaded Dice",
-  "DISCOMBOBULATOR-LOADED_DICE.description": "The first card that [gold]Rerolls[/gold] each combat lets you choose from [blue]{Options}[/blue] options.",
+  "DISCOMBOBULATOR-LOADED_DICE.description": "Your first [gold]Rerolled[/gold] card each combat lets you choose from [blue]{Options}[/blue] options.",
   "DISCOMBOBULATOR-LOADED_DICE.flavor": "Who would even notice if I put five extra dots on the die's 1-face?",
   "DISCOMBOBULATOR-GREASE_CAN.title": "Grease Can",
   "DISCOMBOBULATOR-GREASE_CAN.description": "The first time you [gold]Siphon[/gold] each turn, reduce that relic's [gold]Cooldown[/gold] by [blue]{Cooldown}[/blue].",
@@ -43,9 +43,9 @@
   "DISCOMBOBULATOR-TOOL_BELT.description": "At the start of each combat, [gold]Siphon[/gold] your leftmost [gold]Slotted[/gold] relic.",
   "DISCOMBOBULATOR-TOOL_BELT.flavor": "A place for everything, but the leftmost thing first.",
   "DISCOMBOBULATOR-EXPANSION_MODULE.description": "Upon pickup, gain [blue]{Slots}[/blue] relic {Slots:plural:slot|slots}.",
-  "DISCOMBOBULATOR-EXPANSION_MODULE.flavor": "But is there an expansion for the Expansion Module?",
+  "DISCOMBOBULATOR-EXPANSION_MODULE.flavor": "I knew there was room for more!",
   "DISCOMBOBULATOR-EXPANSION_MODULE.title": "Expansion Module",
-  "DISCOMBOBULATOR-TRICK_CARD.description": "[gold]Rerolled[/gold] cards go into your [gold]Hand[/gold] instead of the [gold]Discard Pile[/gold].",
-  "DISCOMBOBULATOR-TRICK_CARD.flavor": "See my sleeves? Nothing there. Check your eyesight.",
-  "DISCOMBOBULATOR-TRICK_CARD.title": "Trick Card"
+  "DISCOMBOBULATOR-FLUCTUATING_MODULE.description": "[gold]Rerolls[/gold] can include Colorless cards.",
+  "DISCOMBOBULATOR-FLUCTUATING_MODULE.flavor": "Wait, wait, wait. We're removing color? Even gold? Oh, we can have gold, shiny, non-color cards? Okay, that's fine.",
+  "DISCOMBOBULATOR-FLUCTUATING_MODULE.title": "Fluctuating Module"
 }

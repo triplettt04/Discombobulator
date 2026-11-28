@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bmhfmnoiu8u4c"
-path="res://.godot/imported/fluctuating_power.png-2d6bda15c7dbb691a41916f7b6d101a1.ctex"
+path="res://.godot/imported/fluctuating_module.png-e1abee5c5024c744b04b8f43499b637d.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Discombobulator/images/powers/big/fluctuating_power.png"
-dest_files=["res://.godot/imported/fluctuating_power.png-2d6bda15c7dbb691a41916f7b6d101a1.ctex"]
+source_file="res://Discombobulator/images/relics/big/fluctuating_module.png"
+dest_files=["res://.godot/imported/fluctuating_module.png-e1abee5c5024c744b04b8f43499b637d.ctex"]
 
 [params]
 

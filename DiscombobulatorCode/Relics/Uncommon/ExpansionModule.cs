@@ -2,7 +2,7 @@
 using MegaCrit.Sts2.Core.Entities.Relics;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
 
-namespace Discombobulator.DiscombobulatorCode.Relics;
+namespace Discombobulator.DiscombobulatorCode.Relics.Uncommon;
 
 public class ExpansionModule() : DiscombobulatorRelic, IUpgradableRelic
 {

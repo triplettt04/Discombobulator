@@ -9,7 +9,7 @@ using MegaCrit.Sts2.Core.Models;
 
 namespace Discombobulator.DiscombobulatorCode.Cards.Ancient;
 
-public class Amalgamate() : DiscombobulatorCard(1,
+public class Amalgamate() : DiscombobulatorCard(0,
     CardType.Skill, CardRarity.Ancient,
     TargetType.Self)
 {
@@ -23,6 +23,9 @@ public class Amalgamate() : DiscombobulatorCard(1,
         PlayerChoiceContext choiceContext,
         CardPlay play)
     {
+        if (Owner.PlayerCombatState == null)
+            return;
+        
         CardModel? attackCard = PileType.Draw.GetPile(play.Player).Cards
             .Where(c => c.Type == CardType.Attack)
             .ToList()
@@ -46,19 +49,16 @@ public class Amalgamate() : DiscombobulatorCard(1,
         if(attackCard != null)
             await CardPileCmd.Add(attackCard, PileType.Hand);
 
-        await TransferCmd.Transfer(
-            null,
+        var targets = Owner.PlayerCombatState.AllCards
+            .Where(c => c.Type == CardType.Attack && (IsUpgraded || c.Pile?.Type == PileType.Hand));
+        
+        await TransferCmd.TransferToTargets(
+            this,
+            targets,
             DynamicVars[TransferVar.Key].BaseValue,
             TransferKind.Damage,
             choiceContext,
             play.Player,
-            this,
-            allTargets: true,
-            transferAll: true);
-    }
-
-    protected override void OnUpgrade()
-    {
-        EnergyCost.UpgradeBy(-1);
+            this);
     }
 }

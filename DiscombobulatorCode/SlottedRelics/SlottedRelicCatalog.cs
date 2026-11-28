@@ -1,5 +1,7 @@
 using Discombobulator.DiscombobulatorCode.Commands;
 using Discombobulator.DiscombobulatorCode.Relics;
+using Discombobulator.DiscombobulatorCode.Relics.Basic;
+using Discombobulator.DiscombobulatorCode.Relics.Common;
 using Discombobulator.DiscombobulatorCode.SlottedRelics.Custom.Basic;
 using MegaCrit.Sts2.Core.Context;
 using MegaCrit.Sts2.Core.Entities.Orbs;
@@ -129,7 +131,6 @@ public static class SlottedRelicCatalog
     [
         ModelDb.GetId<SidePouch>(),
         ModelDb.GetId<ToolBelt>(),
-        ModelDb.GetId<TrickCard>(),
         ModelDb.GetId<BoundPhylactery>(),
         ModelDb.GetId<Byrdine>(),
         ModelDb.GetId<Byrdpip>(),

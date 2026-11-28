@@ -7,7 +7,7 @@ using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.HoverTips;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
 
-namespace Discombobulator.DiscombobulatorCode.Relics;
+namespace Discombobulator.DiscombobulatorCode.Relics.Event;
 
 public class GreaseCan() : DiscombobulatorRelic, IModifySiphonCooldown
 {

@@ -5,6 +5,8 @@ using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Powers;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.HoverTips;
+using MegaCrit.Sts2.Core.Localization.DynamicVars;
+using MegaCrit.Sts2.Core.ValueProps;
 
 namespace Discombobulator.DiscombobulatorCode.Powers;
 
@@ -23,6 +25,6 @@ public class ForagePower() : DiscombobulatorPower, IAfterSiphoned
     public async Task AfterSiphoned(PlayerChoiceContext choiceContext, SiphonedEntry siphon)
     {
         if (siphon.Player == Owner.Player)
-            await CardPileCmd.Draw(choiceContext, Amount, Owner.Player);
+            await CreatureCmd.GainBlock(Owner, Amount, ValueProp.Unpowered, null);
     }
 }

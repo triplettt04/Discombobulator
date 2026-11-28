@@ -309,7 +309,7 @@
   "DISCOMBOBULATOR-ELECTRIC_SHRYMP_SLOTTED.title": "Electric Shrymp",
   "DISCOMBOBULATOR-CLAWS_SLOTTED.description": "[gold]Siphon:[/gold] Play a [gold]Maul[/gold] from your [gold]Draw Pile[/gold].",
   "DISCOMBOBULATOR-CLAWS_SLOTTED.title": "Claws",
-  "DISCOMBOBULATOR-GLASS_EYE_SLOTTED.description": "[gold]Siphon:[/gold] Choose [blue]{Picks:diff()}[/blue] of a Common, Uncommon and Rare card to add into your [gold]Hand[/gold].",
+  "DISCOMBOBULATOR-GLASS_EYE_SLOTTED.description": "[gold]Siphon:[/gold] Choose [blue]{Picks:diff()}[/blue] Common, Uncommon or Rare card to add into your [gold]Hand[/gold].",
   "DISCOMBOBULATOR-GLASS_EYE_SLOTTED.title": "Glass Eye",
   "DISCOMBOBULATOR-SAND_CASTLE_SLOTTED.description": "[gold]Siphon:[/gold] [gold]Upgrade[/gold] ALL cards in your [gold]Hand[/gold].",
   "DISCOMBOBULATOR-SAND_CASTLE_SLOTTED.title": "Sand Castle",
@@ -606,5 +606,7 @@
   "DISCOMBOBULATOR-FLYWHEEL_SLOTTED.title": "Flywheel",
   "DISCOMBOBULATOR-FLYWHEEL_SLOTTED.description": "[gold]Siphon:[/gold] Choose an Attack in your [gold]Hand[/gold]. [gold]Transfer[/gold] ALL damage from your other Attacks in your [gold]Hand[/gold] to it.",
   "DISCOMBOBULATOR-EXPANSION_MODULE_SLOTTED.title": "Expansion Module",
-  "DISCOMBOBULATOR-EXPANSION_MODULE_SLOTTED.description": "[gold]Siphon:[/gold] Reduce the [gold]Cooldown[/gold] of a random [gold]Slotted[/gold] relic by [blue]{Cooldown:diff()}[/blue]."
+  "DISCOMBOBULATOR-EXPANSION_MODULE_SLOTTED.description": "[gold]Siphon:[/gold] Reduce the [gold]Cooldown[/gold] of a random [gold]Slotted[/gold] relic by [blue]{Cooldown:diff()}[/blue].",
+  "DISCOMBOBULATOR-FLUCTUATING_MODULE_SLOTTED.title": "Fluctuating Module",
+  "DISCOMBOBULATOR-FLUCTUATING_MODULE_SLOTTED.description": "[gold]Siphon:[/gold] Add a random Colorless card into your [gold]Hand[/gold]. It is free to play this turn."
 }

@@ -6,6 +6,7 @@ using Discombobulator.DiscombobulatorCode.Hooks;
 using Discombobulator.DiscombobulatorCode.Nodes;
 using Discombobulator.DiscombobulatorCode.Powers;
 using Discombobulator.DiscombobulatorCode.Relics;
+using Discombobulator.DiscombobulatorCode.Relics.Rare;
 using MegaCrit.Sts2.Core.CardSelection;
 using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Commands;
@@ -57,8 +58,8 @@ public class RerollCmd
         if (card.DeckVersion != null)
             RerollQueueSingleton.RemoveFromDeck.Add(card.DeckVersion);
         
-        //Add to discard pile unless they have TrickCard
-        if (player.Relics.Any(r => r is TrickCard))
+        //Add to discard pile unless they have Magnetic Dice
+        if (player.Creature.HasPower<MagneticDicePower>())
             await CardPileCmd.Add(chosenCard, PileType.Hand);
         else
             CardCmd.PreviewCardPileAdd(await CardPileCmd.Add(chosenCard, PileType.Discard), 1);
@@ -102,8 +103,8 @@ public class RerollCmd
                 player.Character.CardPool.GetUnlockedCards(
                         player.UnlockState,
                         player.RunState.CardMultiplayerConstraint)
-                    .Union(player.Creature.HasPower<FluctuatingPower>() ? ModelDb.CardPool<ColorlessCardPool>()
-                        .GetUnlockedCards(player.UnlockState, CardMultiplayerConstraint.None) : [])
+                    .Union(player.Relics.Any(r => r is FluctuatingModule) ? ModelDb.CardPool<ColorlessCardPool>()
+                        .GetUnlockedCards(player.UnlockState, player.RunState.CardMultiplayerConstraint) : [])
                     .Where(c => c.Id != card.Id &&
                                 cardModifier.Type == c.Type &&
                                 cardModifier.Rarity == c.Rarity),

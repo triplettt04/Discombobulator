@@ -13,7 +13,7 @@ public class Forage() : DiscombobulatorCard(1,
     TargetType.Self)
 {
     protected override IEnumerable<DynamicVar> CanonicalVars => [
-        new PowerVar<ForagePower>(1)
+        new PowerVar<ForagePower>(3)
     ];
     
     protected override IEnumerable<IHoverTip> ExtraHoverTips => [

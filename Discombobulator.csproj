@@ -73,7 +73,6 @@
         <Folder Include="Discombobulator\ArtRoller\" />
         <Folder Include="Discombobulator\images\card_portraits\big\"/>
         <Folder Include="Discombobulator\images\powers\big\"/>
-        <Folder Include="Discombobulator\images\relics\big\"/>
     </ItemGroup>
 
     <Target Name="CheckDependencyPaths">

@@ -4,6 +4,7 @@ using Discombobulator.DiscombobulatorCode.Relics;
 using System.Reflection;
 using BaseLib.Config;
 using BaseLib.Patches.Saves;
+using Discombobulator.DiscombobulatorCode.Relics.Event;
 using Discombobulator.DiscombobulatorCode.SlottedRelics;
 using Godot;
 using HarmonyLib;

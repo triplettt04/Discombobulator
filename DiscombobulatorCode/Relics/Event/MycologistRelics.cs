@@ -12,7 +12,7 @@ using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Models.RelicPools;
 
-namespace Discombobulator.DiscombobulatorCode.Relics;
+namespace Discombobulator.DiscombobulatorCode.Relics.Event;
 
 [Pool(typeof(EventRelicPool))]
 public abstract class MycologistRelic : CustomRelicModel

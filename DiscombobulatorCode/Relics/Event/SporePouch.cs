@@ -5,7 +5,7 @@ using MegaCrit.Sts2.Core.HoverTips;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models;
 
-namespace Discombobulator.DiscombobulatorCode.Relics;
+namespace Discombobulator.DiscombobulatorCode.Relics.Event;
 
 public class SporePouch() : DiscombobulatorRelic
 {
