@@ -28,7 +28,7 @@ public sealed class TheLever() : DiscombobulatorEvent("endless_conveyor")
     private int _pulls;
 
     private CardType _rerollType = CardType.Attack;
-    private CardRarity _rerollRarity = CardRarity.Common;
+    private CardRarity _rerollRarity = CardRarity.Rare;
 
     protected override IEnumerable<DynamicVar> CanonicalVars =>
     [

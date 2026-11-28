@@ -16,6 +16,9 @@ public class Grapeshot() : DiscombobulatorCard(1,
         PlayerChoiceContext choiceContext,
         CardPlay play)
     {
+        if(CombatState == null)
+            return;
+
         await DamageCmd.Attack(DynamicVars.Damage.BaseValue)
             .FromCard(this, play)
             .TargetingAllOpponents(CombatState)

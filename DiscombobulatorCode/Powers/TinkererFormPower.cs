@@ -1,8 +1,10 @@
 ﻿using Discombobulator.DiscombobulatorCode.Commands;
+using Discombobulator.DiscombobulatorCode.Extensions;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.Entities.Powers;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
+using MegaCrit.Sts2.Core.HoverTips;
 
 namespace Discombobulator.DiscombobulatorCode.Powers;
 
@@ -15,6 +17,12 @@ public class TinkererFormPower() : DiscombobulatorPower
         PowerStackType.Counter;
 
     public static string Name => "TinkererFormPower";
+
+    protected override IEnumerable<IHoverTip> ExtraHoverTips => [
+        HoverTipFactory.FromKeyword(DiscombobulatorKeywords.Cooldown),
+        HoverTipFactory.FromKeyword(DiscombobulatorKeywords.Siphon),
+        HoverTipFactory.FromKeyword(DiscombobulatorKeywords.Slotted)
+    ];
 
     public override async Task AfterPlayerTurnStart(PlayerChoiceContext choiceContext, Player player)
     {

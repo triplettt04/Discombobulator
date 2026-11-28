@@ -4,6 +4,7 @@ using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.Entities.Powers;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
+using MegaCrit.Sts2.Core.HoverTips;
 using MegaCrit.Sts2.Core.Models;
 
 namespace Discombobulator.DiscombobulatorCode.Powers;
@@ -17,6 +18,8 @@ public class HandfulOfHerbsPower() : DiscombobulatorPower
         PowerStackType.Counter;
     
     public static string Name => "HandfulOfHerbsPower";
+    
+    protected override IEnumerable<IHoverTip> ExtraHoverTips => [HoverTipFactory.FromPower<HerbPower>()];
 
     public override async Task AfterSideTurnEnd(
         PlayerChoiceContext choiceContext, 

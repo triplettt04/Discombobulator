@@ -138,7 +138,7 @@ public class RerollCmd
                 CardModifier.AddModifier<RerollModifier>(cards[i]);
                 rerollModifier = cards[i].GetModifier<RerollModifier>();
             }
-            rerollModifier.Intersect(cardModifier, cards[i], cardOdds[i].Item1, cardOdds[i].Item2);
+            rerollModifier?.Intersect(cardModifier, cards[i], cardOdds[i].Item1, cardOdds[i].Item2);
         }
 
         return cards;

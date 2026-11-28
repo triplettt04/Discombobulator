@@ -13,12 +13,13 @@ public class BoneTeaSlotted() : DiscombobulatorSlottedRelic(
     relicId: ModelDb.GetId<BoneTea>()
 )
 {
-    public override async Task Passive(
+    public override Task Passive(
         PlayerChoiceContext choiceContext,
         Creature? target)
     {
-        var cards = PileType.Hand.GetPile(Owner).Cards.Where(c => c.IsUpgradable).ToList();
-        foreach (var card in cards)
+        foreach (var card in PileType.Hand.GetPile(Owner).Cards.Where(c => c.IsUpgradable))
             CardCmd.Upgrade(card);
+        
+        return Task.CompletedTask;
     }
 }

@@ -12,7 +12,7 @@ public class Scrounge() : DiscombobulatorCard(1,
     CardType.Skill, CardRarity.Common,
     TargetType.Self)
 {
-    protected override IEnumerable<IHoverTip> ExtraHoverTips => [HoverTipFactory.FromCard<Scrap>()];
+    protected override IEnumerable<IHoverTip> ExtraHoverTips => [HoverTipFactory.FromPower<HerbPower>()];
     
     protected override IEnumerable<DynamicVar> CanonicalVars => [new PowerVar<HerbPower>(2)];
 

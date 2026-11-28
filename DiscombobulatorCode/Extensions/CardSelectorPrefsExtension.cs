@@ -1,6 +1,7 @@
 ﻿using Discombobulator.DiscombobulatorCode.Commands;
 using Discombobulator.DiscombobulatorCode.Powers;
 using Discombobulator.DiscombobulatorCode.SlottedRelics;
+using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Localization;
 using MegaCrit.Sts2.Core.Helpers;
 using MegaCrit.Sts2.Core.Models;
@@ -80,8 +81,31 @@ public static class CardSelectorPrefsExtension
     
     public static LocString RerollCurseStatusPrompt => new LocString("card_selection", "TO_REROLL_CURSE_STATUS");
     
-    public static LocString RerollClumsyPrompt => new LocString("card_selection", "TO_REROLL_CLUMSY");
-    
+    public static LocString RerollAsPrompt(CardType type = CardType.Attack, CardRarity rarity = CardRarity.Common, bool isUpgraded = false)
+    {
+        var sType = type switch
+        {
+            CardType.Attack => "Attack",
+            CardType.Skill => "Skill",
+            _ => throw new ArgumentOutOfRangeException(nameof(type), type, null)
+        };
+
+        var sRarity = rarity switch
+        {
+            CardRarity.Common => "Common",
+            CardRarity.Uncommon => "Uncommon",
+            CardRarity.Rare => "Rare",
+            _ => throw new ArgumentOutOfRangeException(nameof(rarity), rarity, null)
+        };
+        
+        var sUpgraded = isUpgraded ? "Upgraded" : "";
+        var aOrAn = isUpgraded || rarity == CardRarity.Uncommon ? "an" : "a";
+
+        var prompt = new LocString("card_selection", "TO_REROLL_AS");
+        prompt.Add("RerollAs", String.Join(" ", aOrAn, "[gold]", sUpgraded, sRarity, sType, "[/gold]"));
+        return prompt;
+    }
+
     public static LocString ExhaustDiscardPrompt => new LocString("card_selection", "TO_EXHAUST");
 
     public static LocString CopySelectionPrompt => new LocString("card_selection", "TO_COPY");

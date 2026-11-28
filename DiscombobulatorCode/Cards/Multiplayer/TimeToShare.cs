@@ -27,6 +27,9 @@ public class TimeToShare() : DiscombobulatorCard(2,
         PlayerChoiceContext choiceContext,
         CardPlay play)
     {
+        if (play.Target?.Player == null || CombatState == null)
+            return;
+
         CardModel? card = (await CardSelectCmd.FromHand(
             choiceContext,
             play.Target.Player,
@@ -41,6 +44,8 @@ public class TimeToShare() : DiscombobulatorCard(2,
 
         foreach (var ally in CombatState.Allies)
         {
+            if (ally.Player == null)
+                continue;
             foreach (var allyCard in PileType.Hand.GetPile(ally.Player).Cards)
             {
                 if(allyCard.Type == CardType.Attack && allyCard != card)

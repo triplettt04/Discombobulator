@@ -1,0 +1,14 @@
+﻿{
+  "DISCOMBOBULATOR-MIRACLE_GROWTH_POTION.description": "Eat {HerbPower:diff()} [gold]Herbs[/gold] and trigger its effect.",
+  "DISCOMBOBULATOR-MIRACLE_GROWTH_POTION.title": "Miracle Growth",
+  "DISCOMBOBULATOR-MUSHROOM_ESSENCE_POTION.description": "Give {MushroomPower:diff()} [gold]Mushrooms[/gold] to an enemy and trigger its effect.",
+  "DISCOMBOBULATOR-MUSHROOM_ESSENCE_POTION.title": "Mushroom Essence",
+  "DISCOMBOBULATOR-LUBRICANT_POTION.description": "Apply {WeakPower:diff()} [gold]Weak[/gold] to EVERYONE.\nCan be used outside of combat to [gold]Slot[/gold] a relic.",
+  "DISCOMBOBULATOR-LUBRICANT_POTION.title": "Lubricant",
+  "DISCOMBOBULATOR-RESOURCEFUL_POTION.description": "Add {Cards:diff()} [gold]Upgraded Scraps[/gold] into your [gold]Hand[/gold] with {Block:diff()} base [gold]Block[/gold].",
+  "DISCOMBOBULATOR-RESOURCEFUL_POTION.title": "Resourceful Potion",
+  "DISCOMBOBULATOR-BOTTLED_DICE_POTION.description": "Choose a card in your [gold]Hand[/gold] to [gold]Reroll[/gold] into a [gold]Rare Attack[/gold].",
+  "DISCOMBOBULATOR-BOTTLED_DICE_POTION.title": "Bottled Dice",
+  "DISCOMBOBULATOR-BOTTLED_SPARK_POTION.description": "[gold]Siphon[/gold] ALL your [gold]Slotted[/gold] relics.",
+  "DISCOMBOBULATOR-BOTTLED_SPARK_POTION.title": "Bottled Spark"
+}

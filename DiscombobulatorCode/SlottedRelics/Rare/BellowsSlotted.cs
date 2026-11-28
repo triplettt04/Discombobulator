@@ -8,7 +8,7 @@ using MegaCrit.Sts2.Core.Models.Relics;
 namespace Discombobulator.DiscombobulatorCode.SlottedRelics.Rare;
 
 public class BellowsSlotted() : DiscombobulatorSlottedRelic(
-    maxCooldown: 3,
+    maxCooldown: 1,
     currentCooldown: 0,
     relicId: ModelDb.GetId<Bellows>()
 )
@@ -17,9 +17,9 @@ public class BellowsSlotted() : DiscombobulatorSlottedRelic(
         PlayerChoiceContext choiceContext,
         Creature? target)
     {
-        var cards = PileType.Hand.GetPile(Owner).Cards.Where(c => c.IsUpgradable).ToList();
-        foreach (var card in cards)
+        foreach (var card in PileType.Hand.GetPile(Owner).Cards.Where(c => c.IsUpgradable))
             CardCmd.Upgrade(card);
+        
         return Task.CompletedTask;
     }
 }

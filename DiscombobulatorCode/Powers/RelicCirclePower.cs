@@ -17,7 +17,10 @@ public class RelicCirclePower() : DiscombobulatorPower, IModifySiphonCooldown
 
     public static string Name => "RelicCirclePower";
 
-    protected override IEnumerable<IHoverTip> ExtraHoverTips => [HoverTipFactory.FromKeyword(DiscombobulatorKeywords.Siphon)];
+    protected override IEnumerable<IHoverTip> ExtraHoverTips => [
+        HoverTipFactory.FromKeyword(DiscombobulatorKeywords.Siphon),
+        HoverTipFactory.FromKeyword(DiscombobulatorKeywords.Cooldown)
+    ];
 
     public int ModifySiphonCooldown(SiphonedEntry siphon, int cooldown)
     {

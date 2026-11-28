@@ -30,9 +30,15 @@ public class Split() : DiscombobulatorCard(1,
         PlayerChoiceContext choiceContext,
         CardPlay play)
     {
+        if(CombatState == null)
+            return;
+        
         await CreatureCmd.GainBlock(Owner.Creature, DynamicVars.Block, play);
 
-        CardModel scrap = (await Scrap.CreateInHand(play.Player, 1, CombatState, play.Player)).FirstOrDefault();
+        var scrap = (await Scrap.CreateInHand(play.Player, 1, CombatState, play.Player)).FirstOrDefault();
+
+        if(scrap == null)
+            return;
         
         await TransferCmd.Transfer(
             this,

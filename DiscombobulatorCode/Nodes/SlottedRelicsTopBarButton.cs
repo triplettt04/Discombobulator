@@ -1,0 +1,195 @@
+using Discombobulator.DiscombobulatorCode.Extensions;
+using Discombobulator.DiscombobulatorCode.SlottedRelics;
+using Godot;
+using MegaCrit.Sts2.Core.Combat;
+using MegaCrit.Sts2.Core.ControllerInput;
+using MegaCrit.Sts2.Core.Entities.Players;
+using MegaCrit.Sts2.Core.HoverTips;
+using MegaCrit.Sts2.Core.Localization;
+using MegaCrit.Sts2.Core.Logging;
+using MegaCrit.Sts2.Core.Nodes.CommonUi;
+using MegaCrit.Sts2.Core.Nodes.HoverTips;
+using MegaCrit.Sts2.Core.Nodes.Screens.Capstones;
+using MegaCrit.Sts2.Core.Nodes.TopBar;
+
+namespace Discombobulator.DiscombobulatorCode.Nodes;
+
+/// <summary>
+/// Top bar button (left of the map button) that opens <see cref="SlottedRelicViewScreen"/>. Only shown outside
+/// combat, and only for players who can slot relics. Built in code to match the deck button's scene.
+/// <para>
+/// Hotkey: <see cref="MegaInput.viewDrawPile"/> (A, also A in keyboard-only mode; LT on controller). Outside combat
+/// nothing else in a run uses it except the Crystal Sphere event, which takes priority while it's open (anything
+/// registered later wins). In combat it views the draw pile, and this button ignores it there. The button
+/// re-registers when combat ends, since the old combat's draw pile button still holds the key until the next room.
+/// </para>
+/// </summary>
+public partial class SlottedRelicsTopBarButton : NTopBarButton
+{
+    public const string NodeName = "DiscombobulatorSlottedRelicsButton";
+
+    private const string HsvShaderPath = "res://shaders/hsv.gdshader";
+    private const string HotkeyIconScenePath = "res://scenes/ui/hotkey_icon.tscn";
+    private const string LocTable = "static_hover_tips";
+    private const string LocKey = "DISCOMBOBULATOR-SLOTTED_RELICS_BUTTON";
+
+    public static readonly StringName Hotkey = MegaInput.viewDrawPile;
+
+    private static string IconPath => "ui/top_bar/slotted_relics.png".ImagePath();
+
+    private Player _player = null!;
+    private NCapstoneContainer? _capstones;
+
+    protected override string[] Hotkeys => [Hotkey];
+
+    /// <summary> Builds the button and its children (same layout as top_bar_deck_button.tscn). </summary>
+    public static SlottedRelicsTopBarButton Create(Player player)
+    {
+        var button = new SlottedRelicsTopBarButton
+        {
+            Name = NodeName,
+            _player = player,
+            CustomMinimumSize = new Vector2(80, 80),
+            PivotOffset = new Vector2(40, 40),
+            MouseFilter = MouseFilterEnum.Stop
+        };
+
+        var holder = new Control { Name = "Control", MouseFilter = MouseFilterEnum.Ignore };
+        button.AddChild(holder);
+        holder.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+
+        var icon = new TextureRect
+        {
+            Name = "Icon",
+            Texture = ResourceLoader.Load<Texture2D>(IconPath),
+            CustomMinimumSize = new Vector2(72, 72),
+            ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+            StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
+            PivotOffset = new Vector2(36, 34),
+            MouseFilter = MouseFilterEnum.Ignore
+        };
+        // NTopBarButton animates the icon's "v" (brightness) on hover/press.
+        if (ResourceLoader.Load<Shader>(HsvShaderPath) is { } hsv)
+        {
+            var material = new ShaderMaterial { Shader = hsv };
+            material.SetShaderParameter("h", 1f);
+            material.SetShaderParameter("s", 1f);
+            material.SetShaderParameter("v", 1f);
+            icon.Material = material;
+        }
+        holder.AddChild(icon);
+        SetCentered(icon, -36, -36, 36, 36);
+
+        try
+        {
+            var hotkeyIcon = GD.Load<PackedScene>(HotkeyIconScenePath).Instantiate<NHotkeyIcon>();
+            hotkeyIcon.Name = "HotkeyIcon";
+            button.AddChild(hotkeyIcon);
+            SetCentered(hotkeyIcon, -48, -1, 0, 47);
+            hotkeyIcon.Scale = Vector2.One * 0.62f;
+        }
+        catch (Exception e)
+        {
+            Log.Warn("Slotted relics button: couldn't create the hotkey icon: " + e.Message);
+        }
+
+        return button;
+    }
+
+    private static void SetCentered(Control control, float left, float top, float right, float bottom)
+    {
+        control.AnchorLeft = control.AnchorRight = control.AnchorTop = control.AnchorBottom = 0.5f;
+        control.OffsetLeft = left;
+        control.OffsetTop = top;
+        control.OffsetRight = right;
+        control.OffsetBottom = bottom;
+        control.GrowHorizontal = control.GrowVertical = GrowDirection.Both;
+    }
+
+    public override void _Ready()
+    {
+        InitTopBarButton();
+        Visible = IsAvailable;
+    }
+
+    /// <summary> Keeps the open/closed animation in sync however the screen closes (back button, another capstone). </summary>
+    public void Initialize(NCapstoneContainer? capstones)
+    {
+        _capstones = capstones;
+        _capstones?.Connect(NCapstoneContainer.SignalName.Changed, Callable.From(UpdateScreenOpen));
+    }
+
+    public override void _ExitTree()
+    {
+        base._ExitTree();
+        if (_capstones != null && IsInstanceValid(_capstones))
+            _capstones.Disconnect(NCapstoneContainer.SignalName.Changed, Callable.From(UpdateScreenOpen));
+    }
+
+    protected override void GetControllerIconNode() => _hotkeyIcon = GetNodeOrNull<NHotkeyIcon>("HotkeyIcon");
+
+    private static bool InCombat => CombatManager.Instance is { } combat && (combat.IsInProgress || combat.IsStarting);
+
+    /// <summary> Outside combat, for a player who can slot relics. </summary>
+    private bool IsAvailable => !InCombat && SlottedRelicCatalog.CanSlot(_player);
+
+    private bool _wasAvailable;
+
+    public override void _Process(double delta)
+    {
+        bool available = IsAvailable;
+        if (Visible != available)
+            Visible = available;
+
+        // The combat room's draw pile button keeps its A binding after combat ends (until the next room), and it
+        // registered after this button, so it would win. Re-register on top whenever the button becomes available.
+        // Anything registered later (the next combat's draw pile, Crystal Sphere) still takes priority.
+        if (available && !_wasAvailable)
+        {
+            UnregisterHotkeys();
+            RegisterHotkeys();
+        }
+        _wasAvailable = available;
+        if (!available && IsOpen())
+            NCapstoneContainer.Instance?.Close();
+    }
+
+    protected override void OnPress()
+    {
+        // The hotkey can still reach this button in combat if the draw pile button isn't holding it.
+        if (!IsAvailable)
+            return;
+        base.OnPress();
+    }
+
+    protected override void OnRelease()
+    {
+        if (!IsAvailable)
+            return;
+
+        base.OnRelease();
+        if (IsOpen())
+            NCapstoneContainer.Instance?.Close();
+        else
+            SlottedRelicViewScreen.ShowScreen(_player);
+        UpdateScreenOpen();
+    }
+
+    protected override bool IsOpen() => NCapstoneContainer.Instance?.CurrentCapstoneScreen is SlottedRelicViewScreen;
+
+    protected override void OnFocus()
+    {
+        base.OnFocus();
+        var title = new LocString(LocTable, LocKey + ".title");
+        title.Add("Hotkey", NInputManager.Instance?.GetCurrentHotkey(Hotkey).ToString() ?? "");
+        var tip = new HoverTip(title, new LocString(LocTable, LocKey + ".description"));
+        var set = NHoverTipSet.CreateAndShow(this, tip);
+        set?.SetGlobalPosition(GlobalPosition + new Vector2(Size.X - set.Size.X, Size.Y + 20f));
+    }
+
+    protected override void OnUnfocus()
+    {
+        base.OnUnfocus();
+        NHoverTipSet.Remove(this);
+    }
+}

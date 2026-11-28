@@ -25,6 +25,9 @@ public class ScrapOfAllScraps() : DiscombobulatorCard(2,
         PlayerChoiceContext choiceContext,
         CardPlay play)
     {
+        if(play.Target == null || play.Player.PlayerCombatState == null)
+            return;
+
         await DamageCmd.Attack(DynamicVars.Damage.BaseValue)
             .FromCard(this, play)
             .Targeting(play.Target)

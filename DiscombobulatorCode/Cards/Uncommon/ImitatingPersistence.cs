@@ -26,11 +26,10 @@ public class ImitatingPersistence() : DiscombobulatorCard(1,
         PlayerChoiceContext choiceContext,
         CardPlay play)
     {
-        if (!(CombatState.RunState.CurrentRoom is CombatRoom combatRoom))
-        {
-            combatRoom = null;
-        }
-        else
+        if (CombatState == null || play.Target == null)
+            return;
+        
+        if (CombatState.RunState.CurrentRoom is CombatRoom combatRoom)
         {
             bool shouldTriggerFatal = play.Target.Powers.All(p => p.ShouldOwnerDeathTriggerFatal());
             
@@ -41,13 +40,7 @@ public class ImitatingPersistence() : DiscombobulatorCard(1,
                 .WithHitFx("vfx/vfx_attack_slash")
                 .Execute(choiceContext);
             
-            if (!shouldTriggerFatal)
-                combatRoom = null;
-            else if (!attackCommand.Results.SelectMany(r => r).Any(r => r.WasTargetKilled))
-            {
-                combatRoom = null;
-            }
-            else
+            if (!(!shouldTriggerFatal || !attackCommand.Results.SelectMany(r => r).Any(r => r.WasTargetKilled)))
             {
                 combatRoom.AddExtraReward(
                     Owner, 
@@ -62,8 +55,6 @@ public class ImitatingPersistence() : DiscombobulatorCard(1,
                     1, 
                     Owner.Creature, 
                     this);
-                
-                combatRoom = null;
             }
         }
     }

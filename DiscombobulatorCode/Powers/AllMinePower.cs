@@ -16,7 +16,7 @@ public class AllMinePower() : DiscombobulatorPower
     public override PowerStackType StackType =>
         PowerStackType.Counter;
 
-    public static string Name => "DispersionPower";
+    public static string Name => "AllMinePower";
 
     protected override IEnumerable<IHoverTip> ExtraHoverTips => [
         HoverTipFactory.FromPower<RingingPower>()
@@ -25,7 +25,7 @@ public class AllMinePower() : DiscombobulatorPower
     public override async Task BeforeSideTurnStart(PlayerChoiceContext choiceContext, CombatSide side, IReadOnlyList<Creature> participants,
         ICombatState combatState)
     {
-        if (!Owner.IsAlive)
+        if (!Owner.IsAlive || Owner.Player == null)
             return;
         
         await PowerCmd.Apply<RingingPower>(

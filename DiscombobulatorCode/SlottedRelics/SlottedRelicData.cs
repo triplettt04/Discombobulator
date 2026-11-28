@@ -1,5 +1,6 @@
-using BaseLib.Abstracts;
+﻿using BaseLib.Abstracts;
 using BaseLib.Utils;
+using Discombobulator.DiscombobulatorCode.Extensions;
 using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Creatures;
@@ -12,11 +13,11 @@ namespace Discombobulator.DiscombobulatorCode.SlottedRelics;
 
 public class SlottedRelicsSpire
 {
-    public static readonly SavedSpireField<Player, List<ModelId>> SlottedRelics = new(() => [], "DISCOMBOBULATOR-SLOTTED_RELICS");
-    public static readonly SavedSpireField<Player, List<ModelId>> RestSiteTally = new(() => [], "DISCOMBOBULATOR-REST_SITE_TALLY");
+    public static readonly SavedSpireField<Player, List<ModelId>> SlottedRelics = ModelIdListField.Create("DISCOMBOBULATOR-SLOTTED_RELICS");
+    public static readonly SavedSpireField<Player, List<ModelId>> RestSiteTally = ModelIdListField.Create("DISCOMBOBULATOR-REST_SITE_TALLY");
     public static readonly SavedSpireField<Player, int> LastTalliedFloor = new(() => -1, "DISCOMBOBULATOR-LAST_TALLIED_REST_FLOOR");
 
-    public static readonly SavedSpireField<Player, List<ModelId>> SlottedRelicLevels = new(() => [], "DISCOMBOBULATOR-SLOTTED_RELIC_LEVELS");
+    public static readonly SavedSpireField<Player, List<ModelId>> SlottedRelicLevels = ModelIdListField.Create("DISCOMBOBULATOR-SLOTTED_RELIC_LEVELS");
     public static readonly SavedSpireField<RelicModel, int> RelicLevel = new(() => 0, "DISCOMBOBULATOR-RELIC_LEVEL");
     public static readonly SpireField<RelicModel, int> AppliedRelicLevel = new(() => 0);
 
@@ -30,13 +31,13 @@ public class SlottedRelicsSpire
     public static readonly SavedSpireField<Player, int> GainedSlots = new(() => 0, "DISCOMBOBULATOR-GAINED_SLOTS");
 
     /// <summary> Permanent max Cooldown reductions by relic id, one entry per point (Rusted Workbench's Tune Up). </summary>
-    public static readonly SavedSpireField<Player, List<ModelId>> CooldownReductions = new(() => [], "DISCOMBOBULATOR-COOLDOWN_REDUCTIONS");
+    public static readonly SavedSpireField<Player, List<ModelId>> CooldownReductions = ModelIdListField.Create("DISCOMBOBULATOR-COOLDOWN_REDUCTIONS");
 
     /// <summary> Permanent max Cooldown increases by relic id, one entry per point (The Relic Fence's trades). </summary>
-    public static readonly SavedSpireField<Player, List<ModelId>> CooldownPenalties = new(() => [], "DISCOMBOBULATOR-COOLDOWN_PENALTIES");
+    public static readonly SavedSpireField<Player, List<ModelId>> CooldownPenalties = ModelIdListField.Create("DISCOMBOBULATOR-COOLDOWN_PENALTIES");
 
     /// <summary> Relics whose Siphon effect permanently triggers twice (Rusted Workbench's Overclock). </summary>
-    public static readonly SavedSpireField<Player, List<ModelId>> DoubledRelics = new(() => [], "DISCOMBOBULATOR-DOUBLED_RELICS");
+    public static readonly SavedSpireField<Player, List<ModelId>> DoubledRelics = ModelIdListField.Create("DISCOMBOBULATOR-DOUBLED_RELICS");
 
     static SlottedRelicsSpire()
     {

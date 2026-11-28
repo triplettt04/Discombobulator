@@ -48,7 +48,9 @@ public static class TransferSelectionPatch
         if (selected.Count >= 2)
             ReturnToHand(__instance, selected[1], __instance._upgradePreview._after.GlobalPosition);
 
-        selected.Add(__0.CardNode.Model);
+        if(__0.CardNode?.Model != null)
+            selected.Add(__0.CardNode.Model);
+        
         RefreshPreview(__instance);
         __instance.RemoveCardHolder(__0);
         __instance.RefreshSelectModeConfirmButton();
@@ -155,7 +157,7 @@ public static class TransferSelectionPatch
 
     private static CardModel Preview(CardModel card, Action<CardModel> apply)
     {
-        var preview = card.CardScope.CloneCard(card);
+        var preview = card.CardScope == null ? card.CreateClone() : card.CardScope.CloneCard(card);
         apply(preview);
         preview.UpgradePreviewType = card.Pile?.IsCombatPile == true
             ? CardUpgradePreviewType.Combat

@@ -28,11 +28,11 @@ public class OvergrowthPower() : DiscombobulatorPower
             return;
         
         Flash();
-        Creature target;
+        Creature? target;
 
         for (var i = 0; i < Amount; i++)
         {
-            target = Owner.Player.RunState.Rng.CombatTargets.NextItem(CombatState.HittableEnemies);
+            target = Owner.Player?.RunState.Rng.CombatTargets.NextItem(CombatState.HittableEnemies);
 
             if (target == null)
                 return;

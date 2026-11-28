@@ -3,19 +3,23 @@ using Godot;
 using MegaCrit.Sts2.Core.ControllerInput;
 using MegaCrit.Sts2.Core.Entities.Multiplayer;
 using MegaCrit.Sts2.Core.Entities.Players;
-using MegaCrit.Sts2.Core.HoverTips;
 using MegaCrit.Sts2.addons.mega_text;
+using MegaCrit.Sts2.Core.Context;
+using MegaCrit.Sts2.Core.GameActions;
 using MegaCrit.Sts2.Core.Helpers;
 using MegaCrit.Sts2.Core.Localization;
 using MegaCrit.Sts2.Core.Logging;
 using MegaCrit.Sts2.Core.Models;
-using MegaCrit.Sts2.Core.Nodes.Combat;
+using MegaCrit.Sts2.Core.Multiplayer.Game;
 using MegaCrit.Sts2.Core.Nodes.CommonUi;
 using MegaCrit.Sts2.Core.Nodes.GodotExtensions;
 using MegaCrit.Sts2.Core.Nodes.Multiplayer;
 using MegaCrit.Sts2.Core.Nodes.Orbs;
 using MegaCrit.Sts2.Core.Nodes.Relics;
+using MegaCrit.Sts2.Core.Nodes.Screens.Map;
 using MegaCrit.Sts2.Core.Nodes.Screens.Overlays;
+using MegaCrit.Sts2.Core.Rooms;
+using MegaCrit.Sts2.Core.Runs;
 
 namespace Discombobulator.DiscombobulatorCode.Nodes;
 
@@ -32,7 +36,6 @@ public partial class SlotRelicScreen : Control, IOverlayScreen
     private const int GridColumns = 5;
     private const float CellSize = 130f;
     private const float RelicScale = 1.6f;
-    private const float FallbackIconSize = 94f * 0.35f;
     private const float GlowPadding = 32f;
     
 
@@ -101,6 +104,39 @@ public partial class SlotRelicScreen : Control, IOverlayScreen
         Visible = false;
         NHotkeyManager.Instance?.RemoveHotkeyPressedBinding(ToggleHotkey, this, ToggleSection);
     }
+
+    public static async Task<bool> Choose(Player player)
+    {
+        var synchronizer = RunManager.Instance.PlayerChoiceSynchronizer;
+        uint choiceId = synchronizer.ReserveChoiceId(player);
+
+        List<int> indexes;
+        if (LocalContext.IsMe(player) && RunManager.Instance.NetService.Type != NetGameType.Replay)
+        {
+            SlotRelicChoice? choice = null;
+            try
+            {
+                choice = await Show(player);
+            }
+            catch (Exception e)
+            {
+                Log.Error("Slot Relic screen failed: " + e);
+            }
+            indexes = choice is { } c ? [c.RelicIndex, c.SlotIndex] : [];
+            synchronizer.SyncLocalChoice(player, choiceId, PlayerChoiceResult.FromIndexes(indexes));
+        }
+        else
+        {
+            indexes = (await synchronizer.WaitForRemoteChoice(player, choiceId)).AsIndexes();
+        }
+
+        if (indexes.Count != 2 || !TrySlot(indexes[0], indexes[1], player))
+            return false;
+        
+        if (player.RunState.CurrentRoom is RestSiteRoom)
+            SlottedRelicRestSiteSingleton.MarkJustSlotted(player);
+        return true;
+    }
     
     public static async Task<SlotRelicChoice?> Show(Player player)
     {
@@ -110,6 +146,11 @@ public partial class SlotRelicScreen : Control, IOverlayScreen
             Log.Warn("Slot Relic: no overlay stack, cancelling");
             return null;
         }
+        
+        var map = NMapScreen.Instance;
+        bool reopenMap = map is { IsOpen: true };
+        if (reopenMap)
+            map!.Close();
 
         var screen = new SlotRelicScreen { _player = player, Name = "SlotRelicScreen" };
         stack.Push(screen);
@@ -121,7 +162,47 @@ public partial class SlotRelicScreen : Control, IOverlayScreen
         {
             if (IsInstanceValid(screen) && IsInstanceValid(stack))
                 stack.Remove(screen);
+            if (reopenMap && IsInstanceValid(map))
+                map!.Open(isOpenedFromTopBar: true);
         }
+    }
+    
+    /// <summary> Puts the chosen relic's slotted version in the slot, swapping out what was there. </summary>
+    private static bool TrySlot(int relicIndex, int slotIndex, Player player)
+    {
+        var relics = player.Relics.ToList();
+        if (relicIndex < 0 || relicIndex >= relics.Count ||
+            slotIndex < 0 || slotIndex >= SlottedRelicCatalog.SlotCount(player))
+        {
+            Log.Warn($"Slot Relic: invalid choice relic={relicIndex} slot={slotIndex}");
+            return false;
+        }
+
+        var relic = relics[relicIndex];
+        if (!SlottedRelicCatalog.IsSlottable(relic))
+        {
+            Log.Warn($"Slot Relic: {relic.Id} can't be slotted");
+            return false;
+        }
+
+        var ids = SlottedRelicCatalog.SlottedIds(player);
+        if (slotIndex < ids.Count)
+        {
+            var replacedId = ids[slotIndex];
+            ids[slotIndex] = relic.Id;
+            SlottedRelicCatalog.ReturnToRelics(player, replacedId);
+        }
+        else
+        {
+            ids.Add(relic.Id);
+        }
+
+        SlottedRelicCatalog.TakeFromRelics(player, relic);
+
+        SlottedRelicsSpire.SlottedRelics[player] = ids;
+        if (player.RunState.CurrentRoom is RestSiteRoom)
+            SlottedRelicRestSiteTally.Record(player, relic.Id);
+        return true;
     }
 
     public override void _Ready()
@@ -156,62 +237,10 @@ public partial class SlotRelicScreen : Control, IOverlayScreen
 
     private void BuildCharacterAndSlots()
     {
-        // Anchor point for the character's feet
-        var anchor = new Control { Name = "CharacterAnchor", MouseFilter = MouseFilterEnum.Ignore };
-        AddChild(anchor);
-        anchor.AnchorLeft = anchor.AnchorRight = 0.24f;
-        anchor.AnchorTop = anchor.AnchorBottom = 0.74f;
-        anchor.OffsetLeft = anchor.OffsetRight = anchor.OffsetTop = anchor.OffsetBottom = 0;
-
-        NCreatureVisuals? visuals = null;
-        try
+        var lineup = SlottedRelicLineup.Build(this, _player, new Vector2(0.24f, 0.74f));
+        for (int i = 0; i < lineup.Count; i++)
         {
-            visuals = _player.Character.CreateVisuals();
-            anchor.AddChild(visuals);
-            if (visuals.HasSpineAnimation)
-                visuals.SpineBody.GetAnimationState().SetAnimation("idle_loop");
-        }
-        catch (Exception e)
-        {
-            Log.Warn("Slot Relic: couldn't create character visuals: " + e.Message);
-        }
-
-        // Orbs sit around the visuals' OrbPosition marker, like NCreature.SetOrbManagerPosition.
-        var orbRoot = new Control { Name = "Orbs", MouseFilter = MouseFilterEnum.Ignore };
-        anchor.AddChild(orbRoot);
-        if (visuals != null && IsInstanceValid(visuals.OrbPosition))
-            orbRoot.Position = visuals.Position + (visuals.OrbPosition.GlobalPosition - visuals.GlobalPosition);
-        else
-            orbRoot.Position = new Vector2(0, -250);
-
-        var slottedIds = SlottedRelicCatalog.SlottedIds(_player);
-        int count = SlottedRelicCatalog.SlotCount(_player);
-
-        // Same arc as NOrbManager.TweenLayout (local player).
-        float angle = 125f;
-        float step = count > 1 ? 125f / (count - 1) : 0f;
-        float radius = Mathf.Lerp(225f, 300f, (count - 3) / 7f);
-
-        for (int i = 0; i < count; i++)
-        {
-            var current = i < slottedIds.Count
-                ? SlottedRelicCatalog.Create(slottedIds[i], _player)
-                : null;
-
-            var orb = current != null ? NOrb.Create(true, current) : NOrb.Create(true);
-            orbRoot.AddChild(orb);
-
-            float rad = Mathf.DegToRad(-25f - angle);
-            orb.Position = new Vector2(-Mathf.Cos(rad), Mathf.Sin(rad)) * radius;
-            angle -= step;
-
-            if (current != null)
-            {
-                ShowSlottedRelic(orb, current);
-                NodeHoverTips.Set(orb, SlottedRelicTips.ForSlot(_player, current));
-            }
-            else
-                HideOrbValues(orb);
+            var (orb, current) = lineup[i];
 
             var target = SlottedRelicSelect.AttachTo(orb);
             int slotIndex = i;
@@ -229,46 +258,6 @@ public partial class SlotRelicScreen : Control, IOverlayScreen
     {
         foreach (var slot in _slots)
             slot.Orb.FocusMode = focusable ? FocusModeEnum.All : FocusModeEnum.None;
-    }
-
-    /// <summary> Hide empty orb slots' passive/evoke labels </summary>
-    private static void HideOrbValues(NOrb orb)
-    {
-        orb._labelContainer.Visible = false;
-        orb._passiveLabel.Visible = false;
-        orb._evokeLabel.Visible = false;
-    }
-
-    private static void ShowSlottedRelic(NOrb orb, DiscombobulatorSlottedRelic slotted)
-    {
-        Node2D? sprite = null;
-        try
-        {
-            sprite = slotted.CreateCustomSprite();
-        }
-        catch (Exception e)
-        {
-            Log.Warn($"Slot Relic: {slotted.Id} sprite failed ({e.Message}); using the relic icon only");
-        }
-
-        if (sprite == null)
-        {
-            var texture = ResourceLoader.Load<Texture2D>(slotted.CustomIconPath);
-            var size = texture?.GetSize() ?? Vector2.One;
-            sprite = new Sprite2D
-            {
-                Texture = texture,
-                Scale = Vector2.One * (FallbackIconSize / Mathf.Max(1f, Mathf.Max(size.X, size.Y)))
-            };
-        }
-        orb._visualContainer.AddChild(sprite);
-        sprite.Position = Vector2.Zero;
-
-        orb._labelContainer.Visible = true;
-        orb._passiveLabel.Visible = true;
-        orb._evokeLabel.Visible = true;
-        orb._passiveLabel.SetTextAutoSize(slotted.MaxCooldown.ToString());
-        orb._evokeLabel.SetTextAutoSize(slotted.CurrentCooldown.ToString());
     }
 
     // --- Right: relic grid ---

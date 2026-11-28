@@ -26,75 +26,7 @@ public class SlottedRelicRestSiteOption(Player owner) : RestSiteOption(owner)
     
     public override bool IsEnabled => true;
     
-    public override async Task<bool> OnSelect()
-    {
-        var synchronizer = RunManager.Instance.PlayerChoiceSynchronizer;
-        uint choiceId = synchronizer.ReserveChoiceId(Owner);
-
-        List<int> indexes;
-        if (LocalContext.IsMe(Owner) && RunManager.Instance.NetService.Type != NetGameType.Replay)
-        {
-            SlotRelicChoice? choice = null;
-            try
-            {
-                choice = await SlotRelicScreen.Show(Owner);
-            }
-            catch (Exception e)
-            {
-                Log.Error("Slot Relic screen failed: " + e);
-            }
-            indexes = choice is { } c ? [c.RelicIndex, c.SlotIndex] : [];
-            synchronizer.SyncLocalChoice(Owner, choiceId, PlayerChoiceResult.FromIndexes(indexes));
-        }
-        else
-        {
-            indexes = (await synchronizer.WaitForRemoteChoice(Owner, choiceId)).AsIndexes();
-        }
-
-        if (indexes.Count != 2 || !TrySlot(indexes[0], indexes[1]))
-            return false;
-
-        SlottedRelicRestSiteSingleton.MarkJustSlotted(Owner);
-        return true;
-    }
-
-    /// <summary> Puts the chosen relic's slotted version in the slot, swapping out what was there. </summary>
-    private bool TrySlot(int relicIndex, int slotIndex)
-    {
-        var relics = Owner.Relics.ToList();
-        if (relicIndex < 0 || relicIndex >= relics.Count ||
-            slotIndex < 0 || slotIndex >= SlottedRelicCatalog.SlotCount(Owner))
-        {
-            Log.Warn($"Slot Relic: invalid choice relic={relicIndex} slot={slotIndex}");
-            return false;
-        }
-
-        var relic = relics[relicIndex];
-        if (!SlottedRelicCatalog.IsSlottable(relic))
-        {
-            Log.Warn($"Slot Relic: {relic.Id} can't be slotted");
-            return false;
-        }
-
-        var ids = SlottedRelicCatalog.SlottedIds(Owner);
-        if (slotIndex < ids.Count)
-        {
-            var replacedId = ids[slotIndex];
-            ids[slotIndex] = relic.Id;
-            SlottedRelicCatalog.ReturnToRelics(Owner, replacedId);
-        }
-        else
-        {
-            ids.Add(relic.Id);
-        }
-
-        SlottedRelicCatalog.TakeFromRelics(Owner, relic);
-
-        SlottedRelicsSpire.SlottedRelics[Owner] = ids;
-        if (Owner.RunState.CurrentRoom is RestSiteRoom)
-            SlottedRelicRestSiteTally.Record(Owner, relic.Id);
-        return true;
-    }
+    public override async Task<bool> OnSelect() => await SlotRelicScreen.Choose(Owner);
 }
 
 [HarmonyPatch(typeof(RestSiteOption), nameof(RestSiteOption.IconPath), MethodType.Getter)]

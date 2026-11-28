@@ -61,22 +61,31 @@ public static class StringExtensions
         return Path.Join(MainFile.ResPath, "images", "relics", "big", "relic.png");
     }
 
-    public static string PotionImagePath(this string path)
+    /// <summary>Packed potion sprite: images/atlases/potion_atlas.sprites/{name}.tres</summary>
+    public static string PotionImagePath(this string name)
     {
-        path = Path.Join(MainFile.ResPath, "images", "potions", path);
+        var path = Path.Join(MainFile.ResPath, "images", "atlases", "potion_atlas.sprites", name + ".tres");
         if (ResourceLoader.Exists(path)) return path;
 
         MainFile.Logger.Info("Could not find potion image path: " + path);
         return Path.Join(MainFile.ResPath, "images", "potions", "potion.png");
     }
 
-    public static string PotionOutlineImagePath(this string path)
+    /// <summary>Potion outline sprite: images/atlases/potion_outline_atlas.sprites/{name}.tres</summary>
+    public static string PotionOutlineImagePath(this string name)
     {
-        path = Path.Join(MainFile.ResPath, "images", "potions", path);
+        var path = Path.Join(MainFile.ResPath, "images", "atlases", "potion_outline_atlas.sprites", name + ".tres");
         if (ResourceLoader.Exists(path)) return path;
 
-        MainFile.Logger.Info("Could not find potion image path: " + path);
+        MainFile.Logger.Info("Could not find potion outline path: " + path);
         return Path.Join(MainFile.ResPath, "images", "potions", "outline", "potion.png");
+    }
+
+    /// <summary>Large potion image: images/potions/large/{name}.png. Null lets the game use its missing-potion art.</summary>
+    public static string? LargePotionImagePath(this string name)
+    {
+        var path = Path.Join(MainFile.ResPath, "images", "potions", "large", name + ".png");
+        return ResourceLoader.Exists(path) ? path : null;
     }
 
     public static string CharacterUiPath(this string path)

@@ -1,4 +1,5 @@
 using MegaCrit.Sts2.Core.Commands;
+using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
@@ -13,14 +14,15 @@ public class StoneCrackerSlotted() : DiscombobulatorSlottedRelic(
     relicId: ModelDb.GetId<StoneCracker>()
 )
 {
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new RepeatVar(1)];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [];
 
-    public override async Task Passive(
+    public override Task Passive(
         PlayerChoiceContext choiceContext,
         Creature? target)
     {
-        var card = await CardSelectCmd.FromHandForUpgrade(choiceContext, Owner, this);
-        if (card != null)
+        foreach (var card in PileType.Hand.GetPile(Owner).Cards.Where(c => c.IsUpgradable))
             CardCmd.Upgrade(card);
+        
+        return Task.CompletedTask;
     }
 }

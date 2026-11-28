@@ -85,6 +85,8 @@ public sealed class RelicFence() : DiscombobulatorEvent("relic_trader")
             int index = i;
             var title = GetOptionTitle(Options + "TRADE");
             var description = GetOptionDescription(Options + "TRADE");
+            if (title == null || description == null)
+                continue;
             
             description.Add("Owned", RelicTitle(OwnedSlottedRelics[i]));
             description.Add("New", NewRelics[i].Title.GetFormattedText());

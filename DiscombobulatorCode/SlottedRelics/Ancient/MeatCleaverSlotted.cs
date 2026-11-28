@@ -25,7 +25,7 @@ public class MeatCleaverSlotted() : DiscombobulatorSlottedRelic(
     {
         await RerollCmd.SelectAddRerollAndReroll(
             choiceContext,
-            new CardSelectorPrefs(CardSelectorPrefsExtension.RerollSelectionPrompt, 1),
+            new CardSelectorPrefs(CardSelectorPrefsExtension.RerollAsPrompt(CardType.Attack, CardRarity.Rare), 1),
             RerollCmd.PlayableNonReroll,
             Owner,
             this,

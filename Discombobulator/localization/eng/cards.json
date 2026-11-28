@@ -122,7 +122,7 @@
   "DISCOMBOBULATOR-OVERUSE.title": "Overuse",
   "DISCOMBOBULATOR-GARDENING_GLOVES.description": "You get {Options} options when [gold]Rerolling[/gold].",
   "DISCOMBOBULATOR-GARDENING_GLOVES.title": "Gardening Gloves",
-  "DISCOMBOBULATOR-OVERCONFIDENT.description": "Siphon ALL of your [gold]Slotted[/gold] relics.\n[gold]Reroll[/gold] a {IfUpgraded:show:|random }card in your [gold]Hand[/gold] into [gold]Clumsy[/gold].",
+  "DISCOMBOBULATOR-OVERCONFIDENT.description": "[gold]Siphon[/gold] ALL your [gold]Slotted[/gold] relics.\nGive {HerbPower:diff()} [gold]{HerbPower:plural:Herb|Herbs}[/gold] to ALL enemies.",
   "DISCOMBOBULATOR-OVERCONFIDENT.title": "Overconfident",
   "DISCOMBOBULATOR-SCRAP_OF_ALL_SCRAPS.description": "Deal {Damage:diff()} damage.\nGain {Block:diff()} [gold]Block[/gold].\n[gold]Transfer[/gold] {Transfer:diff()} to ALL cards with 0 damage or [gold]Block[/gold].",
   "DISCOMBOBULATOR-SCRAP_OF_ALL_SCRAPS.title": "Scrap Of All Scraps",

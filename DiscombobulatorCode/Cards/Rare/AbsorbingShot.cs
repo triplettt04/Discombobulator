@@ -25,6 +25,9 @@ public class AbsorbingShot() : DiscombobulatorCard(3,
         PlayerChoiceContext choiceContext,
         CardPlay play)
     {
+        if (play.Target == null)
+            return;
+
         await DamageCmd
             .Attack(DynamicVars.CalculatedDamage)
             .FromCard(this, play)

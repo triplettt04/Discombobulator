@@ -27,6 +27,9 @@ public class GetYouHooked() : DiscombobulatorCard(1,
         PlayerChoiceContext choiceContext,
         CardPlay play)
     {
+        if (play.Target?.Player == null)
+            return;
+
         CardModel? card = (await CardSelectCmd.FromHand(
             choiceContext,
             play.Target.Player,

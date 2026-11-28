@@ -10,8 +10,8 @@ using MegaCrit.Sts2.Core.ValueProps;
 
 namespace Discombobulator.DiscombobulatorCode.Cards.Token;
 
-public class TreeBark() : DiscombobulatorCard(0,
-    CardType.Skill, CardRarity.Token,
+public class TreeBark() : DiscombobulatorTokenCard(0,
+    CardType.Skill,
     TargetType.Self)
 {
     protected override IEnumerable<DynamicVar> CanonicalVars => [new BlockVar(7, ValueProp.Move)];

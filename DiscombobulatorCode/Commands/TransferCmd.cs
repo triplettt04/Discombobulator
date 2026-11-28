@@ -53,10 +53,8 @@ public class TransferCmd
     
     public static string? ReceivingVarName(CardModel card, TransferKind kind) => VarNames(card, kind).FirstOrDefault();
     
-    public static IEnumerable<CardModel> GetZeroAttackOrBlockCards(Player owner)
-    {
-        return owner.PlayerCombatState.AllCards.Where((c => c.Pile.Type != PileType.Exhaust && HasZeroAttackOrBlock(c)));
-    }
+    public static IEnumerable<CardModel> GetZeroAttackOrBlockCards(Player owner) => owner.PlayerCombatState == null ? 
+        [] : owner.PlayerCombatState.AllCards.Where(c => c.Pile?.Type != PileType.Exhaust && HasZeroAttackOrBlock(c));
 
     public static Decimal CardDamage(CardModel card) => StoredValue(card, TransferKind.Damage);
 
@@ -182,8 +180,11 @@ public class TransferCmd
         Player player,
         AbstractModel source)
     {
+        if (player.PlayerCombatState == null)
+            return;
+        
         var targets = player.PlayerCombatState.AllCards
-            .Where(c => c != receiver && c.Pile.Type == pileType &&
+            .Where(c => c != receiver && c.Pile?.Type == pileType &&
                         (kind == TransferKind.Block ? c.GainsBlock : c.Type == CardType.Attack))
             .ToList();
         

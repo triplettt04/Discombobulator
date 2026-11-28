@@ -21,13 +21,22 @@ public class WhetstoneSlotted() : DiscombobulatorSlottedRelic(
         PlayerChoiceContext choiceContext,
         Creature? target)
     {
-        var cards = PileType.Hand.GetPile(Owner).Cards
-            .Where(c => c.Type == CardType.Attack && c.IsUpgradable)
+        if (Owner.PlayerCombatState == null)
+            return Task.CompletedTask;
+        
+        var cards = Owner.PlayerCombatState.AllCards.Where(c => c is
+            {
+                Type: CardType.Attack, 
+                IsUpgradable: true, 
+                Pile.Type: PileType.Hand or PileType.Draw or PileType.Discard
+            })
             .ToList()
             .UnstableShuffle(Owner.RunState.Rng.CombatCardSelection)
             .Take(Amount(DynamicVars.Cards));
+        
         foreach (var card in cards)
             CardCmd.Upgrade(card);
+        
         return Task.CompletedTask;
     }
 }

@@ -1,8 +1,10 @@
-﻿using Discombobulator.DiscombobulatorCode.History;
+﻿using Discombobulator.DiscombobulatorCode.Extensions;
+using Discombobulator.DiscombobulatorCode.History;
 using Discombobulator.DiscombobulatorCode.Hooks;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Powers;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
+using MegaCrit.Sts2.Core.HoverTips;
 
 namespace Discombobulator.DiscombobulatorCode.Powers;
 
@@ -15,6 +17,8 @@ public class ForagePower() : DiscombobulatorPower, IAfterSiphoned
         PowerStackType.Counter;
     
     public static string Name => "ForagePower";
+
+    protected override IEnumerable<IHoverTip> ExtraHoverTips => [HoverTipFactory.FromKeyword(DiscombobulatorKeywords.Siphon)];
 
     public async Task AfterSiphoned(PlayerChoiceContext choiceContext, SiphonedEntry siphon)
     {

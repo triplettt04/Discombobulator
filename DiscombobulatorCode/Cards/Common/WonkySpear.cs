@@ -20,6 +20,9 @@ public class WonkySpear() : DiscombobulatorCard(1,
         PlayerChoiceContext choiceContext,
         CardPlay play)
     {
+        if (play.Target == null)
+            return;
+        
         await DamageCmd
             .Attack(DynamicVars.Damage.BaseValue)
             .WithHitCount(2)

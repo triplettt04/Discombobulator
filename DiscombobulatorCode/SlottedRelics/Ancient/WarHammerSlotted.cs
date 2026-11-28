@@ -22,11 +22,15 @@ public class WarHammerSlotted() : DiscombobulatorSlottedRelic(
         PlayerChoiceContext choiceContext,
         Creature? target)
     {
+        if (Owner.PlayerCombatState == null)
+            return Task.CompletedTask;
+        
         var cards = Owner.PlayerCombatState.AllCards
-            .Where(c => c.Pile.Type != PileType.Exhaust && c.IsUpgradable)
+            .Where(c => c.Pile?.Type != PileType.Exhaust && c.IsUpgradable)
             .ToList()
             .UnstableShuffle(Owner.RunState.Rng.CombatCardSelection)
             .Take(Amount(DynamicVars.Cards));
+        
         foreach (var card in cards)
         {
             CardCmd.Upgrade(card);

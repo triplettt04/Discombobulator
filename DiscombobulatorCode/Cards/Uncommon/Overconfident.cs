@@ -1,5 +1,6 @@
 ﻿using Discombobulator.DiscombobulatorCode.Commands;
 using Discombobulator.DiscombobulatorCode.Extensions;
+using Discombobulator.DiscombobulatorCode.Powers;
 using MegaCrit.Sts2.Core.CardSelection;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
@@ -15,11 +16,14 @@ public class Overconfident() : DiscombobulatorCard(1,
     CardType.Skill, CardRarity.Uncommon,
     TargetType.Self)
 {
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new SiphonVar(0)];
-    
+    protected override IEnumerable<DynamicVar> CanonicalVars => [
+        new SiphonVar(0), 
+        new PowerVar<HerbPower>(2)
+    ];
+
     protected override IEnumerable<IHoverTip> ExtraHoverTips => [
-        HoverTipFactory.FromKeyword(DiscombobulatorKeywords.Reroll),
-        HoverTipFactory.FromCard<Clumsy>()
+        HoverTipFactory.FromKeyword(DiscombobulatorKeywords.Slotted),
+        HoverTipFactory.FromPower<HerbPower>()
     ];
 
     protected override async Task OnPlay(
@@ -28,32 +32,16 @@ public class Overconfident() : DiscombobulatorCard(1,
     {
         await SiphonCmd.SiphonAll(choiceContext, Owner, this);
 
-        CardModel? chosenCard;
-
-        if (IsUpgraded)
-        {
-            chosenCard = (await CardSelectCmd.FromHand(
-                choiceContext,
-                Owner,
-                new CardSelectorPrefs(CardSelectorPrefsExtension.RerollClumsyPrompt, 1),
-                c => c is not Clumsy,
-                this)).FirstOrDefault();
-        }
-        else
-        {
-            chosenCard = Owner.RunState.Rng.CombatCardSelection.NextItem(
-                PileType.Hand.GetPile(Owner).Cards
-                    .Where(c => c is not Clumsy));
-        }
-        
-        if (chosenCard == null)
-            return;
-
-        await RerollCmd.RerollInto(chosenCard, CombatState.CreateCard<Clumsy>(Owner));
+        await PowerCmd.Apply<HerbPower>(
+            choiceContext,
+            CombatState?.HittableEnemies,
+            DynamicVars[HerbPower.Name].BaseValue,
+            Owner.Creature,
+            this);
     }
 
     protected override void OnUpgrade()
     {
-        CurrentUpgradeLevel = 1;
+        DynamicVars[HerbPower.Name].UpgradeValueBy(-1);
     }
 }

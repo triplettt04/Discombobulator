@@ -37,11 +37,7 @@ public partial class MainFile : Node
 
         ModConfigRegistry.Register(ModId, new DiscombobulatorConfig());
         
-        foreach (var field in new[] { SlottedRelicsSpire.SlottedRelics, SlottedRelicsSpire.RestSiteTally })
-        {
-            field.Serializer = static (ids, writer) => writer.WriteFullModelIdList(ids);
-            field.Deserializer = static reader => reader.ReadFullModelIdList();
-        }
+        RuntimeHelpers.RunClassConstructor(typeof(SlottedRelicsSpire).TypeHandle);
 
         ExtendedSaveTypes.RegisterListSaveType<ModelId>();
 

@@ -32,7 +32,7 @@ public class SiphonCmd
 
     public static List<DiscombobulatorSlottedRelic> GetSlottedRelics(Player player, bool ignoreCooldown)
     {
-        return ignoreCooldown ? 
+        return player.PlayerCombatState == null ? [] : ignoreCooldown ? 
             player.PlayerCombatState.OrbQueue.Orbs
                 .OfType<DiscombobulatorSlottedRelic>()
                 .Where(r => !r.IsSiphoning)

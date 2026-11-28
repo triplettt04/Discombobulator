@@ -21,6 +21,10 @@ public class DowsingRodSlotted() : DiscombobulatorSlottedRelic(
         PlayerChoiceContext choiceContext,
         Creature? target)
     {
-        await CardPileCmd.AddGeneratedCardToCombat(CombatState.CreateCard<Abundance>(Owner), PileType.Draw, Owner, CardPilePosition.Random);
+        CardCmd.PreviewCardPileAdd(await CardPileCmd.AddGeneratedCardToCombat(
+            CombatState.CreateCard<Abundance>(Owner),
+            PileType.Draw,
+            Owner,
+            CardPilePosition.Random));
     }
 }

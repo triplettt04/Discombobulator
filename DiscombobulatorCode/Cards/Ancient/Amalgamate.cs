@@ -29,6 +29,19 @@ public class Amalgamate() : DiscombobulatorCard(1,
             .UnstableShuffle(play.Player.RunState.Rng.CombatCardSelection)
             .Take(1)
             .FirstOrDefault();
+
+        if (attackCard == null)
+        {
+            //Try one more time after shuffling discard pile into draw pile
+            await CardPileCmd.Shuffle(choiceContext, Owner);
+            attackCard = PileType.Draw.GetPile(play.Player).Cards
+                .Where(c => c.Type == CardType.Attack)
+                .ToList()
+                .UnstableShuffle(play.Player.RunState.Rng.CombatCardSelection)
+                .Take(1)
+                .FirstOrDefault();
+        }
+            
         
         if(attackCard != null)
             await CardPileCmd.Add(attackCard, PileType.Hand);

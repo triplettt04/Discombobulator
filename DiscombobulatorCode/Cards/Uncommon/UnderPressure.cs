@@ -14,12 +14,17 @@ public class UnderPressure() : DiscombobulatorCard(0,
 {
     protected override IEnumerable<DynamicVar> CanonicalVars => [];
     
-    protected override IEnumerable<IHoverTip> ExtraHoverTips => [HoverTipFactory.FromCard<Scrap>()];
+    protected override IEnumerable<IHoverTip> ExtraHoverTips => [
+        HoverTipFactory.FromCard<Scrap>(),
+        HoverTipFactory.FromCard<Pebble>()
+    ];
 
     protected override async Task OnPlay(
         PlayerChoiceContext choiceContext,
         CardPlay play)
     {
+        if (CombatState == null)
+            return;
         await CreatureCmd.TriggerAnim(Owner.Creature, "Cast", Owner.Character.CastAnimDelay);
         foreach (CardModel original in PileType.Hand.GetPile(Owner).Cards.Where(c => c is Scrap).ToList())
             await CardCmd.Transform(original, CombatState.CreateCard<Pebble>(Owner));

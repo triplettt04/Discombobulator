@@ -34,7 +34,10 @@ public static class SlottedRelicEvokePatch
             return;
         }
             
-        var orbQueue = player.PlayerCombatState.OrbQueue;
+        var orbQueue = player.PlayerCombatState?.OrbQueue;
+        if (orbQueue == null)
+            return;
+        
         var trueOrbQueue = orbQueue.Orbs.Where(o => !(o is DiscombobulatorSlottedRelic));
         if (trueOrbQueue.Count() == 0)
         {

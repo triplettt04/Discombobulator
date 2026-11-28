@@ -35,6 +35,9 @@ public sealed class FairyRing() : DiscombobulatorEvent("morphic_grove")
 
     private async Task StepInside()
     {
+        if (Owner == null)
+            return;
+
         await CreatureCmd.GainMaxHp(Owner.Creature, DynamicVars.MaxHp.BaseValue);
         await RelicCmd.Obtain(ModelDb.Relic<FairySpores>().ToMutable(), Owner);
         SetEventFinished(Page("STEP_INSIDE"));
@@ -42,12 +45,16 @@ public sealed class FairyRing() : DiscombobulatorEvent("morphic_grove")
 
     private async Task Harvest()
     {
+        if (Owner == null)
+            return;
         await RelicCmd.Obtain(ModelDb.Relic<FairyHarvest>().ToMutable(), Owner);
         SetEventFinished(Page("HARVEST"));
     }
 
     private async Task PickOne()
     {
+        if (Owner == null)
+            return;
         var card = Owner.RunState.CreateCard<FungiSoup>(Owner);
         CardCmd.PreviewCardPileAdd(await CardPileCmd.Add(card, PileType.Deck), 2f);
         SetEventFinished(Page("PICK_ONE"));

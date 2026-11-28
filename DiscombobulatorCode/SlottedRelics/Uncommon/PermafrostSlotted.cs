@@ -9,7 +9,7 @@ using MegaCrit.Sts2.Core.ValueProps;
 namespace Discombobulator.DiscombobulatorCode.SlottedRelics.Uncommon;
 
 public class PermafrostSlotted() : DiscombobulatorSlottedRelic(
-    maxCooldown: 2,
+    maxCooldown: 1,
     currentCooldown: 0,
     relicId: ModelDb.GetId<Permafrost>()
 )

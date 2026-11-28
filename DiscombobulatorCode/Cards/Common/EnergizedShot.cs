@@ -16,6 +16,9 @@ public class EnergizedShot() : DiscombobulatorCard(1,
         PlayerChoiceContext choiceContext,
         CardPlay play)
     {
+        if(play.Target == null)
+            return;
+
         await DamageCmd
             .Attack(DynamicVars.Damage.BaseValue)
             .WithHitCount(DynamicVars.Damage.BaseValue >= 12 ? 2 : 1)

@@ -1,5 +1,7 @@
 using Discombobulator.DiscombobulatorCode.Extensions;
+using Discombobulator.DiscombobulatorCode.Potions;
 using Discombobulator.DiscombobulatorCode.SlottedRelics;
+using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Relics;
 using MegaCrit.Sts2.Core.HoverTips;
 using MegaCrit.Sts2.Core.Models;
@@ -17,7 +19,7 @@ public class SidePouch() : DiscombobulatorRelic
 
     public override bool HasUponPickupEffect => true;
 
-    public override Task AfterObtained()
+    public override async Task AfterObtained()
     {
         var pebbleId = ModelDb.GetId<RelicShapedPebble>();
         var barkId = ModelDb.GetId<RelicShapedBark>();
@@ -28,7 +30,7 @@ public class SidePouch() : DiscombobulatorRelic
         
         if (!slottedRelics.Contains(barkId))
             slottedRelics.Add(barkId);
-        
-        return Task.CompletedTask;
+
+        await PotionCmd.TryToProcure<LubricantPotion>(Owner);
     }
 }

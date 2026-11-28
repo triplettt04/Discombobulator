@@ -37,6 +37,9 @@ public class Discombobulate() : DiscombobulatorCard(3,
         PlayerChoiceContext choiceContext,
         CardPlay play)
     {
+        if (play.Target == null)
+            return;
+
         await TransferCmd.TransferAllFromAll(
             this,
             PileType.Hand,

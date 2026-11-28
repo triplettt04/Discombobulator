@@ -18,6 +18,9 @@ public class ImitatingArrogance() : DiscombobulatorCard(2,
         PlayerChoiceContext choiceContext,
         CardPlay play)
     {
+        if(CombatState == null)
+            return;
+
         await DamageCmd
             .Attack(DynamicVars.Damage.BaseValue)
             .WithHitCount(DynamicVars.Repeat.IntValue)

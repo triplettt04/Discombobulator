@@ -35,7 +35,7 @@ public class PenNibPower() : DiscombobulatorPower
         CardModel? cardSource,
         CardPlay? cardPlay)
     {
-        if(!props.IsPoweredAttack() || cardSource == null || dealer != Owner && dealer != Owner.Player.Osty)
+        if(!props.IsPoweredAttack() || cardSource == null || dealer != Owner && dealer != Owner.Player?.Osty)
             return 1;
 
         _modified = true;

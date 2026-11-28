@@ -21,6 +21,9 @@ public class HitAndHide() : DiscombobulatorCard(1,
         PlayerChoiceContext choiceContext,
         CardPlay play)
     {
+        if(play.Target == null)
+            return;
+
         for (int i = 0; i < DynamicVars[RepeatVar.defaultName].IntValue; i++)
         {
             await DamageCmd

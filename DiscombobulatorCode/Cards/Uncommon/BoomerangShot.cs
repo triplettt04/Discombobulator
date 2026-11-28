@@ -30,11 +30,14 @@ public class BoomerangShot() : DiscombobulatorCard(1,
         PlayerChoiceContext choiceContext,
         CardPlay play)
     {
+        if (play.Target == null)
+            return;
+
         await DamageCmd.Attack(DynamicVars.Damage.BaseValue)
             .WithHitCount((int) ((CalculatedVar) DynamicVars["CalculatedHits"]).Calculate(play.Target))
             .FromCard(this, play)
             .Targeting(play.Target)
-            .WithHitVfxNode(t => (Node2D) NStabVfx.Create(t, true))
+            .WithHitVfxNode(t => NStabVfx.Create(t, true))
             .WithHitFx(tmpSfx: "blunt_attack.mp3")
             .Execute(choiceContext);
     }

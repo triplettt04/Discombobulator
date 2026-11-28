@@ -18,7 +18,8 @@ public class TinkererForm() : DiscombobulatorCard(3,
     
     protected override IEnumerable<IHoverTip> ExtraHoverTips => [
         HoverTipFactory.FromKeyword(DiscombobulatorKeywords.Siphon),
-        HoverTipFactory.FromKeyword(DiscombobulatorKeywords.Cooldown)
+        HoverTipFactory.FromKeyword(DiscombobulatorKeywords.Cooldown),
+        HoverTipFactory.FromKeyword(DiscombobulatorKeywords.Slotted)
     ];
 
     protected override async Task OnPlay(

@@ -27,7 +27,9 @@ public class StiffShoulder() : DiscombobulatorCard(1,
     {
         await CreatureCmd.GainBlock(Owner.Creature, DynamicVars.Block, play);
         await CardPileCmd.Draw(choiceContext, DynamicVars[CardsVar.defaultName].BaseValue, Owner);
-        await Scrap.CreateInHand(Owner, 1, CombatState);
+        
+        if(CombatState != null)
+            await Scrap.CreateInHand(Owner, 1, CombatState);
     }
 
     protected override void OnUpgrade()

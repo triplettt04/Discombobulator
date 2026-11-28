@@ -13,8 +13,6 @@ public class GlassStrike() : DiscombobulatorCard(1,
     CardType.Attack, CardRarity.Uncommon,
     TargetType.AnyEnemy)
 {
-    public override IEnumerable<CardKeyword> CanonicalKeywords => [DiscombobulatorKeywords.Transfer]; //TODO: See if this doubles up the hover tooltip
-    
     protected override IEnumerable<DynamicVar> CanonicalVars => [new DamageVar(7, ValueProp.Move), new TransferVar(7)];
 
     protected override HashSet<CardTag> CanonicalTags => [CardTag.Strike];
@@ -23,6 +21,9 @@ public class GlassStrike() : DiscombobulatorCard(1,
         PlayerChoiceContext choiceContext,
         CardPlay play)
     {
+        if(play.Target == null)
+            return;
+
         await DamageCmd.Attack(DynamicVars.Damage.BaseValue)
             .FromCard(this, play)
             .Targeting(play.Target)

@@ -1,4 +1,5 @@
-using BaseLib.Utils;
+﻿using BaseLib.Utils;
+using Discombobulator.DiscombobulatorCode.Extensions;
 using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.Models;
 
@@ -24,8 +25,8 @@ public sealed class RollableEffectPool
     public RollableEffectPool(string saveKeyPrefix, IReadOnlyList<RollableEffect> effects)
     {
         Effects = effects;
-        _removed = new SavedSpireField<Player, List<ModelId>>(() => [], saveKeyPrefix + "_REMOVED");
-        _boosted = new SavedSpireField<Player, List<ModelId>>(() => [], saveKeyPrefix + "_BOOSTED");
+        _removed = ModelIdListField.Create(saveKeyPrefix + "_REMOVED");
+        _boosted = ModelIdListField.Create(saveKeyPrefix + "_BOOSTED");
     }
 
     public bool IsRemoved(Player? player, RollableEffect effect) =>

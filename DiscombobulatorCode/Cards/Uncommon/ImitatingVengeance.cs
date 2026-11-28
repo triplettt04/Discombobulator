@@ -21,47 +21,49 @@ public class ImitatingVengeance() : DiscombobulatorCard(0,
         PlayerChoiceContext choiceContext,
         CardPlay play)
     {
-    Dictionary<PowerModel, int> debuffAmounts = play.Target.Powers
-        .Where(p => p.TypeForCurrentAmount == PowerType.Debuff)
-        .Select((Func<PowerModel, (PowerModel, int)>) (p => ((PowerModel) p.ClonePreservingMutability(), p.Amount)))
-        .ToDictionary();
+        if(play.Target == null || CombatState == null)
+            return;
+
+        var debuffAmounts = play.Target.Powers
+            .Where(p => p.TypeForCurrentAmount == PowerType.Debuff)
+            .Select((Func<PowerModel, (PowerModel, int)>) (p => ((PowerModel) p.ClonePreservingMutability(), p.Amount)))
+            .ToDictionary();
     
-    foreach (KeyValuePair<PowerModel, int> keyValuePair1 in debuffAmounts)
-    {
-      ITemporaryPower temporaryPower = keyValuePair1.Key as ITemporaryPower;
-      if (temporaryPower != null)
-      {
-        KeyValuePair<PowerModel, int> keyValuePair2 = debuffAmounts.FirstOrDefault((Func<KeyValuePair<PowerModel, int>, bool>) (p => p.Key.Id == temporaryPower.InternallyAppliedPower.Id));
-        if (keyValuePair2.Key != null)
-          debuffAmounts[keyValuePair2.Key] += keyValuePair1.Value;
-      }
-    }
-    
-    await DamageCmd.Attack(DynamicVars.Damage.BaseValue)
-        .FromCard(this, play).Targeting(play.Target)
-        .WithHitFx("vfx/vfx_attack_slash")
-        .Execute(choiceContext);
-    
-    foreach (Creature hittableEnemy in CombatState.HittableEnemies)
-    {
-      Creature enemy = hittableEnemy;
-      if (enemy != play.Target)
-      {
-        foreach (KeyValuePair<PowerModel, int> keyValuePair in debuffAmounts)
+        foreach (KeyValuePair<PowerModel, int> keyValuePair1 in debuffAmounts)
         {
-          if (keyValuePair.Value != 0)
-          {
-            PowerModel instanceForStacking = PowerCmd.FindExistingInstanceForStacking(keyValuePair.Key, enemy, keyValuePair.Key.Applier);
-            if (instanceForStacking != null)
+            if (keyValuePair1.Key is ITemporaryPower temporaryPower)
             {
-              await PowerCmd.ModifyAmount(choiceContext, instanceForStacking, keyValuePair.Value, keyValuePair.Key.Applier, this);
+                var keyValuePair2 = debuffAmounts.FirstOrDefault((Func<KeyValuePair<PowerModel, int>, bool>) (p => p.Key.Id == temporaryPower.InternallyAppliedPower.Id));
+                if (keyValuePair2.Key != null)
+                    debuffAmounts[keyValuePair2.Key] += keyValuePair1.Value;
             }
-            else
-              await PowerCmd.Apply(choiceContext, (PowerModel) keyValuePair.Key.ClonePreservingMutability(), enemy, keyValuePair.Value, keyValuePair.Key.Applier, this);
+        }
+        
+        await DamageCmd.Attack(DynamicVars.Damage.BaseValue)
+            .FromCard(this, play).Targeting(play.Target)
+            .WithHitFx("vfx/vfx_attack_slash")
+            .Execute(choiceContext);
+        
+        foreach (Creature hittableEnemy in CombatState.HittableEnemies)
+        {
+          Creature enemy = hittableEnemy;
+          if (enemy != play.Target)
+          {
+            foreach (KeyValuePair<PowerModel, int> keyValuePair in debuffAmounts)
+            {
+              if (keyValuePair.Value != 0)
+              {
+                var instanceForStacking = PowerCmd.FindExistingInstanceForStacking(keyValuePair.Key, enemy, keyValuePair.Key.Applier);
+                if (instanceForStacking != null)
+                {
+                  await PowerCmd.ModifyAmount(choiceContext, instanceForStacking, keyValuePair.Value, keyValuePair.Key.Applier, this);
+                }
+                else
+                  await PowerCmd.Apply(choiceContext, (PowerModel) keyValuePair.Key.ClonePreservingMutability(), enemy, keyValuePair.Value, keyValuePair.Key.Applier, this);
+              }
+            }
           }
         }
-      }
-    }
     }
 
     protected override void OnUpgrade()

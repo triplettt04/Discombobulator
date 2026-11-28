@@ -3,7 +3,7 @@
   "DISCOMBOBULATOR-TRANSFER.title": "Transfer",
   "DISCOMBOBULATOR-REROLL.description": "Permanently transforms into another card. Persists [gold]Reroll[/gold].",
   "DISCOMBOBULATOR-REROLL.title": "Reroll",
-  "DISCOMBOBULATOR-SIPHON.description": "Performs the effect of a [gold]Slotted[/gold] relic.",
+  "DISCOMBOBULATOR-SIPHON.description": "Trigger the effect of a [gold]Slotted[/gold] relic.",
   "DISCOMBOBULATOR-SIPHON.title": "Siphon",
   "DISCOMBOBULATOR-SLOTTED.description": "Disables a relic's normal effects to be used in combat instead.",
   "DISCOMBOBULATOR-SLOTTED.title": "Slotted",
@@ -12,5 +12,7 @@
   "DISCOMBOBULATOR-SLOTTED_COOLDOWN.description": "When Siphoned, goes to sleep for [blue]{MaxCooldown}[/blue] {MaxCooldown:plural:turn|turns}.\nReady to be [gold]Siphoned[/gold]{OnCooldown: in [blue]{CurrentCooldown}[/blue] {CurrentCooldown:plural:turn|turns}|}.",
   "DISCOMBOBULATOR-SLOTTED_COOLDOWN.title": "Cooldown",
   "DISCOMBOBULATOR-NOT_SLOTTABLE.title": "Not Slottable",
-  "DISCOMBOBULATOR-NOT_SLOTTABLE.description": "This relic can't be [gold]Slotted[/gold]."
+  "DISCOMBOBULATOR-NOT_SLOTTABLE.description": "This relic can't be [gold]Slotted[/gold].",
+  "DISCOMBOBULATOR-SLOTTED_RELICS_BUTTON.title": "Slotted Relics{Hotkey:choose(None):| ({})}",
+  "DISCOMBOBULATOR-SLOTTED_RELICS_BUTTON.description": "View your [gold]Slotted[/gold] relics."
 }

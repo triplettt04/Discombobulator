@@ -9,8 +9,8 @@ using MegaCrit.Sts2.Core.ValueProps;
 
 namespace Discombobulator.DiscombobulatorCode.Cards.Token;
 
-public class Scrap() : DiscombobulatorCard(1,
-    CardType.Attack, CardRarity.Token,
+public class Scrap() : DiscombobulatorTokenCard(1,
+    CardType.Attack,
     TargetType.AnyEnemy)
 {
     protected override IEnumerable<DynamicVar> CanonicalVars => [new DamageVar(0, ValueProp.Move), new BlockVar(0, ValueProp.Move)];
@@ -21,6 +21,9 @@ public class Scrap() : DiscombobulatorCard(1,
         PlayerChoiceContext choiceContext,
         CardPlay play)
     {
+        if (play.Target == null)
+            return;
+
         await DamageCmd
             .Attack(DynamicVars.Damage.BaseValue)
             .FromCard(this, play)
