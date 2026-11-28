@@ -1,6 +1,8 @@
 using Discombobulator.DiscombobulatorCode.Commands;
+using Discombobulator.DiscombobulatorCode.Extensions;
 using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
+using MegaCrit.Sts2.Core.HoverTips;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Models.Relics;
@@ -14,6 +16,11 @@ public class BlackStarSlotted() : DiscombobulatorSlottedRelic(
 )
 {
     protected override IEnumerable<DynamicVar> CanonicalVars => [new CooldownVar(1)];
+
+    protected override IEnumerable<IHoverTip> ExtraHoverTips => [
+        HoverTipFactory.FromKeyword(DiscombobulatorKeywords.Cooldown),
+        HoverTipFactory.FromKeyword(DiscombobulatorKeywords.Siphon)
+    ];
 
     public override async Task Passive(
         PlayerChoiceContext choiceContext,

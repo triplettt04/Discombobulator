@@ -1,4 +1,5 @@
 ﻿using Discombobulator.DiscombobulatorCode.Commands;
+using Discombobulator.DiscombobulatorCode.Extensions;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
@@ -16,6 +17,8 @@ public class RustyChain() : DiscombobulatorCard(2,
         new BlockVar(7, ValueProp.Move),
         new SiphonVar(1)
     ];
+
+    public override IEnumerable<CardKeyword> CanonicalKeywords => [DiscombobulatorKeywords.Siphon];
 
     public override bool GainsBlock => true;
 

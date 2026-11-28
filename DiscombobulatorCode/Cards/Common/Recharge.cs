@@ -14,6 +14,8 @@ public class Recharge() : DiscombobulatorCard(0,
 {
     protected override IEnumerable<DynamicVar> CanonicalVars => [new CooldownVar(0)];
 
+    public override IEnumerable<CardKeyword> CanonicalKeywords => [DiscombobulatorKeywords.Siphon, DiscombobulatorKeywords.Cooldown];
+
     protected override IEnumerable<IHoverTip> ExtraHoverTips => [HoverTipFactory.FromKeyword(DiscombobulatorKeywords.Slotted)];
 
     protected override async Task OnPlay(

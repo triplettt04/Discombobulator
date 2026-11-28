@@ -17,6 +17,8 @@ public class PowerTheRelic() : DiscombobulatorCard(1,
         new BlockVar(8, ValueProp.Move),
         new CooldownVar(2)
     ];
+
+    public override IEnumerable<CardKeyword> CanonicalKeywords => [DiscombobulatorKeywords.Siphon, DiscombobulatorKeywords.Cooldown];
     
     public override bool GainsBlock => true;
 

@@ -1,4 +1,5 @@
 ﻿using Discombobulator.DiscombobulatorCode.Commands;
+using Discombobulator.DiscombobulatorCode.Extensions;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
@@ -17,7 +18,7 @@ public class ScrapOfAllScraps() : DiscombobulatorCard(2,
         new TransferVar(5)
     ];
 
-    public override IEnumerable<CardKeyword> CanonicalKeywords => [CardKeyword.Exhaust];
+    public override IEnumerable<CardKeyword> CanonicalKeywords => [CardKeyword.Exhaust, DiscombobulatorKeywords.Transfer];
     
     public override bool GainsBlock => true;
 

@@ -13,7 +13,7 @@ public class Resonant() : DiscombobulatorCard(1,
 {
     protected override IEnumerable<DynamicVar> CanonicalVars => [new CooldownVar(1, CooldownType.Max)];
     
-    public override IEnumerable<CardKeyword> CanonicalKeywords => [CardKeyword.Exhaust];
+    public override IEnumerable<CardKeyword> CanonicalKeywords => [CardKeyword.Exhaust, DiscombobulatorKeywords.Siphon, DiscombobulatorKeywords.Cooldown];
 
     protected override IEnumerable<IHoverTip> ExtraHoverTips => [HoverTipFactory.FromKeyword(DiscombobulatorKeywords.Slotted)];
 

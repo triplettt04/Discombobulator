@@ -1,8 +1,10 @@
 using Discombobulator.DiscombobulatorCode.Commands;
+using Discombobulator.DiscombobulatorCode.Extensions;
 using Discombobulator.DiscombobulatorCode.Relics;
 using Discombobulator.DiscombobulatorCode.Relics.Event;
 using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
+using MegaCrit.Sts2.Core.HoverTips;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models;
 
@@ -15,6 +17,11 @@ public class GreaseCanSlotted() : DiscombobulatorSlottedRelic(
 )
 {
     protected override IEnumerable<DynamicVar> CanonicalVars => [new CooldownVar(1)];
+
+    protected override IEnumerable<IHoverTip> ExtraHoverTips => [
+        HoverTipFactory.FromKeyword(DiscombobulatorKeywords.Cooldown),
+        HoverTipFactory.FromKeyword(DiscombobulatorKeywords.Siphon)
+    ];
 
     public override async Task Passive(PlayerChoiceContext choiceContext, Creature? target)
     {

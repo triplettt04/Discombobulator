@@ -45,7 +45,7 @@ public abstract class RollingEffectPower<TSelf> : DiscombobulatorPower where TSe
 
     public static int EffectsPerTrigger(int amount) => amount - AmountAfterTrigger(amount);
 
-    public override async Task AfterPlayerTurnStartEarly(PlayerChoiceContext choiceContext, Player player)
+    public override async Task AfterPlayerTurnStartLate(PlayerChoiceContext choiceContext, Player player)
     {
         await Trigger();
     }

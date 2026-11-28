@@ -1,14 +1,8 @@
-﻿using BaseLib.Extensions;
-using MegaCrit.Sts2.Core.Localization.DynamicVars;
+﻿using MegaCrit.Sts2.Core.Localization.DynamicVars;
 
 namespace Discombobulator.DiscombobulatorCode.Commands;
 
-public class SiphonVar : DynamicVar
+public class SiphonVar(decimal amount) : DynamicVar(Key, amount)
 {
     public const string Key = "Siphon";
-
-    public SiphonVar(decimal amount) : base(Key, amount)
-    {
-        this.WithTooltip();
-    }
 }

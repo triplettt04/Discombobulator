@@ -19,7 +19,10 @@ public class BottledSparkPotion : DiscombobulatorPotion
 
     protected override IEnumerable<DynamicVar> CanonicalVars => [new SiphonVar(1)];
     
-    public override IEnumerable<IHoverTip> ExtraHoverTips => [HoverTipFactory.FromKeyword(DiscombobulatorKeywords.Slotted)];
+    public override IEnumerable<IHoverTip> ExtraHoverTips => [
+        HoverTipFactory.FromKeyword(DiscombobulatorKeywords.Siphon),
+        HoverTipFactory.FromKeyword(DiscombobulatorKeywords.Slotted)
+    ];
 
     protected override async Task OnUse(PlayerChoiceContext choiceContext, Creature? target)
     {

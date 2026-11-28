@@ -15,6 +15,8 @@ public class GlassStrike() : DiscombobulatorCard(1,
 {
     protected override IEnumerable<DynamicVar> CanonicalVars => [new DamageVar(7, ValueProp.Move), new TransferVar(7)];
 
+    public override IEnumerable<CardKeyword> CanonicalKeywords => [DiscombobulatorKeywords.Transfer];
+
     protected override HashSet<CardTag> CanonicalTags => [CardTag.Strike];
     
     protected override async Task OnPlay(

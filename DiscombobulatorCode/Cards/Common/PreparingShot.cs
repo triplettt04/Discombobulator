@@ -1,4 +1,5 @@
 ﻿using Discombobulator.DiscombobulatorCode.Commands;
+using Discombobulator.DiscombobulatorCode.Extensions;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
@@ -15,6 +16,8 @@ public class PreparingShot() : DiscombobulatorCard(1,
         new DamageVar(4, ValueProp.Move),
         new TransferVar(2)
     ];
+
+    public override IEnumerable<CardKeyword> CanonicalKeywords => [DiscombobulatorKeywords.Transfer];
 
     protected override async Task OnPlay(
         PlayerChoiceContext choiceContext,

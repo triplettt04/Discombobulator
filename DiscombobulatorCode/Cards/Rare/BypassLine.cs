@@ -13,7 +13,7 @@ public class BypassLine() : DiscombobulatorCard(3,
 {
     protected override IEnumerable<DynamicVar> CanonicalVars => [new SiphonVar(0)];
     
-    public override IEnumerable<CardKeyword> CanonicalKeywords => [CardKeyword.Exhaust];
+    public override IEnumerable<CardKeyword> CanonicalKeywords => [CardKeyword.Exhaust, DiscombobulatorKeywords.Siphon];
 
     protected override IEnumerable<IHoverTip> ExtraHoverTips => [
         HoverTipFactory.FromKeyword(DiscombobulatorKeywords.Cooldown),

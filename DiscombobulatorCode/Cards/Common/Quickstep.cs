@@ -16,6 +16,8 @@ public class Quickstep() : DiscombobulatorCard(1,
         new SiphonVar(1)
     ];
 
+    public override IEnumerable<CardKeyword> CanonicalKeywords => [DiscombobulatorKeywords.Siphon, DiscombobulatorKeywords.Cooldown];
+
     protected override IEnumerable<IHoverTip> ExtraHoverTips => [HoverTipFactory.FromKeyword(DiscombobulatorKeywords.Slotted)];
 
     protected override async Task OnPlay(

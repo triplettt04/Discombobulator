@@ -21,6 +21,8 @@ public class Overconfident() : DiscombobulatorCard(1,
         new PowerVar<HerbPower>(2)
     ];
 
+    public override IEnumerable<CardKeyword> CanonicalKeywords => [DiscombobulatorKeywords.Siphon];
+
     protected override IEnumerable<IHoverTip> ExtraHoverTips => [
         HoverTipFactory.FromKeyword(DiscombobulatorKeywords.Slotted),
         HoverTipFactory.FromPower<HerbPower>()

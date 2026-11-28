@@ -13,6 +13,8 @@ public class WonkyShield() : DiscombobulatorCard(1,
     TargetType.Self)
 {
     protected override IEnumerable<DynamicVar> CanonicalVars => [new BlockVar(5, ValueProp.Move), new TransferVar(2)];
+
+    public override IEnumerable<CardKeyword> CanonicalKeywords => [DiscombobulatorKeywords.Transfer];
     
     public override bool GainsBlock => true;
 
