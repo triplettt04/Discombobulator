@@ -30,6 +30,6 @@ public class EnergizedShot() : DiscombobulatorCard(1,
 
     protected override void OnUpgrade()
     {
-        DynamicVars.Damage.UpgradeValueBy(3);
+        DynamicVars.Damage.UpgradeValueBy(2);
     }
 }

@@ -107,7 +107,7 @@ public class RerollModifier : CardModifier
 
     public override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
-        if (cardPlay.Card.IsDupe || !cardPlay.IsFirstInSeries)
+        if (cardPlay.Card.IsDupe || !cardPlay.IsLastInSeries)
             return;
 
         await RerollCmd.Reroll(cardPlay.Card, choiceContext, cardPlay.Player, cardPlay.Card);

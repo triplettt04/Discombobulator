@@ -13,7 +13,7 @@
   "TO_SIPHON": "Select a [gold]Slotted[/gold] relic to [gold]Siphon[/gold] [blue]{Siphon}[/blue] more {Siphon:plural:time|times}.",
   "TO_REDUCE_COOLDOWN": "Select a [gold]Slotted[/gold] relic to reduce its [gold]Cooldown[/gold] by [blue]{Cooldown}[/blue].",
   "TO_REDUCE_MAX_COOLDOWN": "Select a [gold]Slotted[/gold] relic to reduce its max [gold]Cooldown[/gold] by [blue]{Cooldown}[/blue].",
-  "TO_EXHAUST": "Choose {Amount:plural:a card|[blue]{}[/blue] cards} to [gold]Exhaust[/gold].",
+  "TO_EXHAUST": "Choose up to [blue]{Amount}[/blue] {Amount:plural:card|cards} to [gold]Exhaust[/gold].",
   "TO_COPY": "Choose {Amount:plural:a card|[blue]{}[/blue] cards} to copy.",
   "TO_RETAIN": "Choose {Amount:plural:a card|[blue]{}[/blue] cards} to gain [gold]Retain[/gold].",
   "TO_SCALE_TAKE_DAMAGE": "Choose an Attack to lose [blue]{Transfer}[/blue] base damage.",

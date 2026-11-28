@@ -2,6 +2,7 @@
 using BaseLib.Extensions;
 using Discombobulator.DiscombobulatorCode.Commands;
 using HarmonyLib;
+using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.Localization;
@@ -24,7 +25,6 @@ static class RerollDescriptionPatch
             nameof(CardModel.GetDescriptionForPile),
             new[] { typeof(PileType), previewType, typeof(Creature) }
         ) ?? throw new MissingMethodException("Matching GetDescriptionForPile overload not found");
-        // (typeof(CardModel), nameof(CardModel.GetDescriptionForPile), [typeof(PileType), AccessTools.TypeByName("CardModel.DescriptionPreviewType"), typeof(Creature)] 
     }
     
     [HarmonyPostfix]
@@ -48,7 +48,7 @@ static class RerollDescriptionPatch
             return;
 
         LocString rerollText = new LocString("card_keywords", "REROLLED_CARD");
-        rerollText.Add(new IfUpgradedVar(__instance.IsUpgraded ? UpgradeDisplay.Upgraded : UpgradeDisplay.Normal));
+        rerollText.Add(new IfUpgradedVar(__instance is { IsUpgraded: true, Owner.PlayerCombatState: null } ? UpgradeDisplay.Upgraded : UpgradeDisplay.Normal));
         rerollText.Add("Rarity", rarity.ToString());
         rerollText.Add("Type", type.ToString());
 

@@ -134,7 +134,7 @@ public sealed class RelicSlotEntry : MerchantServiceEntry
 {
     public RelicSlotEntry(Player player) : base(player) => CalcCost();
 
-    private static int BaseCost => AscensionHelper.GetValueIfAscension(AscensionLevel.Inflation, 125, 100);
+    private static int BaseCost => AscensionHelper.GetValueIfAscension(AscensionLevel.Inflation, 100, 75);
 
     public override int PriceIncrease => AscensionHelper.GetValueIfAscension(AscensionLevel.Inflation, 75, 50);
 
@@ -160,7 +160,7 @@ public sealed class RelicUpgradeEntry : MerchantServiceEntry
 {
     public RelicUpgradeEntry(Player player) : base(player) => CalcCost();
 
-    private static int BaseCost => AscensionHelper.GetValueIfAscension(AscensionLevel.Inflation, 125, 100);
+    private static int BaseCost => AscensionHelper.GetValueIfAscension(AscensionLevel.Inflation, 100, 75);
 
     public override int PriceIncrease => AscensionHelper.GetValueIfAscension(AscensionLevel.Inflation, 50, 25);
 
@@ -216,7 +216,7 @@ public sealed class SlottedRelicUpgradeEntry : MerchantServiceEntry
 {
     public SlottedRelicUpgradeEntry(Player player) : base(player) => CalcCost();
 
-    private static int BaseCost => AscensionHelper.GetValueIfAscension(AscensionLevel.Inflation, 100, 75);
+    private static int BaseCost => AscensionHelper.GetValueIfAscension(AscensionLevel.Inflation, 75, 50);
 
     public override int PriceIncrease => AscensionHelper.GetValueIfAscension(AscensionLevel.Inflation, 50, 25);
 

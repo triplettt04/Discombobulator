@@ -14,7 +14,7 @@ public class Scrounge() : DiscombobulatorCard(1,
 {
     protected override IEnumerable<IHoverTip> ExtraHoverTips => [HoverTipFactory.FromPower<HerbPower>()];
     
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new PowerVar<HerbPower>(2)];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new PowerVar<HerbPower>(3)];
 
     protected override async Task OnPlay(
         PlayerChoiceContext choiceContext,
