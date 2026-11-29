@@ -1,0 +1,3450 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://DiscombobulatorCode/Nodes/ContraptionSockets.cs" id="script_sockets"]
+[ext_resource type="Texture2D" path="res://Discombobulator/images/character/combat/foot_back.svg" id="tex_foot_back"]
+[ext_resource type="Texture2D" path="res://Discombobulator/images/character/combat/foot_front.svg" id="tex_foot_front"]
+[ext_resource type="Texture2D" path="res://Discombobulator/images/character/combat/chimney.svg" id="tex_chimney"]
+[ext_resource type="Texture2D" path="res://Discombobulator/images/character/combat/steam_1.svg" id="tex_steam_1"]
+[ext_resource type="Texture2D" path="res://Discombobulator/images/character/combat/steam_2.svg" id="tex_steam_2"]
+[ext_resource type="Texture2D" path="res://Discombobulator/images/character/combat/intake_neck.svg" id="tex_intake_neck"]
+[ext_resource type="Texture2D" path="res://Discombobulator/images/character/combat/intake_funnel.svg" id="tex_intake_funnel"]
+[ext_resource type="Texture2D" path="res://Discombobulator/images/character/combat/die_1.svg" id="tex_die_1"]
+[ext_resource type="Texture2D" path="res://Discombobulator/images/character/combat/die_2.svg" id="tex_die_2"]
+[ext_resource type="Texture2D" path="res://Discombobulator/images/character/combat/reroll_glow.svg" id="tex_reroll_glow"]
+[ext_resource type="Texture2D" path="res://Discombobulator/images/character/combat/barrel.svg" id="tex_barrel"]
+[ext_resource type="Texture2D" path="res://Discombobulator/images/character/combat/muzzle_flash.svg" id="tex_muzzle_flash"]
+[ext_resource type="Texture2D" path="res://Discombobulator/images/character/combat/drum.svg" id="tex_drum"]
+[ext_resource type="Texture2D" path="res://Discombobulator/images/character/combat/socket_frame.svg" id="tex_socket_frame"]
+[ext_resource type="Texture2D" path="res://Discombobulator/images/character/combat/socket_plate.svg" id="tex_socket_plate"]
+[ext_resource type="Texture2D" path="res://Discombobulator/images/character/combat/lever_1.svg" id="tex_lever_1"]
+[ext_resource type="Texture2D" path="res://Discombobulator/images/character/combat/lever_2.svg" id="tex_lever_2"]
+[ext_resource type="Texture2D" path="res://Discombobulator/images/character/combat/lever_3.svg" id="tex_lever_3"]
+[ext_resource type="Texture2D" path="res://Discombobulator/images/character/combat/arm_back_upper.svg" id="tex_arm_back_upper"]
+[ext_resource type="Texture2D" path="res://Discombobulator/images/character/combat/arm_back_lower.svg" id="tex_arm_back_lower"]
+[ext_resource type="Texture2D" path="res://Discombobulator/images/character/combat/leg_back.svg" id="tex_leg_back"]
+[ext_resource type="Texture2D" path="res://Discombobulator/images/character/combat/boot_back.svg" id="tex_boot_back"]
+[ext_resource type="Texture2D" path="res://Discombobulator/images/character/combat/leg_front.svg" id="tex_leg_front"]
+[ext_resource type="Texture2D" path="res://Discombobulator/images/character/combat/boot_front.svg" id="tex_boot_front"]
+[ext_resource type="Texture2D" path="res://Discombobulator/images/character/combat/torso.svg" id="tex_torso"]
+[ext_resource type="Texture2D" path="res://Discombobulator/images/character/combat/pouch.svg" id="tex_pouch"]
+[ext_resource type="Texture2D" path="res://Discombobulator/images/character/combat/hair.svg" id="tex_hair"]
+[ext_resource type="Texture2D" path="res://Discombobulator/images/character/combat/head.svg" id="tex_head"]
+[ext_resource type="Texture2D" path="res://Discombobulator/images/character/combat/beard.svg" id="tex_beard"]
+[ext_resource type="Texture2D" path="res://Discombobulator/images/character/combat/nose.svg" id="tex_nose"]
+[ext_resource type="Texture2D" path="res://Discombobulator/images/character/combat/goggles.svg" id="tex_goggles"]
+[ext_resource type="Texture2D" path="res://Discombobulator/images/character/combat/arm_front_upper.svg" id="tex_arm_front_upper"]
+[ext_resource type="Texture2D" path="res://Discombobulator/images/character/combat/arm_front_lower.svg" id="tex_arm_front_lower"]
+
+[sub_resource type="Animation" id="Anim_RESET"]
+resource_name = "RESET"
+length = 0.001
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Gnome/torso:position")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(2, -28)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Gnome/torso/head:rotation")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [0.00000]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Gnome/torso/head/beard:rotation")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [0.00000]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Gnome/torso/head/hair:rotation")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [0.00000]
+}
+tracks/4/type = "value"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("Gun/chimney/steam_1:position")
+tracks/4/interp = 1
+tracks/4/loop_wrap = true
+tracks/4/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(3, -66)]
+}
+tracks/5/type = "value"
+tracks/5/imported = false
+tracks/5/enabled = true
+tracks/5/path = NodePath("Gun/chimney/steam_1:scale")
+tracks/5/interp = 1
+tracks/5/loop_wrap = true
+tracks/5/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(1, 1)]
+}
+tracks/6/type = "value"
+tracks/6/imported = false
+tracks/6/enabled = true
+tracks/6/path = NodePath("Gun/chimney/steam_1:modulate")
+tracks/6/interp = 1
+tracks/6/loop_wrap = true
+tracks/6/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Color(1, 1, 1, 1)]
+}
+tracks/7/type = "value"
+tracks/7/imported = false
+tracks/7/enabled = true
+tracks/7/path = NodePath("Gun/chimney/steam_2:position")
+tracks/7/interp = 1
+tracks/7/loop_wrap = true
+tracks/7/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(18, -86)]
+}
+tracks/8/type = "value"
+tracks/8/imported = false
+tracks/8/enabled = true
+tracks/8/path = NodePath("Gun/chimney/steam_2:scale")
+tracks/8/interp = 1
+tracks/8/loop_wrap = true
+tracks/8/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(1, 1)]
+}
+tracks/9/type = "value"
+tracks/9/imported = false
+tracks/9/enabled = true
+tracks/9/path = NodePath("Gun/chimney/steam_2:modulate")
+tracks/9/interp = 1
+tracks/9/loop_wrap = true
+tracks/9/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Color(1, 1, 1, 1)]
+}
+tracks/10/type = "value"
+tracks/10/imported = false
+tracks/10/enabled = true
+tracks/10/path = NodePath("Gun/barrel/muzzle_flash:visible")
+tracks/10/interp = 1
+tracks/10/loop_wrap = true
+tracks/10/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [false]
+}
+tracks/11/type = "value"
+tracks/11/imported = false
+tracks/11/enabled = true
+tracks/11/path = NodePath("Gun/intake_neck/intake_funnel/die_1:visible")
+tracks/11/interp = 1
+tracks/11/loop_wrap = true
+tracks/11/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [false]
+}
+tracks/12/type = "value"
+tracks/12/imported = false
+tracks/12/enabled = true
+tracks/12/path = NodePath("Gun/intake_neck/intake_funnel/die_2:visible")
+tracks/12/interp = 1
+tracks/12/loop_wrap = true
+tracks/12/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [false]
+}
+tracks/13/type = "value"
+tracks/13/imported = false
+tracks/13/enabled = true
+tracks/13/path = NodePath("Gun/intake_neck/intake_funnel/reroll_glow:visible")
+tracks/13/interp = 1
+tracks/13/loop_wrap = true
+tracks/13/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [false]
+}
+tracks/14/type = "value"
+tracks/14/imported = false
+tracks/14/enabled = true
+tracks/14/path = NodePath("Gun/drum/lever_2:rotation")
+tracks/14/interp = 1
+tracks/14/loop_wrap = true
+tracks/14/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [0.00000]
+}
+tracks/15/type = "value"
+tracks/15/imported = false
+tracks/15/enabled = true
+tracks/15/path = NodePath("Gnome/torso/arm_front_upper:rotation")
+tracks/15/interp = 1
+tracks/15/loop_wrap = true
+tracks/15/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [0.00000]
+}
+tracks/16/type = "value"
+tracks/16/imported = false
+tracks/16/enabled = true
+tracks/16/path = NodePath("Gnome/torso/arm_front_upper/arm_front_lower:rotation")
+tracks/16/interp = 1
+tracks/16/loop_wrap = true
+tracks/16/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [0.00000]
+}
+tracks/17/type = "value"
+tracks/17/imported = false
+tracks/17/enabled = true
+tracks/17/path = NodePath("Gnome/torso:rotation")
+tracks/17/interp = 1
+tracks/17/loop_wrap = true
+tracks/17/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [0.00000]
+}
+tracks/18/type = "value"
+tracks/18/imported = false
+tracks/18/enabled = true
+tracks/18/path = NodePath("Gun:position")
+tracks/18/interp = 1
+tracks/18/loop_wrap = true
+tracks/18/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(9, -2)]
+}
+tracks/19/type = "value"
+tracks/19/imported = false
+tracks/19/enabled = true
+tracks/19/path = NodePath("Gun:rotation")
+tracks/19/interp = 1
+tracks/19/loop_wrap = true
+tracks/19/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [0.00000]
+}
+tracks/20/type = "value"
+tracks/20/imported = false
+tracks/20/enabled = true
+tracks/20/path = NodePath("Gun/barrel:position")
+tracks/20/interp = 1
+tracks/20/loop_wrap = true
+tracks/20/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(53, -72)]
+}
+tracks/21/type = "value"
+tracks/21/imported = false
+tracks/21/enabled = true
+tracks/21/path = NodePath("Gun/barrel/muzzle_flash:scale")
+tracks/21/interp = 1
+tracks/21/loop_wrap = true
+tracks/21/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(1, 1)]
+}
+tracks/22/type = "value"
+tracks/22/imported = false
+tracks/22/enabled = true
+tracks/22/path = NodePath("Gnome/leg_front:rotation")
+tracks/22/interp = 1
+tracks/22/loop_wrap = true
+tracks/22/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [0.00000]
+}
+tracks/23/type = "value"
+tracks/23/imported = false
+tracks/23/enabled = true
+tracks/23/path = NodePath("Gun/drum:modulate")
+tracks/23/interp = 1
+tracks/23/loop_wrap = true
+tracks/23/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Color(1, 1, 1, 1)]
+}
+tracks/24/type = "value"
+tracks/24/imported = false
+tracks/24/enabled = true
+tracks/24/path = NodePath("Gun/intake_neck/intake_funnel:rotation")
+tracks/24/interp = 1
+tracks/24/loop_wrap = true
+tracks/24/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [-0.73304]
+}
+tracks/25/type = "value"
+tracks/25/imported = false
+tracks/25/enabled = true
+tracks/25/path = NodePath("Gun/drum/lever_3:rotation")
+tracks/25/interp = 1
+tracks/25/loop_wrap = true
+tracks/25/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [-0.26180]
+}
+tracks/26/type = "value"
+tracks/26/imported = false
+tracks/26/enabled = true
+tracks/26/path = NodePath("Gnome/arm_back_upper:rotation")
+tracks/26/interp = 1
+tracks/26/loop_wrap = true
+tracks/26/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [0.00000]
+}
+tracks/27/type = "value"
+tracks/27/imported = false
+tracks/27/enabled = true
+tracks/27/path = NodePath("Gnome/arm_back_upper/arm_back_lower:rotation")
+tracks/27/interp = 1
+tracks/27/loop_wrap = true
+tracks/27/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [0.00000]
+}
+tracks/28/type = "value"
+tracks/28/imported = false
+tracks/28/enabled = true
+tracks/28/path = NodePath("Gnome:position")
+tracks/28/interp = 1
+tracks/28/loop_wrap = true
+tracks/28/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(-130, 0)]
+}
+tracks/29/type = "value"
+tracks/29/imported = false
+tracks/29/enabled = true
+tracks/29/path = NodePath("Gun/drum:rotation")
+tracks/29/interp = 1
+tracks/29/loop_wrap = true
+tracks/29/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [0.00000]
+}
+tracks/30/type = "value"
+tracks/30/imported = false
+tracks/30/enabled = true
+tracks/30/path = NodePath("Gun/drum/lever_1:rotation")
+tracks/30/interp = 1
+tracks/30/loop_wrap = true
+tracks/30/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [0.31416]
+}
+tracks/31/type = "value"
+tracks/31/imported = false
+tracks/31/enabled = true
+tracks/31/path = NodePath("Gnome/leg_back:rotation")
+tracks/31/interp = 1
+tracks/31/loop_wrap = true
+tracks/31/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [0.00000]
+}
+tracks/32/type = "value"
+tracks/32/imported = false
+tracks/32/enabled = true
+tracks/32/path = NodePath("Gnome/torso/head/hair:scale")
+tracks/32/interp = 1
+tracks/32/loop_wrap = true
+tracks/32/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(1, 1)]
+}
+tracks/33/type = "value"
+tracks/33/imported = false
+tracks/33/enabled = true
+tracks/33/path = NodePath("Gun/intake_neck/intake_funnel:scale")
+tracks/33/interp = 1
+tracks/33/loop_wrap = true
+tracks/33/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(1, 1)]
+}
+tracks/34/type = "value"
+tracks/34/imported = false
+tracks/34/enabled = true
+tracks/34/path = NodePath("Gun/intake_neck:scale")
+tracks/34/interp = 1
+tracks/34/loop_wrap = true
+tracks/34/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(1, 1)]
+}
+tracks/35/type = "value"
+tracks/35/imported = false
+tracks/35/enabled = true
+tracks/35/path = NodePath("Gun/intake_neck:rotation")
+tracks/35/interp = 1
+tracks/35/loop_wrap = true
+tracks/35/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [-0.87266]
+}
+tracks/36/type = "value"
+tracks/36/imported = false
+tracks/36/enabled = true
+tracks/36/path = NodePath("Gun/intake_neck/intake_funnel/reroll_glow:scale")
+tracks/36/interp = 1
+tracks/36/loop_wrap = true
+tracks/36/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(1, 1)]
+}
+tracks/37/type = "value"
+tracks/37/imported = false
+tracks/37/enabled = true
+tracks/37/path = NodePath("Gun/intake_neck/intake_funnel/reroll_glow:modulate")
+tracks/37/interp = 1
+tracks/37/loop_wrap = true
+tracks/37/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Color(1, 1, 1, 1)]
+}
+tracks/38/type = "value"
+tracks/38/imported = false
+tracks/38/enabled = true
+tracks/38/path = NodePath("Gun/intake_neck/intake_funnel/die_1:position")
+tracks/38/interp = 1
+tracks/38/loop_wrap = true
+tracks/38/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(0, -27)]
+}
+tracks/39/type = "value"
+tracks/39/imported = false
+tracks/39/enabled = true
+tracks/39/path = NodePath("Gun/intake_neck/intake_funnel/die_1:rotation")
+tracks/39/interp = 1
+tracks/39/loop_wrap = true
+tracks/39/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [0.00000]
+}
+tracks/40/type = "value"
+tracks/40/imported = false
+tracks/40/enabled = true
+tracks/40/path = NodePath("Gun/intake_neck/intake_funnel/die_1:modulate")
+tracks/40/interp = 1
+tracks/40/loop_wrap = true
+tracks/40/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Color(1, 1, 1, 1)]
+}
+tracks/41/type = "value"
+tracks/41/imported = false
+tracks/41/enabled = true
+tracks/41/path = NodePath("Gun/intake_neck/intake_funnel/die_2:position")
+tracks/41/interp = 1
+tracks/41/loop_wrap = true
+tracks/41/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(0, -27)]
+}
+tracks/42/type = "value"
+tracks/42/imported = false
+tracks/42/enabled = true
+tracks/42/path = NodePath("Gun/intake_neck/intake_funnel/die_2:rotation")
+tracks/42/interp = 1
+tracks/42/loop_wrap = true
+tracks/42/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [0.00000]
+}
+tracks/43/type = "value"
+tracks/43/imported = false
+tracks/43/enabled = true
+tracks/43/path = NodePath("Gun/intake_neck/intake_funnel/die_2:modulate")
+tracks/43/interp = 1
+tracks/43/loop_wrap = true
+tracks/43/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Color(1, 1, 1, 1)]
+}
+tracks/44/type = "value"
+tracks/44/imported = false
+tracks/44/enabled = true
+tracks/44/path = NodePath("Gnome/torso/head/goggles:position")
+tracks/44/interp = 1
+tracks/44/loop_wrap = true
+tracks/44/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(6, -34)]
+}
+tracks/45/type = "value"
+tracks/45/imported = false
+tracks/45/enabled = true
+tracks/45/path = NodePath("Gun/barrel:rotation")
+tracks/45/interp = 1
+tracks/45/loop_wrap = true
+tracks/45/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [0.00000]
+}
+tracks/46/type = "value"
+tracks/46/imported = false
+tracks/46/enabled = true
+tracks/46/path = NodePath("Gun/chimney:rotation")
+tracks/46/interp = 1
+tracks/46/loop_wrap = true
+tracks/46/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [0.00000]
+}
+tracks/47/type = "value"
+tracks/47/imported = false
+tracks/47/enabled = true
+tracks/47/path = NodePath("Gnome/leg_front:position")
+tracks/47/interp = 1
+tracks/47/loop_wrap = true
+tracks/47/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(8, -30)]
+}
+tracks/48/type = "value"
+tracks/48/imported = false
+tracks/48/enabled = true
+tracks/48/path = NodePath("Gnome/leg_back:position")
+tracks/48/interp = 1
+tracks/48/loop_wrap = true
+tracks/48/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(-4, -30)]
+}
+
+[sub_resource type="Animation" id="Anim_idle"]
+resource_name = "idle"
+length = 2
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Gnome/torso:position")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 1, 2),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Vector2(2, -28), Vector2(2, -26.8), Vector2(2, -28)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Gnome/torso/head:rotation")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 1, 2),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [0.00000, -0.03491, 0.00000]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Gnome/torso/head/beard:rotation")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 1, 2),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [0.00000, 0.04363, 0.00000]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Gnome/torso/head/hair:rotation")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0, 0.5, 1.5, 2),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 0,
+"values": [0.00000, -0.03491, 0.03491, 0.00000]
+}
+tracks/4/type = "value"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("Gun/chimney/steam_1:position")
+tracks/4/interp = 1
+tracks/4/loop_wrap = true
+tracks/4/keys = {
+"times": PackedFloat32Array(0, 0.6, 2),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Vector2(3, -60), Vector2(3, -66), Vector2(7, -80)]
+}
+tracks/5/type = "value"
+tracks/5/imported = false
+tracks/5/enabled = true
+tracks/5/path = NodePath("Gun/chimney/steam_1:scale")
+tracks/5/interp = 1
+tracks/5/loop_wrap = true
+tracks/5/keys = {
+"times": PackedFloat32Array(0, 0.6, 2),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Vector2(0.6, 0.6), Vector2(1, 1), Vector2(1.25, 1.25)]
+}
+tracks/6/type = "value"
+tracks/6/imported = false
+tracks/6/enabled = true
+tracks/6/path = NodePath("Gun/chimney/steam_1:modulate")
+tracks/6/interp = 1
+tracks/6/loop_wrap = true
+tracks/6/keys = {
+"times": PackedFloat32Array(0, 0.6, 2),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Color(1, 1, 1, 0.000), Color(1, 1, 1, 1.000), Color(1, 1, 1, 0.000)]
+}
+tracks/7/type = "value"
+tracks/7/imported = false
+tracks/7/enabled = true
+tracks/7/path = NodePath("Gun/chimney/steam_2:position")
+tracks/7/interp = 1
+tracks/7/loop_wrap = true
+tracks/7/keys = {
+"times": PackedFloat32Array(0, 0.8, 1, 1.6, 2),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector2(22, -96), Vector2(26, -108), Vector2(14, -78), Vector2(18, -86), Vector2(22, -96)]
+}
+tracks/8/type = "value"
+tracks/8/imported = false
+tracks/8/enabled = true
+tracks/8/path = NodePath("Gun/chimney/steam_2:scale")
+tracks/8/interp = 1
+tracks/8/loop_wrap = true
+tracks/8/keys = {
+"times": PackedFloat32Array(0, 0.8, 1, 1.6, 2),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector2(1.1, 1.1), Vector2(1.3, 1.3), Vector2(0.6, 0.6), Vector2(1, 1), Vector2(1.1, 1.1)]
+}
+tracks/9/type = "value"
+tracks/9/imported = false
+tracks/9/enabled = true
+tracks/9/path = NodePath("Gun/chimney/steam_2:modulate")
+tracks/9/interp = 1
+tracks/9/loop_wrap = true
+tracks/9/keys = {
+"times": PackedFloat32Array(0, 0.8, 1, 1.6, 2),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
+"update": 0,
+"values": [Color(1, 1, 1, 0.600), Color(1, 1, 1, 0.000), Color(1, 1, 1, 0.000), Color(1, 1, 1, 1.000), Color(1, 1, 1, 0.600)]
+}
+tracks/10/type = "value"
+tracks/10/imported = false
+tracks/10/enabled = true
+tracks/10/path = NodePath("Gun/barrel/muzzle_flash:visible")
+tracks/10/interp = 1
+tracks/10/loop_wrap = true
+tracks/10/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [false]
+}
+tracks/11/type = "value"
+tracks/11/imported = false
+tracks/11/enabled = true
+tracks/11/path = NodePath("Gun/intake_neck/intake_funnel/die_1:visible")
+tracks/11/interp = 1
+tracks/11/loop_wrap = true
+tracks/11/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [false]
+}
+tracks/12/type = "value"
+tracks/12/imported = false
+tracks/12/enabled = true
+tracks/12/path = NodePath("Gun/intake_neck/intake_funnel/die_2:visible")
+tracks/12/interp = 1
+tracks/12/loop_wrap = true
+tracks/12/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [false]
+}
+tracks/13/type = "value"
+tracks/13/imported = false
+tracks/13/enabled = true
+tracks/13/path = NodePath("Gun/intake_neck/intake_funnel/reroll_glow:visible")
+tracks/13/interp = 1
+tracks/13/loop_wrap = true
+tracks/13/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [false]
+}
+
+[sub_resource type="Animation" id="Anim_attack"]
+resource_name = "attack"
+length = 0.6
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Gun/drum/lever_2:rotation")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.1, 0.3, 0.6),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 0,
+"values": [0.00000, -0.43633, -0.43633, 0.00000]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Gnome/torso/arm_front_upper:rotation")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.1, 0.3, 0.6),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 0,
+"values": [0.00000, 0.15708, 0.15708, 0.00000]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Gnome/torso/arm_front_upper/arm_front_lower:rotation")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 0.1, 0.3, 0.6),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 0,
+"values": [0.00000, 0.10472, 0.10472, 0.00000]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Gnome/torso:rotation")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0, 0.15, 0.45),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [0.00000, -0.05236, 0.00000]
+}
+tracks/4/type = "value"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("Gnome/torso/head:rotation")
+tracks/4/interp = 1
+tracks/4/loop_wrap = true
+tracks/4/keys = {
+"times": PackedFloat32Array(0, 0.15, 0.45),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [0.00000, -0.08727, 0.00000]
+}
+tracks/5/type = "value"
+tracks/5/imported = false
+tracks/5/enabled = true
+tracks/5/path = NodePath("Gnome/torso/head/beard:rotation")
+tracks/5/interp = 1
+tracks/5/loop_wrap = true
+tracks/5/keys = {
+"times": PackedFloat32Array(0, 0.18, 0.5),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [0.00000, 0.08727, 0.00000]
+}
+tracks/6/type = "value"
+tracks/6/imported = false
+tracks/6/enabled = true
+tracks/6/path = NodePath("Gun:position")
+tracks/6/interp = 1
+tracks/6/loop_wrap = true
+tracks/6/keys = {
+"times": PackedFloat32Array(0, 0.12, 0.17, 0.4, 0.6),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector2(9, -2), Vector2(9, -2), Vector2(3, -2), Vector2(8, -2), Vector2(9, -2)]
+}
+tracks/7/type = "value"
+tracks/7/imported = false
+tracks/7/enabled = true
+tracks/7/path = NodePath("Gun:rotation")
+tracks/7/interp = 1
+tracks/7/loop_wrap = true
+tracks/7/keys = {
+"times": PackedFloat32Array(0, 0.12, 0.17, 0.45),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 0,
+"values": [0.00000, 0.00000, -0.03491, 0.00000]
+}
+tracks/8/type = "value"
+tracks/8/imported = false
+tracks/8/enabled = true
+tracks/8/path = NodePath("Gun/barrel:position")
+tracks/8/interp = 1
+tracks/8/loop_wrap = true
+tracks/8/keys = {
+"times": PackedFloat32Array(0, 0.12, 0.16, 0.42),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 0,
+"values": [Vector2(53, -72), Vector2(53, -72), Vector2(47, -72), Vector2(53, -72)]
+}
+tracks/9/type = "value"
+tracks/9/imported = false
+tracks/9/enabled = true
+tracks/9/path = NodePath("Gun/barrel/muzzle_flash:visible")
+tracks/9/interp = 1
+tracks/9/loop_wrap = true
+tracks/9/keys = {
+"times": PackedFloat32Array(0, 0.13, 0.3),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 1,
+"values": [false, true, false]
+}
+tracks/10/type = "value"
+tracks/10/imported = false
+tracks/10/enabled = true
+tracks/10/path = NodePath("Gun/barrel/muzzle_flash:scale")
+tracks/10/interp = 1
+tracks/10/loop_wrap = true
+tracks/10/keys = {
+"times": PackedFloat32Array(0, 0.13, 0.3),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Vector2(1.4, 1.4), Vector2(1.4, 1.4), Vector2(2.4, 2.4)]
+}
+tracks/11/type = "value"
+tracks/11/imported = false
+tracks/11/enabled = true
+tracks/11/path = NodePath("Gun/chimney/steam_1:modulate")
+tracks/11/interp = 1
+tracks/11/loop_wrap = true
+tracks/11/keys = {
+"times": PackedFloat32Array(0, 0.18, 0.6),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Color(1, 1, 1, 0.000), Color(1, 1, 1, 1.000), Color(1, 1, 1, 0.000)]
+}
+tracks/12/type = "value"
+tracks/12/imported = false
+tracks/12/enabled = true
+tracks/12/path = NodePath("Gun/chimney/steam_1:scale")
+tracks/12/interp = 1
+tracks/12/loop_wrap = true
+tracks/12/keys = {
+"times": PackedFloat32Array(0, 0.18, 0.6),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Vector2(0.8, 0.8), Vector2(1.5, 1.5), Vector2(1.8, 1.8)]
+}
+tracks/13/type = "value"
+tracks/13/imported = false
+tracks/13/enabled = true
+tracks/13/path = NodePath("Gun/intake_neck/intake_funnel/die_1:visible")
+tracks/13/interp = 1
+tracks/13/loop_wrap = true
+tracks/13/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [false]
+}
+tracks/14/type = "value"
+tracks/14/imported = false
+tracks/14/enabled = true
+tracks/14/path = NodePath("Gun/intake_neck/intake_funnel/die_2:visible")
+tracks/14/interp = 1
+tracks/14/loop_wrap = true
+tracks/14/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [false]
+}
+tracks/15/type = "value"
+tracks/15/imported = false
+tracks/15/enabled = true
+tracks/15/path = NodePath("Gun/intake_neck/intake_funnel/reroll_glow:visible")
+tracks/15/interp = 1
+tracks/15/loop_wrap = true
+tracks/15/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [false]
+}
+
+[sub_resource type="Animation" id="Anim_cast"]
+resource_name = "cast"
+length = 0.7
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Gnome/leg_front:rotation")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.1, 0.2, 0.32, 0.5),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
+"update": 0,
+"values": [0.00000, 0.20944, -0.66323, -0.66323, 0.00000]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Gnome/torso:rotation")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.1, 0.22, 0.5),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 0,
+"values": [0.00000, 0.05236, -0.06981, 0.00000]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Gnome/torso/head:rotation")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 0.22, 0.55),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [0.00000, 0.08727, 0.00000]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Gnome/torso/head/beard:rotation")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0, 0.25, 0.6),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [0.00000, -0.08727, 0.00000]
+}
+tracks/4/type = "value"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("Gun:position")
+tracks/4/interp = 1
+tracks/4/loop_wrap = true
+tracks/4/keys = {
+"times": PackedFloat32Array(0, 0.2, 0.24, 0.29, 0.34, 0.4, 0.5),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector2(9, -2), Vector2(9, -2), Vector2(11, -3), Vector2(7, -2), Vector2(10.5, -3), Vector2(8, -2), Vector2(9, -2)]
+}
+tracks/5/type = "value"
+tracks/5/imported = false
+tracks/5/enabled = true
+tracks/5/path = NodePath("Gun/drum:modulate")
+tracks/5/interp = 1
+tracks/5/loop_wrap = true
+tracks/5/keys = {
+"times": PackedFloat32Array(0, 0.22, 0.32, 0.65),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 0,
+"values": [Color(1.000, 1.000, 1.000, 1), Color(1.000, 1.000, 1.000, 1), Color(1.250, 1.200, 1.050, 1), Color(1.000, 1.000, 1.000, 1)]
+}
+tracks/6/type = "value"
+tracks/6/imported = false
+tracks/6/enabled = true
+tracks/6/path = NodePath("Gun/intake_neck/intake_funnel:rotation")
+tracks/6/interp = 1
+tracks/6/loop_wrap = true
+tracks/6/keys = {
+"times": PackedFloat32Array(0, 0.24, 0.3, 0.42, 0.55),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
+"update": 0,
+"values": [-0.73304, -0.73304, -0.87266, -0.66323, -0.73304]
+}
+tracks/7/type = "value"
+tracks/7/imported = false
+tracks/7/enabled = true
+tracks/7/path = NodePath("Gun/chimney/steam_1:modulate")
+tracks/7/interp = 1
+tracks/7/loop_wrap = true
+tracks/7/keys = {
+"times": PackedFloat32Array(0, 0.3, 0.7),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Color(1, 1, 1, 0.000), Color(1, 1, 1, 1.000), Color(1, 1, 1, 0.000)]
+}
+tracks/8/type = "value"
+tracks/8/imported = false
+tracks/8/enabled = true
+tracks/8/path = NodePath("Gun/chimney/steam_1:scale")
+tracks/8/interp = 1
+tracks/8/loop_wrap = true
+tracks/8/keys = {
+"times": PackedFloat32Array(0, 0.3, 0.7),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Vector2(0.8, 0.8), Vector2(1.3, 1.3), Vector2(1.56, 1.56)]
+}
+tracks/9/type = "value"
+tracks/9/imported = false
+tracks/9/enabled = true
+tracks/9/path = NodePath("Gun/chimney/steam_2:modulate")
+tracks/9/interp = 1
+tracks/9/loop_wrap = true
+tracks/9/keys = {
+"times": PackedFloat32Array(0, 0.4, 0.7),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Color(1, 1, 1, 0.000), Color(1, 1, 1, 0.900), Color(1, 1, 1, 0.000)]
+}
+tracks/10/type = "value"
+tracks/10/imported = false
+tracks/10/enabled = true
+tracks/10/path = NodePath("Gun/chimney/steam_2:scale")
+tracks/10/interp = 1
+tracks/10/loop_wrap = true
+tracks/10/keys = {
+"times": PackedFloat32Array(0, 0.4, 0.7),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Vector2(0.8, 0.8), Vector2(1.3, 1.3), Vector2(1.69, 1.69)]
+}
+tracks/11/type = "value"
+tracks/11/imported = false
+tracks/11/enabled = true
+tracks/11/path = NodePath("Gun/barrel/muzzle_flash:visible")
+tracks/11/interp = 1
+tracks/11/loop_wrap = true
+tracks/11/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [false]
+}
+tracks/12/type = "value"
+tracks/12/imported = false
+tracks/12/enabled = true
+tracks/12/path = NodePath("Gun/intake_neck/intake_funnel/die_1:visible")
+tracks/12/interp = 1
+tracks/12/loop_wrap = true
+tracks/12/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [false]
+}
+tracks/13/type = "value"
+tracks/13/imported = false
+tracks/13/enabled = true
+tracks/13/path = NodePath("Gun/intake_neck/intake_funnel/die_2:visible")
+tracks/13/interp = 1
+tracks/13/loop_wrap = true
+tracks/13/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [false]
+}
+tracks/14/type = "value"
+tracks/14/imported = false
+tracks/14/enabled = true
+tracks/14/path = NodePath("Gun/intake_neck/intake_funnel/reroll_glow:visible")
+tracks/14/interp = 1
+tracks/14/loop_wrap = true
+tracks/14/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [false]
+}
+
+[sub_resource type="Animation" id="Anim_powerup"]
+resource_name = "powerup"
+length = 0.7
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Gnome/leg_front:rotation")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.1, 0.2, 0.32, 0.5),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
+"update": 0,
+"values": [0.00000, 0.20944, -0.66323, -0.66323, 0.00000]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Gnome/torso:rotation")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.1, 0.22, 0.5),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 0,
+"values": [0.00000, 0.05236, -0.06981, 0.00000]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Gnome/torso/head:rotation")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 0.22, 0.55),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [0.00000, 0.08727, 0.00000]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Gnome/torso/head/beard:rotation")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0, 0.25, 0.6),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [0.00000, -0.08727, 0.00000]
+}
+tracks/4/type = "value"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("Gun:position")
+tracks/4/interp = 1
+tracks/4/loop_wrap = true
+tracks/4/keys = {
+"times": PackedFloat32Array(0, 0.2, 0.24, 0.29, 0.34, 0.4, 0.5),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector2(9, -2), Vector2(9, -2), Vector2(11, -3), Vector2(7, -2), Vector2(10.5, -3), Vector2(8, -2), Vector2(9, -2)]
+}
+tracks/5/type = "value"
+tracks/5/imported = false
+tracks/5/enabled = true
+tracks/5/path = NodePath("Gun/drum:modulate")
+tracks/5/interp = 1
+tracks/5/loop_wrap = true
+tracks/5/keys = {
+"times": PackedFloat32Array(0, 0.22, 0.32, 0.65),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 0,
+"values": [Color(1.000, 1.000, 1.000, 1), Color(1.000, 1.000, 1.000, 1), Color(1.450, 1.350, 1.100, 1), Color(1.000, 1.000, 1.000, 1)]
+}
+tracks/6/type = "value"
+tracks/6/imported = false
+tracks/6/enabled = true
+tracks/6/path = NodePath("Gun/intake_neck/intake_funnel:rotation")
+tracks/6/interp = 1
+tracks/6/loop_wrap = true
+tracks/6/keys = {
+"times": PackedFloat32Array(0, 0.24, 0.3, 0.42, 0.55),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
+"update": 0,
+"values": [-0.73304, -0.73304, -0.87266, -0.66323, -0.73304]
+}
+tracks/7/type = "value"
+tracks/7/imported = false
+tracks/7/enabled = true
+tracks/7/path = NodePath("Gun/chimney/steam_1:modulate")
+tracks/7/interp = 1
+tracks/7/loop_wrap = true
+tracks/7/keys = {
+"times": PackedFloat32Array(0, 0.3, 0.7),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Color(1, 1, 1, 0.000), Color(1, 1, 1, 1.000), Color(1, 1, 1, 0.000)]
+}
+tracks/8/type = "value"
+tracks/8/imported = false
+tracks/8/enabled = true
+tracks/8/path = NodePath("Gun/chimney/steam_1:scale")
+tracks/8/interp = 1
+tracks/8/loop_wrap = true
+tracks/8/keys = {
+"times": PackedFloat32Array(0, 0.3, 0.7),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Vector2(0.8, 0.8), Vector2(1.8, 1.8), Vector2(2.16, 2.16)]
+}
+tracks/9/type = "value"
+tracks/9/imported = false
+tracks/9/enabled = true
+tracks/9/path = NodePath("Gun/chimney/steam_2:modulate")
+tracks/9/interp = 1
+tracks/9/loop_wrap = true
+tracks/9/keys = {
+"times": PackedFloat32Array(0, 0.4, 0.7),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Color(1, 1, 1, 0.000), Color(1, 1, 1, 0.900), Color(1, 1, 1, 0.000)]
+}
+tracks/10/type = "value"
+tracks/10/imported = false
+tracks/10/enabled = true
+tracks/10/path = NodePath("Gun/chimney/steam_2:scale")
+tracks/10/interp = 1
+tracks/10/loop_wrap = true
+tracks/10/keys = {
+"times": PackedFloat32Array(0, 0.4, 0.7),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Vector2(0.8, 0.8), Vector2(1.8, 1.8), Vector2(2.34, 2.34)]
+}
+tracks/11/type = "value"
+tracks/11/imported = false
+tracks/11/enabled = true
+tracks/11/path = NodePath("Gun/barrel/muzzle_flash:visible")
+tracks/11/interp = 1
+tracks/11/loop_wrap = true
+tracks/11/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [false]
+}
+tracks/12/type = "value"
+tracks/12/imported = false
+tracks/12/enabled = true
+tracks/12/path = NodePath("Gun/intake_neck/intake_funnel/die_1:visible")
+tracks/12/interp = 1
+tracks/12/loop_wrap = true
+tracks/12/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [false]
+}
+tracks/13/type = "value"
+tracks/13/imported = false
+tracks/13/enabled = true
+tracks/13/path = NodePath("Gun/intake_neck/intake_funnel/die_2:visible")
+tracks/13/interp = 1
+tracks/13/loop_wrap = true
+tracks/13/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [false]
+}
+tracks/14/type = "value"
+tracks/14/imported = false
+tracks/14/enabled = true
+tracks/14/path = NodePath("Gun/intake_neck/intake_funnel/reroll_glow:visible")
+tracks/14/interp = 1
+tracks/14/loop_wrap = true
+tracks/14/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [false]
+}
+
+[sub_resource type="Animation" id="Anim_transfer"]
+resource_name = "transfer"
+length = 0.65
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Gun/drum/lever_3:rotation")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.12, 0.32, 0.6),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 0,
+"values": [-0.26180, -0.52360, -0.52360, -0.26180]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Gnome/arm_back_upper:rotation")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.12, 0.32, 0.6),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 0,
+"values": [0.00000, 0.08727, 0.08727, 0.00000]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Gnome/arm_back_upper/arm_back_lower:rotation")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 0.12, 0.32, 0.6),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 0,
+"values": [0.00000, -0.13963, -0.13963, 0.00000]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Gnome:position")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0, 0.12, 0.32, 0.6),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 0,
+"values": [Vector2(-130, 0), Vector2(-126, 1), Vector2(-126, 1), Vector2(-130, 0)]
+}
+tracks/4/type = "value"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("Gnome/torso:rotation")
+tracks/4/interp = 1
+tracks/4/loop_wrap = true
+tracks/4/keys = {
+"times": PackedFloat32Array(0, 0.12, 0.32, 0.6),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 0,
+"values": [0.00000, 0.10472, 0.10472, 0.00000]
+}
+tracks/5/type = "value"
+tracks/5/imported = false
+tracks/5/enabled = true
+tracks/5/path = NodePath("Gnome/torso/head:rotation")
+tracks/5/interp = 1
+tracks/5/loop_wrap = true
+tracks/5/keys = {
+"times": PackedFloat32Array(0, 0.14, 0.5),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [0.00000, 0.06981, 0.00000]
+}
+tracks/6/type = "value"
+tracks/6/imported = false
+tracks/6/enabled = true
+tracks/6/path = NodePath("Gun:position")
+tracks/6/interp = 1
+tracks/6/loop_wrap = true
+tracks/6/keys = {
+"times": PackedFloat32Array(0, 0.13, 0.17, 0.24, 0.32),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector2(9, -2), Vector2(9, -2), Vector2(9, 0), Vector2(9, -3), Vector2(9, -2)]
+}
+tracks/7/type = "value"
+tracks/7/imported = false
+tracks/7/enabled = true
+tracks/7/path = NodePath("Gun/drum:rotation")
+tracks/7/interp = 1
+tracks/7/loop_wrap = true
+tracks/7/keys = {
+"times": PackedFloat32Array(0, 0.13, 0.2, 0.32, 0.45),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
+"update": 0,
+"values": [0.00000, 0.00000, 0.05236, -0.02618, 0.00000]
+}
+tracks/8/type = "value"
+tracks/8/imported = false
+tracks/8/enabled = true
+tracks/8/path = NodePath("Gun/chimney/steam_2:modulate")
+tracks/8/interp = 1
+tracks/8/loop_wrap = true
+tracks/8/keys = {
+"times": PackedFloat32Array(0, 0.2, 0.6),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Color(1, 1, 1, 0.000), Color(1, 1, 1, 1.000), Color(1, 1, 1, 0.000)]
+}
+tracks/9/type = "value"
+tracks/9/imported = false
+tracks/9/enabled = true
+tracks/9/path = NodePath("Gun/chimney/steam_2:scale")
+tracks/9/interp = 1
+tracks/9/loop_wrap = true
+tracks/9/keys = {
+"times": PackedFloat32Array(0, 0.2, 0.6),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Vector2(0.8, 0.8), Vector2(1.3, 1.3), Vector2(1.6, 1.6)]
+}
+tracks/10/type = "value"
+tracks/10/imported = false
+tracks/10/enabled = true
+tracks/10/path = NodePath("Gun/barrel/muzzle_flash:visible")
+tracks/10/interp = 1
+tracks/10/loop_wrap = true
+tracks/10/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [false]
+}
+tracks/11/type = "value"
+tracks/11/imported = false
+tracks/11/enabled = true
+tracks/11/path = NodePath("Gun/intake_neck/intake_funnel/die_1:visible")
+tracks/11/interp = 1
+tracks/11/loop_wrap = true
+tracks/11/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [false]
+}
+tracks/12/type = "value"
+tracks/12/imported = false
+tracks/12/enabled = true
+tracks/12/path = NodePath("Gun/intake_neck/intake_funnel/die_2:visible")
+tracks/12/interp = 1
+tracks/12/loop_wrap = true
+tracks/12/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [false]
+}
+tracks/13/type = "value"
+tracks/13/imported = false
+tracks/13/enabled = true
+tracks/13/path = NodePath("Gun/intake_neck/intake_funnel/reroll_glow:visible")
+tracks/13/interp = 1
+tracks/13/loop_wrap = true
+tracks/13/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [false]
+}
+
+[sub_resource type="Animation" id="Anim_siphon"]
+resource_name = "siphon"
+length = 0.75
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Gnome:position")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.06, 0.16, 0.22, 0.42, 0.48, 0.56),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector2(-130, 0), Vector2(-130, 2), Vector2(-124, -22), Vector2(-124, -22), Vector2(-130, 0), Vector2(-130, 1.5), Vector2(-130, 0)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Gnome/torso/arm_front_upper:rotation")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.16, 0.22, 0.42),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 0,
+"values": [0.00000, -0.26180, -0.26180, 0.00000]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Gnome/torso/arm_front_upper/arm_front_lower:rotation")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 0.16, 0.22, 0.42),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 0,
+"values": [0.00000, -0.03491, -0.03491, 0.00000]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Gun/drum/lever_1:rotation")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0, 0.22, 0.42, 0.55, 0.75),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
+"update": 0,
+"values": [0.31416, 0.31416, -0.20944, -0.20944, 0.31416]
+}
+tracks/4/type = "value"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("Gnome/leg_front:rotation")
+tracks/4/interp = 1
+tracks/4/loop_wrap = true
+tracks/4/keys = {
+"times": PackedFloat32Array(0, 0.16, 0.38),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [0.00000, -0.31416, 0.00000]
+}
+tracks/5/type = "value"
+tracks/5/imported = false
+tracks/5/enabled = true
+tracks/5/path = NodePath("Gnome/leg_back:rotation")
+tracks/5/interp = 1
+tracks/5/loop_wrap = true
+tracks/5/keys = {
+"times": PackedFloat32Array(0, 0.16, 0.38),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [0.00000, 0.38397, 0.00000]
+}
+tracks/6/type = "value"
+tracks/6/imported = false
+tracks/6/enabled = true
+tracks/6/path = NodePath("Gnome/torso/head/hair:scale")
+tracks/6/interp = 1
+tracks/6/loop_wrap = true
+tracks/6/keys = {
+"times": PackedFloat32Array(0, 0.16, 0.45),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Vector2(1, 1), Vector2(1, 1.12), Vector2(1, 1)]
+}
+tracks/7/type = "value"
+tracks/7/imported = false
+tracks/7/enabled = true
+tracks/7/path = NodePath("Gnome/torso/head/beard:rotation")
+tracks/7/interp = 1
+tracks/7/loop_wrap = true
+tracks/7/keys = {
+"times": PackedFloat32Array(0, 0.16, 0.45, 0.65),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 0,
+"values": [0.00000, -0.10472, 0.06981, 0.00000]
+}
+tracks/8/type = "value"
+tracks/8/imported = false
+tracks/8/enabled = true
+tracks/8/path = NodePath("Gun/drum:modulate")
+tracks/8/interp = 1
+tracks/8/loop_wrap = true
+tracks/8/keys = {
+"times": PackedFloat32Array(0, 0.4, 0.48, 0.75),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 0,
+"values": [Color(1.000, 1.000, 1.000, 1), Color(1.000, 1.000, 1.000, 1), Color(1.250, 1.200, 1.050, 1), Color(1.000, 1.000, 1.000, 1)]
+}
+tracks/9/type = "value"
+tracks/9/imported = false
+tracks/9/enabled = true
+tracks/9/path = NodePath("Gun:position")
+tracks/9/interp = 1
+tracks/9/loop_wrap = true
+tracks/9/keys = {
+"times": PackedFloat32Array(0, 0.42, 0.46, 0.55),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 0,
+"values": [Vector2(9, -2), Vector2(9, -2), Vector2(9, -0.5), Vector2(9, -2)]
+}
+tracks/10/type = "value"
+tracks/10/imported = false
+tracks/10/enabled = true
+tracks/10/path = NodePath("Gun/barrel/muzzle_flash:visible")
+tracks/10/interp = 1
+tracks/10/loop_wrap = true
+tracks/10/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [false]
+}
+tracks/11/type = "value"
+tracks/11/imported = false
+tracks/11/enabled = true
+tracks/11/path = NodePath("Gun/intake_neck/intake_funnel/die_1:visible")
+tracks/11/interp = 1
+tracks/11/loop_wrap = true
+tracks/11/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [false]
+}
+tracks/12/type = "value"
+tracks/12/imported = false
+tracks/12/enabled = true
+tracks/12/path = NodePath("Gun/intake_neck/intake_funnel/die_2:visible")
+tracks/12/interp = 1
+tracks/12/loop_wrap = true
+tracks/12/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [false]
+}
+tracks/13/type = "value"
+tracks/13/imported = false
+tracks/13/enabled = true
+tracks/13/path = NodePath("Gun/intake_neck/intake_funnel/reroll_glow:visible")
+tracks/13/interp = 1
+tracks/13/loop_wrap = true
+tracks/13/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [false]
+}
+
+[sub_resource type="Animation" id="Anim_reroll"]
+resource_name = "reroll"
+length = 1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Gun/intake_neck/intake_funnel:scale")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.1, 0.2, 0.3, 0.5, 0.56, 0.7),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector2(1, 1), Vector2(1.25, 1.1), Vector2(0.9, 1), Vector2(1, 1), Vector2(1, 1), Vector2(1.3, 1.15), Vector2(1, 1)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Gun/intake_neck:scale")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.18, 0.28, 0.4),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 0,
+"values": [Vector2(1, 1), Vector2(1, 1), Vector2(1.45, 0.95), Vector2(1, 1)]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Gun/intake_neck:rotation")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 0.5, 0.55, 0.7),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 0,
+"values": [-0.87266, -0.87266, -0.95993, -0.87266]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Gun/drum:modulate")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0, 0.35, 0.45, 0.8),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 0,
+"values": [Color(1.000, 1.000, 1.000, 1), Color(1.000, 1.000, 1.000, 1), Color(1.350, 1.300, 1.100, 1), Color(1.000, 1.000, 1.000, 1)]
+}
+tracks/4/type = "value"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("Gun:position")
+tracks/4/interp = 1
+tracks/4/loop_wrap = true
+tracks/4/keys = {
+"times": PackedFloat32Array(0, 0.36, 0.4, 0.46, 0.52),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector2(9, -2), Vector2(9, -2), Vector2(9, -0.5), Vector2(9, -3), Vector2(9, -2)]
+}
+tracks/5/type = "value"
+tracks/5/imported = false
+tracks/5/enabled = true
+tracks/5/path = NodePath("Gun/intake_neck/intake_funnel/reroll_glow:visible")
+tracks/5/interp = 1
+tracks/5/loop_wrap = true
+tracks/5/keys = {
+"times": PackedFloat32Array(0, 0.55, 0.8),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 1,
+"values": [false, true, false]
+}
+tracks/6/type = "value"
+tracks/6/imported = false
+tracks/6/enabled = true
+tracks/6/path = NodePath("Gun/intake_neck/intake_funnel/reroll_glow:scale")
+tracks/6/interp = 1
+tracks/6/loop_wrap = true
+tracks/6/keys = {
+"times": PackedFloat32Array(0, 0.55, 0.65, 0.8),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 0,
+"values": [Vector2(0.4, 0.4), Vector2(0.4, 0.4), Vector2(1.2, 1.2), Vector2(0.6, 0.6)]
+}
+tracks/7/type = "value"
+tracks/7/imported = false
+tracks/7/enabled = true
+tracks/7/path = NodePath("Gun/intake_neck/intake_funnel/reroll_glow:modulate")
+tracks/7/interp = 1
+tracks/7/loop_wrap = true
+tracks/7/keys = {
+"times": PackedFloat32Array(0, 0.65, 0.8),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Color(1, 1, 1, 1.000), Color(1, 1, 1, 1.000), Color(1, 1, 1, 0.000)]
+}
+tracks/8/type = "value"
+tracks/8/imported = false
+tracks/8/enabled = true
+tracks/8/path = NodePath("Gun/intake_neck/intake_funnel/die_1:visible")
+tracks/8/interp = 1
+tracks/8/loop_wrap = true
+tracks/8/keys = {
+"times": PackedFloat32Array(0, 0.55, 1),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 1,
+"values": [false, true, false]
+}
+tracks/9/type = "value"
+tracks/9/imported = false
+tracks/9/enabled = true
+tracks/9/path = NodePath("Gun/intake_neck/intake_funnel/die_1:position")
+tracks/9/interp = 1
+tracks/9/loop_wrap = true
+tracks/9/keys = {
+"times": PackedFloat32Array(0, 0.55, 0.72, 0.95),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 0,
+"values": [Vector2(0, -27), Vector2(0, -27), Vector2(20, -41), Vector2(-6, -53)]
+}
+tracks/10/type = "value"
+tracks/10/imported = false
+tracks/10/enabled = true
+tracks/10/path = NodePath("Gun/intake_neck/intake_funnel/die_1:rotation")
+tracks/10/interp = 1
+tracks/10/loop_wrap = true
+tracks/10/keys = {
+"times": PackedFloat32Array(0, 0.55, 0.95),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [0.00000, 0.00000, 5.23599]
+}
+tracks/11/type = "value"
+tracks/11/imported = false
+tracks/11/enabled = true
+tracks/11/path = NodePath("Gun/intake_neck/intake_funnel/die_1:modulate")
+tracks/11/interp = 1
+tracks/11/loop_wrap = true
+tracks/11/keys = {
+"times": PackedFloat32Array(0, 0.8, 0.98),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Color(1, 1, 1, 1.000), Color(1, 1, 1, 1.000), Color(1, 1, 1, 0.000)]
+}
+tracks/12/type = "value"
+tracks/12/imported = false
+tracks/12/enabled = true
+tracks/12/path = NodePath("Gun/intake_neck/intake_funnel/die_2:visible")
+tracks/12/interp = 1
+tracks/12/loop_wrap = true
+tracks/12/keys = {
+"times": PackedFloat32Array(0, 0.58, 1),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 1,
+"values": [false, true, false]
+}
+tracks/13/type = "value"
+tracks/13/imported = false
+tracks/13/enabled = true
+tracks/13/path = NodePath("Gun/intake_neck/intake_funnel/die_2:position")
+tracks/13/interp = 1
+tracks/13/loop_wrap = true
+tracks/13/keys = {
+"times": PackedFloat32Array(0, 0.58, 0.74, 0.97),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 0,
+"values": [Vector2(0, -27), Vector2(0, -27), Vector2(12, -49), Vector2(-12, -61)]
+}
+tracks/14/type = "value"
+tracks/14/imported = false
+tracks/14/enabled = true
+tracks/14/path = NodePath("Gun/intake_neck/intake_funnel/die_2:rotation")
+tracks/14/interp = 1
+tracks/14/loop_wrap = true
+tracks/14/keys = {
+"times": PackedFloat32Array(0, 0.58, 0.97),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [0.00000, 0.00000, -4.53786]
+}
+tracks/15/type = "value"
+tracks/15/imported = false
+tracks/15/enabled = true
+tracks/15/path = NodePath("Gun/intake_neck/intake_funnel/die_2:modulate")
+tracks/15/interp = 1
+tracks/15/loop_wrap = true
+tracks/15/keys = {
+"times": PackedFloat32Array(0, 0.82, 1),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Color(1, 1, 1, 1.000), Color(1, 1, 1, 1.000), Color(1, 1, 1, 0.000)]
+}
+tracks/16/type = "value"
+tracks/16/imported = false
+tracks/16/enabled = true
+tracks/16/path = NodePath("Gnome/torso/head:rotation")
+tracks/16/interp = 1
+tracks/16/loop_wrap = true
+tracks/16/keys = {
+"times": PackedFloat32Array(0, 0.55, 0.62, 0.9),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 0,
+"values": [0.00000, 0.00000, -0.10472, 0.00000]
+}
+tracks/17/type = "value"
+tracks/17/imported = false
+tracks/17/enabled = true
+tracks/17/path = NodePath("Gun/barrel/muzzle_flash:visible")
+tracks/17/interp = 1
+tracks/17/loop_wrap = true
+tracks/17/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [false]
+}
+
+[sub_resource type="Animation" id="Anim_hurt"]
+resource_name = "hurt"
+length = 0.95
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Gnome:position")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.06, 0.3, 0.5),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 0,
+"values": [Vector2(-130, 0), Vector2(-135, 0), Vector2(-132, 0), Vector2(-130, 0)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Gnome/torso:rotation")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.06, 0.3, 0.5),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 0,
+"values": [0.00000, -0.13963, -0.05236, 0.00000]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Gnome/torso/head:rotation")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 0.06, 0.3, 0.5, 0.62, 0.75),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [0.00000, -0.17453, -0.06981, 0.00000, -0.06981, 0.00000]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Gnome/torso/head/hair:scale")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0, 0.06, 0.3, 0.5),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 0,
+"values": [Vector2(1, 1), Vector2(1.18, 1.22), Vector2(1.08, 1.1), Vector2(1, 1)]
+}
+tracks/4/type = "value"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("Gnome/torso/head/goggles:position")
+tracks/4/interp = 1
+tracks/4/loop_wrap = true
+tracks/4/keys = {
+"times": PackedFloat32Array(0, 0.06, 0.14, 0.5, 0.64, 0.72),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector2(6, -34), Vector2(6, -34), Vector2(8, -24), Vector2(8, -24), Vector2(6, -36), Vector2(6, -34)]
+}
+tracks/5/type = "value"
+tracks/5/imported = false
+tracks/5/enabled = true
+tracks/5/path = NodePath("Gnome/torso/arm_front_upper:rotation")
+tracks/5/interp = 1
+tracks/5/loop_wrap = true
+tracks/5/keys = {
+"times": PackedFloat32Array(0, 0.06, 0.3, 0.4, 0.5, 0.64, 0.7, 0.9),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [0.00000, -0.17453, -0.06981, -1.22173, -2.82743, -2.47837, -2.47837, 0.00000]
+}
+tracks/6/type = "value"
+tracks/6/imported = false
+tracks/6/enabled = true
+tracks/6/path = NodePath("Gnome/torso/arm_front_upper/arm_front_lower:rotation")
+tracks/6/interp = 1
+tracks/6/loop_wrap = true
+tracks/6/keys = {
+"times": PackedFloat32Array(0, 0.3, 0.4, 0.5, 0.64, 0.7, 0.9),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [0.00000, 0.00000, 1.22173, 2.56563, 2.02458, 2.02458, 0.00000]
+}
+tracks/7/type = "value"
+tracks/7/imported = false
+tracks/7/enabled = true
+tracks/7/path = NodePath("Gnome/arm_back_upper:rotation")
+tracks/7/interp = 1
+tracks/7/loop_wrap = true
+tracks/7/keys = {
+"times": PackedFloat32Array(0, 0.06, 0.35),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [0.00000, -0.13963, 0.00000]
+}
+tracks/8/type = "value"
+tracks/8/imported = false
+tracks/8/enabled = true
+tracks/8/path = NodePath("Gun:position")
+tracks/8/interp = 1
+tracks/8/loop_wrap = true
+tracks/8/keys = {
+"times": PackedFloat32Array(0, 0.08, 0.16, 0.25),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 0,
+"values": [Vector2(9, -2), Vector2(11, -2), Vector2(8, -2), Vector2(9, -2)]
+}
+tracks/9/type = "value"
+tracks/9/imported = false
+tracks/9/enabled = true
+tracks/9/path = NodePath("Gun/barrel/muzzle_flash:visible")
+tracks/9/interp = 1
+tracks/9/loop_wrap = true
+tracks/9/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [false]
+}
+tracks/10/type = "value"
+tracks/10/imported = false
+tracks/10/enabled = true
+tracks/10/path = NodePath("Gun/intake_neck/intake_funnel/die_1:visible")
+tracks/10/interp = 1
+tracks/10/loop_wrap = true
+tracks/10/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [false]
+}
+tracks/11/type = "value"
+tracks/11/imported = false
+tracks/11/enabled = true
+tracks/11/path = NodePath("Gun/intake_neck/intake_funnel/die_2:visible")
+tracks/11/interp = 1
+tracks/11/loop_wrap = true
+tracks/11/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [false]
+}
+tracks/12/type = "value"
+tracks/12/imported = false
+tracks/12/enabled = true
+tracks/12/path = NodePath("Gun/intake_neck/intake_funnel/reroll_glow:visible")
+tracks/12/interp = 1
+tracks/12/loop_wrap = true
+tracks/12/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [false]
+}
+
+[sub_resource type="Animation" id="Anim_die"]
+resource_name = "die"
+length = 1.2
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Gun:rotation")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.3, 0.8, 1.2),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 0,
+"values": [0.00000, -0.03491, 0.08727, 0.08727]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Gun:position")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.3, 0.8, 1.2),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 0,
+"values": [Vector2(9, -2), Vector2(8, -2), Vector2(11, 1), Vector2(11, 1)]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Gun/barrel:rotation")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 0.5, 1, 1.2),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 0,
+"values": [0.00000, 0.00000, 0.20944, 0.20944]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Gun/chimney:rotation")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0, 0.6, 1, 1.2),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 0,
+"values": [0.00000, 0.00000, 0.17453, 0.17453]
+}
+tracks/4/type = "value"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("Gun/drum/lever_1:rotation")
+tracks/4/interp = 1
+tracks/4/loop_wrap = true
+tracks/4/keys = {
+"times": PackedFloat32Array(0, 0.7, 1.2),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [0.31416, -0.12217, -0.12217]
+}
+tracks/5/type = "value"
+tracks/5/imported = false
+tracks/5/enabled = true
+tracks/5/path = NodePath("Gun/drum/lever_2:rotation")
+tracks/5/interp = 1
+tracks/5/loop_wrap = true
+tracks/5/keys = {
+"times": PackedFloat32Array(0, 0.7, 1.2),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [0.00000, -0.52360, -0.52360]
+}
+tracks/6/type = "value"
+tracks/6/imported = false
+tracks/6/enabled = true
+tracks/6/path = NodePath("Gun/drum/lever_3:rotation")
+tracks/6/interp = 1
+tracks/6/loop_wrap = true
+tracks/6/keys = {
+"times": PackedFloat32Array(0, 0.7, 1.2),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [-0.26180, -0.78540, -0.78540]
+}
+tracks/7/type = "value"
+tracks/7/imported = false
+tracks/7/enabled = true
+tracks/7/path = NodePath("Gun/chimney/steam_1:modulate")
+tracks/7/interp = 1
+tracks/7/loop_wrap = true
+tracks/7/keys = {
+"times": PackedFloat32Array(0, 0.4, 1),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Color(1, 1, 1, 1.000), Color(1, 1, 1, 0.800), Color(1, 1, 1, 0.000)]
+}
+tracks/8/type = "value"
+tracks/8/imported = false
+tracks/8/enabled = true
+tracks/8/path = NodePath("Gun/chimney/steam_1:position")
+tracks/8/interp = 1
+tracks/8/loop_wrap = true
+tracks/8/keys = {
+"times": PackedFloat32Array(0, 1),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Vector2(3, -66), Vector2(3, -82)]
+}
+tracks/9/type = "value"
+tracks/9/imported = false
+tracks/9/enabled = true
+tracks/9/path = NodePath("Gun/chimney/steam_2:modulate")
+tracks/9/interp = 1
+tracks/9/loop_wrap = true
+tracks/9/keys = {
+"times": PackedFloat32Array(0, 0.6),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Color(1, 1, 1, 0.600), Color(1, 1, 1, 0.000)]
+}
+tracks/10/type = "value"
+tracks/10/imported = false
+tracks/10/enabled = true
+tracks/10/path = NodePath("Gnome/torso:position")
+tracks/10/interp = 1
+tracks/10/loop_wrap = true
+tracks/10/keys = {
+"times": PackedFloat32Array(0, 0.3, 0.8, 1.2),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 0,
+"values": [Vector2(2, -28), Vector2(0, -28), Vector2(-4, -13), Vector2(-4, -13)]
+}
+tracks/11/type = "value"
+tracks/11/imported = false
+tracks/11/enabled = true
+tracks/11/path = NodePath("Gnome/torso:rotation")
+tracks/11/interp = 1
+tracks/11/loop_wrap = true
+tracks/11/keys = {
+"times": PackedFloat32Array(0, 0.3, 0.8, 1.2),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 0,
+"values": [0.00000, -0.10472, -0.17453, -0.17453]
+}
+tracks/12/type = "value"
+tracks/12/imported = false
+tracks/12/enabled = true
+tracks/12/path = NodePath("Gnome/torso/head:rotation")
+tracks/12/interp = 1
+tracks/12/loop_wrap = true
+tracks/12/keys = {
+"times": PackedFloat32Array(0, 0.6, 1, 1.2),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 0,
+"values": [0.00000, 0.13963, 0.24435, 0.24435]
+}
+tracks/13/type = "value"
+tracks/13/imported = false
+tracks/13/enabled = true
+tracks/13/path = NodePath("Gnome/torso/head/goggles:position")
+tracks/13/interp = 1
+tracks/13/loop_wrap = true
+tracks/13/keys = {
+"times": PackedFloat32Array(0, 0.6, 0.85, 1.2),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 0,
+"values": [Vector2(6, -34), Vector2(6, -34), Vector2(8, -24), Vector2(8, -24)]
+}
+tracks/14/type = "value"
+tracks/14/imported = false
+tracks/14/enabled = true
+tracks/14/path = NodePath("Gnome/torso/arm_front_upper:rotation")
+tracks/14/interp = 1
+tracks/14/loop_wrap = true
+tracks/14/keys = {
+"times": PackedFloat32Array(0, 0.6, 1.2),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [0.00000, 0.87266, 0.95993]
+}
+tracks/15/type = "value"
+tracks/15/imported = false
+tracks/15/enabled = true
+tracks/15/path = NodePath("Gnome/torso/arm_front_upper/arm_front_lower:rotation")
+tracks/15/interp = 1
+tracks/15/loop_wrap = true
+tracks/15/keys = {
+"times": PackedFloat32Array(0, 0.6, 1.2),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [0.00000, 0.52360, 0.61087]
+}
+tracks/16/type = "value"
+tracks/16/imported = false
+tracks/16/enabled = true
+tracks/16/path = NodePath("Gnome/arm_back_upper:rotation")
+tracks/16/interp = 1
+tracks/16/loop_wrap = true
+tracks/16/keys = {
+"times": PackedFloat32Array(0, 0.6, 1.2),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [0.00000, 0.52360, 0.61087]
+}
+tracks/17/type = "value"
+tracks/17/imported = false
+tracks/17/enabled = true
+tracks/17/path = NodePath("Gnome/arm_back_upper/arm_back_lower:rotation")
+tracks/17/interp = 1
+tracks/17/loop_wrap = true
+tracks/17/keys = {
+"times": PackedFloat32Array(0, 0.6, 1.2),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [0.00000, 0.17453, 0.17453]
+}
+tracks/18/type = "value"
+tracks/18/imported = false
+tracks/18/enabled = true
+tracks/18/path = NodePath("Gnome/leg_front:rotation")
+tracks/18/interp = 1
+tracks/18/loop_wrap = true
+tracks/18/keys = {
+"times": PackedFloat32Array(0, 0.5, 0.8, 1.2),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 0,
+"values": [0.00000, 0.00000, -1.22173, -1.22173]
+}
+tracks/19/type = "value"
+tracks/19/imported = false
+tracks/19/enabled = true
+tracks/19/path = NodePath("Gnome/leg_front:position")
+tracks/19/interp = 1
+tracks/19/loop_wrap = true
+tracks/19/keys = {
+"times": PackedFloat32Array(0, 0.5, 0.8, 1.2),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 0,
+"values": [Vector2(8, -30), Vector2(8, -30), Vector2(4, -15), Vector2(4, -15)]
+}
+tracks/20/type = "value"
+tracks/20/imported = false
+tracks/20/enabled = true
+tracks/20/path = NodePath("Gnome/leg_back:rotation")
+tracks/20/interp = 1
+tracks/20/loop_wrap = true
+tracks/20/keys = {
+"times": PackedFloat32Array(0, 0.5, 0.8, 1.2),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 0,
+"values": [0.00000, 0.00000, -0.95993, -0.95993]
+}
+tracks/21/type = "value"
+tracks/21/imported = false
+tracks/21/enabled = true
+tracks/21/path = NodePath("Gnome/leg_back:position")
+tracks/21/interp = 1
+tracks/21/loop_wrap = true
+tracks/21/keys = {
+"times": PackedFloat32Array(0, 0.5, 0.8, 1.2),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 0,
+"values": [Vector2(-4, -30), Vector2(-4, -30), Vector2(-10, -15), Vector2(-10, -15)]
+}
+tracks/22/type = "value"
+tracks/22/imported = false
+tracks/22/enabled = true
+tracks/22/path = NodePath("Gun/barrel/muzzle_flash:visible")
+tracks/22/interp = 1
+tracks/22/loop_wrap = true
+tracks/22/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [false]
+}
+tracks/23/type = "value"
+tracks/23/imported = false
+tracks/23/enabled = true
+tracks/23/path = NodePath("Gun/intake_neck/intake_funnel/die_1:visible")
+tracks/23/interp = 1
+tracks/23/loop_wrap = true
+tracks/23/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [false]
+}
+tracks/24/type = "value"
+tracks/24/imported = false
+tracks/24/enabled = true
+tracks/24/path = NodePath("Gun/intake_neck/intake_funnel/die_2:visible")
+tracks/24/interp = 1
+tracks/24/loop_wrap = true
+tracks/24/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [false]
+}
+tracks/25/type = "value"
+tracks/25/imported = false
+tracks/25/enabled = true
+tracks/25/path = NodePath("Gun/intake_neck/intake_funnel/reroll_glow:visible")
+tracks/25/interp = 1
+tracks/25/loop_wrap = true
+tracks/25/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [false]
+}
+
+[sub_resource type="Animation" id="Anim_relaxed"]
+resource_name = "relaxed"
+length = 3
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Gnome/torso:position")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 1.5, 3),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Vector2(2, -28), Vector2(2, -26.2), Vector2(2, -28)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Gnome/torso/head:rotation")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 1.5, 3),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [0.00000, 0.06981, 0.00000]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Gnome/torso/head/beard:rotation")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 1.5, 3),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [0.00000, 0.05236, 0.00000]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Gun/chimney/steam_1:position")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0, 1, 3),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Vector2(3, -60), Vector2(3, -66), Vector2(8, -82)]
+}
+tracks/4/type = "value"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("Gun/chimney/steam_1:modulate")
+tracks/4/interp = 1
+tracks/4/loop_wrap = true
+tracks/4/keys = {
+"times": PackedFloat32Array(0, 1, 3),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Color(1, 1, 1, 0.000), Color(1, 1, 1, 0.800), Color(1, 1, 1, 0.000)]
+}
+tracks/5/type = "value"
+tracks/5/imported = false
+tracks/5/enabled = true
+tracks/5/path = NodePath("Gun/barrel/muzzle_flash:visible")
+tracks/5/interp = 1
+tracks/5/loop_wrap = true
+tracks/5/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [false]
+}
+tracks/6/type = "value"
+tracks/6/imported = false
+tracks/6/enabled = true
+tracks/6/path = NodePath("Gun/intake_neck/intake_funnel/die_1:visible")
+tracks/6/interp = 1
+tracks/6/loop_wrap = true
+tracks/6/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [false]
+}
+tracks/7/type = "value"
+tracks/7/imported = false
+tracks/7/enabled = true
+tracks/7/path = NodePath("Gun/intake_neck/intake_funnel/die_2:visible")
+tracks/7/interp = 1
+tracks/7/loop_wrap = true
+tracks/7/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [false]
+}
+tracks/8/type = "value"
+tracks/8/imported = false
+tracks/8/enabled = true
+tracks/8/path = NodePath("Gun/intake_neck/intake_funnel/reroll_glow:visible")
+tracks/8/interp = 1
+tracks/8/loop_wrap = true
+tracks/8/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [false]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimLib"]
+_data = {
+&"RESET": SubResource("Anim_RESET"),
+&"idle": SubResource("Anim_idle"),
+&"attack": SubResource("Anim_attack"),
+&"cast": SubResource("Anim_cast"),
+&"powerup": SubResource("Anim_powerup"),
+&"transfer": SubResource("Anim_transfer"),
+&"siphon": SubResource("Anim_siphon"),
+&"reroll": SubResource("Anim_reroll"),
+&"hurt": SubResource("Anim_hurt"),
+&"die": SubResource("Anim_die"),
+&"relaxed": SubResource("Anim_relaxed")
+}
+
+[sub_resource type="AnimationNodeAnimation" id="State_idle"]
+animation = &"idle"
+
+[sub_resource type="AnimationNodeAnimation" id="State_attack"]
+animation = &"attack"
+
+[sub_resource type="AnimationNodeAnimation" id="State_cast"]
+animation = &"cast"
+
+[sub_resource type="AnimationNodeAnimation" id="State_powerup"]
+animation = &"powerup"
+
+[sub_resource type="AnimationNodeAnimation" id="State_transfer"]
+animation = &"transfer"
+
+[sub_resource type="AnimationNodeAnimation" id="State_siphon"]
+animation = &"siphon"
+
+[sub_resource type="AnimationNodeAnimation" id="State_reroll"]
+animation = &"reroll"
+
+[sub_resource type="AnimationNodeAnimation" id="State_hurt"]
+animation = &"hurt"
+
+[sub_resource type="AnimationNodeAnimation" id="State_die"]
+animation = &"die"
+
+[sub_resource type="AnimationNodeAnimation" id="State_relaxed"]
+animation = &"relaxed"
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="T1"]
+xfade_time = 0
+switch_mode = 0
+advance_mode = 2
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="T2"]
+xfade_time = 0.05
+switch_mode = 0
+advance_mode = 1
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="T3"]
+xfade_time = 0.1
+switch_mode = 2
+advance_mode = 2
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="T4"]
+xfade_time = 0.05
+switch_mode = 0
+advance_mode = 1
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="T5"]
+xfade_time = 0.05
+switch_mode = 0
+advance_mode = 1
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="T6"]
+xfade_time = 0.05
+switch_mode = 0
+advance_mode = 1
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="T7"]
+xfade_time = 0.05
+switch_mode = 0
+advance_mode = 1
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="T8"]
+xfade_time = 0.05
+switch_mode = 0
+advance_mode = 1
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="T9"]
+xfade_time = 0.05
+switch_mode = 0
+advance_mode = 1
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="T10"]
+xfade_time = 0.05
+switch_mode = 0
+advance_mode = 1
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="T11"]
+xfade_time = 0.05
+switch_mode = 0
+advance_mode = 1
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="T12"]
+xfade_time = 0.1
+switch_mode = 2
+advance_mode = 2
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="T13"]
+xfade_time = 0.05
+switch_mode = 0
+advance_mode = 1
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="T14"]
+xfade_time = 0.05
+switch_mode = 0
+advance_mode = 1
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="T15"]
+xfade_time = 0.05
+switch_mode = 0
+advance_mode = 1
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="T16"]
+xfade_time = 0.05
+switch_mode = 0
+advance_mode = 1
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="T17"]
+xfade_time = 0.05
+switch_mode = 0
+advance_mode = 1
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="T18"]
+xfade_time = 0.05
+switch_mode = 0
+advance_mode = 1
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="T19"]
+xfade_time = 0.05
+switch_mode = 0
+advance_mode = 1
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="T20"]
+xfade_time = 0.05
+switch_mode = 0
+advance_mode = 1
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="T21"]
+xfade_time = 0.1
+switch_mode = 2
+advance_mode = 2
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="T22"]
+xfade_time = 0.05
+switch_mode = 0
+advance_mode = 1
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="T23"]
+xfade_time = 0.05
+switch_mode = 0
+advance_mode = 1
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="T24"]
+xfade_time = 0.05
+switch_mode = 0
+advance_mode = 1
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="T25"]
+xfade_time = 0.05
+switch_mode = 0
+advance_mode = 1
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="T26"]
+xfade_time = 0.05
+switch_mode = 0
+advance_mode = 1
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="T27"]
+xfade_time = 0.05
+switch_mode = 0
+advance_mode = 1
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="T28"]
+xfade_time = 0.05
+switch_mode = 0
+advance_mode = 1
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="T29"]
+xfade_time = 0.05
+switch_mode = 0
+advance_mode = 1
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="T30"]
+xfade_time = 0.1
+switch_mode = 2
+advance_mode = 2
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="T31"]
+xfade_time = 0.05
+switch_mode = 0
+advance_mode = 1
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="T32"]
+xfade_time = 0.05
+switch_mode = 0
+advance_mode = 1
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="T33"]
+xfade_time = 0.05
+switch_mode = 0
+advance_mode = 1
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="T34"]
+xfade_time = 0.05
+switch_mode = 0
+advance_mode = 1
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="T35"]
+xfade_time = 0.05
+switch_mode = 0
+advance_mode = 1
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="T36"]
+xfade_time = 0.05
+switch_mode = 0
+advance_mode = 1
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="T37"]
+xfade_time = 0.05
+switch_mode = 0
+advance_mode = 1
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="T38"]
+xfade_time = 0.05
+switch_mode = 0
+advance_mode = 1
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="T39"]
+xfade_time = 0.1
+switch_mode = 2
+advance_mode = 2
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="T40"]
+xfade_time = 0.05
+switch_mode = 0
+advance_mode = 1
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="T41"]
+xfade_time = 0.05
+switch_mode = 0
+advance_mode = 1
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="T42"]
+xfade_time = 0.05
+switch_mode = 0
+advance_mode = 1
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="T43"]
+xfade_time = 0.05
+switch_mode = 0
+advance_mode = 1
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="T44"]
+xfade_time = 0.05
+switch_mode = 0
+advance_mode = 1
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="T45"]
+xfade_time = 0.05
+switch_mode = 0
+advance_mode = 1
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="T46"]
+xfade_time = 0.05
+switch_mode = 0
+advance_mode = 1
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="T47"]
+xfade_time = 0.05
+switch_mode = 0
+advance_mode = 1
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="T48"]
+xfade_time = 0.1
+switch_mode = 2
+advance_mode = 2
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="T49"]
+xfade_time = 0.05
+switch_mode = 0
+advance_mode = 1
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="T50"]
+xfade_time = 0.05
+switch_mode = 0
+advance_mode = 1
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="T51"]
+xfade_time = 0.05
+switch_mode = 0
+advance_mode = 1
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="T52"]
+xfade_time = 0.05
+switch_mode = 0
+advance_mode = 1
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="T53"]
+xfade_time = 0.05
+switch_mode = 0
+advance_mode = 1
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="T54"]
+xfade_time = 0.05
+switch_mode = 0
+advance_mode = 1
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="T55"]
+xfade_time = 0.05
+switch_mode = 0
+advance_mode = 1
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="T56"]
+xfade_time = 0.05
+switch_mode = 0
+advance_mode = 1
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="T57"]
+xfade_time = 0.1
+switch_mode = 2
+advance_mode = 2
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="T58"]
+xfade_time = 0.05
+switch_mode = 0
+advance_mode = 1
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="T59"]
+xfade_time = 0.05
+switch_mode = 0
+advance_mode = 1
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="T60"]
+xfade_time = 0.05
+switch_mode = 0
+advance_mode = 1
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="T61"]
+xfade_time = 0.05
+switch_mode = 0
+advance_mode = 1
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="T62"]
+xfade_time = 0.05
+switch_mode = 0
+advance_mode = 1
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="T63"]
+xfade_time = 0.05
+switch_mode = 0
+advance_mode = 1
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="T64"]
+xfade_time = 0.05
+switch_mode = 0
+advance_mode = 1
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="T65"]
+xfade_time = 0.2
+switch_mode = 0
+advance_mode = 1
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="T66"]
+xfade_time = 0.2
+switch_mode = 0
+advance_mode = 1
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="T67"]
+xfade_time = 0.05
+switch_mode = 0
+advance_mode = 1
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="T68"]
+xfade_time = 0.05
+switch_mode = 0
+advance_mode = 1
+
+[sub_resource type="AnimationNodeStateMachine" id="StateMachine"]
+states/idle/node = SubResource("State_idle")
+states/idle/position = Vector2(220, 80)
+states/attack/node = SubResource("State_attack")
+states/attack/position = Vector2(390, 80)
+states/cast/node = SubResource("State_cast")
+states/cast/position = Vector2(560, 80)
+states/powerup/node = SubResource("State_powerup")
+states/powerup/position = Vector2(730, 80)
+states/transfer/node = SubResource("State_transfer")
+states/transfer/position = Vector2(220, 210)
+states/siphon/node = SubResource("State_siphon")
+states/siphon/position = Vector2(390, 210)
+states/reroll/node = SubResource("State_reroll")
+states/reroll/position = Vector2(560, 210)
+states/hurt/node = SubResource("State_hurt")
+states/hurt/position = Vector2(730, 210)
+states/die/node = SubResource("State_die")
+states/die/position = Vector2(220, 340)
+states/relaxed/node = SubResource("State_relaxed")
+states/relaxed/position = Vector2(390, 340)
+states/Start/position = Vector2(40, 80)
+transitions = ["Start", "idle", SubResource("T1"), "idle", "attack", SubResource("T2"), "attack", "idle", SubResource("T3"), "attack", "cast", SubResource("T4"), "attack", "powerup", SubResource("T5"), "attack", "transfer", SubResource("T6"), "attack", "siphon", SubResource("T7"), "attack", "reroll", SubResource("T8"), "attack", "hurt", SubResource("T9"), "attack", "die", SubResource("T10"), "idle", "cast", SubResource("T11"), "cast", "idle", SubResource("T12"), "cast", "attack", SubResource("T13"), "cast", "powerup", SubResource("T14"), "cast", "transfer", SubResource("T15"), "cast", "siphon", SubResource("T16"), "cast", "reroll", SubResource("T17"), "cast", "hurt", SubResource("T18"), "cast", "die", SubResource("T19"), "idle", "powerup", SubResource("T20"), "powerup", "idle", SubResource("T21"), "powerup", "attack", SubResource("T22"), "powerup", "cast", SubResource("T23"), "powerup", "transfer", SubResource("T24"), "powerup", "siphon", SubResource("T25"), "powerup", "reroll", SubResource("T26"), "powerup", "hurt", SubResource("T27"), "powerup", "die", SubResource("T28"), "idle", "transfer", SubResource("T29"), "transfer", "idle", SubResource("T30"), "transfer", "attack", SubResource("T31"), "transfer", "cast", SubResource("T32"), "transfer", "powerup", SubResource("T33"), "transfer", "siphon", SubResource("T34"), "transfer", "reroll", SubResource("T35"), "transfer", "hurt", SubResource("T36"), "transfer", "die", SubResource("T37"), "idle", "siphon", SubResource("T38"), "siphon", "idle", SubResource("T39"), "siphon", "attack", SubResource("T40"), "siphon", "cast", SubResource("T41"), "siphon", "powerup", SubResource("T42"), "siphon", "transfer", SubResource("T43"), "siphon", "reroll", SubResource("T44"), "siphon", "hurt", SubResource("T45"), "siphon", "die", SubResource("T46"), "idle", "reroll", SubResource("T47"), "reroll", "idle", SubResource("T48"), "reroll", "attack", SubResource("T49"), "reroll", "cast", SubResource("T50"), "reroll", "powerup", SubResource("T51"), "reroll", "transfer", SubResource("T52"), "reroll", "siphon", SubResource("T53"), "reroll", "hurt", SubResource("T54"), "reroll", "die", SubResource("T55"), "idle", "hurt", SubResource("T56"), "hurt", "idle", SubResource("T57"), "hurt", "attack", SubResource("T58"), "hurt", "cast", SubResource("T59"), "hurt", "powerup", SubResource("T60"), "hurt", "transfer", SubResource("T61"), "hurt", "siphon", SubResource("T62"), "hurt", "reroll", SubResource("T63"), "hurt", "die", SubResource("T64"), "idle", "relaxed", SubResource("T65"), "relaxed", "idle", SubResource("T66"), "relaxed", "die", SubResource("T67"), "idle", "die", SubResource("T68")]
+
+[node name="Discombobulator" type="Node2D"]
+
+[node name="Visuals" type="Node2D" parent="."]
+unique_name_in_owner = true
+scale = Vector2(1.2, 1.2)
+
+[node name="Gun" type="Node2D" parent="Visuals"]
+position = Vector2(9, -2)
+
+[node name="foot_back" type="Node2D" parent="Visuals/Gun"]
+position = Vector2(-28, -10)
+
+[node name="Sprite" type="Sprite2D" parent="Visuals/Gun/foot_back"]
+texture = ExtResource("tex_foot_back")
+centered = false
+offset = Vector2(-30, -28)
+scale = Vector2(0.5, 0.5)
+
+[node name="foot_front" type="Node2D" parent="Visuals/Gun"]
+position = Vector2(28, -10)
+
+[node name="Sprite" type="Sprite2D" parent="Visuals/Gun/foot_front"]
+texture = ExtResource("tex_foot_front")
+centered = false
+offset = Vector2(-30, -28)
+scale = Vector2(0.5, 0.5)
+
+[node name="chimney" type="Node2D" parent="Visuals/Gun"]
+position = Vector2(29, -128)
+
+[node name="Sprite" type="Sprite2D" parent="Visuals/Gun/chimney"]
+texture = ExtResource("tex_chimney")
+centered = false
+offset = Vector2(-32, -116)
+scale = Vector2(0.5, 0.5)
+
+[node name="steam_1" type="Node2D" parent="Visuals/Gun/chimney"]
+position = Vector2(3, -66)
+
+[node name="Sprite" type="Sprite2D" parent="Visuals/Gun/chimney/steam_1"]
+texture = ExtResource("tex_steam_1")
+centered = false
+offset = Vector2(-34, -30)
+scale = Vector2(0.5, 0.5)
+
+[node name="steam_2" type="Node2D" parent="Visuals/Gun/chimney"]
+position = Vector2(18, -86)
+
+[node name="Sprite" type="Sprite2D" parent="Visuals/Gun/chimney/steam_2"]
+texture = ExtResource("tex_steam_2")
+centered = false
+offset = Vector2(-28, -26)
+scale = Vector2(0.5, 0.5)
+
+[node name="intake_neck" type="Node2D" parent="Visuals/Gun"]
+position = Vector2(-28, -130)
+rotation = -0.87266
+
+[node name="Sprite" type="Sprite2D" parent="Visuals/Gun/intake_neck"]
+texture = ExtResource("tex_intake_neck")
+centered = false
+offset = Vector2(-24, -92)
+scale = Vector2(0.5, 0.5)
+
+[node name="intake_funnel" type="Node2D" parent="Visuals/Gun/intake_neck"]
+position = Vector2(0, -40)
+rotation = -0.73304
+
+[node name="Sprite" type="Sprite2D" parent="Visuals/Gun/intake_neck/intake_funnel"]
+texture = ExtResource("tex_intake_funnel")
+centered = false
+offset = Vector2(-62, -70)
+scale = Vector2(0.5, 0.5)
+
+[node name="die_1" type="Node2D" parent="Visuals/Gun/intake_neck/intake_funnel"]
+position = Vector2(0, -27)
+visible = false
+
+[node name="Sprite" type="Sprite2D" parent="Visuals/Gun/intake_neck/intake_funnel/die_1"]
+texture = ExtResource("tex_die_1")
+centered = false
+offset = Vector2(-16, -16)
+scale = Vector2(0.5, 0.5)
+
+[node name="die_2" type="Node2D" parent="Visuals/Gun/intake_neck/intake_funnel"]
+position = Vector2(0, -27)
+visible = false
+
+[node name="Sprite" type="Sprite2D" parent="Visuals/Gun/intake_neck/intake_funnel/die_2"]
+texture = ExtResource("tex_die_2")
+centered = false
+offset = Vector2(-16, -16)
+scale = Vector2(0.5, 0.5)
+
+[node name="reroll_glow" type="Node2D" parent="Visuals/Gun/intake_neck/intake_funnel"]
+position = Vector2(0, -30)
+visible = false
+
+[node name="Sprite" type="Sprite2D" parent="Visuals/Gun/intake_neck/intake_funnel/reroll_glow"]
+texture = ExtResource("tex_reroll_glow")
+centered = false
+offset = Vector2(-44, -44)
+scale = Vector2(0.5, 0.5)
+
+[node name="barrel" type="Node2D" parent="Visuals/Gun"]
+position = Vector2(53, -72)
+
+[node name="Sprite" type="Sprite2D" parent="Visuals/Gun/barrel"]
+texture = ExtResource("tex_barrel")
+centered = false
+offset = Vector2(-20, -118)
+scale = Vector2(0.5, 0.5)
+
+[node name="muzzle_flash" type="Node2D" parent="Visuals/Gun/barrel"]
+position = Vector2(94, 0)
+visible = false
+
+[node name="Sprite" type="Sprite2D" parent="Visuals/Gun/barrel/muzzle_flash"]
+texture = ExtResource("tex_muzzle_flash")
+centered = false
+offset = Vector2(-12, -64)
+scale = Vector2(0.5, 0.5)
+
+[node name="drum" type="Node2D" parent="Visuals/Gun"]
+position = Vector2(0, -72)
+script = ExtResource("script_sockets")
+
+[node name="Sprite" type="Sprite2D" parent="Visuals/Gun/drum"]
+texture = ExtResource("tex_drum")
+centered = false
+offset = Vector2(-148, -148)
+scale = Vector2(0.5, 0.5)
+
+[node name="Socket_1" type="Node2D" parent="Visuals/Gun/drum"]
+position = Vector2(0, -23)
+
+[node name="Frame" type="Sprite2D" parent="Visuals/Gun/drum/Socket_1"]
+texture = ExtResource("tex_socket_frame")
+centered = false
+offset = Vector2(-30, -30)
+scale = Vector2(0.5, 0.5)
+
+[node name="Relic" type="Sprite2D" parent="Visuals/Gun/drum/Socket_1"]
+visible = false
+
+[node name="Plate" type="Sprite2D" parent="Visuals/Gun/drum/Socket_1"]
+texture = ExtResource("tex_socket_plate")
+centered = false
+offset = Vector2(-26, -26)
+scale = Vector2(0.5, 0.5)
+visible = false
+
+[node name="Socket_2" type="Node2D" parent="Visuals/Gun/drum"]
+position = Vector2(19.92, 11.5)
+
+[node name="Frame" type="Sprite2D" parent="Visuals/Gun/drum/Socket_2"]
+texture = ExtResource("tex_socket_frame")
+centered = false
+offset = Vector2(-30, -30)
+scale = Vector2(0.5, 0.5)
+
+[node name="Relic" type="Sprite2D" parent="Visuals/Gun/drum/Socket_2"]
+visible = false
+
+[node name="Plate" type="Sprite2D" parent="Visuals/Gun/drum/Socket_2"]
+texture = ExtResource("tex_socket_plate")
+centered = false
+offset = Vector2(-26, -26)
+scale = Vector2(0.5, 0.5)
+visible = false
+
+[node name="Socket_3" type="Node2D" parent="Visuals/Gun/drum"]
+position = Vector2(-19.92, 11.5)
+
+[node name="Frame" type="Sprite2D" parent="Visuals/Gun/drum/Socket_3"]
+texture = ExtResource("tex_socket_frame")
+centered = false
+offset = Vector2(-30, -30)
+scale = Vector2(0.5, 0.5)
+
+[node name="Relic" type="Sprite2D" parent="Visuals/Gun/drum/Socket_3"]
+visible = false
+
+[node name="Plate" type="Sprite2D" parent="Visuals/Gun/drum/Socket_3"]
+texture = ExtResource("tex_socket_plate")
+centered = false
+offset = Vector2(-26, -26)
+scale = Vector2(0.5, 0.5)
+visible = false
+
+[node name="Socket_4" type="Node2D" parent="Visuals/Gun/drum"]
+position = Vector2(0, -55)
+
+[node name="Frame" type="Sprite2D" parent="Visuals/Gun/drum/Socket_4"]
+texture = ExtResource("tex_socket_frame")
+centered = false
+offset = Vector2(-30, -30)
+scale = Vector2(0.5, 0.5)
+visible = false
+
+[node name="Relic" type="Sprite2D" parent="Visuals/Gun/drum/Socket_4"]
+visible = false
+
+[node name="Plate" type="Sprite2D" parent="Visuals/Gun/drum/Socket_4"]
+texture = ExtResource("tex_socket_plate")
+centered = false
+offset = Vector2(-26, -26)
+scale = Vector2(0.5, 0.5)
+
+[node name="Socket_5" type="Node2D" parent="Visuals/Gun/drum"]
+position = Vector2(43, -34.29)
+
+[node name="Frame" type="Sprite2D" parent="Visuals/Gun/drum/Socket_5"]
+texture = ExtResource("tex_socket_frame")
+centered = false
+offset = Vector2(-30, -30)
+scale = Vector2(0.5, 0.5)
+visible = false
+
+[node name="Relic" type="Sprite2D" parent="Visuals/Gun/drum/Socket_5"]
+visible = false
+
+[node name="Plate" type="Sprite2D" parent="Visuals/Gun/drum/Socket_5"]
+texture = ExtResource("tex_socket_plate")
+centered = false
+offset = Vector2(-26, -26)
+scale = Vector2(0.5, 0.5)
+
+[node name="Socket_6" type="Node2D" parent="Visuals/Gun/drum"]
+position = Vector2(53.62, 12.24)
+
+[node name="Frame" type="Sprite2D" parent="Visuals/Gun/drum/Socket_6"]
+texture = ExtResource("tex_socket_frame")
+centered = false
+offset = Vector2(-30, -30)
+scale = Vector2(0.5, 0.5)
+visible = false
+
+[node name="Relic" type="Sprite2D" parent="Visuals/Gun/drum/Socket_6"]
+visible = false
+
+[node name="Plate" type="Sprite2D" parent="Visuals/Gun/drum/Socket_6"]
+texture = ExtResource("tex_socket_plate")
+centered = false
+offset = Vector2(-26, -26)
+scale = Vector2(0.5, 0.5)
+
+[node name="Socket_7" type="Node2D" parent="Visuals/Gun/drum"]
+position = Vector2(23.86, 49.55)
+
+[node name="Frame" type="Sprite2D" parent="Visuals/Gun/drum/Socket_7"]
+texture = ExtResource("tex_socket_frame")
+centered = false
+offset = Vector2(-30, -30)
+scale = Vector2(0.5, 0.5)
+visible = false
+
+[node name="Relic" type="Sprite2D" parent="Visuals/Gun/drum/Socket_7"]
+visible = false
+
+[node name="Plate" type="Sprite2D" parent="Visuals/Gun/drum/Socket_7"]
+texture = ExtResource("tex_socket_plate")
+centered = false
+offset = Vector2(-26, -26)
+scale = Vector2(0.5, 0.5)
+
+[node name="Socket_8" type="Node2D" parent="Visuals/Gun/drum"]
+position = Vector2(-23.86, 49.55)
+
+[node name="Frame" type="Sprite2D" parent="Visuals/Gun/drum/Socket_8"]
+texture = ExtResource("tex_socket_frame")
+centered = false
+offset = Vector2(-30, -30)
+scale = Vector2(0.5, 0.5)
+visible = false
+
+[node name="Relic" type="Sprite2D" parent="Visuals/Gun/drum/Socket_8"]
+visible = false
+
+[node name="Plate" type="Sprite2D" parent="Visuals/Gun/drum/Socket_8"]
+texture = ExtResource("tex_socket_plate")
+centered = false
+offset = Vector2(-26, -26)
+scale = Vector2(0.5, 0.5)
+
+[node name="Socket_9" type="Node2D" parent="Visuals/Gun/drum"]
+position = Vector2(-53.62, 12.24)
+
+[node name="Frame" type="Sprite2D" parent="Visuals/Gun/drum/Socket_9"]
+texture = ExtResource("tex_socket_frame")
+centered = false
+offset = Vector2(-30, -30)
+scale = Vector2(0.5, 0.5)
+visible = false
+
+[node name="Relic" type="Sprite2D" parent="Visuals/Gun/drum/Socket_9"]
+visible = false
+
+[node name="Plate" type="Sprite2D" parent="Visuals/Gun/drum/Socket_9"]
+texture = ExtResource("tex_socket_plate")
+centered = false
+offset = Vector2(-26, -26)
+scale = Vector2(0.5, 0.5)
+
+[node name="Socket_10" type="Node2D" parent="Visuals/Gun/drum"]
+position = Vector2(-43, -34.29)
+
+[node name="Frame" type="Sprite2D" parent="Visuals/Gun/drum/Socket_10"]
+texture = ExtResource("tex_socket_frame")
+centered = false
+offset = Vector2(-30, -30)
+scale = Vector2(0.5, 0.5)
+visible = false
+
+[node name="Relic" type="Sprite2D" parent="Visuals/Gun/drum/Socket_10"]
+visible = false
+
+[node name="Plate" type="Sprite2D" parent="Visuals/Gun/drum/Socket_10"]
+texture = ExtResource("tex_socket_plate")
+centered = false
+offset = Vector2(-26, -26)
+scale = Vector2(0.5, 0.5)
+
+[node name="lever_1" type="Node2D" parent="Visuals/Gun/drum"]
+position = Vector2(-64.44, -27.35)
+rotation = 0.31416
+
+[node name="Sprite" type="Sprite2D" parent="Visuals/Gun/drum/lever_1"]
+texture = ExtResource("tex_lever_1")
+centered = false
+offset = Vector2(-76, -20)
+scale = Vector2(0.5, 0.5)
+
+[node name="lever_2" type="Node2D" parent="Visuals/Gun/drum"]
+position = Vector2(-70, 0)
+
+[node name="Sprite" type="Sprite2D" parent="Visuals/Gun/drum/lever_2"]
+texture = ExtResource("tex_lever_2")
+centered = false
+offset = Vector2(-76, -20)
+scale = Vector2(0.5, 0.5)
+
+[node name="lever_3" type="Node2D" parent="Visuals/Gun/drum"]
+position = Vector2(-63.44, 29.58)
+rotation = -0.26180
+
+[node name="Sprite" type="Sprite2D" parent="Visuals/Gun/drum/lever_3"]
+texture = ExtResource("tex_lever_3")
+centered = false
+offset = Vector2(-76, -20)
+scale = Vector2(0.5, 0.5)
+
+[node name="Gnome" type="Node2D" parent="Visuals"]
+position = Vector2(-130, 0)
+
+[node name="arm_back_upper" type="Node2D" parent="Visuals/Gnome"]
+position = Vector2(12, -64)
+
+[node name="Sprite" type="Sprite2D" parent="Visuals/Gnome/arm_back_upper"]
+texture = ExtResource("tex_arm_back_upper")
+centered = false
+offset = Vector2(-20, -18)
+scale = Vector2(0.5, 0.5)
+
+[node name="arm_back_lower" type="Node2D" parent="Visuals/Gnome/arm_back_upper"]
+position = Vector2(16, 16)
+
+[node name="Sprite" type="Sprite2D" parent="Visuals/Gnome/arm_back_upper/arm_back_lower"]
+texture = ExtResource("tex_arm_back_lower")
+centered = false
+offset = Vector2(-18, -12)
+scale = Vector2(0.5, 0.5)
+
+[node name="leg_back" type="Node2D" parent="Visuals/Gnome"]
+position = Vector2(-4, -30)
+
+[node name="Sprite" type="Sprite2D" parent="Visuals/Gnome/leg_back"]
+texture = ExtResource("tex_leg_back")
+centered = false
+offset = Vector2(-32, -14)
+scale = Vector2(0.5, 0.5)
+
+[node name="boot_back" type="Node2D" parent="Visuals/Gnome/leg_back"]
+position = Vector2(-8, 16)
+
+[node name="Sprite" type="Sprite2D" parent="Visuals/Gnome/leg_back/boot_back"]
+texture = ExtResource("tex_boot_back")
+centered = false
+offset = Vector2(-36, -12)
+scale = Vector2(0.5, 0.5)
+
+[node name="leg_front" type="Node2D" parent="Visuals/Gnome"]
+position = Vector2(8, -30)
+
+[node name="Sprite" type="Sprite2D" parent="Visuals/Gnome/leg_front"]
+texture = ExtResource("tex_leg_front")
+centered = false
+offset = Vector2(-16, -14)
+scale = Vector2(0.5, 0.5)
+
+[node name="boot_front" type="Node2D" parent="Visuals/Gnome/leg_front"]
+position = Vector2(9, 17)
+
+[node name="Sprite" type="Sprite2D" parent="Visuals/Gnome/leg_front/boot_front"]
+texture = ExtResource("tex_boot_front")
+centered = false
+offset = Vector2(-24, -10)
+scale = Vector2(0.5, 0.5)
+
+[node name="torso" type="Node2D" parent="Visuals/Gnome"]
+position = Vector2(2, -28)
+
+[node name="Sprite" type="Sprite2D" parent="Visuals/Gnome/torso"]
+texture = ExtResource("tex_torso")
+centered = false
+offset = Vector2(-64, -108)
+scale = Vector2(0.5, 0.5)
+
+[node name="pouch" type="Node2D" parent="Visuals/Gnome/torso"]
+position = Vector2(-11, -10)
+
+[node name="Sprite" type="Sprite2D" parent="Visuals/Gnome/torso/pouch"]
+texture = ExtResource("tex_pouch")
+centered = false
+offset = Vector2(-38, -56)
+scale = Vector2(0.5, 0.5)
+
+[node name="head" type="Node2D" parent="Visuals/Gnome/torso"]
+position = Vector2(0, -46)
+
+[node name="hair" type="Node2D" parent="Visuals/Gnome/torso/head"]
+position = Vector2(-4, -36)
+
+[node name="Sprite" type="Sprite2D" parent="Visuals/Gnome/torso/head/hair"]
+texture = ExtResource("tex_hair")
+centered = false
+offset = Vector2(-70, -52)
+scale = Vector2(0.5, 0.5)
+
+[node name="Sprite" type="Sprite2D" parent="Visuals/Gnome/torso/head"]
+texture = ExtResource("tex_head")
+centered = false
+offset = Vector2(-62, -86)
+scale = Vector2(0.5, 0.5)
+
+[node name="beard" type="Node2D" parent="Visuals/Gnome/torso/head"]
+position = Vector2(6, -8)
+
+[node name="Sprite" type="Sprite2D" parent="Visuals/Gnome/torso/head/beard"]
+texture = ExtResource("tex_beard")
+centered = false
+offset = Vector2(-46, -40)
+scale = Vector2(0.5, 0.5)
+
+[node name="nose" type="Node2D" parent="Visuals/Gnome/torso/head"]
+position = Vector2(19, -16)
+
+[node name="Sprite" type="Sprite2D" parent="Visuals/Gnome/torso/head/nose"]
+texture = ExtResource("tex_nose")
+centered = false
+offset = Vector2(-16, -14)
+scale = Vector2(0.5, 0.5)
+
+[node name="goggles" type="Node2D" parent="Visuals/Gnome/torso/head"]
+position = Vector2(6, -34)
+
+[node name="Sprite" type="Sprite2D" parent="Visuals/Gnome/torso/head/goggles"]
+texture = ExtResource("tex_goggles")
+centered = false
+offset = Vector2(-70, -20)
+scale = Vector2(0.5, 0.5)
+
+[node name="arm_front_upper" type="Node2D" parent="Visuals/Gnome/torso"]
+position = Vector2(-14, -38)
+
+[node name="Sprite" type="Sprite2D" parent="Visuals/Gnome/torso/arm_front_upper"]
+texture = ExtResource("tex_arm_front_upper")
+centered = false
+offset = Vector2(-20, -20)
+scale = Vector2(0.5, 0.5)
+
+[node name="arm_front_lower" type="Node2D" parent="Visuals/Gnome/torso/arm_front_upper"]
+position = Vector2(18, 6)
+
+[node name="Sprite" type="Sprite2D" parent="Visuals/Gnome/torso/arm_front_upper/arm_front_lower"]
+texture = ExtResource("tex_arm_front_lower")
+centered = false
+offset = Vector2(-20, -52)
+scale = Vector2(0.5, 0.5)
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="Visuals"]
+root_node = NodePath("..")
+libraries = {
+&"": SubResource("AnimLib")
+}
+
+[node name="AnimationTree" type="AnimationTree" parent="Visuals"]
+root_node = NodePath("..")
+tree_root = SubResource("StateMachine")
+anim_player = NodePath("../AnimationPlayer")
+
+[node name="Bounds" type="Control" parent="."]
+unique_name_in_owner = true
+layout_mode = 3
+anchors_preset = 0
+offset_left = -180.0
+offset_top = -216.0
+offset_right = 180.0
+offset_bottom = 0.0
+mouse_filter = 2
+
+[node name="CenterPos" type="Marker2D" parent="."]
+unique_name_in_owner = true
+position = Vector2(0, -108)
+
+[node name="IntentPos" type="Marker2D" parent="."]
+unique_name_in_owner = true
+position = Vector2(0, -300)
+
+[node name="TalkPos" type="Marker2D" parent="."]
+unique_name_in_owner = true
+position = Vector2(-153.6, -180)

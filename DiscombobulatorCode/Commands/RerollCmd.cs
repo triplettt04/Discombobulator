@@ -54,7 +54,8 @@ public class RerollCmd
         
         if (chosenCard == null)
             return;
-        
+
+        await ContraptionAnim.Play(player, ContraptionAnim.Reroll, 0.5f);
         await CardPileCmd.RemoveFromCombat(card);
         if (card.DeckVersion != null)
             RerollQueueSingleton.RemoveFromDeck.Add(card.DeckVersion);

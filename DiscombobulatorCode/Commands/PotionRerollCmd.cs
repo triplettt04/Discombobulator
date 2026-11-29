@@ -57,6 +57,8 @@ public static class PotionRerollCmd
     private static async Task RerollInternal(PlayerChoiceContext choiceContext, Player player)
     {
         PotionModel? oldPotion = await SelectPotion(choiceContext, player);
+        if (oldPotion != null)
+            await ContraptionAnim.Play(player, ContraptionAnim.Reroll, 0.5f);
         if (oldPotion == null)
             return;
 

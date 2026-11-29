@@ -1,4 +1,5 @@
 ﻿using Discombobulator.DiscombobulatorCode.Extensions;
+using Discombobulator.DiscombobulatorCode.Nodes;
 using Discombobulator.DiscombobulatorCode.History;
 using Discombobulator.DiscombobulatorCode.Hooks;
 using Discombobulator.DiscombobulatorCode.Powers;
@@ -172,6 +173,9 @@ public class TransferCmd
 
     public static readonly EffectBatch FromAllBatch = new();
 
+    /// <summary> The Transfer-from-ALL batch whose combat-model animation already played (visual only). </summary>
+    private static int? _animatedBatch;
+
     public static async Task TransferAllFromAll(
         CardModel receiver,
         PileType pileType,
@@ -215,6 +219,12 @@ public class TransferCmd
     {
         if (ComputeTransfer(giver, transferAmount, kind, player, source, transferAll) is not { } transfer)
             return;
+
+        if (FromAllBatch.Current == null || FromAllBatch.Current != _animatedBatch)
+        {
+            _animatedBatch = FromAllBatch.Current;
+            await ContraptionAnim.Play(player, ContraptionAnim.Transfer, 0.15f);
+        }
 
         var giverValue = giver.DynamicVars[transfer.VarName];
         giverValue.BaseValue = Math.Max(0, giverValue.BaseValue - transfer.Removed);
