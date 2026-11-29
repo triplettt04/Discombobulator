@@ -54,7 +54,9 @@ public partial class CardValueTabs : Node2D
     private readonly record struct Tab(TransferKind Kind, int Value, int Change);
 
     private static Font? _font;
-    private static Font Font => _font ??= ResourceLoader.Load<Font>(FontPath);
+    
+    private static Font Font =>
+        _font != null && GodotObject.IsInstanceValid(_font) ? _font : _font = ResourceLoader.Load<Font>(FontPath);
 
     /// <summary>
     /// A fresh copy of each card at each upgrade level, to compare current values against. Null if one couldn't be
