@@ -47,5 +47,8 @@
   "DISCOMBOBULATOR-EXPANSION_MODULE.title": "Expansion Module",
   "DISCOMBOBULATOR-FLUCTUATING_MODULE.description": "[gold]Rerolls[/gold] can include Colorless cards.",
   "DISCOMBOBULATOR-FLUCTUATING_MODULE.flavor": "Wait, wait, wait. We're removing color? Even gold? Oh, we can have gold, shiny, non-color cards? Okay, that's fine.",
-  "DISCOMBOBULATOR-FLUCTUATING_MODULE.title": "Fluctuating Module"
+  "DISCOMBOBULATOR-FLUCTUATING_MODULE.title": "Fluctuating Module",
+  "DISCOMBOBULATOR-TINKERERS_POUCH.description": "At the end of each combat, [gold]Upgrade[/gold] a random relic or [gold]Slotted[/gold] relic.",
+  "DISCOMBOBULATOR-TINKERERS_POUCH.flavor": "You! Get in here. You too, my beauty. I will make you ALL perfecter.",
+  "DISCOMBOBULATOR-TINKERERS_POUCH.title": "Tinkerer's Pouch"
 }

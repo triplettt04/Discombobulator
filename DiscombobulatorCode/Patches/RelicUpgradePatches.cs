@@ -1,3 +1,4 @@
+using Discombobulator.DiscombobulatorCode.Relics;
 using Discombobulator.DiscombobulatorCode.SlottedRelics;
 using HarmonyLib;
 using MegaCrit.Sts2.Core.Commands;

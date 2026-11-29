@@ -12,6 +12,8 @@ public class SidePouch() : DiscombobulatorRelic
 {
     public override RelicRarity Rarity =>
         RelicRarity.Starter;
+    
+    public override RelicModel GetUpgradeReplacement() => ModelDb.Relic<TinkerersPouch>();
 
     protected override IEnumerable<IHoverTip> ExtraHoverTips => [
         HoverTipFactory.FromKeyword(DiscombobulatorKeywords.Slotted)

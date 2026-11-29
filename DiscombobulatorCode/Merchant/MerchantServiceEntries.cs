@@ -1,5 +1,6 @@
-using BaseLib.Utils;
+﻿using BaseLib.Utils;
 using Discombobulator.DiscombobulatorCode.Nodes;
+using Discombobulator.DiscombobulatorCode.Relics;
 using Discombobulator.DiscombobulatorCode.SlottedRelics;
 using HarmonyLib;
 using MegaCrit.Sts2.Core.Commands;
@@ -197,8 +198,7 @@ public sealed class RelicUpgradeEntry : MerchantServiceEntry
             return false;
 
         MerchantServiceSpire.RelicUpgradesBought[_player]++;
-        if (LocalContext.IsMe(_player))
-            NRun.Instance?.GlobalUi.RelicInventory.AnimateRelic(relic);
+        RelicUpgradeVfx.PlayInventory(relic);
         return true;
     }
 
@@ -246,6 +246,7 @@ public sealed class SlottedRelicUpgradeEntry : MerchantServiceEntry
             return false;
 
         MerchantServiceSpire.SlottedUpgradesBought[_player]++;
+        RelicUpgradeVfx.PlaySlotted(_player, candidates[i]);
         return true;
     }
 

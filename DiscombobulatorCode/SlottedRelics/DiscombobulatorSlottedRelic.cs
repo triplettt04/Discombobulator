@@ -3,6 +3,7 @@ using Discombobulator.DiscombobulatorCode.Commands;
 using Discombobulator.DiscombobulatorCode.History;
 using Discombobulator.DiscombobulatorCode.Hooks;
 using Discombobulator.DiscombobulatorCode.Nodes;
+using Discombobulator.DiscombobulatorCode.Relics;
 using Godot;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Players;

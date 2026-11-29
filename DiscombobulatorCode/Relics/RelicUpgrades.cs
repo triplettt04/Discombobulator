@@ -1,8 +1,9 @@
+using Discombobulator.DiscombobulatorCode.SlottedRelics;
 using Discombobulator.DiscombobulatorCode.SlottedRelics.Custom.Basic;
 using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.Models;
 
-namespace Discombobulator.DiscombobulatorCode.SlottedRelics;
+namespace Discombobulator.DiscombobulatorCode.Relics;
 
 public interface IUpgradableRelic
 {
