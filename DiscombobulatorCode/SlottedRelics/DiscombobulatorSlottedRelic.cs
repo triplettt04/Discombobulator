@@ -300,9 +300,9 @@ public abstract class DiscombobulatorSlottedRelic(int maxCooldown, int currentCo
 
     public bool IsSiphoning { get; private set; } 
     
-    public virtual async Task Siphon(PlayerChoiceContext choiceContext, AbstractModel? source = null)
+    public virtual async Task Siphon(PlayerChoiceContext choiceContext, AbstractModel? source = null, bool ignoreCooldown = false)
     {
-        if (CurrentCooldown != 0 || IsSiphoning)
+        if ((!ignoreCooldown && CurrentCooldown != 0) || IsSiphoning)
             return;
 
         var entry = ModCombatHistory.Siphoned(this, Owner, source);

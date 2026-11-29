@@ -28,7 +28,7 @@ static class RerollDescriptionPatch
     }
     
     [HarmonyPostfix]
-    public static void Postfix(CardModel __instance, ref string __result)
+    public static void Postfix(CardModel __instance, object[] __args, ref string __result)
     {
         CardRarity rarity;
         CardType type;
@@ -48,10 +48,22 @@ static class RerollDescriptionPatch
             return;
 
         LocString rerollText = new LocString("card_keywords", "REROLLED_CARD");
-        rerollText.Add(new IfUpgradedVar(__instance is { IsUpgraded: true, Owner.PlayerCombatState: null } ? UpgradeDisplay.Upgraded : UpgradeDisplay.Normal));
+        rerollText.Add(new IfUpgradedVar(RerollUpgradeDisplay(__instance, __args[1])));
         rerollText.Add("Rarity", rarity.ToString());
         rerollText.Add("Type", type.ToString());
 
         __result = string.Join("\n", __result, rerollText.GetFormattedText());
+    }
+
+    /// <summary> Only show "Upgraded" outside combat. </summary>
+    private static UpgradeDisplay RerollUpgradeDisplay(CardModel card, object previewType)
+    {
+        if (CombatManager.Instance.IsInProgress && (card.Pile?.IsCombatPile ?? true))
+            return UpgradeDisplay.Normal;
+
+        if (previewType.ToString() == "Upgrade")
+            return UpgradeDisplay.UpgradePreview;
+
+        return card.IsUpgraded ? UpgradeDisplay.Upgraded : UpgradeDisplay.Normal;
     }
 }

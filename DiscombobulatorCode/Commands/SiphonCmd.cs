@@ -95,7 +95,7 @@ public class SiphonCmd
         using var chain = BeginChain(player);
         foreach (var readyRelic in readyRelics)
         {
-            await readyRelic.Siphon(choiceContext, source);
+            await readyRelic.Siphon(choiceContext, source, ignoreCooldown);
         }
     }
     

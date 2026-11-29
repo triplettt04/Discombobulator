@@ -16,7 +16,7 @@ namespace Discombobulator.DiscombobulatorCode.Powers.RollingEffects;
 /// <para>
 /// A subclass sets <see cref="DiscombobulatorPower.Type"/>, declares its effects and a static
 /// <see cref="RollableEffectPool"/> named <c>Pool</c>, returns it from <see cref="EffectPool"/>, and can
-/// override <see cref="AfterPlayerTurnStartEarly"/> (when it triggers), <see cref="RollEffect"/> or
+/// override <see cref="AfterAutoPrePlayPhaseEnteredEarly"/> (when it triggers), <see cref="RollEffect"/> or
 /// <see cref="ApplyEffect"/>.
 /// </para>
 /// </summary>
@@ -44,11 +44,17 @@ public abstract class RollingEffectPower<TSelf> : DiscombobulatorPower where TSe
     public static int AmountAfterTrigger(int amount) => amount <= 1 ? 0 : (amount + 1) / 2;
 
     public static int EffectsPerTrigger(int amount) => amount - AmountAfterTrigger(amount);
-
-    public override async Task AfterPlayerTurnStartLate(PlayerChoiceContext choiceContext, Player player)
+    
+    public override async Task AfterAutoPrePlayPhaseEnteredEarly(PlayerChoiceContext choiceContext, Player player)
     {
-        await Trigger();
+        if (player == TriggeringPlayer)
+            await Trigger();
     }
+    
+    protected Player? TriggeringPlayer =>
+        Owner.Player
+        ?? (Applier?.Player is { Creature.IsAlive: true } applierPlayer ? applierPlayer : null)
+        ?? CombatState.Players.FirstOrDefault(p => p.Creature.IsAlive);
     
     public async Task<IReadOnlyList<RollableEffect>> Trigger(
         IEnumerable<Creature>? spreadTo = null,

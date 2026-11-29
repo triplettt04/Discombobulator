@@ -23,10 +23,11 @@ public static class CardSelectorPrefsExtension
     public static LocString TransferBlockSelectionPrompt(bool transferAll = false) =>
         TransferPrompt("TO_TRANSFER_BLOCK", transferAll);
 
-    public static LocString TransferDamageFromSelectionPrompt(bool local = true, bool transferAll = false)
+    public static LocString TransferDamageFromSelectionPrompt(bool local = true, bool transferAll = false, bool allPiles = false)
     {
         var prompt = TransferPrompt("TO_TRANSFER_DAMAGE_FROM", transferAll);
         prompt.Add("isLocal", local);
+        prompt.Add("allPiles", allPiles);
         return prompt;
     }
 

@@ -12,6 +12,8 @@ public class ShakeAndStir() : DiscombobulatorCard(0,
     CardType.Skill, CardRarity.Rare,
     TargetType.Self)
 {
+    public override IEnumerable<CardKeyword> CanonicalKeywords => [CardKeyword.Exhaust];
+    
     protected override IEnumerable<DynamicVar> CanonicalVars => [new CardsVar(1)];
     
     protected override IEnumerable<IHoverTip> ExtraHoverTips => [

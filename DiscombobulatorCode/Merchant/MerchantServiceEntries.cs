@@ -136,7 +136,7 @@ public sealed class RelicSlotEntry : MerchantServiceEntry
 
     private static int BaseCost => AscensionHelper.GetValueIfAscension(AscensionLevel.Inflation, 100, 75);
 
-    public override int PriceIncrease => AscensionHelper.GetValueIfAscension(AscensionLevel.Inflation, 75, 50);
+    public override int PriceIncrease => AscensionHelper.GetValueIfAscension(AscensionLevel.Inflation, 50, 25);
 
     public override string ImageName => "relic_slot";
 

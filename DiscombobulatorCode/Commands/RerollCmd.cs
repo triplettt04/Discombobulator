@@ -133,12 +133,7 @@ public class RerollCmd
             if(card.IsUpgraded)
                 CardCmd.Upgrade(cards[i]);
             
-            rerollModifier = cards[i].GetModifier<RerollModifier>();
-            if (rerollModifier == null)
-            {
-                CardModifier.AddModifier<RerollModifier>(cards[i]);
-                rerollModifier = cards[i].GetModifier<RerollModifier>();
-            }
+            rerollModifier = GetOrAddRerollModifier(cards[i]);
             rerollModifier?.Intersect(cardModifier, cards[i], cardOdds[i].Item1, cardOdds[i].Item2);
         }
 
@@ -164,6 +159,15 @@ public class RerollCmd
     }
     
     public static bool HasReroll(CardModel card) => card.GetModifier<RerollModifier>() != null;
+    
+    public static RerollModifier? GetOrAddRerollModifier(CardModel card)
+    {
+        if (card.GetModifier<RerollModifier>() is { } existing)
+            return existing;
+
+        CardModifier.AddModifier<RerollModifier>(card);
+        return card.GetModifier<RerollModifier>();
+    }
 
     public static async Task SelectRemoveReroll(
         PlayerChoiceContext choiceContext,
@@ -242,8 +246,7 @@ public class RerollCmd
         if (!card.IsMutable)
             return;
 
-        CardModifier.AddModifier<RerollModifier>(card);
-        var rerollModifier = card.GetModifier<RerollModifier>();
+        var rerollModifier = GetOrAddRerollModifier(card);
         if (rerollModifier == null)
             return;
         RerollOverlay.RefreshOnTable(card);

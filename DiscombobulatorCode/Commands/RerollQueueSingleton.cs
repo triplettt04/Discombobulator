@@ -43,10 +43,7 @@ public class RerollQueueSingleton() : CustomSingletonModel(HookType.Combat)
         }
 
         if (combatCard.GetModifier<RerollModifier>() is { } source)
-        {
-            CardModifier.AddModifier<RerollModifier>(deckCard);
-            deckCard.GetModifier<RerollModifier>()?.CopySettingsFrom(source, deckCard);
-        }
+            RerollCmd.GetOrAddRerollModifier(deckCard)?.CopySettingsFrom(source, deckCard);
         return deckCard;
     }
 }
