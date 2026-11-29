@@ -23,7 +23,8 @@ public class DarkstonePeriaptSlotted() : DiscombobulatorSlottedRelic(
         Creature? target)
     {
         await CreatureCmd.GainMaxHp(Owner.Creature, Amount(DynamicVars.MaxHp));
-        var card = Owner.RunState.Rng.CombatCardSelection.NextItem(PileType.Hand.GetPile(Owner).Cards);
+        var card = Owner.RunState.Rng.CombatCardSelection.NextItem(
+            PileType.Hand.GetPile(Owner).Cards.Where(c => !c.Keywords.Contains(CardKeyword.Eternal)).ToList());
         if (card == null)
             return;
         await RerollCmd.RerollInto(card, CombatState.CreateCard<Clumsy>(Owner));

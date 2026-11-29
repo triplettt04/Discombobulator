@@ -39,6 +39,6 @@ public class MiracleGrowthPotion : DiscombobulatorPotionBase
         if (mushroom == null)
             return;
 
-        await mushroom.Trigger();
+        await mushroom.Trigger(choiceContext);
     }
 }

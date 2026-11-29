@@ -196,7 +196,7 @@ public class SiphonCmd
     public static bool IsReady(DiscombobulatorSlottedRelic relic) => relic.CurrentCooldown == 0 && !relic.IsSiphoning;
 
     public static bool IsCounterDebuff(PowerModel power) =>
-        power.Type == PowerType.Debuff && power.StackType == PowerStackType.Counter;
+        power is { Type: PowerType.Debuff, StackType: PowerStackType.Counter };
 
     public static bool CanReduceCooldown(DiscombobulatorSlottedRelic relic, CooldownType type) =>
         GetCooldown(relic, type) > 0;

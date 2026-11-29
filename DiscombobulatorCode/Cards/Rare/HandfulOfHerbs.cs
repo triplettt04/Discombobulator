@@ -26,6 +26,8 @@ public class HandfulOfHerbs() : DiscombobulatorCard(2,
             DynamicVars[HandfulOfHerbsPower.Name].BaseValue, 
             Owner.Creature, 
             this);
+
+        await PowerCmd.Remove<MushroomPower>(Owner.Creature);
     }
 
     protected override void OnUpgrade()

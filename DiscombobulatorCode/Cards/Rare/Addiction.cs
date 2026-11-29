@@ -26,24 +26,22 @@ public class Addiction() : DiscombobulatorCard(0,
     {
         if (IsUpgraded)
         {
-            foreach (CardModel card in PileType.Hand.GetPile(Owner).Cards.Where(RerollCmd.PlayableNonReroll))
+            foreach (var card in PileType.Hand.GetPile(Owner).Cards.Where(RerollCmd.Playable).ToList())
             {
                 RerollCmd.AddReroll(card, cardType:CardType.Skill, cardRarity:CardRarity.Rare);
+                await RerollCmd.Reroll(card, choiceContext, Owner, this, true, true);
             }
         }
         else
         {
-            CardModel? card = (await CardSelectCmd.FromHand(choiceContext, play.Player, new CardSelectorPrefs(
-                    CardSelectorPrefsExtension.RerollSelectionPrompt,
-                    1),
-                RerollCmd.PlayableNonReroll,
-                this))
-                .FirstOrDefault();
-            
-            if (card == null)
-                return;
-            
-            RerollCmd.AddReroll(card, cardType:CardType.Skill, cardRarity:CardRarity.Rare);
+            await RerollCmd.SelectAddRerollAndReroll(
+                choiceContext,
+                new CardSelectorPrefs(CardSelectorPrefsExtension.RerollAsPrompt(CardType.Skill, CardRarity.Rare), 1),
+                RerollCmd.Playable,
+                Owner,
+                this,
+                cardType:CardType.Skill, 
+                cardRarity:CardRarity.Rare);
         }
     }
 }

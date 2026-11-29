@@ -46,7 +46,7 @@ public sealed class TheLever() : DiscombobulatorEvent("endless_conveyor")
 
     private List<CardModel> RerollCandidates() =>
         Player.Deck.Cards
-            .Where(c => c.Type is CardType.Attack or CardType.Skill && RerollCmd.PlayableNonReroll(c))
+            .Where(c => c.Type is CardType.Attack or CardType.Skill && RerollCmd.Playable(c))
             .ToList();
 
     private List<(Result Result, int Weight)> Weights()

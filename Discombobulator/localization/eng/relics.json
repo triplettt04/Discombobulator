@@ -22,7 +22,7 @@
   "DISCOMBOBULATOR-SPORE_CULTURE.flavor": "Fed daily. Talked to nightly.",
   "DISCOMBOBULATOR-MYCOLOGIST.aDebuff": "a debuff",
   "DISCOMBOBULATOR-SPORE_POUCH.title": "Spore Pouch",
-  "DISCOMBOBULATOR-SPORE_POUCH.description": "The first time each combat you give an enemy [gold]Mushrooms[/gold], give [blue]{MushroomPower}[/blue] more.",
+  "DISCOMBOBULATOR-SPORE_POUCH.description": "The first time each combat you give [gold]Mushrooms[/gold], give [blue]{MushroomPower}[/blue] more.",
   "DISCOMBOBULATOR-SPORE_POUCH.flavor": "Shake gently. Do not inhale.",
   "DISCOMBOBULATOR-COUNTERWEIGHT.title": "Counterweight",
   "DISCOMBOBULATOR-COUNTERWEIGHT.description": "Your first [gold]Transfer[/gold] each turn gives [blue]{Transfer}[/blue] more.",

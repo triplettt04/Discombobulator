@@ -34,7 +34,7 @@ public class GetYouHooked() : DiscombobulatorCard(1,
             choiceContext,
             play.Target.Player,
             new CardSelectorPrefs(CardSelectorPrefsExtension.RerollSelectionPrompt, 1),
-            c => c.Type == CardType.Attack,
+            c => c.Type == CardType.Attack && !c.Keywords.Contains(CardKeyword.Eternal),
             this)).FirstOrDefault();
 
         if (card == null)

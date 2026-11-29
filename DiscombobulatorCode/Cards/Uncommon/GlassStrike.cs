@@ -38,7 +38,8 @@ public class GlassStrike() : DiscombobulatorCard(1,
             TransferKind.Damage,
             choiceContext,
             Owner,
-            this);
+            this,
+            transferAll: true);
     }
 
     protected override void OnUpgrade()

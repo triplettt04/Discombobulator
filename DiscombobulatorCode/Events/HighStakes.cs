@@ -19,7 +19,7 @@ public sealed class HighStakes() : DiscombobulatorEvent("welcome_to_wongos")
 
     private List<CardModel> DoubleDownCards() =>
         Player.Deck.Cards
-            .Where(c => c.Type is CardType.Attack or CardType.Skill && RerollCmd.PlayableNonReroll(c))
+            .Where(c => c.Type is CardType.Attack or CardType.Skill && RerollCmd.Playable(c))
             .ToList();
 
     private List<CardModel> FoldCards() => RerollCards().Where(c => c.IsRemovable).ToList();

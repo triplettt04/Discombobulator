@@ -34,7 +34,7 @@ public class VeggiesFirst() : DiscombobulatorCard(1,
         if (mushroom == null)
             return;
 
-        await mushroom.Trigger(CombatState?.HittableEnemies, this);
+        await mushroom.Trigger(choiceContext, CombatState?.HittableEnemies, this);
     }
 
     protected override void OnUpgrade()

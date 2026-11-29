@@ -27,7 +27,7 @@ public class DriftwoodSlotted() : DiscombobulatorSlottedRelic(
             choiceContext,
             Owner,
             new CardSelectorPrefs(CardSelectorPrefsExtension.RerollSelectionPrompt, 1),
-            RerollCmd.PlayableNonReroll,
+            RerollCmd.Playable,
             this))
             .FirstOrDefault();
         if (card != null)

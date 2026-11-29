@@ -25,7 +25,7 @@ public class UnsettlingLampSlotted() : DiscombobulatorSlottedRelic(
             return;
 
         var enemy = Owner.RunState.Rng.CombatTargets.NextItem(candidates)!;
-        foreach (var debuff in enemy.Powers.Where(SiphonCmd.IsCounterDebuff).ToList())
+        foreach (var debuff in enemy.Powers.Where(SiphonCmd.IsCounterDebuff))
             await PowerCmd.ModifyAmount(choiceContext, debuff, debuff.Amount, Owner.Creature, null);
     }
 }

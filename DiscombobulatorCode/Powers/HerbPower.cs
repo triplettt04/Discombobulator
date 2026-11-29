@@ -36,7 +36,14 @@ public class HerbPower() : RollingEffectPower<HerbPower>
         new(typeof(ReflectPower), 2, 1, false),
         new(typeof(FreePowerPower), 1, null, false),
         new(typeof(StretchPower), 7, null, false),
-        new(typeof(PrepTimePower), 2, null, false)
+        new(typeof(PrepTimePower), 2, null, false),
+        new(typeof(StrikeDummyPower), 2, null, false),
+        new(typeof(PenNibPower), 1, 1, false),
+        new(typeof(MusicBoxPower), 1, null, false),
+        new(typeof(MiniatureCannonPower), 2, null, false),
+        new(typeof(VambracePower), 1, null, false),
+        new(typeof(TungstenRodPower), 2, 3, false),
+        new(typeof(VitruvianMinionPower), 1, null, false)
     ];
 
     public static readonly RollableEffectPool Pool = new("DISCOMBOBULATOR-HERB", SupportedPowers);

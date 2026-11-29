@@ -29,7 +29,8 @@ public class RerollCmd
         PlayerChoiceContext choiceContext,
         Player player,
         AbstractModel source,
-        bool withoutSelection = false
+        bool withoutSelection = false,
+        bool keepInHand = false
     )
     {
         if (CombatManager.Instance.IsOverOrEnding)
@@ -58,8 +59,7 @@ public class RerollCmd
         if (card.DeckVersion != null)
             RerollQueueSingleton.RemoveFromDeck.Add(card.DeckVersion);
         
-        //Add to discard pile unless they have Magnetic Dice
-        if (player.Creature.HasPower<MagneticDicePower>())
+        if (keepInHand || player.Creature.HasPower<MagneticDicePower>())
             await CardPileCmd.Add(chosenCard, PileType.Hand);
         else
             CardCmd.PreviewCardPileAdd(await CardPileCmd.Add(chosenCard, PileType.Discard), 1);
@@ -232,7 +232,7 @@ public class RerollCmd
             return;
             
         AddReroll(rerollCard, cardType:cardType, cardRarity:cardRarity);
-        await Reroll(rerollCard, choiceContext, player, source, withoutSelection);
+        await Reroll(rerollCard, choiceContext, player, source, withoutSelection, keepInHand: true);
     }
 
     public static void AddReroll(
@@ -263,8 +263,8 @@ public class RerollCmd
         ApplyRigging(card);
     }
 
-    public static bool PlayableNonReroll(CardModel card) => !card.Keywords.Contains(CardKeyword.Unplayable) &&
-                                                            card.GetModifier<RerollModifier>() == null;
+    public static bool Playable(CardModel card) =>
+        !card.Keywords.Any(k => k is CardKeyword.Unplayable or CardKeyword.Eternal);
     
     public static bool StatusOrCurse(CardModel card) => (card.Type == CardType.Status || card.Type == CardType.Curse) && !card.Keywords.Contains(CardKeyword.Eternal);
     

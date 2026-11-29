@@ -29,8 +29,7 @@ public class SporePouch() : DiscombobulatorRelic
 
     public override decimal ModifyPowerAmountGivenAdditive(PowerModel power, Creature giver, decimal amount, Creature? target, CardModel? cardSource)
     {
-        if (!CanBoost || power is not MushroomPower || giver != Owner.Creature ||
-            target == null || target.Side == giver.Side)
+        if (!CanBoost || power is not MushroomPower || giver != Owner.Creature || target == null)
             return 0;
 
         return DynamicVars[MushroomPower.Name].BaseValue;

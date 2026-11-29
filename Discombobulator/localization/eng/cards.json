@@ -107,7 +107,7 @@
   "DISCOMBOBULATOR-MULCH.title": "Mulch",
   "DISCOMBOBULATOR-SPLIT.description": "Gain {Block:diff()} [gold]Block[/gold]. Add a [gold]Scrap[/gold] to your [gold]Hand[/gold] and [gold]Transfer[/gold] {Transfer:diff()} [gold]Block[/gold] to it.",
   "DISCOMBOBULATOR-SPLIT.title": "Split",
-  "DISCOMBOBULATOR-ADDICTION.description": "Add [gold]Reroll: Rare Skill[/gold] to {IfUpgraded:show:ALL cards|a card} in your [gold]Hand[/gold].",
+  "DISCOMBOBULATOR-ADDICTION.description": "[gold]Reroll[/gold] {IfUpgraded:show:ALL cards|a card} in your [gold]Hand[/gold] into {IfUpgraded:show:random [gold]Rare Skills[/gold]|a random [gold]Rare Skill[/gold]}.",
   "DISCOMBOBULATOR-ADDICTION.title": "Addiction",
   "DISCOMBOBULATOR-LUG.description": "Deal {Damage:diff()} damage.\nPut a card from your [gold]Discard Pile[/gold] into your [gold]Hand[/gold].",
   "DISCOMBOBULATOR-LUG.selectionScreenPrompt": "Choose a card to put back in your Hand.",

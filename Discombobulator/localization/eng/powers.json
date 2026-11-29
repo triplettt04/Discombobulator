@@ -18,7 +18,7 @@
   "DISCOMBOBULATOR-OVERGROWTH_POWER.smartDescription": "At the end of {OnPlayer:your|its} turn, give [blue]1[/blue] [gold]Mushroom[/gold] to a random enemy [blue]{Amount}[/blue] {Amount:plural:time|times}.",
   "DISCOMBOBULATOR-OVERGROWTH_POWER.title": "Overgrowth",
   "DISCOMBOBULATOR-LOCKED_AND_LOADED_POWER.description": "Reduces the cost of your next [gold]Reroll[/gold] card by [blue]1[/blue].",
-  "DISCOMBOBULATOR-LOCKED_AND_LOADED_POWER.smartDescription": "Your next [blue]{Amount}[/blue] [gold]Reroll[/gold] cards cost [blue]1[/blue] less.",
+  "DISCOMBOBULATOR-LOCKED_AND_LOADED_POWER.smartDescription": "Your next [blue]{Amount}[/blue] [gold]Reroll[/gold] card{Amount:plural:|s} cost [blue]1[/blue] less.",
   "DISCOMBOBULATOR-LOCKED_AND_LOADED_POWER.title": "Locked And Loaded",
   "DISCOMBOBULATOR-RECYCLE_POWER.description": "At the start of your turn, gain [blue]1[/blue] [gold]Scrap[/gold] and draw [blue]1[/blue] card.",
   "DISCOMBOBULATOR-RECYCLE_POWER.smartDescription": "At the start of your turn, gain [blue]1[/blue] [gold]Scrap[/gold] and draw [blue]{Amount}[/blue] card{Amount:plural:|s}.",

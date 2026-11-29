@@ -48,7 +48,7 @@ public abstract class RollingEffectPower<TSelf> : DiscombobulatorPower where TSe
     public override async Task AfterAutoPrePlayPhaseEnteredEarly(PlayerChoiceContext choiceContext, Player player)
     {
         if (player == TriggeringPlayer)
-            await Trigger();
+            await Trigger(choiceContext);
     }
     
     protected Player? TriggeringPlayer =>
@@ -57,6 +57,7 @@ public abstract class RollingEffectPower<TSelf> : DiscombobulatorPower where TSe
         ?? CombatState.Players.FirstOrDefault(p => p.Creature.IsAlive);
     
     public async Task<IReadOnlyList<RollableEffect>> Trigger(
+        PlayerChoiceContext choiceContext,
         IEnumerable<Creature>? spreadTo = null,
         CardModel? cardSource = null)
     {
@@ -79,7 +80,7 @@ public abstract class RollingEffectPower<TSelf> : DiscombobulatorPower where TSe
         }
 
         if (Owner.IsAlive)
-            await PowerCmd.ModifyAmount(new ThrowingPlayerChoiceContext(), this, -count, null, null);
+            await PowerCmd.ModifyAmount(choiceContext, this, -count, null, null);
         else
             await Cmd.CustomScaledWait(0.1f, 0.25f);
 
