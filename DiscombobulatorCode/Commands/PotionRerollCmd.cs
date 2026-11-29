@@ -57,8 +57,6 @@ public static class PotionRerollCmd
     private static async Task RerollInternal(PlayerChoiceContext choiceContext, Player player)
     {
         PotionModel? oldPotion = await SelectPotion(choiceContext, player);
-        if (oldPotion != null)
-            await ContraptionAnim.Play(player, ContraptionAnim.Reroll, 0.5f);
         if (oldPotion == null)
             return;
 
@@ -71,6 +69,8 @@ public static class PotionRerollCmd
             : await ChooseOption(choiceContext, player, options);
         if (newPotion == null)
             return;
+        
+        await ContraptionAnim.Play(player, ContraptionAnim.Reroll, 0.5f);
 
         // Defensive: if the old potion left the belt meanwhile, don't discard whatever now sits in its slot.
         int slotIndex = player.GetPotionSlotIndex(oldPotion);

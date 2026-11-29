@@ -8,9 +8,9 @@
 [ext_resource type="Texture2D" path="res://Discombobulator/images/character/combat/steam_2.svg" id="tex_steam_2"]
 [ext_resource type="Texture2D" path="res://Discombobulator/images/character/combat/intake_neck.svg" id="tex_intake_neck"]
 [ext_resource type="Texture2D" path="res://Discombobulator/images/character/combat/intake_funnel.svg" id="tex_intake_funnel"]
+[ext_resource type="Texture2D" path="res://Discombobulator/images/character/combat/reroll_glow.svg" id="tex_reroll_glow"]
 [ext_resource type="Texture2D" path="res://Discombobulator/images/character/combat/die_1.svg" id="tex_die_1"]
 [ext_resource type="Texture2D" path="res://Discombobulator/images/character/combat/die_2.svg" id="tex_die_2"]
-[ext_resource type="Texture2D" path="res://Discombobulator/images/character/combat/reroll_glow.svg" id="tex_reroll_glow"]
 [ext_resource type="Texture2D" path="res://Discombobulator/images/character/combat/barrel.svg" id="tex_barrel"]
 [ext_resource type="Texture2D" path="res://Discombobulator/images/character/combat/muzzle_flash.svg" id="tex_muzzle_flash"]
 [ext_resource type="Texture2D" path="res://Discombobulator/images/character/combat/drum.svg" id="tex_drum"]
@@ -173,7 +173,7 @@ tracks/10/keys = {
 tracks/11/type = "value"
 tracks/11/imported = false
 tracks/11/enabled = true
-tracks/11/path = NodePath("Gun/intake_neck/intake_funnel/die_1:visible")
+tracks/11/path = NodePath("Gun/die_1:visible")
 tracks/11/interp = 1
 tracks/11/loop_wrap = true
 tracks/11/keys = {
@@ -185,7 +185,7 @@ tracks/11/keys = {
 tracks/12/type = "value"
 tracks/12/imported = false
 tracks/12/enabled = true
-tracks/12/path = NodePath("Gun/intake_neck/intake_funnel/die_2:visible")
+tracks/12/path = NodePath("Gun/die_2:visible")
 tracks/12/interp = 1
 tracks/12/loop_wrap = true
 tracks/12/keys = {
@@ -377,26 +377,26 @@ tracks/27/keys = {
 tracks/28/type = "value"
 tracks/28/imported = false
 tracks/28/enabled = true
-tracks/28/path = NodePath("Gnome:position")
+tracks/28/path = NodePath("Gun/drum:rotation")
 tracks/28/interp = 1
 tracks/28/loop_wrap = true
 tracks/28/keys = {
 "times": PackedFloat32Array(0),
 "transitions": PackedFloat32Array(1),
 "update": 0,
-"values": [Vector2(-130, 0)]
+"values": [0.00000]
 }
 tracks/29/type = "value"
 tracks/29/imported = false
 tracks/29/enabled = true
-tracks/29/path = NodePath("Gun/drum:rotation")
+tracks/29/path = NodePath("Gnome:position")
 tracks/29/interp = 1
 tracks/29/loop_wrap = true
 tracks/29/keys = {
 "times": PackedFloat32Array(0),
 "transitions": PackedFloat32Array(1),
 "update": 0,
-"values": [0.00000]
+"values": [Vector2(-130, 0)]
 }
 tracks/30/type = "value"
 tracks/30/imported = false
@@ -497,19 +497,19 @@ tracks/37/keys = {
 tracks/38/type = "value"
 tracks/38/imported = false
 tracks/38/enabled = true
-tracks/38/path = NodePath("Gun/intake_neck/intake_funnel/die_1:position")
+tracks/38/path = NodePath("Gun/die_1:position")
 tracks/38/interp = 1
 tracks/38/loop_wrap = true
 tracks/38/keys = {
 "times": PackedFloat32Array(0),
 "transitions": PackedFloat32Array(1),
 "update": 0,
-"values": [Vector2(0, -27)]
+"values": [Vector2(-85.63, -154.77)]
 }
 tracks/39/type = "value"
 tracks/39/imported = false
 tracks/39/enabled = true
-tracks/39/path = NodePath("Gun/intake_neck/intake_funnel/die_1:rotation")
+tracks/39/path = NodePath("Gun/die_1:rotation")
 tracks/39/interp = 1
 tracks/39/loop_wrap = true
 tracks/39/keys = {
@@ -521,7 +521,7 @@ tracks/39/keys = {
 tracks/40/type = "value"
 tracks/40/imported = false
 tracks/40/enabled = true
-tracks/40/path = NodePath("Gun/intake_neck/intake_funnel/die_1:modulate")
+tracks/40/path = NodePath("Gun/die_1:modulate")
 tracks/40/interp = 1
 tracks/40/loop_wrap = true
 tracks/40/keys = {
@@ -533,67 +533,67 @@ tracks/40/keys = {
 tracks/41/type = "value"
 tracks/41/imported = false
 tracks/41/enabled = true
-tracks/41/path = NodePath("Gun/intake_neck/intake_funnel/die_2:position")
+tracks/41/path = NodePath("Gun/die_1:z_index")
 tracks/41/interp = 1
 tracks/41/loop_wrap = true
 tracks/41/keys = {
 "times": PackedFloat32Array(0),
 "transitions": PackedFloat32Array(1),
-"update": 0,
-"values": [Vector2(0, -27)]
+"update": 1,
+"values": [0]
 }
 tracks/42/type = "value"
 tracks/42/imported = false
 tracks/42/enabled = true
-tracks/42/path = NodePath("Gun/intake_neck/intake_funnel/die_2:rotation")
+tracks/42/path = NodePath("Gun/die_2:position")
 tracks/42/interp = 1
 tracks/42/loop_wrap = true
 tracks/42/keys = {
 "times": PackedFloat32Array(0),
 "transitions": PackedFloat32Array(1),
 "update": 0,
-"values": [0.00000]
+"values": [Vector2(-85.63, -154.77)]
 }
 tracks/43/type = "value"
 tracks/43/imported = false
 tracks/43/enabled = true
-tracks/43/path = NodePath("Gun/intake_neck/intake_funnel/die_2:modulate")
+tracks/43/path = NodePath("Gun/die_2:rotation")
 tracks/43/interp = 1
 tracks/43/loop_wrap = true
 tracks/43/keys = {
 "times": PackedFloat32Array(0),
 "transitions": PackedFloat32Array(1),
 "update": 0,
-"values": [Color(1, 1, 1, 1)]
+"values": [0.00000]
 }
 tracks/44/type = "value"
 tracks/44/imported = false
 tracks/44/enabled = true
-tracks/44/path = NodePath("Gnome/torso/head/goggles:position")
+tracks/44/path = NodePath("Gun/die_2:modulate")
 tracks/44/interp = 1
 tracks/44/loop_wrap = true
 tracks/44/keys = {
 "times": PackedFloat32Array(0),
 "transitions": PackedFloat32Array(1),
 "update": 0,
-"values": [Vector2(6, -34)]
+"values": [Color(1, 1, 1, 1)]
 }
 tracks/45/type = "value"
 tracks/45/imported = false
 tracks/45/enabled = true
-tracks/45/path = NodePath("Gun/barrel:rotation")
+tracks/45/path = NodePath("Gun/die_2:z_index")
 tracks/45/interp = 1
 tracks/45/loop_wrap = true
 tracks/45/keys = {
 "times": PackedFloat32Array(0),
 "transitions": PackedFloat32Array(1),
-"update": 0,
-"values": [0.00000]
+"update": 1,
+"values": [0]
 }
 tracks/46/type = "value"
 tracks/46/imported = false
 tracks/46/enabled = true
-tracks/46/path = NodePath("Gun/chimney:rotation")
+tracks/46/path = NodePath("Gnome/torso/head/goggles:rotation")
 tracks/46/interp = 1
 tracks/46/loop_wrap = true
 tracks/46/keys = {
@@ -605,22 +605,58 @@ tracks/46/keys = {
 tracks/47/type = "value"
 tracks/47/imported = false
 tracks/47/enabled = true
-tracks/47/path = NodePath("Gnome/leg_front:position")
+tracks/47/path = NodePath("Gnome/torso/head/goggles:position")
 tracks/47/interp = 1
 tracks/47/loop_wrap = true
 tracks/47/keys = {
 "times": PackedFloat32Array(0),
 "transitions": PackedFloat32Array(1),
 "update": 0,
-"values": [Vector2(8, -30)]
+"values": [Vector2(6, -34)]
 }
 tracks/48/type = "value"
 tracks/48/imported = false
 tracks/48/enabled = true
-tracks/48/path = NodePath("Gnome/leg_back:position")
+tracks/48/path = NodePath("Gun/barrel:rotation")
 tracks/48/interp = 1
 tracks/48/loop_wrap = true
 tracks/48/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [0.00000]
+}
+tracks/49/type = "value"
+tracks/49/imported = false
+tracks/49/enabled = true
+tracks/49/path = NodePath("Gun/chimney:rotation")
+tracks/49/interp = 1
+tracks/49/loop_wrap = true
+tracks/49/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [0.00000]
+}
+tracks/50/type = "value"
+tracks/50/imported = false
+tracks/50/enabled = true
+tracks/50/path = NodePath("Gnome/leg_front:position")
+tracks/50/interp = 1
+tracks/50/loop_wrap = true
+tracks/50/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(8, -30)]
+}
+tracks/51/type = "value"
+tracks/51/imported = false
+tracks/51/enabled = true
+tracks/51/path = NodePath("Gnome/leg_back:position")
+tracks/51/interp = 1
+tracks/51/loop_wrap = true
+tracks/51/keys = {
 "times": PackedFloat32Array(0),
 "transitions": PackedFloat32Array(1),
 "update": 0,
@@ -766,7 +802,7 @@ tracks/10/keys = {
 tracks/11/type = "value"
 tracks/11/imported = false
 tracks/11/enabled = true
-tracks/11/path = NodePath("Gun/intake_neck/intake_funnel/die_1:visible")
+tracks/11/path = NodePath("Gun/die_1:visible")
 tracks/11/interp = 1
 tracks/11/loop_wrap = true
 tracks/11/keys = {
@@ -778,7 +814,7 @@ tracks/11/keys = {
 tracks/12/type = "value"
 tracks/12/imported = false
 tracks/12/enabled = true
-tracks/12/path = NodePath("Gun/intake_neck/intake_funnel/die_2:visible")
+tracks/12/path = NodePath("Gun/die_2:visible")
 tracks/12/interp = 1
 tracks/12/loop_wrap = true
 tracks/12/keys = {
@@ -962,7 +998,7 @@ tracks/12/keys = {
 tracks/13/type = "value"
 tracks/13/imported = false
 tracks/13/enabled = true
-tracks/13/path = NodePath("Gun/intake_neck/intake_funnel/die_1:visible")
+tracks/13/path = NodePath("Gun/die_1:visible")
 tracks/13/interp = 1
 tracks/13/loop_wrap = true
 tracks/13/keys = {
@@ -974,7 +1010,7 @@ tracks/13/keys = {
 tracks/14/type = "value"
 tracks/14/imported = false
 tracks/14/enabled = true
-tracks/14/path = NodePath("Gun/intake_neck/intake_funnel/die_2:visible")
+tracks/14/path = NodePath("Gun/die_2:visible")
 tracks/14/interp = 1
 tracks/14/loop_wrap = true
 tracks/14/keys = {
@@ -1146,7 +1182,7 @@ tracks/11/keys = {
 tracks/12/type = "value"
 tracks/12/imported = false
 tracks/12/enabled = true
-tracks/12/path = NodePath("Gun/intake_neck/intake_funnel/die_1:visible")
+tracks/12/path = NodePath("Gun/die_1:visible")
 tracks/12/interp = 1
 tracks/12/loop_wrap = true
 tracks/12/keys = {
@@ -1158,7 +1194,7 @@ tracks/12/keys = {
 tracks/13/type = "value"
 tracks/13/imported = false
 tracks/13/enabled = true
-tracks/13/path = NodePath("Gun/intake_neck/intake_funnel/die_2:visible")
+tracks/13/path = NodePath("Gun/die_2:visible")
 tracks/13/interp = 1
 tracks/13/loop_wrap = true
 tracks/13/keys = {
@@ -1330,7 +1366,7 @@ tracks/11/keys = {
 tracks/12/type = "value"
 tracks/12/imported = false
 tracks/12/enabled = true
-tracks/12/path = NodePath("Gun/intake_neck/intake_funnel/die_1:visible")
+tracks/12/path = NodePath("Gun/die_1:visible")
 tracks/12/interp = 1
 tracks/12/loop_wrap = true
 tracks/12/keys = {
@@ -1342,7 +1378,7 @@ tracks/12/keys = {
 tracks/13/type = "value"
 tracks/13/imported = false
 tracks/13/enabled = true
-tracks/13/path = NodePath("Gun/intake_neck/intake_funnel/die_2:visible")
+tracks/13/path = NodePath("Gun/die_2:visible")
 tracks/13/interp = 1
 tracks/13/loop_wrap = true
 tracks/13/keys = {
@@ -1374,10 +1410,10 @@ tracks/0/path = NodePath("Gun/drum/lever_3:rotation")
 tracks/0/interp = 1
 tracks/0/loop_wrap = true
 tracks/0/keys = {
-"times": PackedFloat32Array(0, 0.12, 0.32, 0.6),
-"transitions": PackedFloat32Array(1, 1, 1, 1),
+"times": PackedFloat32Array(0, 0.06, 0.16, 0.34, 0.6),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
 "update": 0,
-"values": [-0.26180, -0.52360, -0.52360, -0.26180]
+"values": [-0.26180, -0.38397, 0.43633, 0.43633, -0.26180]
 }
 tracks/1/type = "value"
 tracks/1/imported = false
@@ -1386,10 +1422,10 @@ tracks/1/path = NodePath("Gnome/arm_back_upper:rotation")
 tracks/1/interp = 1
 tracks/1/loop_wrap = true
 tracks/1/keys = {
-"times": PackedFloat32Array(0, 0.12, 0.32, 0.6),
-"transitions": PackedFloat32Array(1, 1, 1, 1),
+"times": PackedFloat32Array(0, 0.06, 0.16, 0.34, 0.6),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
 "update": 0,
-"values": [0.00000, 0.08727, 0.08727, 0.00000]
+"values": [0.00000, 0.05236, -0.02443, -0.02443, 0.00000]
 }
 tracks/2/type = "value"
 tracks/2/imported = false
@@ -1398,43 +1434,43 @@ tracks/2/path = NodePath("Gnome/arm_back_upper/arm_back_lower:rotation")
 tracks/2/interp = 1
 tracks/2/loop_wrap = true
 tracks/2/keys = {
-"times": PackedFloat32Array(0, 0.12, 0.32, 0.6),
-"transitions": PackedFloat32Array(1, 1, 1, 1),
+"times": PackedFloat32Array(0, 0.06, 0.16, 0.34, 0.6),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
 "update": 0,
-"values": [0.00000, -0.13963, -0.13963, 0.00000]
+"values": [0.00000, 0.08727, -0.80285, -0.80285, 0.00000]
 }
 tracks/3/type = "value"
 tracks/3/imported = false
 tracks/3/enabled = true
-tracks/3/path = NodePath("Gnome:position")
+tracks/3/path = NodePath("Gnome/torso:rotation")
 tracks/3/interp = 1
 tracks/3/loop_wrap = true
 tracks/3/keys = {
-"times": PackedFloat32Array(0, 0.12, 0.32, 0.6),
-"transitions": PackedFloat32Array(1, 1, 1, 1),
+"times": PackedFloat32Array(0, 0.06, 0.16, 0.34, 0.6),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
 "update": 0,
-"values": [Vector2(-130, 0), Vector2(-126, 1), Vector2(-126, 1), Vector2(-130, 0)]
+"values": [0.00000, 0.03491, -0.06981, -0.06981, 0.00000]
 }
 tracks/4/type = "value"
 tracks/4/imported = false
 tracks/4/enabled = true
-tracks/4/path = NodePath("Gnome/torso:rotation")
+tracks/4/path = NodePath("Gnome/torso/head:rotation")
 tracks/4/interp = 1
 tracks/4/loop_wrap = true
 tracks/4/keys = {
-"times": PackedFloat32Array(0, 0.12, 0.32, 0.6),
-"transitions": PackedFloat32Array(1, 1, 1, 1),
+"times": PackedFloat32Array(0, 0.16, 0.5),
+"transitions": PackedFloat32Array(1, 1, 1),
 "update": 0,
-"values": [0.00000, 0.10472, 0.10472, 0.00000]
+"values": [0.00000, -0.06981, 0.00000]
 }
 tracks/5/type = "value"
 tracks/5/imported = false
 tracks/5/enabled = true
-tracks/5/path = NodePath("Gnome/torso/head:rotation")
+tracks/5/path = NodePath("Gnome/torso/head/beard:rotation")
 tracks/5/interp = 1
 tracks/5/loop_wrap = true
 tracks/5/keys = {
-"times": PackedFloat32Array(0, 0.14, 0.5),
+"times": PackedFloat32Array(0, 0.18, 0.5),
 "transitions": PackedFloat32Array(1, 1, 1),
 "update": 0,
 "values": [0.00000, 0.06981, 0.00000]
@@ -1446,7 +1482,7 @@ tracks/6/path = NodePath("Gun:position")
 tracks/6/interp = 1
 tracks/6/loop_wrap = true
 tracks/6/keys = {
-"times": PackedFloat32Array(0, 0.13, 0.17, 0.24, 0.32),
+"times": PackedFloat32Array(0, 0.15, 0.19, 0.26, 0.34),
 "transitions": PackedFloat32Array(1, 1, 1, 1, 1),
 "update": 0,
 "values": [Vector2(9, -2), Vector2(9, -2), Vector2(9, 0), Vector2(9, -3), Vector2(9, -2)]
@@ -1458,7 +1494,7 @@ tracks/7/path = NodePath("Gun/drum:rotation")
 tracks/7/interp = 1
 tracks/7/loop_wrap = true
 tracks/7/keys = {
-"times": PackedFloat32Array(0, 0.13, 0.2, 0.32, 0.45),
+"times": PackedFloat32Array(0, 0.15, 0.22, 0.34, 0.47),
 "transitions": PackedFloat32Array(1, 1, 1, 1, 1),
 "update": 0,
 "values": [0.00000, 0.00000, 0.05236, -0.02618, 0.00000]
@@ -1470,7 +1506,7 @@ tracks/8/path = NodePath("Gun/chimney/steam_2:modulate")
 tracks/8/interp = 1
 tracks/8/loop_wrap = true
 tracks/8/keys = {
-"times": PackedFloat32Array(0, 0.2, 0.6),
+"times": PackedFloat32Array(0, 0.22, 0.6),
 "transitions": PackedFloat32Array(1, 1, 1),
 "update": 0,
 "values": [Color(1, 1, 1, 0.000), Color(1, 1, 1, 1.000), Color(1, 1, 1, 0.000)]
@@ -1482,7 +1518,7 @@ tracks/9/path = NodePath("Gun/chimney/steam_2:scale")
 tracks/9/interp = 1
 tracks/9/loop_wrap = true
 tracks/9/keys = {
-"times": PackedFloat32Array(0, 0.2, 0.6),
+"times": PackedFloat32Array(0, 0.22, 0.6),
 "transitions": PackedFloat32Array(1, 1, 1),
 "update": 0,
 "values": [Vector2(0.8, 0.8), Vector2(1.3, 1.3), Vector2(1.6, 1.6)]
@@ -1502,7 +1538,7 @@ tracks/10/keys = {
 tracks/11/type = "value"
 tracks/11/imported = false
 tracks/11/enabled = true
-tracks/11/path = NodePath("Gun/intake_neck/intake_funnel/die_1:visible")
+tracks/11/path = NodePath("Gun/die_1:visible")
 tracks/11/interp = 1
 tracks/11/loop_wrap = true
 tracks/11/keys = {
@@ -1514,7 +1550,7 @@ tracks/11/keys = {
 tracks/12/type = "value"
 tracks/12/imported = false
 tracks/12/enabled = true
-tracks/12/path = NodePath("Gun/intake_neck/intake_funnel/die_2:visible")
+tracks/12/path = NodePath("Gun/die_2:visible")
 tracks/12/interp = 1
 tracks/12/loop_wrap = true
 tracks/12/keys = {
@@ -1674,7 +1710,7 @@ tracks/10/keys = {
 tracks/11/type = "value"
 tracks/11/imported = false
 tracks/11/enabled = true
-tracks/11/path = NodePath("Gun/intake_neck/intake_funnel/die_1:visible")
+tracks/11/path = NodePath("Gun/die_1:visible")
 tracks/11/interp = 1
 tracks/11/loop_wrap = true
 tracks/11/keys = {
@@ -1686,7 +1722,7 @@ tracks/11/keys = {
 tracks/12/type = "value"
 tracks/12/imported = false
 tracks/12/enabled = true
-tracks/12/path = NodePath("Gun/intake_neck/intake_funnel/die_2:visible")
+tracks/12/path = NodePath("Gun/die_2:visible")
 tracks/12/interp = 1
 tracks/12/loop_wrap = true
 tracks/12/keys = {
@@ -1710,7 +1746,7 @@ tracks/13/keys = {
 
 [sub_resource type="Animation" id="Anim_reroll"]
 resource_name = "reroll"
-length = 1
+length = 1.25
 tracks/0/type = "value"
 tracks/0/imported = false
 tracks/0/enabled = true
@@ -1810,11 +1846,11 @@ tracks/7/keys = {
 tracks/8/type = "value"
 tracks/8/imported = false
 tracks/8/enabled = true
-tracks/8/path = NodePath("Gun/intake_neck/intake_funnel/die_1:visible")
+tracks/8/path = NodePath("Gun/die_1:visible")
 tracks/8/interp = 1
 tracks/8/loop_wrap = true
 tracks/8/keys = {
-"times": PackedFloat32Array(0, 0.55, 1),
+"times": PackedFloat32Array(0, 0.55, 1.15),
 "transitions": PackedFloat32Array(1, 1, 1),
 "update": 1,
 "values": [false, true, false]
@@ -1822,35 +1858,35 @@ tracks/8/keys = {
 tracks/9/type = "value"
 tracks/9/imported = false
 tracks/9/enabled = true
-tracks/9/path = NodePath("Gun/intake_neck/intake_funnel/die_1:position")
+tracks/9/path = NodePath("Gun/die_1:position")
 tracks/9/interp = 1
 tracks/9/loop_wrap = true
 tracks/9/keys = {
-"times": PackedFloat32Array(0, 0.55, 0.72, 0.95),
-"transitions": PackedFloat32Array(1, 1, 1, 1),
+"times": PackedFloat32Array(0, 0.55, 0.59, 0.63, 0.67, 0.71, 0.75, 0.83, 0.91, 0.99, 1.07, 1.15),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
 "update": 0,
-"values": [Vector2(0, -27), Vector2(0, -27), Vector2(20, -41), Vector2(-6, -53)]
+"values": [Vector2(-85.63, -154.77), Vector2(-85.63, -154.77), Vector2(-95.5, -161.9), Vector2(-105.38, -161.98), Vector2(-115.25, -155.03), Vector2(-125.13, -141.03), Vector2(-135, -120), Vector2(-114, -152.8), Vector2(-93, -163.2), Vector2(-72, -151.2), Vector2(-51, -116.8), Vector2(-30, -60)]
 }
 tracks/10/type = "value"
 tracks/10/imported = false
 tracks/10/enabled = true
-tracks/10/path = NodePath("Gun/intake_neck/intake_funnel/die_1:rotation")
+tracks/10/path = NodePath("Gun/die_1:rotation")
 tracks/10/interp = 1
 tracks/10/loop_wrap = true
 tracks/10/keys = {
-"times": PackedFloat32Array(0, 0.55, 0.95),
-"transitions": PackedFloat32Array(1, 1, 1),
+"times": PackedFloat32Array(0, 0.55, 0.75, 1.15),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
 "update": 0,
-"values": [0.00000, 0.00000, 5.23599]
+"values": [0.00000, 0.00000, 2.93215, 7.33038]
 }
 tracks/11/type = "value"
 tracks/11/imported = false
 tracks/11/enabled = true
-tracks/11/path = NodePath("Gun/intake_neck/intake_funnel/die_1:modulate")
+tracks/11/path = NodePath("Gun/die_1:modulate")
 tracks/11/interp = 1
 tracks/11/loop_wrap = true
 tracks/11/keys = {
-"times": PackedFloat32Array(0, 0.8, 0.98),
+"times": PackedFloat32Array(0, 1.03, 1.15),
 "transitions": PackedFloat32Array(1, 1, 1),
 "update": 0,
 "values": [Color(1, 1, 1, 1.000), Color(1, 1, 1, 1.000), Color(1, 1, 1, 0.000)]
@@ -1858,70 +1894,130 @@ tracks/11/keys = {
 tracks/12/type = "value"
 tracks/12/imported = false
 tracks/12/enabled = true
-tracks/12/path = NodePath("Gun/intake_neck/intake_funnel/die_2:visible")
+tracks/12/path = NodePath("Gun/die_1:z_index")
 tracks/12/interp = 1
 tracks/12/loop_wrap = true
 tracks/12/keys = {
-"times": PackedFloat32Array(0, 0.58, 1),
+"times": PackedFloat32Array(0, 0.91, 0.92),
 "transitions": PackedFloat32Array(1, 1, 1),
 "update": 1,
-"values": [false, true, false]
+"values": [1, 1, 0]
 }
 tracks/13/type = "value"
 tracks/13/imported = false
 tracks/13/enabled = true
-tracks/13/path = NodePath("Gun/intake_neck/intake_funnel/die_2:position")
+tracks/13/path = NodePath("Gun/die_2:visible")
 tracks/13/interp = 1
 tracks/13/loop_wrap = true
 tracks/13/keys = {
-"times": PackedFloat32Array(0, 0.58, 0.74, 0.97),
-"transitions": PackedFloat32Array(1, 1, 1, 1),
-"update": 0,
-"values": [Vector2(0, -27), Vector2(0, -27), Vector2(12, -49), Vector2(-12, -61)]
+"times": PackedFloat32Array(0, 0.61, 1.21),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 1,
+"values": [false, true, false]
 }
 tracks/14/type = "value"
 tracks/14/imported = false
 tracks/14/enabled = true
-tracks/14/path = NodePath("Gun/intake_neck/intake_funnel/die_2:rotation")
+tracks/14/path = NodePath("Gun/die_2:position")
 tracks/14/interp = 1
 tracks/14/loop_wrap = true
 tracks/14/keys = {
-"times": PackedFloat32Array(0, 0.58, 0.97),
-"transitions": PackedFloat32Array(1, 1, 1),
+"times": PackedFloat32Array(0, 0.61, 0.65, 0.69, 0.73, 0.77, 0.81, 0.89, 0.97, 1.05, 1.13, 1.21),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
 "update": 0,
-"values": [0.00000, 0.00000, -4.53786]
+"values": [Vector2(-85.63, -154.77), Vector2(-85.63, -154.77), Vector2(-96.5, -161.1), Vector2(-107.38, -160.38), Vector2(-118.25, -152.63), Vector2(-129.13, -137.83), Vector2(-140, -116), Vector2(-111, -157.2), Vector2(-82, -171.2), Vector2(-53, -158), Vector2(-24, -117.6), Vector2(5, -50)]
 }
 tracks/15/type = "value"
 tracks/15/imported = false
 tracks/15/enabled = true
-tracks/15/path = NodePath("Gun/intake_neck/intake_funnel/die_2:modulate")
+tracks/15/path = NodePath("Gun/die_2:rotation")
 tracks/15/interp = 1
 tracks/15/loop_wrap = true
 tracks/15/keys = {
-"times": PackedFloat32Array(0, 0.82, 1),
-"transitions": PackedFloat32Array(1, 1, 1),
+"times": PackedFloat32Array(0, 0.61, 0.81, 1.21),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
 "update": 0,
-"values": [Color(1, 1, 1, 1.000), Color(1, 1, 1, 1.000), Color(1, 1, 1, 0.000)]
+"values": [0.00000, 0.00000, -2.65290, -6.63225]
 }
 tracks/16/type = "value"
 tracks/16/imported = false
 tracks/16/enabled = true
-tracks/16/path = NodePath("Gnome/torso/head:rotation")
+tracks/16/path = NodePath("Gun/die_2:modulate")
 tracks/16/interp = 1
 tracks/16/loop_wrap = true
 tracks/16/keys = {
-"times": PackedFloat32Array(0, 0.55, 0.62, 0.9),
-"transitions": PackedFloat32Array(1, 1, 1, 1),
+"times": PackedFloat32Array(0, 1.09, 1.21),
+"transitions": PackedFloat32Array(1, 1, 1),
 "update": 0,
-"values": [0.00000, 0.00000, -0.10472, 0.00000]
+"values": [Color(1, 1, 1, 1.000), Color(1, 1, 1, 1.000), Color(1, 1, 1, 0.000)]
 }
 tracks/17/type = "value"
 tracks/17/imported = false
 tracks/17/enabled = true
-tracks/17/path = NodePath("Gun/barrel/muzzle_flash:visible")
+tracks/17/path = NodePath("Gun/die_2:z_index")
 tracks/17/interp = 1
 tracks/17/loop_wrap = true
 tracks/17/keys = {
+"times": PackedFloat32Array(0, 0.97, 0.98),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 1,
+"values": [1, 1, 0]
+}
+tracks/18/type = "value"
+tracks/18/imported = false
+tracks/18/enabled = true
+tracks/18/path = NodePath("Gnome/torso/head:rotation")
+tracks/18/interp = 1
+tracks/18/loop_wrap = true
+tracks/18/keys = {
+"times": PackedFloat32Array(0, 0.75, 0.79, 0.85, 0.89, 1.1),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [0.00000, 0.00000, 0.15708, 0.03491, 0.12217, 0.00000]
+}
+tracks/19/type = "value"
+tracks/19/imported = false
+tracks/19/enabled = true
+tracks/19/path = NodePath("Gnome/torso/head/hair:scale")
+tracks/19/interp = 1
+tracks/19/loop_wrap = true
+tracks/19/keys = {
+"times": PackedFloat32Array(0, 0.75, 0.79, 0.89, 1.1),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector2(1, 1), Vector2(1, 1), Vector2(1.12, 0.82), Vector2(1.08, 0.9), Vector2(1, 1)]
+}
+tracks/20/type = "value"
+tracks/20/imported = false
+tracks/20/enabled = true
+tracks/20/path = NodePath("Gnome/torso/head/goggles:rotation")
+tracks/20/interp = 1
+tracks/20/loop_wrap = true
+tracks/20/keys = {
+"times": PackedFloat32Array(0, 0.75, 0.8, 1.05, 1.2),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
+"update": 0,
+"values": [0.00000, 0.00000, -0.20944, -0.20944, 0.00000]
+}
+tracks/21/type = "value"
+tracks/21/imported = false
+tracks/21/enabled = true
+tracks/21/path = NodePath("Gnome/torso:position")
+tracks/21/interp = 1
+tracks/21/loop_wrap = true
+tracks/21/keys = {
+"times": PackedFloat32Array(0, 0.75, 0.8, 1.05),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 0,
+"values": [Vector2(2, -28), Vector2(2, -28), Vector2(1, -26), Vector2(2, -28)]
+}
+tracks/22/type = "value"
+tracks/22/imported = false
+tracks/22/enabled = true
+tracks/22/path = NodePath("Gun/barrel/muzzle_flash:visible")
+tracks/22/interp = 1
+tracks/22/loop_wrap = true
+tracks/22/keys = {
 "times": PackedFloat32Array(0),
 "transitions": PackedFloat32Array(1),
 "update": 1,
@@ -2054,7 +2150,7 @@ tracks/9/keys = {
 tracks/10/type = "value"
 tracks/10/imported = false
 tracks/10/enabled = true
-tracks/10/path = NodePath("Gun/intake_neck/intake_funnel/die_1:visible")
+tracks/10/path = NodePath("Gun/die_1:visible")
 tracks/10/interp = 1
 tracks/10/loop_wrap = true
 tracks/10/keys = {
@@ -2066,7 +2162,7 @@ tracks/10/keys = {
 tracks/11/type = "value"
 tracks/11/imported = false
 tracks/11/enabled = true
-tracks/11/path = NodePath("Gun/intake_neck/intake_funnel/die_2:visible")
+tracks/11/path = NodePath("Gun/die_2:visible")
 tracks/11/interp = 1
 tracks/11/loop_wrap = true
 tracks/11/keys = {
@@ -2370,7 +2466,7 @@ tracks/22/keys = {
 tracks/23/type = "value"
 tracks/23/imported = false
 tracks/23/enabled = true
-tracks/23/path = NodePath("Gun/intake_neck/intake_funnel/die_1:visible")
+tracks/23/path = NodePath("Gun/die_1:visible")
 tracks/23/interp = 1
 tracks/23/loop_wrap = true
 tracks/23/keys = {
@@ -2382,7 +2478,7 @@ tracks/23/keys = {
 tracks/24/type = "value"
 tracks/24/imported = false
 tracks/24/enabled = true
-tracks/24/path = NodePath("Gun/intake_neck/intake_funnel/die_2:visible")
+tracks/24/path = NodePath("Gun/die_2:visible")
 tracks/24/interp = 1
 tracks/24/loop_wrap = true
 tracks/24/keys = {
@@ -2483,7 +2579,7 @@ tracks/5/keys = {
 tracks/6/type = "value"
 tracks/6/imported = false
 tracks/6/enabled = true
-tracks/6/path = NodePath("Gun/intake_neck/intake_funnel/die_1:visible")
+tracks/6/path = NodePath("Gun/die_1:visible")
 tracks/6/interp = 1
 tracks/6/loop_wrap = true
 tracks/6/keys = {
@@ -2495,7 +2591,7 @@ tracks/6/keys = {
 tracks/7/type = "value"
 tracks/7/imported = false
 tracks/7/enabled = true
-tracks/7/path = NodePath("Gun/intake_neck/intake_funnel/die_2:visible")
+tracks/7/path = NodePath("Gun/die_2:visible")
 tracks/7/interp = 1
 tracks/7/loop_wrap = true
 tracks/7/keys = {
@@ -3000,26 +3096,6 @@ centered = false
 offset = Vector2(-62, -70)
 scale = Vector2(0.5, 0.5)
 
-[node name="die_1" type="Node2D" parent="Visuals/Gun/intake_neck/intake_funnel"]
-position = Vector2(0, -27)
-visible = false
-
-[node name="Sprite" type="Sprite2D" parent="Visuals/Gun/intake_neck/intake_funnel/die_1"]
-texture = ExtResource("tex_die_1")
-centered = false
-offset = Vector2(-16, -16)
-scale = Vector2(0.5, 0.5)
-
-[node name="die_2" type="Node2D" parent="Visuals/Gun/intake_neck/intake_funnel"]
-position = Vector2(0, -27)
-visible = false
-
-[node name="Sprite" type="Sprite2D" parent="Visuals/Gun/intake_neck/intake_funnel/die_2"]
-texture = ExtResource("tex_die_2")
-centered = false
-offset = Vector2(-16, -16)
-scale = Vector2(0.5, 0.5)
-
 [node name="reroll_glow" type="Node2D" parent="Visuals/Gun/intake_neck/intake_funnel"]
 position = Vector2(0, -30)
 visible = false
@@ -3028,6 +3104,26 @@ visible = false
 texture = ExtResource("tex_reroll_glow")
 centered = false
 offset = Vector2(-44, -44)
+scale = Vector2(0.5, 0.5)
+
+[node name="die_1" type="Node2D" parent="Visuals/Gun"]
+position = Vector2(-85.63, -154.77)
+visible = false
+
+[node name="Sprite" type="Sprite2D" parent="Visuals/Gun/die_1"]
+texture = ExtResource("tex_die_1")
+centered = false
+offset = Vector2(-16, -16)
+scale = Vector2(0.5, 0.5)
+
+[node name="die_2" type="Node2D" parent="Visuals/Gun"]
+position = Vector2(-85.63, -154.77)
+visible = false
+
+[node name="Sprite" type="Sprite2D" parent="Visuals/Gun/die_2"]
+texture = ExtResource("tex_die_2")
+centered = false
+offset = Vector2(-16, -16)
 scale = Vector2(0.5, 0.5)
 
 [node name="barrel" type="Node2D" parent="Visuals/Gun"]

@@ -1,4 +1,4 @@
-using BaseLib.Abstracts;
+﻿using BaseLib.Abstracts;
 using BaseLib.Extensions;
 using Discombobulator.DiscombobulatorCode.Extensions;
 using Discombobulator.DiscombobulatorCode.History;
@@ -75,6 +75,7 @@ public class RerollCmd
 
     public static async Task<CardModel?> RerollInto(CardModel card, CardModel replacement)
     {
+        await ContraptionAnim.Play(card.Owner, ContraptionAnim.Reroll, 0.5f);
         if (card.DeckVersion != null)
             RerollQueueSingleton.RemoveFromDeck.Add(card.DeckVersion);
 

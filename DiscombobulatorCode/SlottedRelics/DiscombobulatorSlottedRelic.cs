@@ -311,7 +311,6 @@ public abstract class DiscombobulatorSlottedRelic(int maxCooldown, int currentCo
         IsSiphoning = true;
         try
         {
-            // Combat model: hop up, drag the top lever down, flash this relic's socket.
             await ContraptionAnim.Play(Owner, ContraptionAnim.Siphon, 0.4f);
             if (Owner?.Creature is { } creature)
                 ContraptionSockets.For(creature)?.Flash(this);

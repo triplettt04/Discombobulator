@@ -173,7 +173,6 @@ public class TransferCmd
 
     public static readonly EffectBatch FromAllBatch = new();
 
-    /// <summary> The Transfer-from-ALL batch whose combat-model animation already played (visual only). </summary>
     private static int? _animatedBatch;
 
     public static async Task TransferAllFromAll(
@@ -414,7 +413,8 @@ public class TransferCmd
 
         if (target == null)
             return;
-        
+
+        await ContraptionAnim.Play(player, ContraptionAnim.Transfer, 0.15f);
         giver.EnergyCost.SetThisCombat(0);
         target.EnergyCost.AddThisCombat(amount);
 
