@@ -71,6 +71,8 @@ public class Discombobulator : PlaceholderCharacterModel
     public override string CustomMapMarkerPath => "map_marker_char_name.png".CharacterUiPath();
     public override string CustomEnergyCounterPath =>
         $"{MainFile.ResPath}/scenes/combat/energy_counters/discombobulator_energy_counter.tscn";
+    public override string CustomCharacterSelectBg =>
+        $"{MainFile.ResPath}/scenes/char_select/char_select_bg_discombobulator.tscn";
     public override string CustomVisualPath =>
         $"{MainFile.ResPath}/scenes/creature_visuals/discombobulator.tscn";
 }

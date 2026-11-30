@@ -1,0 +1,253 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://Discombobulator/images/character/char_select/backdrop.png" id="r1"]
+[ext_resource type="Texture2D" path="res://Discombobulator/images/character/char_select/halo_gear.svg" id="r2"]
+[ext_resource type="Texture2D" path="res://Discombobulator/images/character/char_select/gear_small_1.svg" id="r3"]
+[ext_resource type="Texture2D" path="res://Discombobulator/images/character/char_select/gear_small_2.svg" id="r4"]
+[ext_resource type="Texture2D" path="res://Discombobulator/images/character/char_select/gnome.svg" id="r5"]
+[ext_resource type="Texture2D" path="res://Discombobulator/images/character/char_select/machine.png" id="r6"]
+[ext_resource type="Texture2D" path="res://Discombobulator/images/character/char_select/hands.svg" id="r7"]
+[ext_resource type="Texture2D" path="res://Discombobulator/images/character/char_select/mote.png" id="r8"]
+[ext_resource type="Texture2D" path="res://Discombobulator/images/character/char_select/socket_glow.png" id="r9"]
+[ext_resource type="Texture2D" path="res://Discombobulator/images/character/char_select/steam_puff.svg" id="r10"]
+
+[sub_resource type="CanvasItemMaterial" id="Additive"]
+blend_mode = 1
+
+[sub_resource type="Gradient" id="MoteFade"]
+offsets = PackedFloat32Array(0, 0.2, 0.75, 1)
+colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 0.8, 1, 1, 1, 0)
+
+[sub_resource type="Gradient" id="PuffFade"]
+offsets = PackedFloat32Array(0, 0.06, 0.6, 1)
+colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 0.9, 1, 1, 1, 0.5, 1, 1, 1, 0)
+
+[sub_resource type="Curve" id="PuffGrow"]
+_data = [Vector2(0, 0.3), 0.0, 1.6, 0, 0, Vector2(1, 1), 0.2, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="Animation" id="Ambient"]
+resource_name = "ambient"
+length = 24.0
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Frame/HaloGear:rotation")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 24),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [0.0, 0.392699]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Frame/Gear1:rotation")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 24),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [0.0, -0.628319]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Frame/Gear2:rotation")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 24),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [0.0, -0.523599]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Frame/Gnome:scale")
+tracks/3/interp = 2
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector2(1, 1), Vector2(1.004, 1.012), Vector2(1, 1), Vector2(1.004, 1.012), Vector2(1, 1), Vector2(1.004, 1.012), Vector2(1, 1), Vector2(1.004, 1.012), Vector2(1, 1), Vector2(1.004, 1.012), Vector2(1, 1), Vector2(1.004, 1.012), Vector2(1, 1)]
+}
+tracks/4/type = "value"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("Frame/Arm:rotation")
+tracks/4/interp = 2
+tracks/4/loop_wrap = true
+tracks/4/keys = {
+"times": PackedFloat32Array(0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [0.000000, -0.008175, 0.000000, -0.008175, 0.000000, -0.008175, 0.000000, -0.008175, 0.000000, -0.008175, 0.000000, -0.008175, 0.000000]
+}
+tracks/5/type = "value"
+tracks/5/imported = false
+tracks/5/enabled = true
+tracks/5/path = NodePath("Frame/Arm:scale")
+tracks/5/interp = 2
+tracks/5/loop_wrap = true
+tracks/5/keys = {
+"times": PackedFloat32Array(0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector2(1.00000, 1.00000), Vector2(1.03874, 1.03874), Vector2(1.00000, 1.00000), Vector2(1.03874, 1.03874), Vector2(1.00000, 1.00000), Vector2(1.03874, 1.03874), Vector2(1.00000, 1.00000), Vector2(1.03874, 1.03874), Vector2(1.00000, 1.00000), Vector2(1.03874, 1.03874), Vector2(1.00000, 1.00000), Vector2(1.03874, 1.03874), Vector2(1.00000, 1.00000)]
+}
+tracks/6/type = "value"
+tracks/6/imported = false
+tracks/6/enabled = true
+tracks/6/path = NodePath("Frame/SocketGlow:modulate")
+tracks/6/interp = 2
+tracks/6/loop_wrap = true
+tracks/6/keys = {
+"times": PackedFloat32Array(0, 3, 6, 9, 12, 15, 18, 21, 24),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Color(1, 1, 1, 0.35), Color(1, 1, 1, 0.75), Color(1, 1, 1, 0.35), Color(1, 1, 1, 0.75), Color(1, 1, 1, 0.35), Color(1, 1, 1, 0.75), Color(1, 1, 1, 0.35), Color(1, 1, 1, 0.75), Color(1, 1, 1, 0.35)]
+}
+
+[sub_resource type="AnimationLibrary" id="Lib"]
+_data = {
+&"ambient": SubResource("Ambient")
+}
+
+[node name="DiscombobulatorBg" type="Control"]
+layout_mode = 3
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -960.0
+offset_top = -523.0
+offset_right = 1600.0
+offset_bottom = 677.0
+grow_horizontal = 2
+grow_vertical = 2
+pivot_offset = Vector2(1280, 600)
+mouse_filter = 2
+
+[node name="Frame" type="Node2D" parent="."]
+position = Vector2(149.091, 50.2479)
+scale = Vector2(0.909091, 0.909091)
+
+[node name="Backdrop" type="Sprite2D" parent="Frame"]
+texture = ExtResource("r1")
+centered = false
+position = Vector2(-460, -60)
+scale = Vector2(2, 2)
+
+[node name="HaloGear" type="Sprite2D" parent="Frame"]
+texture = ExtResource("r2")
+position = Vector2(1367.52, 525.992)
+scale = Vector2(0.666667, 0.666667)
+
+[node name="Gear1" type="Sprite2D" parent="Frame"]
+texture = ExtResource("r3")
+position = Vector2(547.521, 225.992)
+scale = Vector2(0.666667, 0.666667)
+
+[node name="Gear2" type="Sprite2D" parent="Frame"]
+texture = ExtResource("r4")
+position = Vector2(1747.52, 1085.99)
+scale = Vector2(0.666667, 0.666667)
+
+[node name="Motes" type="CPUParticles2D" parent="Frame"]
+position = Vector2(1100, 1150)
+amount = 46
+texture = ExtResource("r8")
+lifetime = 14.0
+preprocess = 14.0
+emission_shape = 3
+emission_rect_extents = Vector2(1300, 520)
+direction = Vector2(0.3, -1)
+spread = 25.0
+gravity = Vector2(0, 0)
+initial_velocity_min = 14.0
+initial_velocity_max = 40.0
+scale_amount_min = 0.25
+scale_amount_max = 0.9
+color = Color(1, 0.95, 0.8, 0.75)
+color_ramp = SubResource("MoteFade")
+
+[node name="Gnome" type="Node2D" parent="Frame"]
+position = Vector2(1375.46, 1279.82)
+
+[node name="Body" type="Sprite2D" parent="Frame/Gnome"]
+texture = ExtResource("r5")
+centered = false
+position = Vector2(-333.27, -1126.77)
+scale = Vector2(0.666667, 0.666667)
+
+[node name="Machine" type="Sprite2D" parent="Frame"]
+texture = ExtResource("r6")
+centered = false
+position = Vector2(-460, 120)
+scale = Vector2(0.666667, 0.666667)
+
+[node name="Steam" type="CPUParticles2D" parent="Frame"]
+position = Vector2(757.326, 198.963)
+amount = 10
+texture = ExtResource("r10")
+lifetime = 5.0
+preprocess = 5.0
+emission_shape = 1
+emission_sphere_radius = 6.0
+direction = Vector2(0.35, -1)
+spread = 12.0
+gravity = Vector2(30, -10)
+initial_velocity_min = 70.0
+initial_velocity_max = 95.0
+angular_velocity_min = -12.0
+angular_velocity_max = 12.0
+scale_amount_min = 1.6
+scale_amount_max = 2.0
+scale_amount_curve = SubResource("PuffGrow")
+color_ramp = SubResource("PuffFade")
+
+[node name="SocketGlow" type="Node2D" parent="Frame"]
+
+[node name="Glow1" type="Sprite2D" parent="Frame/SocketGlow"]
+material = SubResource("Additive")
+texture = ExtResource("r9")
+position = Vector2(1173.53, 928.27)
+scale = Vector2(0.75, 0.6)
+modulate = Color(1, 1, 1, 0.5)
+
+[node name="Glow2" type="Sprite2D" parent="Frame/SocketGlow"]
+material = SubResource("Additive")
+texture = ExtResource("r9")
+position = Vector2(1213.84, 1037.41)
+scale = Vector2(0.75, 0.6)
+modulate = Color(1, 1, 1, 0.5)
+
+[node name="Glow3" type="Sprite2D" parent="Frame/SocketGlow"]
+material = SubResource("Additive")
+texture = ExtResource("r9")
+position = Vector2(1133.22, 1077.59)
+scale = Vector2(0.75, 0.6)
+modulate = Color(1, 1, 1, 0.5)
+
+[node name="Arm" type="Node2D" parent="Frame"]
+position = Vector2(1475.82, 891.002)
+
+[node name="Hands" type="Sprite2D" parent="Frame/Arm"]
+texture = ExtResource("r7")
+centered = false
+position = Vector2(-206.31, -238.05)
+scale = Vector2(0.666667, 0.666667)
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
+libraries = {
+"": SubResource("Lib")
+}
+autoplay = "ambient"
