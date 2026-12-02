@@ -1,7 +1,7 @@
 ﻿{
   "TO_TRANSFER_DAMAGE": "Choose {Amount:plural:a card|[blue]{}[/blue] cards}. [gold]Transfer[/gold] {TransferAll:all base|[blue]{Transfer:diff()}[/blue]} damage {Amount:plural:to it|from the first to the second}.",
   "TO_TRANSFER_BLOCK": "Choose {Amount:plural:a card|[blue]{}[/blue] cards}. [gold]Transfer[/gold] {TransferAll:all base|[blue]{Transfer:diff()}[/blue]} [gold]Block[/gold] {Amount:plural:to it|from the first to the second}.",
-  "TO_TRANSFER_DAMAGE_FROM": "Choose a card to [gold]Transfer[/gold] {TransferAll:its base|[blue]{Transfer:diff()}[/blue]} damage to ALL {allPiles:your Attacks| Attacks in {isLocal:your [gold]Hand[/gold]}|ALL players' [gold]Hands[/gold]}.",
+  "TO_TRANSFER_DAMAGE_FROM": "Choose a card to [gold]Transfer[/gold] {TransferAll:its base|[blue]{Transfer:diff()}[/blue]} damage to ALL {allPiles:your Attacks|Attacks in {isLocal:your [gold]Hand[/gold]|ALL players' [gold]Hands[/gold]}}.",
   "TO_TRANSFER_BLOCK_FROM": "Choose a card to [gold]Transfer[/gold] {TransferAll:its base|[blue]{Transfer:diff()}[/blue]} [gold]Block[/gold] to ALL [gold]Blocking[/gold] cards in your [gold]Hand[/gold].",
   "TO_TRANSFER_ENERGY": "Choose a card. [gold]Transfer[/gold] {EnergyTransfer}{energyPrefix:energyIcons(1)} to it.",
   "TO_REROLL": "Choose {Amount:plural:a card|[blue]{}[/blue] cards} to [gold]Reroll[/gold] as.",

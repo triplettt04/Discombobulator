@@ -50,5 +50,8 @@
   "DISCOMBOBULATOR-FLUCTUATING_MODULE.title": "Fluctuating Module",
   "DISCOMBOBULATOR-TINKERERS_POUCH.description": "At the end of each combat, [gold]Upgrade[/gold] a random relic or [gold]Slotted[/gold] relic.",
   "DISCOMBOBULATOR-TINKERERS_POUCH.flavor": "You! Get in here. You too, my beauty. I will make you ALL perfecter.",
-  "DISCOMBOBULATOR-TINKERERS_POUCH.title": "Tinkerer's Pouch"
+  "DISCOMBOBULATOR-TINKERERS_POUCH.title": "Tinkerer's Pouch",
+  "DISCOMBOBULATOR-TEMPTING_MIRAGE.description": "At the start of combat, add a random [gold]Reroll[/gold] card into your [gold]Hand[/gold]. It has [gold]Ethereal[/gold] and is free to play this turn.",
+  "DISCOMBOBULATOR-TEMPTING_MIRAGE.flavor": "I know I can't carry another card, but I can't help myself!",
+  "DISCOMBOBULATOR-TEMPTING_MIRAGE.title": "Tempting Mirage"
 }

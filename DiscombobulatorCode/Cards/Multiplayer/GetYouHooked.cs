@@ -34,13 +34,14 @@ public class GetYouHooked() : DiscombobulatorCard(1,
             choiceContext,
             play.Target.Player,
             new CardSelectorPrefs(CardSelectorPrefsExtension.RerollSelectionPrompt, 1),
-            c => c.Type == CardType.Attack && !c.Keywords.Contains(CardKeyword.Eternal),
+            RerollCmd.Playable,
             this)).FirstOrDefault();
 
         if (card == null)
             return;
         
         RerollCmd.AddReroll(card, cardType:CardType.Attack, cardRarity:CardRarity.Rare);
+        TransferCmd.FlashInHand([card]);
     }
 
     protected override void OnUpgrade()

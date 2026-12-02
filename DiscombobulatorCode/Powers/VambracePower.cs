@@ -1,4 +1,4 @@
-using MegaCrit.Sts2.Core.Commands;
+﻿using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.Entities.Powers;
@@ -22,9 +22,15 @@ public class VambracePower() : DiscombobulatorPower
 
     protected override IEnumerable<IHoverTip> ExtraHoverTips => [HoverTipFactory.Static(StaticHoverTip.Block)];
 
+    private bool Applies(CardModel? cardSource) =>
+        cardSource != null && cardSource.Owner == Owner.Player &&
+        (_triggeringCard == null ? CanTrigger(cardSource) : cardSource == _triggeringCard);
+
+    private static bool CanTrigger(CardModel card) => card.GainsBlock;
+
     public override Task BeforeCardPlayed(CardPlay cardPlay)
     {
-        if (_triggeringCard == null && cardPlay.Card.Owner == Owner.Player && cardPlay.Card.GainsBlock)
+        if (_triggeringCard == null && cardPlay.Card.Owner == Owner.Player && CanTrigger(cardPlay.Card))
             _triggeringCard = cardPlay.Card;
         return Task.CompletedTask;
     }
@@ -36,7 +42,7 @@ public class VambracePower() : DiscombobulatorPower
         CardModel? cardSource,
         CardPlay? cardPlay)
     {
-        if (!props.IsCardOrMonsterMove() || cardSource == null || cardSource != _triggeringCard)
+        if (!props.IsCardOrMonsterMove() || !Applies(cardSource))
             return 1;
 
         return 2;

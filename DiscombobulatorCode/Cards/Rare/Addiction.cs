@@ -40,6 +40,7 @@ public class Addiction() : DiscombobulatorCard(0,
                 RerollCmd.Playable,
                 Owner,
                 this,
+                withoutSelection: true,
                 cardType:CardType.Skill, 
                 cardRarity:CardRarity.Rare);
         }

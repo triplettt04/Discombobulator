@@ -608,5 +608,7 @@
   "DISCOMBOBULATOR-EXPANSION_MODULE_SLOTTED.title": "Expansion Module",
   "DISCOMBOBULATOR-EXPANSION_MODULE_SLOTTED.description": "[gold]Siphon:[/gold] Reduce the [gold]Cooldown[/gold] of a random [gold]Slotted[/gold] relic by [blue]{Cooldown:diff()}[/blue].",
   "DISCOMBOBULATOR-FLUCTUATING_MODULE_SLOTTED.title": "Fluctuating Module",
-  "DISCOMBOBULATOR-FLUCTUATING_MODULE_SLOTTED.description": "[gold]Siphon:[/gold] Add a random Colorless card into your [gold]Hand[/gold]. It is free to play this turn."
+  "DISCOMBOBULATOR-FLUCTUATING_MODULE_SLOTTED.description": "[gold]Siphon:[/gold] Add a random Colorless card into your [gold]Hand[/gold]. It is free to play this turn.",
+  "DISCOMBOBULATOR-TEMPTING_MIRAGE_SLOTTED.title": "Tempting Mirage",
+  "DISCOMBOBULATOR-TEMPTING_MIRAGE_SLOTTED.description": "[gold]Siphon:[/gold] A random [gold]Reroll[/gold] card in your [gold]Hand[/gold] is free to play this turn."
 }

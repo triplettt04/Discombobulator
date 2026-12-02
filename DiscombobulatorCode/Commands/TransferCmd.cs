@@ -392,7 +392,7 @@ public class TransferCmd
     }
     
     public static decimal TotalTransfers(CardModel cardModel, Creature? creature, TransferKind? kind = null) => 
-        ModCombatHistory.Transfers(cardModel.Owner, kind).Sum(e => e.Added);
+        ModCombatHistory.Transfers(cardModel.Owner, kind).Sum(e => e.Added * e.Receivers.Count);
 
     public static async Task TransferEnergy(
         CardModel giver,

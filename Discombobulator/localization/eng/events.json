@@ -103,5 +103,13 @@
   "DISCOMBOBULATOR-LOPSIDED_SCALE.pages.INITIAL.options.SMASH_IT.description": "Gain [blue]{Gold}[/blue] [gold]Gold[/gold].",
   "DISCOMBOBULATOR-LOPSIDED_SCALE.pages.TIP_THE_SCALE.description": "You set [gold]{Giver}[/gold] on the high pan. The scale lurches.",
   "DISCOMBOBULATOR-LOPSIDED_SCALE.pages.BALANCE_IT.description": "You set [gold]{Giver}[/gold] on the high pan. The scale settles.",
-  "DISCOMBOBULATOR-LOPSIDED_SCALE.pages.SMASH_IT.description": "One good kick and the scale bursts apart. Its brass pans are worth [blue]{Gold}[/blue] [gold]Gold[/gold] to the right buyer."
+  "DISCOMBOBULATOR-LOPSIDED_SCALE.pages.SMASH_IT.description": "One good kick and the scale bursts apart. Its brass pans are worth [blue]{Gold}[/blue] [gold]Gold[/gold] to the right buyer.",
+  "DISCOMBOBULATOR-ECHOES_OF_TEMPTATION.title": "Echoes of Temptation",
+  "DISCOMBOBULATOR-ECHOES_OF_TEMPTATION.pages.INITIAL.description": "A shiver runs down your spine. Your gaze shifts to the left as your heart pounds against your ribs.\nThere lies something... or the absence of it. You cannot ascertain as to what exactly you're looking at, only that you think you can pick it up. Your body freezes, hoping to stop you. But it almost sounds like it [red]wants[/red] to be picked up.",
+  "DISCOMBOBULATOR-ECHOES_OF_TEMPTATION.pages.INITIAL.options.PICK_IT_UP.title": "Pick It Up",
+  "DISCOMBOBULATOR-ECHOES_OF_TEMPTATION.pages.INITIAL.options.PICK_IT_UP.description": "Lose [red]{Gold:diff()}[/red] [gold]Gold[/gold]. Obtain [gold]Tempting Mirage[/gold].",
+  "DISCOMBOBULATOR-ECHOES_OF_TEMPTATION.pages.INITIAL.options.RESIST_THE_URGE.title": "Resist The Urge",
+  "DISCOMBOBULATOR-ECHOES_OF_TEMPTATION.pages.INITIAL.options.RESIST_THE_URGE.description": "Gain [blue]{MaxHp:diff()}[/blue] Max HP. Gain [blue]{GoldGain:diff()}[/blue] [gold]Gold[/gold].",
+  "DISCOMBOBULATOR-ECHOES_OF_TEMPTATION.pages.PICK_IT_UP.description": "You're drawn to this obscurity and decide to pick it up. Some coins slip from your pouch, but you never notice. What are a few coins when you have... this? Whatever [red]this[/red] is...",
+  "DISCOMBOBULATOR-ECHOES_OF_TEMPTATION.pages.RESIST_THE_URGE.description": "The weight of your gold pouch helps you pull your focus away from this obscurity. Just past it, you see some fallen coins - perhaps from others who have succumbed to its temptations."
 }

@@ -15,6 +15,7 @@ using MegaCrit.Sts2.Core.Localization;
 using MegaCrit.Sts2.Core.Logging;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Multiplayer.Game;
+using MegaCrit.Sts2.Core.Nodes.Cards;
 using MegaCrit.Sts2.Core.Nodes.Combat;
 using MegaCrit.Sts2.Core.Nodes.Orbs;
 using MegaCrit.Sts2.Core.Nodes.GodotExtensions;
@@ -475,6 +476,11 @@ public class SiphonCmd
         if (ui == null || peek == null || peek.IsPeeking)
             return;
 
+        Marker2D marker = peek.CurrentCardMarker;
+        Vector2 markerPosition = marker.Position;
+        if (TuckPositionClearOfOrbs(ui, marker.GlobalPosition) is { } clear)
+            marker.GlobalPosition = clear;
+
         peek.IsPeeking = true;
         try
         {
@@ -483,8 +489,59 @@ public class SiphonCmd
         finally
         {
             peek.IsPeeking = false;
+            marker.Position = markerPosition;
         }
         _playedCardsTucked = true;
+    }
+
+    private const float TuckOrbMargin = 16f;
+
+    /// <summary>
+    /// Where the tucked cards should go so they don't cover the local player's slotted relics, or null if the peek
+    /// marker is already clear. In singleplayer the marker sits left of the orbs, but in multiplayer the local creature
+    /// is placed further left (and combat zoom varies), which can put the orbs right under it.
+    /// </summary>
+    private static Vector2? TuckPositionClearOfOrbs(NCombatUi ui, Vector2 markerGlobal)
+    {
+        var orbManager = NCombatRoom.Instance?.CreatureNodes
+            .Select(n => n.OrbManager)
+            .FirstOrDefault(m => m != null && GodotObject.IsInstanceValid(m) && m.IsLocal);
+        if (orbManager == null)
+            return null;
+
+        var orbRects = Traverse.Create(orbManager).Field<List<NOrb>>("_orbs").Value
+            .Where(o => GodotObject.IsInstanceValid(o) && o.IsVisibleInTree())
+            // NOrb itself is zero-sized; its outline is the 60px ring the relic sits in.
+            .Select(o => o._outline is { } outline && GodotObject.IsInstanceValid(outline)
+                ? outline.GetGlobalRect()
+                : new Rect2(o.GlobalPosition - new Vector2(30, 30), new Vector2(60, 60)))
+            .ToList();
+        if (orbRects.Count == 0)
+            return null;
+        Rect2 orbs = orbRects.Aggregate((a, b) => a.Merge(b)).Grow(TuckOrbMargin);
+
+        // The largest card that will be tucked, at the peek animation's half scale.
+        Vector2 halfSize = Vector2.Zero;
+        foreach (var card in ui.PlayContainerCards)
+        {
+            if (!GodotObject.IsInstanceValid(card))
+                continue;
+            Vector2 scale = card.GetGlobalTransform().Scale.Abs();
+            halfSize = halfSize.Max(NCard.defaultSize * scale * 0.25f);
+        }
+        if (halfSize == Vector2.Zero)
+            return null;
+
+        var cardRect = new Rect2(markerGlobal - halfSize, halfSize * 2);
+        if (!cardRect.Intersects(orbs))
+            return null;
+
+        float x = orbs.Position.X - halfSize.X;
+        // Keep it on screen; if there isn't room to the left, sit below the orbs instead.
+        float minX = ui.GetViewportRect().Position.X + halfSize.X + TuckOrbMargin;
+        if (x >= minX)
+            return new Vector2(x, markerGlobal.Y);
+        return new Vector2(markerGlobal.X, Mathf.Max(markerGlobal.Y, orbs.End.Y + halfSize.Y));
     }
 
     /// <summary> Undoes <see cref="TuckPlayedCardsAway"/> with the same base-game tween back to the original spots. </summary>
