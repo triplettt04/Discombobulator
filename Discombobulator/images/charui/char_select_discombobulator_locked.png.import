@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bahyhto3ga32v"
-path="res://.godot/imported/map_marker_char_name.png-ac11213e167df73f355c29b077c9b58c.ctex"
+uid="uid://cjoaonx7ucynp"
+path="res://.godot/imported/char_select_discombobulator_locked.png-f9ee44925683bb4b3cc4e30a7c9bcbc5.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Discombobulator/images/charui/map_marker_char_name.png"
-dest_files=["res://.godot/imported/map_marker_char_name.png-ac11213e167df73f355c29b077c9b58c.ctex"]
+source_file="res://Discombobulator/images/charui/char_select_discombobulator_locked.png"
+dest_files=["res://.godot/imported/char_select_discombobulator_locked.png-f9ee44925683bb4b3cc4e30a7c9bcbc5.ctex"]
 
 [params]
 

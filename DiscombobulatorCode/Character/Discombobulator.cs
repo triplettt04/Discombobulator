@@ -65,10 +65,11 @@ public class Discombobulator : PlaceholderCharacterModel
         }
     }
 
-    public override string CustomIconTexturePath => "character_icon_char_name.png".CharacterUiPath();
-    public override string CustomCharacterSelectIconPath => "char_select_char_name.png".CharacterUiPath();
-    public override string CustomCharacterSelectLockedIconPath => "char_select_char_name_locked.png".CharacterUiPath();
-    public override string CustomMapMarkerPath => "map_marker_char_name.png".CharacterUiPath();
+    public override string CustomIconTexturePath => "character_icon_discombobulator.png".CharacterUiPath();
+    public override string CustomIconOutlineTexturePath => "character_icon_discombobulator_outline.png".CharacterUiPath();
+    public override string CustomCharacterSelectIconPath => "char_select_discombobulator.png".CharacterUiPath();
+    public override string CustomCharacterSelectLockedIconPath => "char_select_discombobulator_locked.png".CharacterUiPath();
+    public override string CustomMapMarkerPath => "map_marker_discombobulator.png".CharacterUiPath();
     public override string CustomEnergyCounterPath =>
         $"{MainFile.ResPath}/scenes/combat/energy_counters/discombobulator_energy_counter.tscn";
     public override string CustomCharacterSelectBg =>

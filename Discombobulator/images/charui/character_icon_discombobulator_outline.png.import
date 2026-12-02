@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cdiuj8oaw6dmg"
-path="res://.godot/imported/char_select_char_name.png-a0c7bd036cf37d8589ee34473c3dc134.ctex"
+uid="uid://cq1nq0j1swt3r"
+path="res://.godot/imported/character_icon_discombobulator_outline.png-c2812de5ae8b602c564aa3693ea17ee2.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Discombobulator/images/charui/char_select_char_name.png"
-dest_files=["res://.godot/imported/char_select_char_name.png-a0c7bd036cf37d8589ee34473c3dc134.ctex"]
+source_file="res://Discombobulator/images/charui/character_icon_discombobulator_outline.png"
+dest_files=["res://.godot/imported/character_icon_discombobulator_outline.png-c2812de5ae8b602c564aa3693ea17ee2.ctex"]
 
 [params]
 
