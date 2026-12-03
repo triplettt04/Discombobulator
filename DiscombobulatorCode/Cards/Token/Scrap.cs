@@ -1,4 +1,5 @@
-﻿using MegaCrit.Sts2.Core.Combat;
+﻿using Discombobulator.DiscombobulatorCode.Relics.Event;
+using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.Players;
@@ -60,9 +61,15 @@ public class Scrap() : DiscombobulatorTokenCard(1,
     
     public static IEnumerable<Scrap> Create(Player owner, int amount, ICombatState combatState)
     {
-        List<Scrap> scrapList = new List<Scrap>();
-        for (int index = 0; index < amount; ++index)
+        List<Scrap> scrapList = [];
+        var total = GetAmount(owner, amount);
+        
+        for (var index = 0; index < total; ++index)
             scrapList.Add(combatState.CreateCard<Scrap>(owner));
+        
         return scrapList;
     }
+
+    private static int GetAmount(Player owner, int amount) => 
+        owner.GetRelic<TrashDisposal>() == null ? amount : Math.Max(amount - 1, 0);
 }

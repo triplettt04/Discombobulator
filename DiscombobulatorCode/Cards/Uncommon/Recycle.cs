@@ -15,6 +15,8 @@ public class Recycle() : DiscombobulatorCard(1,
     protected override IEnumerable<DynamicVar> CanonicalVars => [new PowerVar<RecyclePower>(2)];
     
     protected override IEnumerable<IHoverTip> ExtraHoverTips => [HoverTipFactory.FromCard<Scrap>()];
+    
+    public override bool GainsScrap => true;
 
     protected override async Task OnPlay(
         PlayerChoiceContext choiceContext,

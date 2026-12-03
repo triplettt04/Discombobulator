@@ -53,5 +53,11 @@
   "DISCOMBOBULATOR-TINKERERS_POUCH.title": "Tinkerer's Pouch",
   "DISCOMBOBULATOR-TEMPTING_MIRAGE.description": "At the start of combat, add a random [gold]Reroll[/gold] card into your [gold]Hand[/gold]. It has [gold]Ethereal[/gold] and is free to play this turn.",
   "DISCOMBOBULATOR-TEMPTING_MIRAGE.flavor": "I know I can't carry another card, but I can't help myself!",
-  "DISCOMBOBULATOR-TEMPTING_MIRAGE.title": "Tempting Mirage"
+  "DISCOMBOBULATOR-TEMPTING_MIRAGE.title": "Tempting Mirage",
+  "DISCOMBOBULATOR-TRASH_DISPOSAL.description": "Whenever you create a [gold]Scrap[/gold], create one fewer.",
+  "DISCOMBOBULATOR-TRASH_DISPOSAL.flavor": "One person's scraps are another person's... trash. It's just trash.",
+  "DISCOMBOBULATOR-TRASH_DISPOSAL.title": "Trash Disposal",
+  "DISCOMBOBULATOR-REINFORCED_BARREL.description": "Your cards with 0 base damage or [gold]Block[/gold] have {ReusePower} more.",
+  "DISCOMBOBULATOR-REINFORCED_BARREL.flavor": "Small is powerful. Believe it!",
+  "DISCOMBOBULATOR-REINFORCED_BARREL.title": "Reinforced Barrel"
 }

@@ -16,7 +16,9 @@ public class StiffShoulder() : DiscombobulatorCard(1,
         new BlockVar(8, ValueProp.Move),
         new CardsVar(2)
     ];
-    
+
+    public override bool GainsScrap => true;
+
     protected override IEnumerable<IHoverTip> ExtraHoverTips => [HoverTipFactory.FromCard<Scrap>()];
     
     public override bool GainsBlock => true;

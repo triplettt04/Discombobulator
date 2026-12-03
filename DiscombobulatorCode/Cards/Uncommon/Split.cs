@@ -22,6 +22,8 @@ public class Split() : DiscombobulatorCard(1,
     
     public override bool GainsBlock => true;
     
+    public override bool GainsScrap => true;
+    
     public override IEnumerable<CardKeyword> CanonicalKeywords => [DiscombobulatorKeywords.Transfer];
     
     protected override IEnumerable<IHoverTip> ExtraHoverTips => [HoverTipFactory.FromCard<Scrap>()];

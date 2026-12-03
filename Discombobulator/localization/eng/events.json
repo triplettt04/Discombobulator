@@ -111,5 +111,13 @@
   "DISCOMBOBULATOR-ECHOES_OF_TEMPTATION.pages.INITIAL.options.RESIST_THE_URGE.title": "Resist The Urge",
   "DISCOMBOBULATOR-ECHOES_OF_TEMPTATION.pages.INITIAL.options.RESIST_THE_URGE.description": "Gain [blue]{MaxHp:diff()}[/blue] Max HP. Gain [blue]{GoldGain:diff()}[/blue] [gold]Gold[/gold].",
   "DISCOMBOBULATOR-ECHOES_OF_TEMPTATION.pages.PICK_IT_UP.description": "You're drawn to this obscurity and decide to pick it up. Some coins slip from your pouch, but you never notice. What are a few coins when you have... this? Whatever [red]this[/red] is...",
-  "DISCOMBOBULATOR-ECHOES_OF_TEMPTATION.pages.RESIST_THE_URGE.description": "The weight of your gold pouch helps you pull your focus away from this obscurity. Just past it, you see some fallen coins - perhaps from others who have succumbed to its temptations."
+  "DISCOMBOBULATOR-ECHOES_OF_TEMPTATION.pages.RESIST_THE_URGE.description": "The weight of your gold pouch helps you pull your focus away from this obscurity. Just past it, you see some fallen coins - perhaps from others who have succumbed to its temptations.",
+  "DISCOMBOBULATOR-CRAZED_TINKERER.title": "Crazed Tinkerer",
+  "DISCOMBOBULATOR-CRAZED_TINKERER.pages.INITIAL.description": "You come across what appears to be a master tinkerer. He's pounding a hammer against a piece of metal on an anvil while muttering words to quiet to hear. Around him, piles of bolts, gears, leather scraps, and other odd bits litter the floor.\nYou step forward, curious as to what he's working on. [gold]Snap![/gold]\nHe whirls around with a crazed look in his eyes. \"The scraps. The scraps! What to do? WHAT TO DO?!\"",
+  "DISCOMBOBULATOR-CRAZED_TINKERER.pages.INITIAL.options.DESTROY_THEM.title": "Destroy Them",
+  "DISCOMBOBULATOR-CRAZED_TINKERER.pages.INITIAL.options.DESTROY_THEM.description": "Obtain [gold]Trash Disposal[/gold].",
+  "DISCOMBOBULATOR-CRAZED_TINKERER.pages.INITIAL.options.REINFORCE_THEM.title": "Reinforce Them",
+  "DISCOMBOBULATOR-CRAZED_TINKERER.pages.INITIAL.options.REINFORCE_THEM.description": "Obtain [gold]Reinforced Barrel[/gold].",
+  "DISCOMBOBULATOR-CRAZED_TINKERER.pages.DESTROY_THEM.description": "His shoulders relax, and he walks to the workbench on his left. \"Yes, yes. That is it. That is the way.\" Then, faster than you thought was possible, he rushes over to the main controls of your contraption and rewires one of its levers through a module with an exhaust pipe. He pulls the lever, and smoke billows from the pipe. \"No scraps. NO SCRAPS!\"",
+  "DISCOMBOBULATOR-CRAZED_TINKERER.pages.REINFORCE_THEM.description": "His shoulders relax, and he walks to the workbench on his left. \"Yes, yes. That is it. That is the way.\" Then, faster than you thought was possible, he rushes over to the barrel of your contraption and rips it off, replacing it with his own modified version. \"More scraps. MORE SCRAPS!\""
 }

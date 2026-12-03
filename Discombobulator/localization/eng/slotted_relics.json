@@ -610,5 +610,9 @@
   "DISCOMBOBULATOR-FLUCTUATING_MODULE_SLOTTED.title": "Fluctuating Module",
   "DISCOMBOBULATOR-FLUCTUATING_MODULE_SLOTTED.description": "[gold]Siphon:[/gold] Add a random Colorless card into your [gold]Hand[/gold]. It is free to play this turn.",
   "DISCOMBOBULATOR-TEMPTING_MIRAGE_SLOTTED.title": "Tempting Mirage",
-  "DISCOMBOBULATOR-TEMPTING_MIRAGE_SLOTTED.description": "[gold]Siphon:[/gold] A random [gold]Reroll[/gold] card in your [gold]Hand[/gold] is free to play this turn."
+  "DISCOMBOBULATOR-TEMPTING_MIRAGE_SLOTTED.description": "[gold]Siphon:[/gold] A random [gold]Reroll[/gold] card in your [gold]Hand[/gold] is free to play this turn.",
+  "DISCOMBOBULATOR-TRASH_DISPOSAL_SLOTTED.title": "Trash Disposal",
+  "DISCOMBOBULATOR-TRASH_DISPOSAL_SLOTTED.description": "[gold]Siphon: Exhaust[/gold] ALL your cards with 0 base damage or [gold]Block[/gold].",
+  "DISCOMBOBULATOR-REINFORCED_BARREL_SLOTTED.title": "Reinforced Barrel",
+  "DISCOMBOBULATOR-REINFORCED_BARREL_SLOTTED.description": "[gold]Siphon:[/gold] Your cards with 0 base damage or [gold]Block[/gold] have {ReusePower} more."
 }

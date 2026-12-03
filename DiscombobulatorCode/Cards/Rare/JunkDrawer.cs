@@ -16,6 +16,8 @@ public class JunkDrawer() : DiscombobulatorCard(1,
     protected override IEnumerable<DynamicVar> CanonicalVars => [new DamageVar(21, ValueProp.Move)];
 
     protected override IEnumerable<IHoverTip> ExtraHoverTips => [HoverTipFactory.FromCard<Scrap>()];
+    
+    public override bool GainsScrap => true;
 
     protected override async Task OnPlay(
         PlayerChoiceContext choiceContext,
