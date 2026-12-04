@@ -41,6 +41,7 @@ public class MushroomStrike() : DiscombobulatorCard(2,
 
     protected override void OnUpgrade()
     {
-        DynamicVars.Damage.UpgradeValueBy(5);
+        DynamicVars.Damage.UpgradeValueBy(3);
+        DynamicVars[MushroomPower.Name].UpgradeValueBy(1);
     }
 }

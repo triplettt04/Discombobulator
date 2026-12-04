@@ -12,7 +12,7 @@ public class Quickstep() : DiscombobulatorCard(1,
     TargetType.Self)
 {
     protected override IEnumerable<DynamicVar> CanonicalVars => [
-        new CooldownVar(1),
+        new CooldownVar(2),
         new SiphonVar(1)
     ];
 

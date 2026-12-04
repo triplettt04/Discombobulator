@@ -84,9 +84,15 @@ public partial class RerollOverlay : Node2D
         card.CardVfxContainer is Control container && IsInstanceValid(container)
             ? container.GetNodeOrNull<RerollOverlay>(NodeName)
             : null;
+    
+    private static CanvasItemMaterial? _isolatedMaterial;
 
     public override void _Ready()
     {
+        if (_isolatedMaterial == null || !IsInstanceValid(_isolatedMaterial))
+            _isolatedMaterial = new CanvasItemMaterial();
+        Material = _isolatedMaterial;
+
         _dieBox = new StyleBoxFlat
         {
             BgColor = DieFill,

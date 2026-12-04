@@ -39,6 +39,7 @@ public static class SlottedRelicLineup
         {
             visuals = player.Character.CreateVisuals();
             feet.AddChild(visuals);
+            ContraptionSockets.Bind(visuals, player);
             if (visuals.HasSpineAnimation)
                 visuals.SpineBody?.GetAnimationState().SetAnimation("idle_loop");
         }

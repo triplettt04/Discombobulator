@@ -15,7 +15,7 @@ public class FluidMovement() : DiscombobulatorCard(1,
     public override IEnumerable<CardKeyword> CanonicalKeywords => [DiscombobulatorKeywords.Transfer];
     
     protected override IEnumerable<DynamicVar> CanonicalVars => [
-        new BlockVar(6, ValueProp.Move), 
+        new BlockVar(7, ValueProp.Move), 
         new IntVar("Increase", 1),
         new TransferVar(2)];
     

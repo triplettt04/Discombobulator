@@ -12,7 +12,7 @@ public class OverchargeModule() : DiscombobulatorCard(1,
     CardType.Power, CardRarity.Rare,
     TargetType.Self)
 {
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new PowerVar<OverchargePower>(1)];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new PowerVar<OverchargePower>(2)];
 
     protected override IEnumerable<IHoverTip> ExtraHoverTips => [HoverTipFactory.FromKeyword(DiscombobulatorKeywords.Transfer)];
 

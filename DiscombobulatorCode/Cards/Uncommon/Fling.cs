@@ -53,6 +53,7 @@ public class Fling() : DiscombobulatorCard(2,
 
     protected override void OnUpgrade()
     {
+        DynamicVars.Damage.UpgradeValueBy(1);
         DynamicVars[MushroomPower.Name].UpgradeValueBy(1);
     }
 }

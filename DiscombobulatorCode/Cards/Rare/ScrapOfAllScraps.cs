@@ -8,7 +8,7 @@ using MegaCrit.Sts2.Core.ValueProps;
 
 namespace Discombobulator.DiscombobulatorCode.Cards.Rare;
 
-public class ScrapOfAllScraps() : DiscombobulatorCard(2,
+public class ScrapOfAllScraps() : DiscombobulatorCard(1,
     CardType.Attack, CardRarity.Rare,
     TargetType.AnyEnemy)
 {

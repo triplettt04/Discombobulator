@@ -5,15 +5,15 @@ using MegaCrit.Sts2.Core.HoverTips;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models.Powers;
 
-namespace Discombobulator.DiscombobulatorCode.Cards.Uncommon;
+namespace Discombobulator.DiscombobulatorCode.Cards.Common;
 
 public class Jeer() : DiscombobulatorCard(1,
-    CardType.Skill, CardRarity.Uncommon,
+    CardType.Skill, CardRarity.Common,
     TargetType.AnyEnemy)
 {
     protected override IEnumerable<DynamicVar> CanonicalVars => [
         new CardsVar(1),
-        new PowerVar<VulnerablePower>(1)
+        new PowerVar<VulnerablePower>(2)
     ];
 
     protected override IEnumerable<IHoverTip> ExtraHoverTips => [HoverTipFactory.FromPower<VulnerablePower>()];

@@ -15,7 +15,7 @@ public class Mulch() : DiscombobulatorCard(0,
 {
     protected override IEnumerable<DynamicVar> CanonicalVars => [
         new BlockVar(0, ValueProp.Move),
-        new PowerVar<DexterityPower>(2)
+        new PowerVar<MulchPower>(3)
     ];
 
     public override bool GainsBlock => true;
@@ -31,13 +31,13 @@ public class Mulch() : DiscombobulatorCard(0,
         await PowerCmd.Apply<MulchPower>(
             choiceContext,
             Owner.Creature,
-            DynamicVars.Dexterity.BaseValue,
+            DynamicVars[MulchPower.Name].BaseValue,
             Owner.Creature,
             this);
     }
 
     protected override void OnUpgrade()
     {
-        DynamicVars.Dexterity.UpgradeValueBy(1);
+        DynamicVars[MulchPower.Name].UpgradeValueBy(1);
     }
 }

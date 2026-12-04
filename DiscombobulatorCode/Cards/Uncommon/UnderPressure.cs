@@ -23,10 +23,11 @@ public class UnderPressure() : DiscombobulatorCard(0,
         PlayerChoiceContext choiceContext,
         CardPlay play)
     {
-        if (CombatState == null)
+        if (CombatState == null || Owner.PlayerCombatState == null)
             return;
+        
         await CreatureCmd.TriggerAnim(Owner.Creature, "Cast", Owner.Character.CastAnimDelay);
-        foreach (CardModel original in PileType.Hand.GetPile(Owner).Cards.Where(c => c is Scrap).ToList())
+        foreach (CardModel original in Owner.PlayerCombatState.AllCards.Where(c => c is Scrap).ToList())
             await CardCmd.Transform(original, CombatState.CreateCard<Pebble>(Owner));
     }
 

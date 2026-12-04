@@ -41,6 +41,7 @@ public class PowerTheRelic() : DiscombobulatorCard(1,
 
     protected override void OnUpgrade()
     {
-        DynamicVars.Block.UpgradeValueBy(3);
+        DynamicVars.Block.UpgradeValueBy(2);
+        DynamicVars[CooldownVar.Key].UpgradeValueBy(1);
     }
 }

@@ -16,7 +16,7 @@ public class AbsorbingShot() : DiscombobulatorCard(3,
     protected override IEnumerable<IHoverTip> ExtraHoverTips => [HoverTipFactory.FromKeyword(DiscombobulatorKeywords.Transfer)];
     
     protected override IEnumerable<DynamicVar> CanonicalVars => [
-        new CalculationBaseVar(4),
+        new CalculationBaseVar(6),
         new ExtraDamageVar(1),
         new CalculatedDamageVar(ValueProp.Move).WithMultiplier((x, creature) => TransferCmd.TotalTransfers(x, creature))
     ];

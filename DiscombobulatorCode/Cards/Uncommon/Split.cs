@@ -17,7 +17,7 @@ public class Split() : DiscombobulatorCard(1,
 {
     protected override IEnumerable<DynamicVar> CanonicalVars => [
         new BlockVar(12, ValueProp.Move),
-        new TransferVar(3)
+        new TransferVar(6)
     ];
     
     public override bool GainsBlock => true;
@@ -54,6 +54,7 @@ public class Split() : DiscombobulatorCard(1,
 
     protected override void OnUpgrade()
     {
-        DynamicVars.Block.UpgradeValueBy(3);
+        DynamicVars.Block.UpgradeValueBy(2);
+        DynamicVars[TransferVar.Key].UpgradeValueBy(1);
     }
 }
