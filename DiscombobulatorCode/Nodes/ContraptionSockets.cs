@@ -61,12 +61,26 @@ public partial class ContraptionSockets : Node2D
     private void Refresh()
     {
         _player ??= FindPlayer();
-        var queue = _player?.PlayerCombatState?.OrbQueue;
-        if (queue == null)
+        if (_player == null)
             return;
 
-        var capacity = Math.Clamp(queue.Capacity, 0, MaxSockets);
-        var orbs = queue.Orbs;
+        int capacity;
+        Func<int, ModelId?> relicAt;
+        if (_player.PlayerCombatState?.OrbQueue is { } queue)
+        {
+            // In combat: the live orb queue.
+            capacity = queue.Capacity;
+            var orbs = queue.Orbs;
+            relicAt = i => i < orbs.Count && orbs[i] is DiscombobulatorSlottedRelic relic ? relic.RelicId : null;
+        }
+        else
+        {
+            // Out of combat (Slot Relic screen, slotted relics view): the saved slots.
+            capacity = SlottedRelicCatalog.SlotCount(_player);
+            var ids = SlottedRelicCatalog.SlottedIds(_player);
+            relicAt = i => i < ids.Count ? ids[i] : null;
+        }
+        capacity = Math.Clamp(capacity, 0, MaxSockets);
 
         for (var i = 0; i < MaxSockets; i++)
         {
@@ -74,11 +88,19 @@ public partial class ContraptionSockets : Node2D
             if (!_initialized || open != _open[i])
                 SetOpen(i, open, animate: _initialized);
 
-            var relicId = open && i < orbs.Count && orbs[i] is DiscombobulatorSlottedRelic relic ? relic.RelicId : null;
+            var relicId = open ? relicAt(i) : null;
             if (!_initialized || relicId != _shown[i])
                 SetRelic(i, relicId, animate: _initialized);
         }
         _initialized = true;
+    }
+
+    public static void Bind(Node visuals, Player player)
+    {
+        if (visuals is ContraptionSockets self)
+            self._player = player;
+        else if (FindIn(visuals) is { } sockets)
+            sockets._player = player;
     }
 
     private void SetOpen(int i, bool open, bool animate)
