@@ -13,7 +13,7 @@ public class SozuSlotted() : DiscombobulatorSlottedRelic(
     relicId: ModelDb.GetId<Sozu>()
 )
 {
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new EnergyVar(1)];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new EnergyVar(2)];
 
     public override async Task Passive(
         PlayerChoiceContext choiceContext,

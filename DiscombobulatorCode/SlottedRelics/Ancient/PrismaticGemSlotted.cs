@@ -13,7 +13,7 @@ public class PrismaticGemSlotted() : DiscombobulatorSlottedRelic(
     relicId: ModelDb.GetId<PrismaticGem>()
 )
 {
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new EnergyVar(1)];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new EnergyVar(2)];
 
     public override async Task Passive(
         PlayerChoiceContext choiceContext,

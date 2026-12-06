@@ -13,7 +13,7 @@ public class BlessedAntlerSlotted() : DiscombobulatorSlottedRelic(
     relicId: ModelDb.GetId<BlessedAntler>()
 )
 {
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new EnergyVar(1)];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new EnergyVar(2)];
 
     public override async Task Passive(
         PlayerChoiceContext choiceContext,

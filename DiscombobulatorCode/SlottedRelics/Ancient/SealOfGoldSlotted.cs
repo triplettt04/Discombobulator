@@ -9,12 +9,12 @@ using MegaCrit.Sts2.Core.Models.Relics;
 namespace Discombobulator.DiscombobulatorCode.SlottedRelics.Ancient;
 
 public class SealOfGoldSlotted() : DiscombobulatorSlottedRelic(
-    maxCooldown: 0,
+    maxCooldown: 1,
     currentCooldown: 0,
     relicId: ModelDb.GetId<SealOfGold>()
 )
 {
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new GoldVar(1), new EnergyVar(1)];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new GoldVar(3), new EnergyVar(2)];
 
     public override async Task Passive(
         PlayerChoiceContext choiceContext,

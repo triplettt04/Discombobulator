@@ -8,14 +8,13 @@ using MegaCrit.Sts2.Core.Models.Relics;
 namespace Discombobulator.DiscombobulatorCode.SlottedRelics.Common;
 
 public class HappyFlowerSlotted() : DiscombobulatorSlottedRelic(
-    maxCooldown: 2,
+    maxCooldown: 1,
     currentCooldown: 0,
     relicId: ModelDb.GetId<HappyFlower>()
 )
 {
     protected override IEnumerable<DynamicVar> CanonicalVars => [new EnergyVar(1)];
 
-    // Slotted: default upgrade (-1 cooldown). Relic: triggers every 2 turns instead of 3.
     public override void UpgradeRelic(RelicModel relic, int newLevel)
     {
         relic.DynamicVars["Turns"].UpgradeValueBy(-1);

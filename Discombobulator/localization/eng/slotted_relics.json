@@ -109,7 +109,7 @@
   "DISCOMBOBULATOR-VEXING_PUZZLEBOX_SLOTTED.title": "Vexing Puzzlebox",
   "DISCOMBOBULATOR-MEAT_ON_THE_BONE_SLOTTED.description": "[gold]Siphon:[/gold] Heal [blue]{Heal:diff()}[/blue] HP.",
   "DISCOMBOBULATOR-MEAT_ON_THE_BONE_SLOTTED.title": "Meat on the Bone",
-  "DISCOMBOBULATOR-ART_OF_WAR_SLOTTED.description": "[gold]Siphon:[/gold] Gain {Energy:energyIcons()}.",
+  "DISCOMBOBULATOR-ART_OF_WAR_SLOTTED.description": "[gold]Siphon:[/gold] Gain {Energy:energyIcons()} next turn.",
   "DISCOMBOBULATOR-ART_OF_WAR_SLOTTED.title": "Art of War",
   "DISCOMBOBULATOR-CLOAK_CLASP_SLOTTED.description": "[gold]Siphon:[/gold] Gain [blue]{Block:diff()}[/blue] [gold]Block[/gold] for each card in your [gold]Hand[/gold].",
   "DISCOMBOBULATOR-CLOAK_CLASP_SLOTTED.title": "Cloak Clasp",
