@@ -35,4 +35,9 @@ public class PaelsToothSlotted() : DiscombobulatorSlottedRelic(
         foreach (var card in PileType.Hand.GetPile(Owner).Cards.Where(c => c.IsUpgradable))
             CardCmd.Upgrade(card);
     }
+    
+    protected override void OnUpgrade()
+    {
+        DynamicVars[MaxCooldownKey].UpgradeValueBy(-1);
+    }
 }

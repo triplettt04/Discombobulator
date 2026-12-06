@@ -25,4 +25,9 @@ public class GiryaSlotted() : DiscombobulatorSlottedRelic(
             return;
         await PowerCmd.Apply<StrengthPower>(choiceContext, Owner.Creature, Amount(DynamicVars.Strength) * count, Owner.Creature, null);
     }
+
+    protected override void OnUpgrade()
+    {
+        DynamicVars[MaxCooldownKey].UpgradeValueBy(-1);
+    }
 }

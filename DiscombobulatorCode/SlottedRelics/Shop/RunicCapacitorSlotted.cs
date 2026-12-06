@@ -8,7 +8,7 @@ using MegaCrit.Sts2.Core.Models.Relics;
 namespace Discombobulator.DiscombobulatorCode.SlottedRelics.Shop;
 
 public class RunicCapacitorSlotted() : DiscombobulatorSlottedRelic(
-    maxCooldown: 2,
+    maxCooldown: 0,
     currentCooldown: 0,
     relicId: ModelDb.GetId<RunicCapacitor>()
 )

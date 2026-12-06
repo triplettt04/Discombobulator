@@ -23,7 +23,7 @@ public class ReinforcedBarrelSlotted() : DiscombobulatorSlottedRelic(
         await PowerCmd.Apply<ReusePower>(
             choiceContext, 
             Owner.Creature, 
-            DynamicVars[ReusePower.Name].BaseValue, 
+            Amount(DynamicVars[ReusePower.Name]), 
             Owner.Creature, 
             null);
     }

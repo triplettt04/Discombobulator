@@ -17,7 +17,12 @@ public class FishingRodSlotted() : DiscombobulatorSlottedRelic(
         PlayerChoiceContext choiceContext,
         Creature? target)
     {
-        foreach (var card in PileType.Hand.GetPile(Owner).Cards.Where(c => c.IsUpgradable))
+        var cards = UpgradeLevel > 0 ? Owner.PlayerCombatState?.AllCards : PileType.Hand.GetPile(Owner).Cards;
+
+        if (cards == null)
+            return Task.CompletedTask;
+        
+        foreach (var card in cards.Where(c => c.IsUpgradable))
             CardCmd.Upgrade(card);
         
         return Task.CompletedTask;

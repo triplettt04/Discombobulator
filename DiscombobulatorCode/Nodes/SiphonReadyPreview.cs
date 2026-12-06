@@ -1,5 +1,6 @@
 using Discombobulator.DiscombobulatorCode.Commands;
 using Discombobulator.DiscombobulatorCode.SlottedRelics;
+using Discombobulator.DiscombobulatorCode.Vars;
 using Godot;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Nodes.Orbs;

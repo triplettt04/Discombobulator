@@ -1,6 +1,7 @@
-﻿using MegaCrit.Sts2.Core.Localization.DynamicVars;
+﻿using Discombobulator.DiscombobulatorCode.Commands;
+using MegaCrit.Sts2.Core.Localization.DynamicVars;
 
-namespace Discombobulator.DiscombobulatorCode.Commands;
+namespace Discombobulator.DiscombobulatorCode.Vars;
 
 public class CooldownVar(decimal amount, CooldownType type = CooldownType.Current) : DynamicVar(Key, amount)
 {

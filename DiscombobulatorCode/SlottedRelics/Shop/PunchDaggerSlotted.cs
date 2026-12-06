@@ -1,4 +1,5 @@
 using Discombobulator.DiscombobulatorCode.Commands;
+using Discombobulator.DiscombobulatorCode.Vars;
 using MegaCrit.Sts2.Core.CardSelection;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
@@ -33,5 +34,10 @@ public class PunchDaggerSlotted() : DiscombobulatorSlottedRelic(
             .FirstOrDefault();
         if (card != null)
             CardCmd.Enchant(momentum.ToMutable(), card, Amount(DynamicVars.Enchantment<Momentum>()));
+    }
+
+    protected override void OnUpgrade()
+    {
+        DynamicVars.Enchantment<Momentum>().UpgradeValueBy(3);
     }
 }

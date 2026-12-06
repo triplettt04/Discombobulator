@@ -9,7 +9,7 @@ using MegaCrit.Sts2.Core.ValueProps;
 namespace Discombobulator.DiscombobulatorCode.SlottedRelics.Uncommon;
 
 public class PetrifiedToadSlotted() : DiscombobulatorSlottedRelic(
-    maxCooldown: 3,
+    maxCooldown: 2,
     currentCooldown: 0,
     relicId: ModelDb.GetId<PetrifiedToad>()
 )

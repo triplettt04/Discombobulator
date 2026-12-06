@@ -1,7 +1,7 @@
 ﻿using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models;
 
-namespace Discombobulator.DiscombobulatorCode.Commands;
+namespace Discombobulator.DiscombobulatorCode.Vars;
 
 public static class DiscombobulatorVarExtensions
 {

@@ -21,4 +21,9 @@ public class BathRobesSlotted() : DiscombobulatorSlottedRelic(
     {
         await CreatureCmd.Heal(Owner.Creature, Amount(DynamicVars.Heal), true);
     }
+
+    protected override void OnUpgrade()
+    {
+        DynamicVars.Heal.UpgradeValueBy(2);
+    }
 }

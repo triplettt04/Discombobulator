@@ -39,4 +39,9 @@ public class TingshaSlotted() : DiscombobulatorSlottedRelic(
             await CreatureCmd.Damage(choiceContext, randomTarget, Amount(DynamicVars.Damage), ValueProp.Unpowered, Owner.Creature);
         }
     }
+    
+    protected override void OnUpgrade()
+    {
+        DynamicVars.Damage.UpgradeValueBy(2);
+    }
 }

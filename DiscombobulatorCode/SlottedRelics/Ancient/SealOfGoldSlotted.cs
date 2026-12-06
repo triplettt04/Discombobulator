@@ -9,7 +9,7 @@ using MegaCrit.Sts2.Core.Models.Relics;
 namespace Discombobulator.DiscombobulatorCode.SlottedRelics.Ancient;
 
 public class SealOfGoldSlotted() : DiscombobulatorSlottedRelic(
-    maxCooldown: 1,
+    maxCooldown: 0,
     currentCooldown: 0,
     relicId: ModelDb.GetId<SealOfGold>()
 )
@@ -24,5 +24,10 @@ public class SealOfGoldSlotted() : DiscombobulatorSlottedRelic(
             return;
         await PlayerCmd.LoseGold(Amount(DynamicVars.Gold), Owner, GoldLossType.Spent);
         await PlayerCmd.GainEnergy(Amount(DynamicVars.Energy), Owner);
+    }
+
+    protected override void OnUpgrade()
+    {
+        DynamicVars.Energy.UpgradeValueBy(1);
     }
 }

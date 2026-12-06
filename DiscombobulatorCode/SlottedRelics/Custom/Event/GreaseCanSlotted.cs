@@ -2,6 +2,7 @@ using Discombobulator.DiscombobulatorCode.Commands;
 using Discombobulator.DiscombobulatorCode.Extensions;
 using Discombobulator.DiscombobulatorCode.Relics;
 using Discombobulator.DiscombobulatorCode.Relics.Event;
+using Discombobulator.DiscombobulatorCode.Vars;
 using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.HoverTips;

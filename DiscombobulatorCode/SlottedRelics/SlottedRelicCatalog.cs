@@ -3,6 +3,7 @@ using Discombobulator.DiscombobulatorCode.Relics;
 using Discombobulator.DiscombobulatorCode.Relics.Basic;
 using Discombobulator.DiscombobulatorCode.Relics.Common;
 using Discombobulator.DiscombobulatorCode.SlottedRelics.Custom.Basic;
+using Discombobulator.DiscombobulatorCode.Vars;
 using MegaCrit.Sts2.Core.Context;
 using MegaCrit.Sts2.Core.Entities.Orbs;
 using MegaCrit.Sts2.Core.Entities.Players;

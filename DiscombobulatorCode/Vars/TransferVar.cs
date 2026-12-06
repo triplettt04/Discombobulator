@@ -1,6 +1,6 @@
 ﻿using MegaCrit.Sts2.Core.Localization.DynamicVars;
 
-namespace Discombobulator.DiscombobulatorCode.Commands;
+namespace Discombobulator.DiscombobulatorCode.Vars;
 
 public class TransferVar(decimal transferAmount) : DynamicVar("Transfer", transferAmount)
 {

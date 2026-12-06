@@ -16,7 +16,8 @@ public class SporeCultureSlotted() : DiscombobulatorSlottedRelic(
 )
 {
     protected override IEnumerable<DynamicVar> CanonicalVars =>
-        [new MushroomDebuffVar(relic => MushroomDebuffVar.Describe(relic, MushroomPower.Pool.BoostedEffects(relic.DescribedPlayer), amount: null))];
+        [new MushroomDebuffVar(relic => MushroomDebuffVar.Describe(relic, MushroomPower.Pool.BoostedEffects(relic.DescribedPlayer), amount: null)),
+        new RepeatVar(1)];
 
     public override async Task Passive(PlayerChoiceContext choiceContext, Creature? target)
     {

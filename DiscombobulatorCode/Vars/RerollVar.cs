@@ -1,8 +1,9 @@
-﻿using MegaCrit.Sts2.Core.Entities.Cards;
+﻿using Discombobulator.DiscombobulatorCode.Commands;
+using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models;
 
-namespace Discombobulator.DiscombobulatorCode.Commands;
+namespace Discombobulator.DiscombobulatorCode.Vars;
 
 public class RerollVar : DynamicVar
 {

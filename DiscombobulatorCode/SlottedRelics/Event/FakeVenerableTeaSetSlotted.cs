@@ -8,7 +8,7 @@ using MegaCrit.Sts2.Core.Models.Relics;
 namespace Discombobulator.DiscombobulatorCode.SlottedRelics.Event;
 
 public class FakeVenerableTeaSetSlotted() : DiscombobulatorSlottedRelic(
-    maxCooldown: 4,
+    maxCooldown: 3,
     currentCooldown: 0,
     relicId: ModelDb.GetId<FakeVenerableTeaSet>()
 )
@@ -19,6 +19,7 @@ public class FakeVenerableTeaSetSlotted() : DiscombobulatorSlottedRelic(
         PlayerChoiceContext choiceContext,
         Creature? target)
     {
-        await PlayerCmd.GainEnergy(Amount(DynamicVars.Energy), Owner);
+        if(Owner.RunState.Rng.CombatTargets.NextInt(2) == 0) //50% chance
+            await PlayerCmd.GainEnergy(Amount(DynamicVars.Energy), Owner);
     }
 }

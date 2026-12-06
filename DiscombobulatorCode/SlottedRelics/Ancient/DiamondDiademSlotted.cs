@@ -10,7 +10,7 @@ using MegaCrit.Sts2.Core.ValueProps;
 namespace Discombobulator.DiscombobulatorCode.SlottedRelics.Ancient;
 
 public class DiamondDiademSlotted() : DiscombobulatorSlottedRelic(
-    maxCooldown: 3,
+    maxCooldown: 2,
     currentCooldown: 0,
     relicId: ModelDb.GetId<DiamondDiadem>()
 )

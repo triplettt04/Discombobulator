@@ -23,7 +23,7 @@ public class MysticLighterSlotted() : DiscombobulatorSlottedRelic(
         await PowerCmd.Apply<MysticLighterPower>(
             choiceContext, 
             Owner.Creature, 
-            Amount(DynamicVars["MysticLighterPower"]), 
+            Amount(DynamicVars[MysticLighterPower.Name]), 
             Owner.Creature, 
             null);
     }

@@ -2,6 +2,7 @@ using Discombobulator.DiscombobulatorCode.Commands;
 using Discombobulator.DiscombobulatorCode.Extensions;
 using Discombobulator.DiscombobulatorCode.History;
 using Discombobulator.DiscombobulatorCode.Hooks;
+using Discombobulator.DiscombobulatorCode.Vars;
 using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.Entities.Relics;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;

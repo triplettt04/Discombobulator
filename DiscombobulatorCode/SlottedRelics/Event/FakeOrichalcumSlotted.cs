@@ -14,12 +14,13 @@ public class FakeOrichalcumSlotted() : DiscombobulatorSlottedRelic(
     relicId: ModelDb.GetId<FakeOrichalcum>()
 )
 {
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new BlockVar(3, ValueProp.Unpowered)];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new BlockVar(6, ValueProp.Unpowered)];
 
     public override async Task Passive(
         PlayerChoiceContext choiceContext,
         Creature? target)
     {
-        await CreatureCmd.GainBlock(Owner.Creature, Amount(DynamicVars.Block), ValueProp.Unpowered, null);
+        if(Owner.RunState.Rng.CombatTargets.NextInt(2) == 0) //50% chance
+            await CreatureCmd.GainBlock(Owner.Creature, Amount(DynamicVars.Block), ValueProp.Unpowered, null);
     }
 }

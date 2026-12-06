@@ -23,4 +23,9 @@ public class BookRepairKnifeSlotted() : DiscombobulatorSlottedRelic(
         await CreatureCmd.Heal(Owner.Creature, Amount(DynamicVars.Heal), true);
         await PowerCmd.Apply<DoomPower>(choiceContext, Owner.Creature, Amount(DynamicVars.Doom), Owner.Creature, null);
     }
+
+    protected override void OnUpgrade()
+    {
+        DynamicVars.Heal.UpgradeValueBy(2);
+    }
 }

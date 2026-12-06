@@ -15,8 +15,6 @@ public class PendulumSlotted() : DiscombobulatorSlottedRelic(
 {
     protected override IEnumerable<DynamicVar> CanonicalVars => [new CardsVar(1)];
 
-    protected override void OnUpgrade() => DynamicVars.Cards.UpgradeValueBy(1);
-
     public override async Task Passive(
         PlayerChoiceContext choiceContext,
         Creature? target)

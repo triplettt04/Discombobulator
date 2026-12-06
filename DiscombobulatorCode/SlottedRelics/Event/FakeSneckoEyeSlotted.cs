@@ -9,7 +9,7 @@ using MegaCrit.Sts2.Core.Nodes.Cards;
 namespace Discombobulator.DiscombobulatorCode.SlottedRelics.Event;
 
 public class FakeSneckoEyeSlotted() : DiscombobulatorSlottedRelic(
-    maxCooldown: 3,
+    maxCooldown: 1,
     currentCooldown: 0,
     relicId: ModelDb.GetId<FakeSneckoEye>()
 )
@@ -19,11 +19,11 @@ public class FakeSneckoEyeSlotted() : DiscombobulatorSlottedRelic(
         Creature? target)
     {
         var slither = ModelDb.Enchantment<Slither>();
-        foreach (var card in PileType.Hand.GetPile(Owner).Cards.Where(slither.CanEnchant).ToList())
-        {
-            card.EnergyCost.SetThisCombat(Owner.RunState.Rng.CombatEnergyCosts.NextInt(4), false);
-            NCard.FindOnTable(card)?.PlayRandomizeCostAnim();
-        }
+        var card = Owner.RunState.Rng.CombatCardSelection.NextItem(PileType.Hand.GetPile(Owner).Cards
+            .Where(slither.CanEnchant).ToList());
+        card.EnergyCost.SetThisCombat(Owner.RunState.Rng.CombatEnergyCosts.NextInt(4), false);
+        NCard.FindOnTable(card)?.PlayRandomizeCostAnim();
+         
         return Task.CompletedTask;
     }
 }

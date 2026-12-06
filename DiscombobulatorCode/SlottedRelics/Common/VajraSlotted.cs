@@ -16,8 +16,6 @@ public class VajraSlotted() : DiscombobulatorSlottedRelic(
 {
     protected override IEnumerable<DynamicVar> CanonicalVars => [new PowerVar<StrengthPower>(1)];
 
-    protected override void OnUpgrade() => DynamicVars.Strength.UpgradeValueBy(1);
-
     public override async Task Passive(
         PlayerChoiceContext choiceContext,
         Creature? target)

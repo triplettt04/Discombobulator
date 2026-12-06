@@ -13,16 +13,13 @@ public class StoneHumidifierSlotted() : DiscombobulatorSlottedRelic(
     relicId: ModelDb.GetId<StoneHumidifier>()
 )
 {
-    protected override IEnumerable<DynamicVar> CanonicalVars => [
-        new MaxHpVar(1),
-        new DynamicVar("Count", 2)
-    ];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new MaxHpVar(1)];
 
     public override async Task Passive(
         PlayerChoiceContext choiceContext,
         Creature? target)
     {
-        var count = SlottedRelicRestSiteTally.Count(Owner, RelicId) / Amount(DynamicVars["Count"]);
+        var count = SlottedRelicRestSiteTally.Count(Owner, RelicId) / 2; //If put as DynamicVar, override OnUpgrade
         if (count == 0)
             return;
         await CreatureCmd.GainMaxHp(Owner.Creature, count * Amount(DynamicVars.MaxHp));

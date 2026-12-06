@@ -3,6 +3,7 @@ using Discombobulator.DiscombobulatorCode.Extensions;
 using Discombobulator.DiscombobulatorCode.Relics;
 using Discombobulator.DiscombobulatorCode.Relics.Uncommon;
 using Discombobulator.DiscombobulatorCode.SlottedRelics;
+using Discombobulator.DiscombobulatorCode.Vars;
 using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.HoverTips;
@@ -28,6 +29,12 @@ public class ExpansionModuleSlotted() : DiscombobulatorSlottedRelic(
         PlayerChoiceContext choiceContext,
         Creature? target)
     {
-        await SiphonCmd.Cooldown(1, CooldownType.Current, true, choiceContext, Owner, this);
+        await SiphonCmd.Cooldown(
+            Amount(DynamicVars.Cooldown()), 
+            CooldownType.Current, 
+            true, 
+            choiceContext, 
+            Owner, 
+            this);
     }
 }

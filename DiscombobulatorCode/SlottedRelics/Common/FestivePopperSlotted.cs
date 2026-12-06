@@ -16,8 +16,6 @@ public class FestivePopperSlotted() : DiscombobulatorSlottedRelic(
 {
     protected override IEnumerable<DynamicVar> CanonicalVars => [new DamageVar(9, ValueProp.Unpowered)];
 
-    protected override void OnUpgrade() => DynamicVars.Damage.UpgradeValueBy(3);
-
     public override async Task Passive(
         PlayerChoiceContext choiceContext,
         Creature? target)

@@ -3,7 +3,9 @@ using Discombobulator.DiscombobulatorCode.Commands;
 using Discombobulator.DiscombobulatorCode.History;
 using Discombobulator.DiscombobulatorCode.Hooks;
 using Discombobulator.DiscombobulatorCode.Nodes;
+using Discombobulator.DiscombobulatorCode.Powers;
 using Discombobulator.DiscombobulatorCode.Relics;
+using Discombobulator.DiscombobulatorCode.Vars;
 using Godot;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Players;
@@ -15,6 +17,7 @@ using MegaCrit.Sts2.Core.HoverTips;
 using MegaCrit.Sts2.Core.Localization;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models;
+using MegaCrit.Sts2.Core.Models.Powers;
 
 namespace Discombobulator.DiscombobulatorCode.SlottedRelics;
 
@@ -127,7 +130,7 @@ public abstract class DiscombobulatorSlottedRelic(int maxCooldown, int currentCo
         set => DynamicVars[MaxCooldownKey].BaseValue = value;
     }
 
-    public bool HasInfiniteCooldown => MaxCooldown == int.MaxValue;
+    public bool HasInfiniteCooldown => MaxCooldown == 999999999; //Clamped at this value in DynamicVar setter
 
     public int RepeatCount => DynamicVars.TryGetValue(RepeatKey, out var repeat) ? Amount(repeat) : 1;
 
@@ -245,14 +248,53 @@ public abstract class DiscombobulatorSlottedRelic(int maxCooldown, int currentCo
     /// </summary>
     protected virtual void OnUpgrade()
     {
-        if (MaxCooldown > 0 && !HasInfiniteCooldown)
-            DynamicVars[MaxCooldownKey].UpgradeValueBy(-1);
-        else
+        var upgraded = false;
+        foreach (var dynamicVar in DynamicVars.Values)
         {
-            foreach (var dynamicVar in DynamicVars.Values)
-                if(dynamicVar is not OptionsVar)
-                    dynamicVar.UpgradeValueBy(1);
+            if (dynamicVar is StringVar)
+                continue;
+            
+            var upgradeValue = -1;
+            switch (dynamicVar.Name)
+            {
+                case DamageVar.defaultName:
+                case CalculatedDamageVar.defaultName:
+                    upgradeValue = 3;
+                    break;
+                case BlockVar.defaultName:
+                case CalculatedBlockVar.defaultName:
+                    upgradeValue = 2;
+                    break;
+                case ForgeVar.defaultName:
+                case GoldVar.defaultName:
+                    upgradeValue = 5;
+                    break;
+                case MaxCooldownKey:
+                case OptionsVar.Key:
+                case PotionsVar.Key:
+                case "Discard":
+                case "Copies":
+                    break;
+                case "VigorPower":
+                case "PoisonPower":
+                case "MysticLighterPower":
+                    upgradeValue = 2;
+                    break;
+                default: //Including Power, Cards, Heal, Energy, Repeat, MaxHp, Siphon, Cooldown
+                    upgradeValue = 1;
+                    break;
+            }
+
+            if (upgradeValue != -1)
+            {
+                dynamicVar.UpgradeValueBy(upgradeValue);
+                upgraded = true;
+            }
         }
+        if (!upgraded && MaxCooldown > 0 && !HasInfiniteCooldown)
+            DynamicVars[MaxCooldownKey].UpgradeValueBy(-1);
+        
+        //If it has no DynamicVars and no relevant upgrade to Cooldown, nothing to do.
     }
 
     /// <summary> Upgrades this instance once. Does not persist; use <see cref="RelicUpgrades.Upgrade(MegaCrit.Sts2.Core.Entities.Players.Player, ModelId)"/> for that. </summary>

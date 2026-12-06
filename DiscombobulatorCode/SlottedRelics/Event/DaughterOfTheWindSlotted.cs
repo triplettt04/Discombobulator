@@ -28,4 +28,9 @@ public class DaughterOfTheWindSlotted() : DiscombobulatorSlottedRelic(
             return;
         await CreatureCmd.GainBlock(Owner.Creature, Amount(DynamicVars.Block) * count, ValueProp.Unpowered, null);
     }
+
+    protected override void OnUpgrade()
+    {
+        DynamicVars.Block.UpgradeValueBy(1);
+    }
 }

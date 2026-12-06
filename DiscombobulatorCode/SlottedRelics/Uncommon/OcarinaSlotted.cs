@@ -32,4 +32,9 @@ public class OcarinaSlotted() : DiscombobulatorSlottedRelic(
             return;
         await CardPileCmd.AddGeneratedCardsToCombat(cards, PileType.Hand, Owner);
     }
+
+    protected override void OnUpgrade()
+    {
+        DynamicVars[MaxCooldownKey].UpgradeValueBy(-1);
+    }
 }

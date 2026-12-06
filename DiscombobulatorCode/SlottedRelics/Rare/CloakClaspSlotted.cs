@@ -23,4 +23,9 @@ public class CloakClaspSlotted() : DiscombobulatorSlottedRelic(
     {
         await CreatureCmd.GainBlock(Owner.Creature, Amount(DynamicVars.Block) * PileType.Hand.GetPile(Owner).Cards.Count, ValueProp.Unpowered, null);
     }
+
+    protected override void OnUpgrade()
+    {
+        DynamicVars.Block.UpgradeValueBy(1);
+    }
 }
