@@ -213,6 +213,7 @@ public abstract class DiscombobulatorSlottedRelic(int maxCooldown, int currentCo
             RecalculateVars();
             var description = Description;
             DynamicVars.AddTo(description);
+            description.Add(new IfUpgradedVar(IsUpgraded ? UpgradeDisplay.Upgraded : UpgradeDisplay.Normal));
 
             if ((IsMutable ? Owner : null)?.Character.CardPool is { } pool)
             {
@@ -241,6 +242,15 @@ public abstract class DiscombobulatorSlottedRelic(int maxCooldown, int currentCo
     public virtual int MaxUpgradeLevel => 1;
 
     public bool IsUpgradable => UpgradeLevel < MaxUpgradeLevel;
+
+    public bool IsUpgraded => UpgradeLevel > 0;
+
+    protected T UpgradeIfRelicUpgraded<T>(T card) where T : CardModel
+    {
+        if (IsUpgraded)
+            CardCmd.Upgrade(card);
+        return card;
+    }
 
     /// <summary>
     /// Applies one upgrade level. Default: reduce max cooldown by 1 (relics without a cooldown do nothing).
@@ -280,7 +290,7 @@ public abstract class DiscombobulatorSlottedRelic(int maxCooldown, int currentCo
                 case "MysticLighterPower":
                     upgradeValue = 2;
                     break;
-                default: //Including Power, Cards, Heal, Energy, Repeat, MaxHp, Siphon, Cooldown
+                default: //Including Power, Cards, Heal, Energy, Repeat, MaxHp, Siphon, Cooldown, Multiplier
                     upgradeValue = 1;
                     break;
             }

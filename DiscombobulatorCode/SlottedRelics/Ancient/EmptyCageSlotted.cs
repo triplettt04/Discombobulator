@@ -31,4 +31,6 @@ public class EmptyCageSlotted() : DiscombobulatorSlottedRelic(
         if (card != null)
             await CardCmd.Exhaust(choiceContext, card);
     }
+
+    protected override void OnUpgrade() => DynamicVars[MaxCooldownKey].UpgradeValueBy(-1);
 }

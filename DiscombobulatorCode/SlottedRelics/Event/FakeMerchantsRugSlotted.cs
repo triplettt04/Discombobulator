@@ -24,4 +24,6 @@ public class FakeMerchantsRugSlotted() : DiscombobulatorSlottedRelic(
             return;
         await CreatureCmd.Stun(enemy);
     }
+
+    protected override void OnUpgrade() => DynamicVars[MaxCooldownKey].UpgradeValueBy(-1);
 }

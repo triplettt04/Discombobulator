@@ -22,9 +22,12 @@ public class DowsingRodSlotted() : DiscombobulatorSlottedRelic(
         Creature? target)
     {
         CardCmd.PreviewCardPileAdd(await CardPileCmd.AddGeneratedCardToCombat(
-            CombatState.CreateCard<Abundance>(Owner),
+            UpgradeIfRelicUpgraded(CombatState.CreateCard<Abundance>(Owner)),
             PileType.Draw,
             Owner,
             CardPilePosition.Random));
     }
+
+    // Upgrading upgrades the Abundance instead of adding a Repeat.
+    protected override void OnUpgrade() { }
 }

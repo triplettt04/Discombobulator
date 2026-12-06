@@ -1,6 +1,6 @@
 using Discombobulator.DiscombobulatorCode.Powers;
-using Discombobulator.DiscombobulatorCode.Relics;
 using Discombobulator.DiscombobulatorCode.Relics.Event;
+using Discombobulator.DiscombobulatorCode.Vars;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
@@ -17,7 +17,7 @@ public class SporeCultureSlotted() : DiscombobulatorSlottedRelic(
 {
     protected override IEnumerable<DynamicVar> CanonicalVars =>
         [new MushroomDebuffVar(relic => MushroomDebuffVar.Describe(relic, MushroomPower.Pool.BoostedEffects(relic.DescribedPlayer), amount: null)),
-        new RepeatVar(1)];
+        new MultiplierVar(2)];
 
     public override async Task Passive(PlayerChoiceContext choiceContext, Creature? target)
     {
@@ -29,6 +29,6 @@ public class SporeCultureSlotted() : DiscombobulatorSlottedRelic(
             return;
 
         var power = Owner.RunState.Rng.CombatTargets.NextItem(targets)!;
-        await PowerCmd.ModifyAmount(choiceContext, power, power.Amount, Owner.Creature, null);
+        await PowerCmd.ModifyAmount(choiceContext, power, power.Amount * (Amount(DynamicVars.Multiplier()) - 1), Owner.Creature, null);
     }
 }

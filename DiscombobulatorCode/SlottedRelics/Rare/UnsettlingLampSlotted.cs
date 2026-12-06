@@ -1,4 +1,5 @@
 using Discombobulator.DiscombobulatorCode.Commands;
+using Discombobulator.DiscombobulatorCode.Vars;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
@@ -14,7 +15,7 @@ public class UnsettlingLampSlotted() : DiscombobulatorSlottedRelic(
     relicId: ModelDb.GetId<UnsettlingLamp>()
 )
 {
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new RepeatVar(1)];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new MultiplierVar(2)];
 
     public override async Task Passive(
         PlayerChoiceContext choiceContext,
@@ -24,8 +25,9 @@ public class UnsettlingLampSlotted() : DiscombobulatorSlottedRelic(
         if (candidates.Count == 0)
             return;
 
+        int extra = Amount(DynamicVars.Multiplier()) - 1;
         var enemy = Owner.RunState.Rng.CombatTargets.NextItem(candidates)!;
-        foreach (var debuff in enemy.Powers.Where(SiphonCmd.IsCounterDebuff))
-            await PowerCmd.ModifyAmount(choiceContext, debuff, debuff.Amount, Owner.Creature, null);
+        foreach (var debuff in enemy.Powers.Where(SiphonCmd.IsCounterDebuff).ToList())
+            await PowerCmd.ModifyAmount(choiceContext, debuff, debuff.Amount * extra, Owner.Creature, null);
     }
 }

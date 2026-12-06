@@ -26,4 +26,6 @@ public class FurCoatSlotted() : DiscombobulatorSlottedRelic(
             return;
         await CreatureCmd.Kill(Owner.RunState.Rng.CombatTargets.NextItem(minions)!);
     }
+
+    protected override void OnUpgrade() => DynamicVars[MaxCooldownKey].UpgradeValueBy(-1);
 }

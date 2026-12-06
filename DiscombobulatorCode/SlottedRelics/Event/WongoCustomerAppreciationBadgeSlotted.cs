@@ -24,4 +24,6 @@ public class WongoCustomerAppreciationBadgeSlotted() : DiscombobulatorSlottedRel
             return;
         await CreatureCmd.Stun(enemy);
     }
+
+    protected override void OnUpgrade() => DynamicVars[MaxCooldownKey].UpgradeValueBy(-1);
 }

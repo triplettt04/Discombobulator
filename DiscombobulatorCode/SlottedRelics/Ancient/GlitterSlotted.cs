@@ -32,4 +32,6 @@ public class GlitterSlotted() : DiscombobulatorSlottedRelic(
         if (card != null)
             CardCmd.Enchant(glam.ToMutable(), card, 1);
     }
+
+    protected override void OnUpgrade() => DynamicVars[MaxCooldownKey].UpgradeValueBy(-1);
 }

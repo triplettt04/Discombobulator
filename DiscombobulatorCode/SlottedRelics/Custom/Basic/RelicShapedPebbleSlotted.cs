@@ -18,11 +18,14 @@ public class RelicShapedPebbleSlotted() : DiscombobulatorSlottedRelic(
     protected override IEnumerable<DynamicVar> CanonicalVars => [new RepeatVar(1)];
 
     protected override IEnumerable<IHoverTip> ExtraHoverTips => [
-        HoverTipFactory.FromCard<Pebble>()
+        HoverTipFactory.FromCard<Pebble>(IsUpgraded)
     ];
-    
+
     public override async Task Passive(PlayerChoiceContext choiceContext, Creature? target)
     {
-        await Pebble.CreateInHand(Owner, 1, CombatState);
+        await Pebble.CreateInHand(Owner, 1, CombatState, upgraded: IsUpgraded);
     }
+
+    // Upgrading upgrades the Pebble instead of adding a Repeat.
+    protected override void OnUpgrade() { }
 }

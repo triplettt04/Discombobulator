@@ -27,4 +27,6 @@ public class BingBongSlotted() : DiscombobulatorSlottedRelic(
             return;
         await CardPileCmd.AddGeneratedCardToCombat(card.CreateClone(), PileType.Hand, Owner);
     }
+
+    protected override void OnUpgrade() => DynamicVars[MaxCooldownKey].UpgradeValueBy(-1);
 }

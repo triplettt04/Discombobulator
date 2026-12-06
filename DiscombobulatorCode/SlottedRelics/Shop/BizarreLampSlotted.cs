@@ -21,6 +21,9 @@ public class BizarreLampSlotted() : DiscombobulatorSlottedRelic(
         PlayerChoiceContext choiceContext,
         Creature? target)
     {
-        await CardPileCmd.AddGeneratedCardToCombat(CombatState.CreateCard<Joy>(Owner), PileType.Hand, Owner);
+        await CardPileCmd.AddGeneratedCardToCombat(UpgradeIfRelicUpgraded(CombatState.CreateCard<Joy>(Owner)), PileType.Hand, Owner);
     }
+
+    // Upgrading upgrades the Joy instead of adding a Repeat.
+    protected override void OnUpgrade() { }
 }

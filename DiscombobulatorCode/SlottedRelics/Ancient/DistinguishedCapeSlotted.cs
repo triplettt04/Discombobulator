@@ -15,13 +15,14 @@ public class DistinguishedCapeSlotted() : DiscombobulatorSlottedRelic(
     relicId: ModelDb.GetId<DistinguishedCape>()
 )
 {
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new RepeatVar(1)];
-
     public override async Task Passive(
         PlayerChoiceContext choiceContext,
         Creature? target)
     {
-        await CardPileCmd.AddGeneratedCardToCombat(CombatState.CreateCard<Apparition>(Owner), PileType.Discard, Owner);
+        await CardPileCmd.AddGeneratedCardToCombat(UpgradeIfRelicUpgraded(CombatState.CreateCard<Apparition>(Owner)), PileType.Discard, Owner);
         await CardPileCmd.AddGeneratedCardToCombat(CombatState.CreateCard<Clumsy>(Owner), PileType.Discard, Owner);
     }
+
+    // Upgrading upgrades the Apparition only; the Clumsy is unchanged.
+    protected override void OnUpgrade() { }
 }

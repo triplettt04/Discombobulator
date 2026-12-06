@@ -14,7 +14,7 @@ public class MrStrugglesSlotted() : DiscombobulatorSlottedRelic(
     relicId: ModelDb.GetId<MrStruggles>()
 )
 {
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new RepeatVar(1)];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new DamageVar(0, ValueProp.Unpowered)];
 
     public override async Task Passive(
         PlayerChoiceContext choiceContext,
@@ -23,6 +23,10 @@ public class MrStrugglesSlotted() : DiscombobulatorSlottedRelic(
         var turn = Owner.PlayerCombatState?.TurnNumber ?? 0;
         if (turn <= 0)
             return;
+        
+        if (IsUpgraded)
+            turn += Amount(DynamicVars.Damage);
+        
         await CreatureCmd.Damage(choiceContext, CombatState.HittableEnemies, turn, ValueProp.Unpowered, Owner.Creature);
     }
 }

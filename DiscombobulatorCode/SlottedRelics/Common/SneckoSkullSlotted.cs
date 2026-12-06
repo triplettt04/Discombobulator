@@ -1,3 +1,4 @@
+using Discombobulator.DiscombobulatorCode.Vars;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
@@ -14,7 +15,7 @@ public class SneckoSkullSlotted() : DiscombobulatorSlottedRelic(
     relicId: ModelDb.GetId<SneckoSkull>()
 )
 {
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new RepeatVar(1)];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new MultiplierVar(2)];
 
     public override async Task Passive(
         PlayerChoiceContext choiceContext,
@@ -24,6 +25,6 @@ public class SneckoSkullSlotted() : DiscombobulatorSlottedRelic(
         if (enemies.Count == 0)
             return;
         var enemy = Owner.RunState.Rng.CombatTargets.NextItem(enemies)!;
-        await PowerCmd.Apply<PoisonPower>(choiceContext, enemy, enemy.GetPowerAmount<PoisonPower>(), Owner.Creature, null);
+        await PowerCmd.Apply<PoisonPower>(choiceContext, enemy, enemy.GetPowerAmount<PoisonPower>() * (Amount(DynamicVars.Multiplier()) - 1), Owner.Creature, null);
     }
 }

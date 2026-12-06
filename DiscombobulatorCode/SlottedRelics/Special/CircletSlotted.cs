@@ -19,6 +19,9 @@ public class CircletSlotted() : DiscombobulatorSlottedRelic(
         PlayerChoiceContext choiceContext,
         Creature? target)
     {
-        await Pebble.CreateInHand(Owner, 1, CombatState);
+        await Pebble.CreateInHand(Owner, 1, CombatState, upgraded: IsUpgraded);
     }
+
+    // Upgrading upgrades the Pebble instead of adding a Repeat.
+    protected override void OnUpgrade() { }
 }

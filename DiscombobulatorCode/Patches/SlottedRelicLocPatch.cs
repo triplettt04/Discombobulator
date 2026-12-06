@@ -15,7 +15,7 @@ public static class SlottedRelicLocPatch
         if (__instance is not DiscombobulatorSlottedRelic slotted)
             return true;
         __result = new LocString(DiscombobulatorSlottedRelic.LocTable, __instance.Id.Entry + ".title");
-        if (slotted.UpgradeLevel > 0)
+        if (slotted.IsUpgraded)
             __result = RelicUpgradeTitlePatch.Upgraded(__result);
         return false;
     }

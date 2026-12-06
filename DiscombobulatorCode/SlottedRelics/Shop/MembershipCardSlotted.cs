@@ -21,4 +21,6 @@ public class MembershipCardSlotted() : DiscombobulatorSlottedRelic(
         SlottedRelicMerchantSpire.FreePurchases[Owner]++;
         return Task.CompletedTask;
     }
+
+    protected override void OnUpgrade() => DynamicVars[MaxCooldownKey].UpgradeValueBy(-1);
 }

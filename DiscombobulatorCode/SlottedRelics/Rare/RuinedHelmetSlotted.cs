@@ -1,3 +1,4 @@
+using Discombobulator.DiscombobulatorCode.Vars;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
@@ -14,7 +15,7 @@ public class RuinedHelmetSlotted() : DiscombobulatorSlottedRelic(
     relicId: ModelDb.GetId<RuinedHelmet>()
 )
 {
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new RepeatVar(1)];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new MultiplierVar(2)];
 
     public override async Task Passive(
         PlayerChoiceContext choiceContext,
@@ -23,6 +24,6 @@ public class RuinedHelmetSlotted() : DiscombobulatorSlottedRelic(
         var strength = Owner.Creature.GetPower<StrengthPower>()?.Amount ?? 0;
         if (strength <= 0)
             return;
-        await PowerCmd.Apply<StrengthPower>(choiceContext, Owner.Creature, strength, Owner.Creature, null);
+        await PowerCmd.Apply<StrengthPower>(choiceContext, Owner.Creature, strength * (Amount(DynamicVars.Multiplier()) - 1), Owner.Creature, null);
     }
 }

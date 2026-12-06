@@ -20,6 +20,6 @@ public class PaperKraneSlotted() : DiscombobulatorSlottedRelic(
         PlayerChoiceContext choiceContext,
         Creature? target)
     {
-        await PowerCmd.Apply<ShrinkPower>(choiceContext, CombatState.HittableEnemies, 1, Owner.Creature, null);
+        await PowerCmd.Apply<ShrinkPower>(choiceContext, CombatState.HittableEnemies, Amount(DynamicVars.Repeat), Owner.Creature, null);
     }
 }

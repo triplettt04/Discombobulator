@@ -22,4 +22,6 @@ public class PrayerWheelSlotted() : DiscombobulatorSlottedRelic(
     {
         await PowerCmd.Apply<ExtraCardRewardPower>(choiceContext, Owner.Creature, 1, Owner.Creature, null);
     }
+
+    protected override void OnUpgrade() => DynamicVars[MaxCooldownKey].UpgradeValueBy(-1);
 }

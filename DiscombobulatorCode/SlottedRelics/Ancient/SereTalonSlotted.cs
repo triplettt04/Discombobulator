@@ -21,6 +21,9 @@ public class SereTalonSlotted() : DiscombobulatorSlottedRelic(
         PlayerChoiceContext choiceContext,
         Creature? target)
     {
-        await CardPileCmd.AddGeneratedCardToCombat(CombatState.CreateCard<Wish>(Owner), PileType.Discard, Owner);
+        await CardPileCmd.AddGeneratedCardToCombat(UpgradeIfRelicUpgraded(CombatState.CreateCard<Wish>(Owner)), PileType.Discard, Owner);
     }
+
+    // Upgrading upgrades the Wish instead of adding a Repeat.
+    protected override void OnUpgrade() { }
 }

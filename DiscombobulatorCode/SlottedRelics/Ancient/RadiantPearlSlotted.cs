@@ -21,6 +21,9 @@ public class RadiantPearlSlotted() : DiscombobulatorSlottedRelic(
         PlayerChoiceContext choiceContext,
         Creature? target)
     {
-        await CardPileCmd.AddGeneratedCardToCombat(CombatState.CreateCard<Luminesce>(Owner), PileType.Hand, Owner);
+        await CardPileCmd.AddGeneratedCardToCombat(UpgradeIfRelicUpgraded(CombatState.CreateCard<Luminesce>(Owner)), PileType.Hand, Owner);
     }
+
+    // Upgrading upgrades the Luminesce instead of adding a Repeat.
+    protected override void OnUpgrade() { }
 }

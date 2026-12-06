@@ -36,13 +36,17 @@ public class TreeBark() : DiscombobulatorTokenCard(0,
         Player owner,
         int count,
         ICombatState combatState,
-        Player? creator = null)
+        Player? creator = null,
+        bool upgraded = false)
     {
         if (count == 0 || CombatManager.Instance.IsOverOrEnding)
             return [];
 
         IEnumerable<CardModel> barks = Create(owner, count, combatState);
-            
+        if (upgraded)
+            foreach (var bark in barks)
+                CardCmd.Upgrade(bark);
+
         await CardPileCmd.AddGeneratedCardsToCombat(barks, PileType.Hand, creator ?? owner);
         
         return barks;

@@ -41,16 +41,20 @@ public class Pebble() : DiscombobulatorTokenCard(0,
         Player owner,
         int count,
         ICombatState combatState,
-        Player? creator = null)
+        Player? creator = null,
+        bool upgraded = false)
     {
         if (count == 0)
             return Array.Empty<CardModel>();
-        
+
         if (CombatManager.Instance.IsOverOrEnding)
             return Array.Empty<CardModel>();
 
         IEnumerable<CardModel> pebbles = Create(owner, count, combatState);
-            
+        if (upgraded)
+            foreach (var pebble in pebbles)
+                CardCmd.Upgrade(pebble);
+
         await CardPileCmd.AddGeneratedCardsToCombat(pebbles, PileType.Hand, creator ?? owner);
         
         return pebbles;

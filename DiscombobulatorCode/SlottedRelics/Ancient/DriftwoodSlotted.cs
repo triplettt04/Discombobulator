@@ -33,4 +33,6 @@ public class DriftwoodSlotted() : DiscombobulatorSlottedRelic(
         if (card != null)
             RerollCmd.AddReroll(card, cardType: CardType.Skill, cardRarity: CardRarity.Uncommon);
     }
+
+    protected override void OnUpgrade() => DynamicVars[MaxCooldownKey].UpgradeValueBy(-1);
 }

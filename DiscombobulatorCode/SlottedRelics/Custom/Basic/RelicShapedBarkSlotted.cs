@@ -18,13 +18,16 @@ public class RelicShapedBarkSlotted() : DiscombobulatorSlottedRelic(
     protected override IEnumerable<DynamicVar> CanonicalVars => [new RepeatVar(1)];
 
     protected override IEnumerable<IHoverTip> ExtraHoverTips => [
-        HoverTipFactory.FromCard<TreeBark>()
+        HoverTipFactory.FromCard<TreeBark>(IsUpgraded)
     ];
-    
+
     public override async Task Passive(
         PlayerChoiceContext choiceContext,
         Creature? target)
     {
-        await TreeBark.CreateInHand(Owner, 1, CombatState);
+        await TreeBark.CreateInHand(Owner, 1, CombatState, upgraded: IsUpgraded);
     }
+
+    // Upgrading upgrades the Tree Bark instead of adding a Repeat.
+    protected override void OnUpgrade() { }
 }

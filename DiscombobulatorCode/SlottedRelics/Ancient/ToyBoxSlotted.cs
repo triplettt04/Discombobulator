@@ -52,4 +52,6 @@ public class ToyBoxSlotted() : DiscombobulatorSlottedRelic(
             await RelicCmd.Melt(relic);
         _unmelted = null;
     }
+
+    protected override void OnUpgrade() => DynamicVars[MaxCooldownKey].UpgradeValueBy(-1);
 }

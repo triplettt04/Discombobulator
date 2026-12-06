@@ -17,7 +17,7 @@ public class BellowsSlotted() : DiscombobulatorSlottedRelic(
         PlayerChoiceContext choiceContext,
         Creature? target)
     {
-        var cards = UpgradeLevel > 0 ? Owner.PlayerCombatState?.AllCards : PileType.Hand.GetPile(Owner).Cards;
+        var cards = IsUpgraded ? Owner.PlayerCombatState?.AllCards : PileType.Hand.GetPile(Owner).Cards;
 
         if (cards == null)
             return Task.CompletedTask;

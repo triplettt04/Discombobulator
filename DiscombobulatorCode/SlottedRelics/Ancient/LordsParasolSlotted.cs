@@ -30,4 +30,6 @@ public class LordsParasolSlotted() : DiscombobulatorSlottedRelic(
                 await CardPileCmd.AddGeneratedCardToCombat(card, PileType.Hand, Owner);
         }
     }
+
+    protected override void OnUpgrade() => DynamicVars[MaxCooldownKey].UpgradeValueBy(-1);
 }
