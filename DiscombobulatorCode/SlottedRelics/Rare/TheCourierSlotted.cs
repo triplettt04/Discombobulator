@@ -8,7 +8,7 @@ using MegaCrit.Sts2.Core.Models.Relics;
 namespace Discombobulator.DiscombobulatorCode.SlottedRelics.Rare;
 
 public class TheCourierSlotted() : DiscombobulatorSlottedRelic(
-    maxCooldown: 6,
+    maxCooldown: int.MaxValue,
     currentCooldown: 0,
     relicId: ModelDb.GetId<TheCourier>()
 )

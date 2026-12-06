@@ -8,7 +8,7 @@ using MegaCrit.Sts2.Core.Models.Relics;
 namespace Discombobulator.DiscombobulatorCode.SlottedRelics.Rare;
 
 public class MangoSlotted() : DiscombobulatorSlottedRelic(
-    maxCooldown: 8,
+    maxCooldown: int.MaxValue,
     currentCooldown: 0,
     relicId: ModelDb.GetId<Mango>()
 )

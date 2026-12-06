@@ -8,7 +8,7 @@ using MegaCrit.Sts2.Core.Models.Relics;
 namespace Discombobulator.DiscombobulatorCode.SlottedRelics.Event;
 
 public class MawBankSlotted() : DiscombobulatorSlottedRelic(
-    maxCooldown: 1,
+    maxCooldown: int.MaxValue,
     currentCooldown: 0,
     relicId: ModelDb.GetId<MawBank>()
 )

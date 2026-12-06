@@ -8,7 +8,7 @@ using MegaCrit.Sts2.Core.Models.Relics;
 namespace Discombobulator.DiscombobulatorCode.SlottedRelics.Event;
 
 public class FakeMangoSlotted() : DiscombobulatorSlottedRelic(
-    maxCooldown: 12,
+    maxCooldown: int.MaxValue,
     currentCooldown: 0,
     relicId: ModelDb.GetId<FakeMango>()
 )
@@ -19,6 +19,7 @@ public class FakeMangoSlotted() : DiscombobulatorSlottedRelic(
         PlayerChoiceContext choiceContext,
         Creature? target)
     {
-        await CreatureCmd.GainMaxHp(Owner.Creature, Amount(DynamicVars.MaxHp));
+        if(Owner.RunState.Rng.CombatTargets.NextInt(2) == 0) //50% chance
+            await CreatureCmd.GainMaxHp(Owner.Creature, Amount(DynamicVars.MaxHp));
     }
 }

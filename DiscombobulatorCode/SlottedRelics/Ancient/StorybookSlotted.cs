@@ -8,19 +8,17 @@ using MegaCrit.Sts2.Core.Models.Relics;
 namespace Discombobulator.DiscombobulatorCode.SlottedRelics.Ancient;
 
 public class StorybookSlotted() : DiscombobulatorSlottedRelic(
-    maxCooldown: 1,
+    maxCooldown: int.MaxValue,
     currentCooldown: 0,
     relicId: ModelDb.GetId<Storybook>()
 )
 {
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new EnergyVar(1), new CardsVar(1), new MaxHpVar(1)];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new MaxHpVar(2)];
 
     public override async Task Passive(
         PlayerChoiceContext choiceContext,
         Creature? target)
     {
-        await PlayerCmd.GainEnergy(Amount(DynamicVars.Energy), Owner);
-        await CardPileCmd.Draw(choiceContext, Amount(DynamicVars.Cards), Owner);
-        await CreatureCmd.LoseMaxHp(choiceContext, Owner.Creature, Amount(DynamicVars.MaxHp), null);
+        await CreatureCmd.GainMaxHp(Owner.Creature, Amount(DynamicVars.MaxHp));
     }
 }

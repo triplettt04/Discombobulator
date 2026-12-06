@@ -8,7 +8,7 @@ using MegaCrit.Sts2.Core.Models.Relics;
 namespace Discombobulator.DiscombobulatorCode.SlottedRelics.Uncommon;
 
 public class PearSlotted() : DiscombobulatorSlottedRelic(
-    maxCooldown: 9,
+    maxCooldown: int.MaxValue,
     currentCooldown: 0,
     relicId: ModelDb.GetId<Pear>()
 )

@@ -9,7 +9,7 @@ using MegaCrit.Sts2.Core.Models.Relics;
 namespace Discombobulator.DiscombobulatorCode.SlottedRelics.Rare;
 
 public class GiryaSlotted() : DiscombobulatorSlottedRelic(
-    maxCooldown: 4,
+    maxCooldown: 5,
     currentCooldown: 0,
     relicId: ModelDb.GetId<Girya>()
 )

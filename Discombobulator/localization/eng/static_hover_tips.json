@@ -1,7 +1,7 @@
 {
   "DISCOMBOBULATOR-SLOTTED.description": "Disables a relic's normal effects to be used in combat instead.",
   "DISCOMBOBULATOR-SLOTTED.title": "Slotted",
-  "DISCOMBOBULATOR-SLOTTED_COOLDOWN.description": "When Siphoned, goes to sleep for [blue]{MaxCooldown}[/blue] {MaxCooldown:plural:turn|turns}.\nReady to be [gold]Siphoned[/gold]{OnCooldown: in [blue]{CurrentCooldown}[/blue] {CurrentCooldown:plural:turn|turns}|}.",
+  "DISCOMBOBULATOR-SLOTTED_COOLDOWN.description": "When [gold]Siphoned[/gold], goes to sleep for [blue]{HasInfiniteCooldown:∞|{MaxCooldown}}[/blue] {MaxCooldown:plural:turn|turns}.\nReady to be [gold]Siphoned[/gold]{OnCooldown: in [blue]{CurrentCooldown}[/blue] {CurrentCooldown:plural:turn|turns}|}.",
   "DISCOMBOBULATOR-SLOTTED_COOLDOWN.title": "Cooldown",
   "DISCOMBOBULATOR-NOT_SLOTTABLE.title": "Not Slottable",
   "DISCOMBOBULATOR-NOT_SLOTTABLE.description": "This relic can't be [gold]Slotted[/gold].",

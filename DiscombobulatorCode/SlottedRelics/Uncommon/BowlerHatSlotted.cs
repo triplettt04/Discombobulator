@@ -8,12 +8,12 @@ using MegaCrit.Sts2.Core.Models.Relics;
 namespace Discombobulator.DiscombobulatorCode.SlottedRelics.Uncommon;
 
 public class BowlerHatSlotted() : DiscombobulatorSlottedRelic(
-    maxCooldown: 3,
+    maxCooldown: int.MaxValue,
     currentCooldown: 0,
     relicId: ModelDb.GetId<BowlerHat>()
 )
 {
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new GoldVar(15)];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new GoldVar(40)];
 
     public override async Task Passive(
         PlayerChoiceContext choiceContext,

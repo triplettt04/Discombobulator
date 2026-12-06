@@ -87,6 +87,7 @@ public abstract class DiscombobulatorSlottedRelic(int maxCooldown, int currentCo
             // At 0 it's ready now, so the text drops "in N turns".
             description.Add("OnCooldown", CurrentCooldown > 0);
             description.Add("CurrentCooldown", CurrentCooldown);
+            description.Add("HasInfiniteCooldown", HasInfiniteCooldown);
             description.Add("MaxCooldown", MaxCooldown);
             return new HoverTip(new LocString(CooldownTipTable, CooldownTipKey + ".title"), description, null);
         }
@@ -119,12 +120,14 @@ public abstract class DiscombobulatorSlottedRelic(int maxCooldown, int currentCo
         _dynamicVars = DynamicVars.Clone(this);
     }
 
-    /// <summary> How many turns after the relic is siphoned that it can be siphoned again. 0 = no cooldown. </summary>
+    /// <summary> How many turns after the relic is siphoned that it can be siphoned again. 0 = no cooldown. Int.MaxValue = infinite </summary>
     public int MaxCooldown
     {
         get => DynamicVars[MaxCooldownKey].IntValue;
         set => DynamicVars[MaxCooldownKey].BaseValue = value;
     }
+
+    public bool HasInfiniteCooldown => MaxCooldown == int.MaxValue;
 
     public int RepeatCount => DynamicVars.TryGetValue(RepeatKey, out var repeat) ? Amount(repeat) : 1;
 
@@ -242,7 +245,7 @@ public abstract class DiscombobulatorSlottedRelic(int maxCooldown, int currentCo
     /// </summary>
     protected virtual void OnUpgrade()
     {
-        if (MaxCooldown > 0)
+        if (MaxCooldown > 0 && !HasInfiniteCooldown)
             DynamicVars[MaxCooldownKey].UpgradeValueBy(-1);
         else
         {
@@ -295,7 +298,8 @@ public abstract class DiscombobulatorSlottedRelic(int maxCooldown, int currentCo
 
     public override Task BeforeTurnEndOrbTrigger(PlayerChoiceContext choiceContext)
     {
-        CurrentCooldown = Math.Max(CurrentCooldown-1, 0);
+        if(!HasInfiniteCooldown)
+            CurrentCooldown = Math.Max(CurrentCooldown-1, 0);
         return Task.CompletedTask;
     }
 

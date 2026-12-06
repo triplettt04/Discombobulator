@@ -8,12 +8,12 @@ using MegaCrit.Sts2.Core.Models.Relics;
 namespace Discombobulator.DiscombobulatorCode.SlottedRelics.Shop;
 
 public class DragonFruitSlotted() : DiscombobulatorSlottedRelic(
-    maxCooldown: 5,
+    maxCooldown: int.MaxValue,
     currentCooldown: 0,
     relicId: ModelDb.GetId<DragonFruit>()
 )
 {
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new MaxHpVar(1)];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new MaxHpVar(2)];
 
     public override async Task Passive(
         PlayerChoiceContext choiceContext,

@@ -4,7 +4,7 @@
   "SLOT_RELIC_SCREEN.choose_relic": "Choose a relic to [gold]Slot[/gold].",
   "SLOT_RELIC_SCREEN.choose_slot": "Choose a slot.",
   "SLOT_RELIC_SCREEN.slotted_tip_title": "Slotted: {Name}",
-  "SLOT_RELIC_SCREEN.slotted_tip_cooldown": "[gold]Cooldown:[/gold] {MaxCooldown} {MaxCooldown:plural:turn|turns}.",
+  "SLOT_RELIC_SCREEN.slotted_tip_cooldown": "[gold]Cooldown:[/gold] [blue]{HasInfiniteCooldown:∞|{MaxCooldown}}[/blue] {MaxCooldown:plural:turn|turns}}.",
   "SLOT_RELIC_CONFIRM.title": "Slot Relic",
   "SLOT_RELIC_CONFIRM.description": "Slot [gold]{Relic}[/gold]? Its normal effect will be disabled while it is [gold]Slotted[/gold].",
   "SLOT_RELIC_SWAP_CONFIRM.title": "Swap Relics",

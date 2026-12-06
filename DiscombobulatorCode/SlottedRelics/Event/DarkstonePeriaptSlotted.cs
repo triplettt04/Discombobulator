@@ -16,17 +16,19 @@ public class DarkstonePeriaptSlotted() : DiscombobulatorSlottedRelic(
     relicId: ModelDb.GetId<DarkstonePeriapt>()
 )
 {
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new MaxHpVar(8)];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new MaxHpVar(10)];
 
     public override async Task Passive(
         PlayerChoiceContext choiceContext,
         Creature? target)
     {
         await CreatureCmd.GainMaxHp(Owner.Creature, Amount(DynamicVars.MaxHp));
+        
         var card = Owner.RunState.Rng.CombatCardSelection.NextItem(
-            PileType.Hand.GetPile(Owner).Cards.Where(c => !c.Keywords.Contains(CardKeyword.Eternal)).ToList());
+            [.. PileType.Hand.GetPile(Owner).Cards.Where(c => !c.Keywords.Contains(CardKeyword.Eternal))]);
         if (card == null)
             return;
+        
         await RerollCmd.RerollInto(card, CombatState.CreateCard<Clumsy>(Owner));
     }
 }

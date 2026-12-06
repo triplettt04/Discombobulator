@@ -8,14 +8,12 @@ using MegaCrit.Sts2.Core.Models.Relics;
 namespace Discombobulator.DiscombobulatorCode.SlottedRelics.Common;
 
 public class AmethystAubergineSlotted() : DiscombobulatorSlottedRelic(
-    maxCooldown: 4,
+    maxCooldown: int.MaxValue,
     currentCooldown: 0,
     relicId: ModelDb.GetId<AmethystAubergine>()
 )
 {
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new GoldVar(15)];
-
-    protected override void OnUpgrade() => DynamicVars.Gold.UpgradeValueBy(5);
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new GoldVar(30)];
 
     public override async Task Passive(
         PlayerChoiceContext choiceContext,

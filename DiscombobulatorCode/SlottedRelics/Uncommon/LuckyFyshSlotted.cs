@@ -8,12 +8,12 @@ using MegaCrit.Sts2.Core.Models.Relics;
 namespace Discombobulator.DiscombobulatorCode.SlottedRelics.Uncommon;
 
 public class LuckyFyshSlotted() : DiscombobulatorSlottedRelic(
-    maxCooldown: 3,
+    maxCooldown: int.MaxValue,
     currentCooldown: 0,
     relicId: ModelDb.GetId<LuckyFysh>()
 )
 {
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new GoldVar(15)];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new GoldVar(30)];
 
     public override async Task Passive(
         PlayerChoiceContext choiceContext,

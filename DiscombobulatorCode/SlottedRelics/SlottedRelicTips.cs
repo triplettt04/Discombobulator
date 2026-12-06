@@ -51,6 +51,7 @@ public static class SlottedRelicTips
         hoverTip.Title = slottedTitle.GetFormattedText();
 
         var cooldown = new LocString(TipLocTable, "SLOT_RELIC_SCREEN.slotted_tip_cooldown");
+        cooldown.Add("HasInfiniteCooldown", slotted.HasInfiniteCooldown);
         cooldown.Add("MaxCooldown", slotted.MaxCooldown);
         hoverTip.Description = InsertBeforeGreyNote(hoverTip.Description, cooldown.GetFormattedText());
         return hoverTip;

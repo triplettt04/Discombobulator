@@ -8,7 +8,7 @@ using MegaCrit.Sts2.Core.Models.Relics;
 namespace Discombobulator.DiscombobulatorCode.SlottedRelics.Shop;
 
 public class LeesWaffleSlotted() : DiscombobulatorSlottedRelic(
-    maxCooldown: 10,
+    maxCooldown: int.MaxValue,
     currentCooldown: 0,
     relicId: ModelDb.GetId<LeesWaffle>()
 )

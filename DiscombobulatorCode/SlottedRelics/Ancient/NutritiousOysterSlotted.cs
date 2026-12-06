@@ -8,7 +8,7 @@ using MegaCrit.Sts2.Core.Models.Relics;
 namespace Discombobulator.DiscombobulatorCode.SlottedRelics.Ancient;
 
 public class NutritiousOysterSlotted() : DiscombobulatorSlottedRelic(
-    maxCooldown: 10,
+    maxCooldown: int.MaxValue,
     currentCooldown: 0,
     relicId: ModelDb.GetId<NutritiousOyster>()
 )

@@ -12,12 +12,12 @@ using MegaCrit.Sts2.Core.Models.Relics;
 namespace Discombobulator.DiscombobulatorCode.SlottedRelics.Ancient;
 
 public class MeatCleaverSlotted() : DiscombobulatorSlottedRelic(
-    maxCooldown: 5,
+    maxCooldown: int.MaxValue,
     currentCooldown: 0,
     relicId: ModelDb.GetId<MeatCleaver>()
 )
 {
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new MaxHpVar(1)];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new MaxHpVar(3)];
 
     public override async Task Passive(
         PlayerChoiceContext choiceContext,

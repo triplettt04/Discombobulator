@@ -3,6 +3,7 @@ using Discombobulator.DiscombobulatorCode.Commands;
 using Discombobulator.DiscombobulatorCode.Nodes;
 using Discombobulator.DiscombobulatorCode.SlottedRelics;
 using HarmonyLib;
+using MegaCrit.Sts2.addons.mega_text;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
@@ -93,20 +94,30 @@ public static class SlottedRelicPassivePatch
 [HarmonyPatch(typeof(NOrb), nameof(NOrb.UpdateVisuals))]
 public static class SlottedRelicVisualPatch
 {
+    private static readonly AccessTools.FieldRef<NOrb, MegaLabel> PassiveLabel =
+        AccessTools.FieldRefAccess<NOrb, MegaLabel>("_passiveLabel");
+    private static readonly AccessTools.FieldRef<NOrb, MegaLabel> EvokeLabel =
+        AccessTools.FieldRefAccess<NOrb, MegaLabel>("_evokeLabel");
+
+    private const string InfinitySymbol = "∞";
+
     [HarmonyPostfix]
     public static void Postfix(NOrb __instance)
     {
-        if (__instance.Model is DiscombobulatorSlottedRelic)
+        if (__instance.Model is DiscombobulatorSlottedRelic slottedRelic)
         {
-            Traverse.Create(__instance)
-                .Field("_passiveLabel")
-                .Property("Visible")
-                .SetValue(true);
+            var passiveLabel = PassiveLabel(__instance);
+            var evokeLabel = EvokeLabel(__instance);
 
-            Traverse.Create(__instance)
-                .Field("_evokeLabel")
-                .Property("Visible")
-                .SetValue(true);
+            passiveLabel.Visible = true;
+            evokeLabel.Visible = true;
+
+            if (slottedRelic.HasInfiniteCooldown)
+            {
+                passiveLabel.SetTextAutoSize(InfinitySymbol);
+                if (slottedRelic.CurrentCooldown != 0)
+                    evokeLabel.SetTextAutoSize(InfinitySymbol);
+            }
 
             SlottedRelicSelect.OnOrbVisualsUpdated(__instance);
             SiphonReadyPreview.OnOrbVisualsUpdated(__instance);
