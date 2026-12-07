@@ -6,3 +6,4 @@
   * Display correctly outside of combat
   * Aren't affected by Cooldown effects
 * `Tempting Mirage` gets the right pool of Reroll cards
+* `Driftwood`'s slotted variant now Rerolls a card instead of only adding Reroll to a card

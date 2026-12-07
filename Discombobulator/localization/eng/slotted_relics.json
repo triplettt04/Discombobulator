@@ -357,7 +357,7 @@
   "DISCOMBOBULATOR-FUR_COAT_SLOTTED.title": "Fur Coat",
   "DISCOMBOBULATOR-MEAT_CLEAVER_SLOTTED.description": "[gold]Siphon:[/gold] [gold]Reroll[/gold] a card in your [gold]Hand[/gold] into a [gold]Rare Attack[/gold].\nRaise your Max HP by [blue]{MaxHp:diff()}[/blue].",
   "DISCOMBOBULATOR-MEAT_CLEAVER_SLOTTED.title": "Meat Cleaver",
-  "DISCOMBOBULATOR-DRIFTWOOD_SLOTTED.description": "[gold]Siphon:[/gold] Add [gold]Reroll[/gold]: Uncommon Skill to a card in your [gold]Hand[/gold].",
+  "DISCOMBOBULATOR-DRIFTWOOD_SLOTTED.description": "[gold]Siphon: Reroll[/gold] a card in your [gold]Hand[/gold] into an [gold]Uncommon Skill[/gold].",
   "DISCOMBOBULATOR-DRIFTWOOD_SLOTTED.title": "Driftwood",
   "DISCOMBOBULATOR-DATA_DISK_SLOTTED.description": "[gold]Siphon:[/gold] Gain [blue]{StrengthPower:diff()}[/blue] [gold]Strength[/gold].\nGain [blue]{DexterityPower:diff()}[/blue] [gold]Dexterity[/gold].",
   "DISCOMBOBULATOR-DATA_DISK_SLOTTED.title": "Data Disk",

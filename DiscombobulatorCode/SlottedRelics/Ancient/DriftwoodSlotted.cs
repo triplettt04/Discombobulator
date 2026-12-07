@@ -23,15 +23,14 @@ public class DriftwoodSlotted() : DiscombobulatorSlottedRelic(
         PlayerChoiceContext choiceContext,
         Creature? target)
     {
-        var card = (await CardSelectCmd.FromHand(
+        await RerollCmd.SelectAddRerollAndReroll(
             choiceContext,
-            Owner,
-            new CardSelectorPrefs(CardSelectorPrefsExtension.RerollSelectionPrompt, 1),
+            new CardSelectorPrefs(CardSelectorPrefsExtension.RerollAsPrompt(CardType.Skill, CardRarity.Uncommon), 1),
             RerollCmd.Playable,
-            this))
-            .FirstOrDefault();
-        if (card != null)
-            RerollCmd.AddReroll(card, cardType: CardType.Skill, cardRarity: CardRarity.Uncommon);
+            Owner,
+            this,
+            cardType: CardType.Skill,
+            cardRarity: CardRarity.Uncommon);
     }
 
     protected override void OnUpgrade() => DynamicVars[MaxCooldownKey].UpgradeValueBy(-1);
