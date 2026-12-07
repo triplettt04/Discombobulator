@@ -143,5 +143,12 @@ public static class SlottedRelicLineup
         orb._evokeLabel.Visible = true;
         orb._passiveLabel.SetTextAutoSize(slotted.MaxCooldown.ToString());
         orb._evokeLabel.SetTextAutoSize(slotted.CurrentCooldown.ToString());
+
+        if (!slotted.HasInfiniteCooldown) 
+            return;
+        
+        orb._passiveLabel.SetTextAutoSize("∞");
+        if (slotted.CurrentCooldown != 0)
+            orb._evokeLabel.SetTextAutoSize("∞");
     }
 }

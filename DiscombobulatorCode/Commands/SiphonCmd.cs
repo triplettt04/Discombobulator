@@ -200,7 +200,7 @@ public class SiphonCmd
         power is { Type: PowerType.Debuff, StackType: PowerStackType.Counter };
 
     public static bool CanReduceCooldown(DiscombobulatorSlottedRelic relic, CooldownType type) =>
-        GetCooldown(relic, type) > 0;
+        GetCooldown(relic, type) > 0 && !relic.HasInfiniteCooldown;
 
     private static int GetCooldown(DiscombobulatorSlottedRelic relic, CooldownType type) =>
         type == CooldownType.Max ? relic.MaxCooldown : relic.CurrentCooldown;

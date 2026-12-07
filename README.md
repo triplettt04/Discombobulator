@@ -1,7 +1,6 @@
-﻿# The Discombobulator
+﻿# The Discombobulator: Slay The Spire 2
 A lost gnome clings to his trusty contraption, constantly tinkering to adapt his resources to his advantage as he journeys up the Spire.
 
----
 This Slay the Spire 2 mod introduces a new character with typical additions like cards, relics, potions, and events, as well as new functionality like upgrading relics and slotting relics to be used in combat instead.
 
 Some stats:
@@ -12,8 +11,6 @@ Some stats:
 * **9** events
 
 This mod is still in active development, including all visual assets. It is only available on the beta branch.
-
----
 
 ## New Mechanics
 ### Slotted Relics

@@ -5,8 +5,8 @@ using Discombobulator.DiscombobulatorCode.History;
 using Discombobulator.DiscombobulatorCode.Hooks;
 using Discombobulator.DiscombobulatorCode.Nodes;
 using Discombobulator.DiscombobulatorCode.Powers;
-using Discombobulator.DiscombobulatorCode.Relics;
 using Discombobulator.DiscombobulatorCode.Relics.Rare;
+using Discombobulator.DiscombobulatorCode.Vars;
 using MegaCrit.Sts2.Core.CardSelection;
 using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Commands;
@@ -161,6 +161,8 @@ public class RerollCmd
     }
     
     public static bool HasReroll(CardModel card) => card.GetModifier<RerollModifier>() != null;
+
+    public static bool HasNaturalReroll(CardModel card) => card.DynamicVars.ContainsKey(RerollVar.Key);
     
     public static RerollModifier? GetOrAddRerollModifier(CardModel card)
     {
