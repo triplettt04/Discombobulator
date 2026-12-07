@@ -130,7 +130,7 @@ public abstract class DiscombobulatorSlottedRelic(int maxCooldown, int currentCo
         set => DynamicVars[MaxCooldownKey].BaseValue = value;
     }
 
-    public bool HasInfiniteCooldown => MaxCooldown == 999999999; //Clamped at this value in DynamicVar setter
+    public bool HasInfiniteCooldown => MaxCooldown >= 100; 
 
     public int RepeatCount => DynamicVars.TryGetValue(RepeatKey, out var repeat) ? Amount(repeat) : 1;
 

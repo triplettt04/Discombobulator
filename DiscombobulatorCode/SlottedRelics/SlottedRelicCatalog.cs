@@ -167,7 +167,10 @@ public static class SlottedRelicCatalog
     /// </summary>
     public static bool IsSlottable(RelicModel relic) =>
         !Unslottable.Contains(relic.Id) && !relic.IsMelted;
-    
+
+    /// <summary> Whether <paramref name="player"/> has at least one relic that could be put in a slot. </summary>
+    public static bool HasSlottableRelic(Player player) => player.Relics.Any(IsSlottable);
+
     /// <summary>
     /// Removes the relic from the inventory to be slotted, moving its upgrade level to <see cref="SlottedRelicUpgrades"/>.
     /// When swapping, call <see cref="ReturnToRelics"/> for the outgoing relic first: levels are keyed by relic id.

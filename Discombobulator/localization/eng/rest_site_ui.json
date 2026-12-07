@@ -1,5 +1,6 @@
 {
   "OPTION_SLOT_RELIC.description": "[gold]Slot[/gold] a relic.\n(Free action)",
+  "OPTION_SLOT_RELIC.descriptionDisabled": "[red]You have no relics that can be Slotted.[/red]",
   "OPTION_SLOT_RELIC.name": "Slot Relic",
   "SLOT_RELIC_SCREEN.choose_relic": "Choose a relic to [gold]Slot[/gold].",
   "SLOT_RELIC_SCREEN.choose_slot": "Choose a slot.",

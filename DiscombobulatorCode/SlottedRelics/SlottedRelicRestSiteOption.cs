@@ -18,13 +18,12 @@ public class SlottedRelicRestSiteOption(Player owner) : RestSiteOption(owner)
 {
     public override string OptionId => "SLOT_RELIC";
 
-    public override LocString Description =>
-        new LocString("rest_site_ui", "OPTION_" + OptionId + ".description");
-    
+    public static LocString NoSlottableRelicsText => new("rest_site_ui", "OPTION_SLOT_RELIC.descriptionDisabled");
+
     public static string ModIconPath => "ui/rest_site/option_slot_relic.png".ImagePath();
     public override IEnumerable<string> AssetPaths => [ModIconPath];
-    
-    public override bool IsEnabled => true;
+
+    public override bool IsEnabled => SlottedRelicCatalog.HasSlottableRelic(Owner);
     
     public override async Task<bool> OnSelect() => await SlotRelicScreen.Choose(Owner);
 }

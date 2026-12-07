@@ -39,12 +39,11 @@ public partial class SlotRelicScreen : Control, IOverlayScreen
     private const float GlowPadding = 32f;
     
 
-    private sealed class RelicEntry(int index, RelicModel relic, NRelicBasicHolder holder, bool selectable)
+    private sealed class RelicEntry(int index, RelicModel relic, NRelicBasicHolder holder)
     {
         public readonly int Index = index;
         public readonly RelicModel Relic = relic;
         public readonly NRelicBasicHolder Holder = holder;
-        public readonly bool Selectable = selectable;
         public OutlineGlow? Glow;
     }
 
@@ -80,15 +79,14 @@ public partial class SlotRelicScreen : Control, IOverlayScreen
     private static readonly StringName ToggleHotkey = MegaInput.viewExhaustPileAndTabRight;
 
     /// <summary>
-    /// Choosing a relic: the last focused relic, else the first one that can be slotted.
+    /// Choosing a relic: the last focused relic, else the first one.
     /// Choosing a slot: the last focused slot, else the first empty one.
     /// </summary>
     public Control? DefaultFocusedControl =>
         _selected != null
             ? _lastFocusedOrb ?? DefaultSlot()
             : SlotsFocusable ? _lastFocusedOrb ?? DefaultSlot()
-            : _lastFocusedHolder ?? _relics.FirstOrDefault(r => r.Selectable)?.Holder
-              ?? _relics.FirstOrDefault()?.Holder ?? (Control?)_backButton;
+            : _lastFocusedHolder ?? _relics.FirstOrDefault()?.Holder ?? (Control?)_backButton;
 
     private Control? DefaultSlot() => (_slots.FirstOrDefault(s => s.Current == null) ?? _slots.FirstOrDefault())?.Orb;
     
@@ -304,7 +302,8 @@ public partial class SlotRelicScreen : Control, IOverlayScreen
         for (int i = 0; i < relics.Count; i++)
         {
             var relic = relics[i];
-            bool selectable = SlottedRelicCatalog.IsSlottable(relic);
+            if (!SlottedRelicCatalog.IsSlottable(relic))
+                continue;
 
             var holder = NRelicBasicHolder.Create(relic);
             if (holder == null)
@@ -320,10 +319,7 @@ public partial class SlotRelicScreen : Control, IOverlayScreen
             holder.Scale = Vector2.One * RelicScale;
             Callable.From(() => CenterInCell(holder)).CallDeferred();
 
-            if (!selectable)
-                holder.Modulate = new Color(0.45f, 0.45f, 0.45f);
-
-            var entry = new RelicEntry(i, relic, holder, selectable);
+            var entry = new RelicEntry(i, relic, holder);
             _relics.Add(entry);
             NodeHoverTips.Set(holder, [SlottedRelicTips.ForRelic(relic), relic.HoverTip]);
             holder.Connect(NClickableControl.SignalName.Released,
@@ -405,7 +401,7 @@ public partial class SlotRelicScreen : Control, IOverlayScreen
 
     private void OnRelicPressed(RelicEntry entry)
     {
-        if (_confirming || _completion.Task.IsCompleted || !entry.Selectable)
+        if (_confirming || _completion.Task.IsCompleted)
             return;
 
         if (_selected == entry)
@@ -551,8 +547,7 @@ public partial class SlotRelicScreen : Control, IOverlayScreen
     }
 
     private void FocusRelics() =>
-        (_selected?.Holder ?? _lastFocusedHolder ?? _relics.FirstOrDefault(r => r.Selectable)?.Holder
-            ?? _relics.FirstOrDefault()?.Holder)?.TryGrabFocus();
+        (_selected?.Holder ?? _lastFocusedHolder ?? _relics.FirstOrDefault()?.Holder)?.TryGrabFocus();
 
     private void BuildToggleIcon()
     {
