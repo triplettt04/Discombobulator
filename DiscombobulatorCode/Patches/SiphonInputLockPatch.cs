@@ -24,6 +24,26 @@ public static class SiphonPotionLockPatch
 }
 
 /// <summary>
+/// Discarding a potion during a Siphon would normally queue behind the card/potion doing the Siphon. Hold it instead
+/// and apply it with the next relic pick, before the picked relic resolves (see <see cref="SiphonCmd.TryDeferDiscard"/>).
+/// </summary>
+[HarmonyPatch(typeof(NPotionPopup), nameof(NPotionPopup.OnDiscardButtonPressed))]
+public static class SiphonPotionDiscardPatch
+{
+    [HarmonyPrefix]
+    public static bool Prefix(NPotionPopup __instance)
+    {
+        NPotionHolder holder = __instance._holder;
+        if (holder?.Potion?.Model is not { } potion || !SiphonCmd.TryDeferDiscard(potion))
+            return true;
+
+        // Same as the base game: grey the potion out until it's actually removed.
+        holder.DisableUntilPotionRemoved();
+        return false;
+    }
+}
+
+/// <summary>
 /// A siphoned relic's effect can open a real hand selection while the Siphon lock is still on.
 /// Raise and un-dim the hand for it, then dim it again once the pick is made if the Siphon is still running.
 /// </summary>

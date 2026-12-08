@@ -152,7 +152,11 @@ public class SiphonCmd
     {
         object? combat = player.Creature.CombatState;
         if (!Chains.TryGetValue(player, out var chain) || chain.Combat != combat)
+        {
+            // A chain that never ended (e.g. combat ended mid-Siphon) may have left discards behind.
+            FlushDeferredDiscards(player);
             Chains[player] = chain = new SiphonChain(combat);
+        }
 
         chain.Depth++;
         return new ChainScope(player, chain);
@@ -173,6 +177,7 @@ public class SiphonCmd
 
             if (Chains.TryGetValue(player, out var current) && current == chain)
                 Chains.Remove(player);
+            FlushDeferredDiscards(player);
             EndLocalSelection(player);
         }
     }
@@ -274,30 +279,96 @@ public class SiphonCmd
         uint choiceId = synchronizer.ReserveChoiceId(player);
         await context.SignalPlayerChoiceBegun(player, PlayerChoiceOptions.CancelPlayCardActions);
 
+        List<int> choice;
         try
         {
-            int index;
             if (isLocalChooser)
             {
-                index = await WaitForLocalClick(player, candidates, prompt);
-                synchronizer.SyncLocalChoice(player, choiceId, PlayerChoiceResult.FromIndex(index));
+                int picked = await WaitForLocalClick(player, candidates, prompt);
+                choice = [picked, .. TakeDeferredDiscardSlots(player)];
+                synchronizer.SyncLocalChoice(player, choiceId, PlayerChoiceResult.FromIndexes(choice));
             }
             else
             {
-                index = (await synchronizer.WaitForRemoteChoice(player, choiceId)).AsIndex();
+                choice = (await synchronizer.WaitForRemoteChoice(player, choiceId)).AsIndexes() ?? [];
             }
-
-            if (index < 0 || index >= candidates.Count)
-            {
-                Log.Warn($"Slotted relic choice index {index} out of range ({candidates.Count} candidates)");
-                return null;
-            }
-
-            return candidates[index];
         }
         finally
         {
             await context.SignalPlayerChoiceEnded();
+        }
+
+        await DiscardPotionSlots(player, choice.Skip(1));
+
+        int index = choice.Count > 0 ? choice[0] : -1;
+        if (index < 0 || index >= candidates.Count)
+        {
+            Log.Warn($"Slotted relic choice index {index} out of range ({candidates.Count} candidates)");
+            return null;
+        }
+
+        return candidates[index];
+    }
+
+    /// <summary> Potions the local player discarded while a Siphon had input locked, not yet sent. </summary>
+    private static readonly List<PotionModel> DeferredDiscards = [];
+
+    /// <summary>
+    /// A potion discard is normally its own queued action, so it would only run once the card/potion doing the Siphon
+    /// finishes. While the local player's Siphon has input locked, hold the discard instead and send it with the next
+    /// relic pick, which applies it (on every peer) before the picked relic's effect. Discards left over when the chain
+    /// ends are enqueued as normal discard actions. Returns false if the discard should go through the normal way.
+    /// </summary>
+    internal static bool TryDeferDiscard(PotionModel potion)
+    {
+        Player owner = potion.Owner;
+        if (!IsLockingInput || !IsLocalChooser(owner) || !Chains.ContainsKey(owner))
+            return false;
+        if (owner.GetPotionSlotIndex(potion) < 0 || DeferredDiscards.Contains(potion))
+            return false;
+
+        DeferredDiscards.Add(potion);
+        return true;
+    }
+
+    /// <summary>
+    /// Slot indexes of the deferred discards. Taken while the action is paused at the pick, so the belt matches what
+    /// every other peer sees at the same point.
+    /// </summary>
+    private static List<int> TakeDeferredDiscardSlots(Player player)
+    {
+        var slots = DeferredDiscards
+            .Where(p => p.Owner == player)
+            .Select(player.GetPotionSlotIndex)
+            .Where(i => i >= 0)
+            .Distinct()
+            .ToList();
+        DeferredDiscards.RemoveAll(p => p.Owner == player);
+        return slots;
+    }
+
+    private static async Task DiscardPotionSlots(Player player, IEnumerable<int> slots)
+    {
+        foreach (int slot in slots)
+        {
+            if (slot < 0 || slot >= player.PotionSlots.Count || player.PotionSlots[slot] is not { } potion)
+                continue;
+
+            Log.Info($"Player {player.NetId} discarding potion {potion.Id.Entry} during Siphon");
+            await PotionCmd.Discard(potion);
+        }
+    }
+
+    /// <summary> Sends any still-deferred discards as normal discard actions. </summary>
+    private static void FlushDeferredDiscards(Player player)
+    {
+        if (!IsLocalChooser(player))
+            return;
+
+        foreach (int slot in TakeDeferredDiscardSlots(player))
+        {
+            var action = new DiscardPotionGameAction(player, (uint)slot, CombatManager.Instance.IsInProgress);
+            RunManager.Instance.ActionQueueSynchronizer.RequestEnqueue(action);
         }
     }
 

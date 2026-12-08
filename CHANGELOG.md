@@ -3,6 +3,7 @@
 ### Bug Fixes
 * In multiplayer, a slotted relic directly above the character now has its full click target
 * Fixed hovertips in Crazed Tinkerer event
+* Potions discarded during a Siphon will now be discarded before the Siphon effect (ie. if you procure a potion during the Siphon, it will replace the discarded potion)
 
 ## 0.1.1
 ### Bug Fixes
