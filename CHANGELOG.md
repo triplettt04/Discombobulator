@@ -1,4 +1,7 @@
 ﻿# Changelog
+## TBD
+### Bug Fixes
+* In multiplayer, a slotted relic directly above the character now has its full click target
 
 ## 0.1.1
 ### Bug Fixes
