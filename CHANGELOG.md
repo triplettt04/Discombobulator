@@ -1,11 +1,14 @@
 ﻿# Changelog
 ## TBD
+### Balance Adjustments
+* `Tempting Mirage` now uses the entire character's card pool and adds Reroll: Common Attack to the card.
+
 ### Bug Fixes
 * In multiplayer, a slotted relic directly above the character now has its full click target
 * Fixed hovertips in Crazed Tinkerer event
 * Potions discarded during a Siphon will now be discarded before the Siphon effect (ie. if you procure a potion during the Siphon, it will replace the discarded potion)
 
-### Visual changes
+### Visual Changes
 * Removed gold text from Reroll type (ie. Attack/Skill) and rarity (ie. Common/Uncommon/Rare) to reduce visual clutter
 
 ## 0.1.1

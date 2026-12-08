@@ -28,12 +28,12 @@ public class TemptingMirage : DiscombobulatorRelic
             return;
 
         var cards = Owner.Character.CardPool
-            .GetUnlockedCards(Owner.UnlockState, Owner.RunState.CardMultiplayerConstraint)
-            .Where(RerollCmd.HasNaturalReroll);
+            .GetUnlockedCards(Owner.UnlockState, Owner.RunState.CardMultiplayerConstraint);
 
         var selectCard = CardFactory.GetDistinctForCombat(Owner, cards, 1, Owner.RunState.Rng.CombatCardGeneration)
             .First();
         
+        RerollCmd.AddReroll(selectCard);
         selectCard.AddKeyword(CardKeyword.Ethereal);
         selectCard.EnergyCost.SetThisTurnOrUntilPlayed(0);
         
