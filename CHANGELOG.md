@@ -1,7 +1,11 @@
 ﻿# Changelog
 ## TBD
 ### Balance Adjustments
-* `Tempting Mirage` now uses the entire character's card pool and adds Reroll: Common Attack to the card.
+* Relics:
+  * `Tempting Mirage` now uses the entire character's card pool and adds Reroll: Common Attack to the card.
+* Slotted Relics:
+  * `Tungsten Rod` buffed from 1 -> 3 damage reduced this turn.
+  * `Centennial Puzzle` buffed from 1 -> 3 cards drawn.
 
 ### Bug Fixes
 * In multiplayer, a slotted relic directly above the character now has its full click target

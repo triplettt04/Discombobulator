@@ -13,7 +13,7 @@ public class CentennialPuzzleSlotted() : DiscombobulatorSlottedRelic(
     relicId: ModelDb.GetId<CentennialPuzzle>()
 )
 {
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new CardsVar(1)];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new CardsVar(3)];
 
     public override async Task Passive(
         PlayerChoiceContext choiceContext,

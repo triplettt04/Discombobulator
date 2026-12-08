@@ -14,7 +14,7 @@ public class TungstenRodSlotted() : DiscombobulatorSlottedRelic(
     relicId: ModelDb.GetId<TungstenRod>()
 )
 {
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new PowerVar<TungstenRodPower>(1)];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new PowerVar<TungstenRodPower>(3)];
 
     public override async Task Passive(
         PlayerChoiceContext choiceContext,
