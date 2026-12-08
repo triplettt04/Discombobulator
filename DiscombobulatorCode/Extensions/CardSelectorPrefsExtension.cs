@@ -104,7 +104,7 @@ public static class CardSelectorPrefsExtension
         var aOrAn = isUpgraded || rarity == CardRarity.Uncommon ? "an" : "a";
 
         var prompt = new LocString("card_selection", "TO_REROLL_AS");
-        prompt.Add("RerollAs", string.Join(" ", aOrAn, "[gold]" + sUpgraded, sRarity, sType + "[/gold]"));
+        prompt.Add("RerollAs", string.Join(" ", aOrAn, sUpgraded, sRarity, sType));
         return prompt;
     }
 

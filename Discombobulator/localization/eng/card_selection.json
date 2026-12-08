@@ -7,7 +7,7 @@
   "TO_REROLL": "Choose {Amount:plural:a card|[blue]{}[/blue] cards} to [gold]Reroll[/gold] as.",
   "TO_REROLL_AS": "Choose a card to [gold]Reroll[/gold] into {RerollAs}.",
   "TO_REROLL_REMOVE": "Choose a card to remove [gold]Reroll[/gold].",
-  "TO_REROLL_CURSE_STATUS": "Choose a Curse or Status card to [gold]Reroll[/gold] into a [gold]Common Attack[/gold].",
+  "TO_REROLL_CURSE_STATUS": "Choose a Curse or Status card to [gold]Reroll[/gold] into a Common Attack.",
   "TO_REROLL_POTION": "Choose a potion to [gold]Reroll[/gold].",
   "CHOOSE_POTION_HEADER": "Choose a Potion",
   "TO_SIPHON": "Select a [gold]Slotted[/gold] relic to [gold]Siphon[/gold] [blue]{Siphon}[/blue] more {Siphon:plural:time|times}.",

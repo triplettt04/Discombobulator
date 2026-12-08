@@ -5,6 +5,9 @@
 * Fixed hovertips in Crazed Tinkerer event
 * Potions discarded during a Siphon will now be discarded before the Siphon effect (ie. if you procure a potion during the Siphon, it will replace the discarded potion)
 
+### Visual changes
+* Removed gold text from Reroll type (ie. Attack/Skill) and rarity (ie. Common/Uncommon/Rare) to reduce visual clutter
+
 ## 0.1.1
 ### Bug Fixes
 * Slotted relics with infinite cooldown: 
