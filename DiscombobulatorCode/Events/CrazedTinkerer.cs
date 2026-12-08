@@ -17,8 +17,9 @@ public class CrazedTinkerer() : DiscombobulatorEvent("amalgamator")
     protected override IReadOnlyList<EventOption> GenerateInitialOptions() =>
     [
         new (this, DestroyThem, $"{Key}.pages.INITIAL.options.DESTROY_THEM",
-            HoverTipFactory.FromRelic<TemptingMirage>()),
-        new (this, ReinforceThem, $"{Key}.pages.INITIAL.options.REINFORCE_THEM")
+            HoverTipFactory.FromRelic<TrashDisposal>()),
+        new (this, ReinforceThem, $"{Key}.pages.INITIAL.options.REINFORCE_THEM",
+            HoverTipFactory.FromRelic<ReinforcedBarrel>())
     ];
 
     private async Task DestroyThem()

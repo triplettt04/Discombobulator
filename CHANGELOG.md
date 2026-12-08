@@ -2,6 +2,7 @@
 ## TBD
 ### Bug Fixes
 * In multiplayer, a slotted relic directly above the character now has its full click target
+* Fixed hovertips in Crazed Tinkerer event
 
 ## 0.1.1
 ### Bug Fixes
