@@ -33,6 +33,6 @@ public class EfficiencyModule() : DiscombobulatorCard(1,
 
     protected override void OnUpgrade()
     {
-        EnergyCost.UpgradeBy(-1);
+        DynamicVars[EfficiencyPower.Name].UpgradeValueBy(1);
     }
 }

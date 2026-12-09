@@ -19,7 +19,7 @@ public class Stepping() : DiscombobulatorCard(1,
         HoverTipFactory.FromKeyword(DiscombobulatorKeywords.Transfer)
     ];
     
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new PowerVar<DexterityPower>(1), new PowerVar<StepPower>(2)];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new PowerVar<DexterityPower>(1), new PowerVar<StepPower>(4)];
 
     protected override async Task OnPlay(
         PlayerChoiceContext choiceContext,

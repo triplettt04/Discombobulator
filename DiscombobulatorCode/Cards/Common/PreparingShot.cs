@@ -14,8 +14,8 @@ public class PreparingShot() : DiscombobulatorCard(1,
     TargetType.AnyEnemy)
 {
     protected override IEnumerable<DynamicVar> CanonicalVars => [
-        new DamageVar(4, ValueProp.Move),
-        new TransferVar(2)
+        new DamageVar(6, ValueProp.Move),
+        new TransferVar(3)
     ];
 
     public override IEnumerable<CardKeyword> CanonicalKeywords => [DiscombobulatorKeywords.Transfer];

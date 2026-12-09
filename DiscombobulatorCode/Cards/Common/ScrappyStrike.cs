@@ -14,7 +14,7 @@ public class ScrappyStrike() : DiscombobulatorCard(1,
 {
     protected override HashSet<CardTag> CanonicalTags => [CardTag.Strike];
     
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new DamageVar(12, ValueProp.Move)];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new DamageVar(15, ValueProp.Move)];
     
     protected override IEnumerable<IHoverTip> ExtraHoverTips => [HoverTipFactory.FromCard<Scrap>()];
     

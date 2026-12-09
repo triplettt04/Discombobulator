@@ -19,7 +19,7 @@ public class Swinging() : DiscombobulatorCard(1,
         HoverTipFactory.FromKeyword(DiscombobulatorKeywords.Transfer)
     ];
     
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new PowerVar<StrengthPower>(1), new PowerVar<SwingPower>(2)];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new PowerVar<StrengthPower>(1), new PowerVar<SwingPower>(4)];
 
     protected override async Task OnPlay(
         PlayerChoiceContext choiceContext,

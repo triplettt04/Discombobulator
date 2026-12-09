@@ -8,7 +8,7 @@ using MegaCrit.Sts2.Core.Localization.DynamicVars;
 
 namespace Discombobulator.DiscombobulatorCode.Cards.Rare;
 
-public class GardeningGloves() : DiscombobulatorCard(2,
+public class GardeningGloves() : DiscombobulatorCard(1,
     CardType.Power, CardRarity.Rare,
     TargetType.Self)
 {

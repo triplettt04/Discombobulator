@@ -5,6 +5,14 @@
   * `Scrap Of All Scraps` reworked from "Deal 5(7) damage. Gain 5(7) Block. Transfer 5(7) damage to ALL cards with 0 base damage. Transfer 5(7) damage to ALL cards with 0 base Block. Exhaust." -> "Deal 0 damage. Gain 0 Block. Your cards with 0 base damage or Block have 5 more. Exhaust." and the upgrade removes Exhaust.
   * `Toss Scraps` buffed to draw a card for each card exhausted.
   * `Reuse` nerfed from 5(8) -> 4(6) damage/block.
+  * `Gardening Gloves` buffed to reduce its cost from 2(1) -> 1(0).
+  * `Stepping` buffed from 2(4) -> 4(6) Transfer.
+  * `Swinging` buffed from 2(4) -> 4(6) Transfer.
+  * `Preparing Shot` buffed from 4(6) damage and 2(3) Transfer -> 6(8) damage and 3(4) Transfer.
+  * `Fluid Movement` adjusted from "Gain 7(9) Block. Increase this card's Block by 1(2). Transfer 2 Block." -> "Gain 6(8) Block. Increase this card's Block by 2. Transfer 4(5) Block."
+  * `Scrappy Strike` buffed from 12(15) damage -> 15(18) damage.
+  * `Efficiency Module` adjusted the upgrade from reducing the card's cost by 1 -> increasing the Cooldown reduction by 1.
+  * `Overcharge Module` reduced rarity from Rare -> Uncommon.
 * Relics:
   * `Tempting Mirage` now uses the entire character's card pool and adds Reroll: Common Attack to the card.
 * Slotted Relics:
