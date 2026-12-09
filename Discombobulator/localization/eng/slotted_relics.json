@@ -411,7 +411,7 @@
   "DISCOMBOBULATOR-LOST_WISP_SLOTTED.title": "Lost Wisp",
   "DISCOMBOBULATOR-HAND_DRILL_SLOTTED.description": "[gold]Siphon:[/gold] Apply [blue]{VulnerablePower:diff()}[/blue] [gold]Vulnerable[/gold] to a random enemy.",
   "DISCOMBOBULATOR-HAND_DRILL_SLOTTED.title": "Hand Drill",
-  "DISCOMBOBULATOR-THE_BOOT_SLOTTED.description": "[gold]Siphon:[/gold] Deal [blue]{Damage:diff()}[/blue] damage to a random enemy.",
+  "DISCOMBOBULATOR-THE_BOOT_SLOTTED.description": "[gold]Siphon:[/gold] For the next [blue]{TheBootPower:diff()}[/blue] {TheBootPower:plural:turn|turns}, your attack damage rounds up to the nearest [blue]5[/blue].",
   "DISCOMBOBULATOR-THE_BOOT_SLOTTED.title": "The Boot",
   "DISCOMBOBULATOR-THUMBSCREW_SLOTTED.description": "[gold]Siphon:[/gold] Gain [blue]{StrengthPower:diff()}[/blue] [gold]Strength[/gold].",
   "DISCOMBOBULATOR-THUMBSCREW_SLOTTED.title": "Thumbscrew",

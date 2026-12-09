@@ -23,10 +23,9 @@ public class TossScraps() : DiscombobulatorCard(0,
         
         foreach (CardModel card in exhaustCards)
         {
-            if (card != this)
-            {
-                await CardCmd.Exhaust(choiceContext, card);
-            }
+            if (card == this) continue;
+            await CardCmd.Exhaust(choiceContext, card);
+            await CardPileCmd.Draw(choiceContext, 1, Owner);
         }
     }
 

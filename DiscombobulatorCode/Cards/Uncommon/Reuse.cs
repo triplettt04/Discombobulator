@@ -10,7 +10,7 @@ public class Reuse() : DiscombobulatorCard(1,
     CardType.Power, CardRarity.Uncommon,
     TargetType.Self)
 {
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new PowerVar<ReusePower>(5)];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new PowerVar<ReusePower>(4)];
 
     protected override async Task OnPlay(
         PlayerChoiceContext choiceContext,
@@ -26,6 +26,6 @@ public class Reuse() : DiscombobulatorCard(1,
 
     protected override void OnUpgrade()
     {
-        DynamicVars[ReusePower.Name].UpgradeValueBy(3);
+        DynamicVars[ReusePower.Name].UpgradeValueBy(2);
     }
 }

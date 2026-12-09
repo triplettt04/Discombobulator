@@ -1,11 +1,16 @@
 ﻿# Changelog
 ## TBD
 ### Balance Adjustments
+* Cards:
+  * `Scrap Of All Scraps` reworked from "Deal 5(7) damage. Gain 5(7) Block. Transfer 5(7) damage to ALL cards with 0 base damage. Transfer 5(7) damage to ALL cards with 0 base Block. Exhaust." -> "Deal 0 damage. Gain 0 Block. Your cards with 0 base damage or Block have 5 more. Exhaust." and the upgrade removes Exhaust.
+  * `Toss Scraps` buffed to draw a card for each card exhausted.
+  * `Reuse` nerfed from 5(8) -> 4(6) damage/block.
 * Relics:
   * `Tempting Mirage` now uses the entire character's card pool and adds Reroll: Common Attack to the card.
 * Slotted Relics:
   * `Tungsten Rod` buffed from 1 -> 3 damage reduced this turn.
   * `Centennial Puzzle` buffed from 1 -> 3 cards drawn.
+  * `The Boot` reworked/buffed from "Deal 5 damage to a random enemy" to "Round your attack damage to the nearest 5 for this turn".
 
 ### Bug Fixes
 * In multiplayer, a slotted relic directly above the character now has its full click target

@@ -109,5 +109,8 @@
   "DISCOMBOBULATOR-REDUCE_POWER.title": "Reduce",
   "DISCOMBOBULATOR-NOXIOUS_AURA_POWER.description": "Whenever you are attacked this turn, give [blue]1[/blue] [gold]Mushroom[/gold] back.",
   "DISCOMBOBULATOR-NOXIOUS_AURA_POWER.smartDescription": "Whenever you are attacked this turn, give [blue]{Amount}[/blue] [gold]{Amount:plural:Mushroom|Mushrooms}[/gold] back.",
-  "DISCOMBOBULATOR-NOXIOUS_AURA_POWER.title": "Noxious Aura"
+  "DISCOMBOBULATOR-NOXIOUS_AURA_POWER.title": "Noxious Aura",
+  "DISCOMBOBULATOR-THE_BOOT_POWER.description": "This turn, round your attack damage up to the nearest [blue]5[/blue].",
+  "DISCOMBOBULATOR-THE_BOOT_POWER.smartDescription": "For the next [blue]{Amount}[/blue] {Amount:plural:turn|turns}, round your attack damage up to the nearest [blue]{Threshold:diff()}[/blue].",
+  "DISCOMBOBULATOR-THE_BOOT_POWER.title": "The Boot"
 }

@@ -1,3 +1,4 @@
+using Discombobulator.DiscombobulatorCode.Powers;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
@@ -14,15 +15,17 @@ public class TheBootSlotted() : DiscombobulatorSlottedRelic(
     relicId: ModelDb.GetId<TheBoot>()
 )
 {
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new DamageVar(5, ValueProp.Unpowered)];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new PowerVar<TheBootPower>(1)];
 
     public override async Task Passive(
         PlayerChoiceContext choiceContext,
         Creature? target)
     {
-        var enemy = Owner.RunState.Rng.CombatTargets.NextItem(CombatState.HittableEnemies);
-        if (enemy == null)
-            return;
-        await CreatureCmd.Damage(choiceContext, enemy, Amount(DynamicVars.Damage), ValueProp.Unpowered, Owner.Creature);
+        await PowerCmd.Apply<TheBootPower>(
+            choiceContext, 
+            Owner.Creature, 
+            DynamicVars[TheBootPower.Key].BaseValue,
+            Owner.Creature, 
+            null);
     }
 }

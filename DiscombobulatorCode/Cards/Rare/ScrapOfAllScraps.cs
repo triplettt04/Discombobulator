@@ -1,6 +1,4 @@
-﻿using Discombobulator.DiscombobulatorCode.Commands;
-using Discombobulator.DiscombobulatorCode.Extensions;
-using Discombobulator.DiscombobulatorCode.Vars;
+﻿using Discombobulator.DiscombobulatorCode.Powers;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
@@ -14,12 +12,12 @@ public class ScrapOfAllScraps() : DiscombobulatorCard(1,
     TargetType.AnyEnemy)
 {
     protected override IEnumerable<DynamicVar> CanonicalVars => [
-        new DamageVar(5, ValueProp.Move), 
-        new BlockVar(5, ValueProp.Move),
-        new TransferVar(5)
+        new DamageVar(0, ValueProp.Move), 
+        new BlockVar(0, ValueProp.Move),
+        new PowerVar<ReusePower>(5)
     ];
 
-    public override IEnumerable<CardKeyword> CanonicalKeywords => [CardKeyword.Exhaust, DiscombobulatorKeywords.Transfer];
+    public override IEnumerable<CardKeyword> CanonicalKeywords => [CardKeyword.Exhaust];
     
     public override bool GainsBlock => true;
 
@@ -38,29 +36,16 @@ public class ScrapOfAllScraps() : DiscombobulatorCard(1,
         
         await CreatureCmd.GainBlock(Owner.Creature, DynamicVars.Block, play);
 
-        await TransferCmd.TransferToTargets(
-            this,
-            play.Player.PlayerCombatState.AllCards.Where(TransferCmd.HasZeroAttack),
-            DynamicVars[TransferVar.Key].BaseValue,
-            TransferKind.Damage,
-            choiceContext,
-            play.Player,
-            this);
-        
-        await TransferCmd.TransferToTargets(
-            this,
-            play.Player.PlayerCombatState.AllCards.Where(TransferCmd.HasZeroBlock),
-            DynamicVars[TransferVar.Key].BaseValue,
-            TransferKind.Block,
-            choiceContext,
-            play.Player,
+        await PowerCmd.Apply<ReusePower>(
+            choiceContext, 
+            Owner.Creature, 
+            DynamicVars[ReusePower.Name].BaseValue, 
+            Owner.Creature, 
             this);
     }
 
     protected override void OnUpgrade()
     {
-        DynamicVars.Damage.UpgradeValueBy(2);
-        DynamicVars.Block.UpgradeValueBy(2);
-        DynamicVars[TransferVar.Key].UpgradeValueBy(2);
+        RemoveKeyword(CardKeyword.Exhaust);
     }
 }
