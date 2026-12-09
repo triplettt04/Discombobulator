@@ -131,6 +131,7 @@ public static class SlottedRelicCatalog
     private static HashSet<ModelId> Unslottable => _unslottable ??=
     [
         ModelDb.GetId<SidePouch>(),
+        ModelDb.GetId<TinkerersPouch>(),
         ModelDb.GetId<ToolBelt>(),
         ModelDb.GetId<BoundPhylactery>(),
         ModelDb.GetId<Byrdine>(),

@@ -14,6 +14,7 @@ public sealed class LopsidedScale() : DiscombobulatorEvent("tinker_time")
 {
     private const string TransferKey = TransferVar.Key;
     private const string GoldKey = GoldVar.defaultName;
+    private const int ReceiverNum = 2;
 
     protected override IEnumerable<DynamicVar> CanonicalVars =>
     [
@@ -54,7 +55,7 @@ public sealed class LopsidedScale() : DiscombobulatorEvent("tinker_time")
             new CardSelectorPrefs(Prompt($"TO_SCALE_TAKE_{kindKey}"), 1),
             givers.Contains)).FirstOrDefault();
         var receiverCards = giver == null ? null : await CardSelectCmd.FromDeckGeneric(Player,
-            new CardSelectorPrefs(Prompt($"TO_SCALE_GIVE_{kindKey}"), 2),
+            new CardSelectorPrefs(Prompt($"TO_SCALE_GIVE_{kindKey}"), ReceiverNum),
             c => c != giver && receivers.Contains(c));
 
         if (giver == null || receiverCards == null)
@@ -95,6 +96,7 @@ public sealed class LopsidedScale() : DiscombobulatorEvent("tinker_time")
     {
         var prompt = new LocString("card_selection", key);
         prompt.Add(TransferKey, TransferAmount);
+        prompt.Add("ReceiverNum", ReceiverNum);
         return prompt;
     }
 }

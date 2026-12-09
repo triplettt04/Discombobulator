@@ -19,7 +19,7 @@ public class ReducePower() : DiscombobulatorPower
 
     public override bool TryModifyEnergyCostInCombat(CardModel card, decimal originalCost, out decimal modifiedCost)
     {
-        if (card.Owner.Creature != Owner || originalCost <= 0 || TransferCmd.HasZeroAttackOrBlock(card))
+        if (card.Owner.Creature != Owner || originalCost <= 0 || !TransferCmd.HasZeroAttackOrBlock(card))
         {
             modifiedCost = originalCost;
             return false;

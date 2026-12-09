@@ -20,6 +20,8 @@ public class FreshOilPower() : DiscombobulatorPower
     private int _count = 0;
     
     public static string Name => "FreshOilPower";
+    
+    public override int DisplayAmount => Amount - _count;
 
     protected override IEnumerable<IHoverTip> ExtraHoverTips => [HoverTipFactory.Static(StaticHoverTip.Block)];
 
@@ -27,6 +29,7 @@ public class FreshOilPower() : DiscombobulatorPower
     {
         if (_count < Amount && TransferCmd.HasZeroAttackOrBlock(cardPlay.Card))
         {
+            await PlayerCmd.GainEnergy(1, cardPlay.Player);
             await CardPileCmd.Draw(choiceContext, 1, cardPlay.Player);
             _count++;
         }

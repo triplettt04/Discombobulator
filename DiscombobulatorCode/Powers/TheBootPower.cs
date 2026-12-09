@@ -1,4 +1,6 @@
 ﻿using Discombobulator.DiscombobulatorCode.Powers;
+using MegaCrit.Sts2.Core.Combat;
+using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.Entities.Powers;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
@@ -29,14 +31,25 @@ public class TheBootPower() : DiscombobulatorPower
         Creature? dealer,
         CardModel? cardSource)
     {
-        return dealer != Owner && dealer != Owner.Player?.Osty || target == Owner || !props.IsPoweredAttack() 
-               || amount % DynamicVars[_threshold].IntValue == 0 ? 
-            amount : amount + DynamicVars[_threshold].IntValue - amount % DynamicVars[_threshold].IntValue;
+        return dealer != Owner && dealer != Owner.Player?.Osty || target == Owner || !props.IsPoweredAttack() ? 
+            amount : 
+            amount + (DynamicVars[_threshold].IntValue - amount % DynamicVars[_threshold].IntValue) % DynamicVars[_threshold].IntValue;
     }
 
     public override Task AfterModifyingHpLostAfterOsty()
     {
         Flash();
         return Task.CompletedTask;
+    }
+    
+    public override async Task AfterSideTurnEnd(
+        PlayerChoiceContext choiceContext,
+        CombatSide side,
+        IEnumerable<Creature> participants)
+    {
+        if (!participants.Contains(Owner))
+            return;
+        
+        await PowerCmd.Decrement(this);
     }
 }
