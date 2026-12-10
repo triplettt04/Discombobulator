@@ -43,6 +43,7 @@
 * `The Lopsided Scale` event's card selection prompt now shows the correct number of cards you must select.
 
 ### Visual Changes
+* Added icons for 6 powers: `Magnetic Dice`, `Nibble`, `Noxious Aura`, `Reduce`, `Salvage`, and `The Boot`. 
 * Removed gold text from Reroll type (ie. Attack/Skill) and rarity (ie. Common/Uncommon/Rare) to reduce visual clutter.
 * Removed "Upgraded" text from upgraded Reroll cards to reduce visual clutter.
 * Slotted relics with dynamic values show the current value (ex. Girya will show the amount of Strength you'll gain when Siphoned).
