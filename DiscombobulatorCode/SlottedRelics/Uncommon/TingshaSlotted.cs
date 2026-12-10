@@ -1,4 +1,6 @@
-﻿using MegaCrit.Sts2.Core.Combat;
+﻿using MegaCrit.Sts2.Core.Localization;
+using MegaCrit.Sts2.Core.Entities.Players;
+using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Combat.History.Entries;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Creatures;
@@ -22,10 +24,8 @@ public class TingshaSlotted() : DiscombobulatorSlottedRelic(
         PlayerChoiceContext choiceContext,
         Creature? target)
     {
-        var numDiscards = CombatManager.Instance.History.Entries
-            .OfType<CardDiscardedEntry>()
-            .Count(e => e.Actor == Owner.Creature);
-        
+        var numDiscards = DiscardCount(Owner);
+
         var combatState = Owner.Creature.CombatState;
         if (combatState == null)
             return;
@@ -40,6 +40,18 @@ public class TingshaSlotted() : DiscombobulatorSlottedRelic(
         }
     }
     
+    private static int DiscardCount(Player player) => CombatManager.Instance.History.Entries
+        .OfType<CardDiscardedEntry>()
+        .Count(e => e.Actor == player.Creature);
+
+    protected override bool AddPreviewVars(LocString preview, Player player)
+    {
+        if (player.Creature.CombatState == null)
+            return false;
+        preview.Add("Hits", DiscardCount(player));
+        return true;
+    }
+
     protected override void OnUpgrade()
     {
         DynamicVars.Damage.UpgradeValueBy(2);

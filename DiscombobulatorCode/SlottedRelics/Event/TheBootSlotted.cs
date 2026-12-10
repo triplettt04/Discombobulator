@@ -10,7 +10,7 @@ using MegaCrit.Sts2.Core.ValueProps;
 namespace Discombobulator.DiscombobulatorCode.SlottedRelics.Event;
 
 public class TheBootSlotted() : DiscombobulatorSlottedRelic(
-    maxCooldown: 0,
+    maxCooldown: 1,
     currentCooldown: 0,
     relicId: ModelDb.GetId<TheBoot>()
 )

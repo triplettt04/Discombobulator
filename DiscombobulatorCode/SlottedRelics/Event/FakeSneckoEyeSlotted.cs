@@ -18,9 +18,12 @@ public class FakeSneckoEyeSlotted() : DiscombobulatorSlottedRelic(
         PlayerChoiceContext choiceContext,
         Creature? target)
     {
-        var slither = ModelDb.Enchantment<Slither>();
         var card = Owner.RunState.Rng.CombatCardSelection.NextItem(PileType.Hand.GetPile(Owner).Cards
-            .Where(slither.CanEnchant).ToList());
+            .Where(ModelDb.Enchantment<Slither>().CanEnchant).ToList());
+        
+        if (card == null)
+            return Task.CompletedTask;
+        
         card.EnergyCost.SetThisCombat(Owner.RunState.Rng.CombatEnergyCosts.NextInt(4), false);
         NCard.FindOnTable(card)?.PlayRandomizeCostAnim();
          

@@ -1,3 +1,5 @@
+using MegaCrit.Sts2.Core.Localization;
+using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
@@ -20,7 +22,7 @@ public class SymbioticVirusSlotted() : DiscombobulatorSlottedRelic(
         PlayerChoiceContext choiceContext,
         Creature? target)
     {
-        var hits = 1 + (Owner.PlayerCombatState?.TurnNumber ?? 0);
+        var hits = HitCount(Owner);
         for (int i = 0; i < hits; i++)
         {
             var enemy = CombatState.HittableEnemies.MinBy(e => e.CurrentHp);
@@ -28,5 +30,15 @@ public class SymbioticVirusSlotted() : DiscombobulatorSlottedRelic(
                 return;
             await CreatureCmd.Damage(choiceContext, enemy, Amount(DynamicVars.Damage), ValueProp.Unpowered, Owner.Creature);
         }
+    }
+
+    private static int HitCount(Player player) => 1 + (player.PlayerCombatState?.TurnNumber ?? 0);
+
+    protected override bool AddPreviewVars(LocString preview, Player player)
+    {
+        if (player.Creature.CombatState == null)
+            return false;
+        preview.Add("Hits", HitCount(player));
+        return true;
     }
 }

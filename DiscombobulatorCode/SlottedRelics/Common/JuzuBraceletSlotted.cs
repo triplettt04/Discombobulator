@@ -1,3 +1,5 @@
+using MegaCrit.Sts2.Core.Localization;
+using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
@@ -21,7 +23,7 @@ public class JuzuBraceletSlotted() : DiscombobulatorSlottedRelic(
         PlayerChoiceContext choiceContext,
         Creature? target)
     {
-        var count = Owner.RunState.MapPointHistory.SelectMany(a => a).Count(e => e.MapPointType == MapPointType.Unknown);
+        var count = UnknownRoomCount(Owner);
         for (int i = 0; i < count; i++)
         {
             var enemy = Owner.RunState.Rng.CombatTargets.NextItem(CombatState.HittableEnemies);
@@ -31,6 +33,15 @@ public class JuzuBraceletSlotted() : DiscombobulatorSlottedRelic(
         }
     }
     
+    private static int UnknownRoomCount(Player player) =>
+        player.RunState.MapPointHistory.SelectMany(a => a).Count(e => e.MapPointType == MapPointType.Unknown);
+
+    protected override bool AddPreviewVars(LocString preview, Player player)
+    {
+        preview.Add("Hits", UnknownRoomCount(player));
+        return true;
+    }
+
     protected override void OnUpgrade()
     {
         DynamicVars.Damage.UpgradeValueBy(1);

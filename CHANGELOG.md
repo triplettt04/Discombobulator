@@ -25,7 +25,7 @@
 * Slotted Relics:
   * `Tungsten Rod` buffed from 1 -> 3 damage reduced this turn.
   * `Centennial Puzzle` buffed from 1 -> 3 cards drawn.
-  * `The Boot` reworked/buffed from "Deal 5 damage to a random enemy" to "Round your attack damage to the nearest 5 for this turn".
+  * `The Boot` reworked from Cooldown 0 with "Deal 5 damage to a random enemy" -> Cooldown 1 with "Round your attack damage up to the nearest 5 for this turn".
 * Events:
   * `The Lever` now has three levers with low/med/high risk and rewards.
 
@@ -39,7 +39,8 @@
 * `The Lopsided Scale` event's card selection prompt now shows the correct number of cards you must select.
 
 ### Visual Changes
-* Removed gold text from Reroll type (ie. Attack/Skill) and rarity (ie. Common/Uncommon/Rare) to reduce visual clutter
+* Removed gold text from Reroll type (ie. Attack/Skill) and rarity (ie. Common/Uncommon/Rare) to reduce visual clutter 
+* Slotted relics with dynamic values show the current value (ex. Girya will show the amount of Strength you'll gain when Siphoned).
 
 ## 0.1.1
 ### Bug Fixes

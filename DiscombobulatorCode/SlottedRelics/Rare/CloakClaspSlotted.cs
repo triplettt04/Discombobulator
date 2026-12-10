@@ -1,3 +1,5 @@
+using MegaCrit.Sts2.Core.Localization;
+using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.Creatures;
@@ -21,7 +23,17 @@ public class CloakClaspSlotted() : DiscombobulatorSlottedRelic(
         PlayerChoiceContext choiceContext,
         Creature? target)
     {
-        await CreatureCmd.GainBlock(Owner.Creature, Amount(DynamicVars.Block) * PileType.Hand.GetPile(Owner).Cards.Count, ValueProp.Unpowered, null);
+        await CreatureCmd.GainBlock(Owner.Creature, Amount(DynamicVars.Block) * HandCount(Owner), ValueProp.Unpowered, null);
+    }
+
+    private static int HandCount(Player player) => PileType.Hand.GetPile(player).Cards.Count;
+
+    protected override bool AddPreviewVars(LocString preview, Player player)
+    {
+        if (player.Creature.CombatState == null)
+            return false;
+        preview.Add("Block", Amount(DynamicVars.Block) * HandCount(player));
+        return true;
     }
 
     protected override void OnUpgrade()

@@ -1,3 +1,5 @@
+using MegaCrit.Sts2.Core.Localization;
+using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
@@ -20,9 +22,18 @@ public class PlanisphereSlotted() : DiscombobulatorSlottedRelic(
         PlayerChoiceContext choiceContext,
         Creature? target)
     {
-        var count = Owner.RunState.MapPointHistory.SelectMany(a => a).Count(e => e.MapPointType == MapPointType.Unknown);
+        var count = UnknownRoomCount(Owner);
         if (count == 0)
             return;
         await CreatureCmd.Heal(Owner.Creature, Amount(DynamicVars.Heal) * count, true);
+    }
+
+    private static int UnknownRoomCount(Player player) =>
+        player.RunState.MapPointHistory.SelectMany(a => a).Count(e => e.MapPointType == MapPointType.Unknown);
+
+    protected override bool AddPreviewVars(LocString preview, Player player)
+    {
+        preview.Add("Heal", Amount(DynamicVars.Heal) * UnknownRoomCount(player));
+        return true;
     }
 }

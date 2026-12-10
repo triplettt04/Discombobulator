@@ -1,3 +1,5 @@
+using MegaCrit.Sts2.Core.Localization;
+using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
@@ -20,13 +22,27 @@ public class MrStrugglesSlotted() : DiscombobulatorSlottedRelic(
         PlayerChoiceContext choiceContext,
         Creature? target)
     {
-        var turn = Owner.PlayerCombatState?.TurnNumber ?? 0;
-        if (turn <= 0)
+        var damage = DamageFor(Owner);
+        if (damage <= 0)
             return;
-        
-        if (IsUpgraded)
-            turn += Amount(DynamicVars.Damage);
-        
-        await CreatureCmd.Damage(choiceContext, CombatState.HittableEnemies, turn, ValueProp.Unpowered, Owner.Creature);
+
+        await CreatureCmd.Damage(choiceContext, CombatState.HittableEnemies, damage, ValueProp.Unpowered, Owner.Creature);
+    }
+
+    /// <summary> The turn number, plus the upgrade's bonus damage. 0 before the first turn. </summary>
+    private int DamageFor(Player player)
+    {
+        var turn = player.PlayerCombatState?.TurnNumber ?? 0;
+        if (turn <= 0)
+            return 0;
+        return IsUpgraded ? turn + Amount(DynamicVars.Damage) : turn;
+    }
+
+    protected override bool AddPreviewVars(LocString preview, Player player)
+    {
+        if (player.Creature.CombatState == null)
+            return false;
+        preview.Add("Damage", DamageFor(player));
+        return true;
     }
 }

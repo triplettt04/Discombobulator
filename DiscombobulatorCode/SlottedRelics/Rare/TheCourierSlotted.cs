@@ -1,3 +1,5 @@
+using MegaCrit.Sts2.Core.Localization;
+using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
@@ -23,5 +25,11 @@ public class TheCourierSlotted() : DiscombobulatorSlottedRelic(
         if (count == 0)
             return;
         await PlayerCmd.GainGold(Amount(DynamicVars.Gold) * count, Owner);
+    }
+
+    protected override bool AddPreviewVars(LocString preview, Player player)
+    {
+        preview.Add("Gold", Amount(DynamicVars.Gold) * SlottedRelicMerchantSpire.PurchaseCount[player]);
+        return true;
     }
 }

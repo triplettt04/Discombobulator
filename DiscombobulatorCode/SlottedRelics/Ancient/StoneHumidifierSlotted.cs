@@ -1,3 +1,5 @@
+using MegaCrit.Sts2.Core.Localization;
+using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
@@ -23,5 +25,11 @@ public class StoneHumidifierSlotted() : DiscombobulatorSlottedRelic(
         if (count == 0)
             return;
         await CreatureCmd.GainMaxHp(Owner.Creature, count * Amount(DynamicVars.MaxHp));
+    }
+
+    protected override bool AddPreviewVars(LocString preview, Player player)
+    {
+        preview.Add("MaxHp", SlottedRelicRestSiteTally.Count(player, RelicId) / 2 * Amount(DynamicVars.MaxHp));
+        return true;
     }
 }

@@ -1,3 +1,5 @@
+using MegaCrit.Sts2.Core.Localization;
+using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
@@ -24,6 +26,12 @@ public class GiryaSlotted() : DiscombobulatorSlottedRelic(
         if (count == 0)
             return;
         await PowerCmd.Apply<StrengthPower>(choiceContext, Owner.Creature, Amount(DynamicVars.Strength) * count, Owner.Creature, null);
+    }
+
+    protected override bool AddPreviewVars(LocString preview, Player player)
+    {
+        preview.Add("Strength", Amount(DynamicVars.Strength) * SlottedRelicRestSiteTally.Count(player, RelicId));
+        return true;
     }
 
     protected override void OnUpgrade()

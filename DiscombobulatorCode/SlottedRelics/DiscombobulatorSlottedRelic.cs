@@ -232,9 +232,25 @@ public abstract class DiscombobulatorSlottedRelic(int maxCooldown, int currentCo
             var wrapped = new LocString(LocTable, TimesDescriptionKey);
             wrapped.Add("Description", description);
             wrapped.Add(repeats);
-            return wrapped;
+
+            if (DescribedPlayer is not { } player)
+                return wrapped;
+            var preview = new LocString(LocTable, Id.Entry + ".preview");
+            if (!AddPreviewVars(preview, player))
+                return wrapped;
+            var withPreview = new LocString(LocTable, "DISCOMBOBULATOR-SLOTTED_PREVIEW");
+            withPreview.Add("Description", wrapped);
+            withPreview.Add("Preview", preview);
+            return withPreview;
         }
     }
+
+    /// <summary>
+    /// For relics whose Siphon depends on game state (cards in Hand, rest sites, turn number...): adds the vars of the
+    /// "&lt;Id&gt;.preview" line for <paramref name="player"/> and returns true. Return false to show no line, e.g. out
+    /// of combat for relics that count combat state. Values are per trigger, like the rest of the description.
+    /// </summary>
+    protected virtual bool AddPreviewVars(LocString preview, Player player) => false;
 
     /// <summary> Times this slotted relic has been upgraded. Persisted per player by <see cref="SlottedRelicUpgrades"/>. </summary>
     public int UpgradeLevel { get; private set; }
