@@ -223,8 +223,7 @@ public abstract class DiscombobulatorSlottedRelic(int maxCooldown, int currentCo
                     energyVar.ColorPrefix = prefix;
             }
 
-            // Repeat (scaled by Primed etc.) and triggers (Déjà Vu) both show as one "Repeat this N times." line,
-            // counting the extra runs after the first. Hidden at 0, green when boosted above the relic's own count.
+            // Repeat and triggers both show as one "Repeat this N times." line.
             var repeats = new DynamicVar(RepeatsKey, (DynamicVars.TryGetValue(RepeatKey, out var repeat) ? repeat.BaseValue : 1) - 1)
             {
                 PreviewValue = TimesPerSiphon - 1

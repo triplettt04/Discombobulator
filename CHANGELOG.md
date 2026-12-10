@@ -2,8 +2,9 @@
 ## TBD
 ### Changes
 * Cards:
-  * Removed `Imitating Allure`, `Imitating Arrogance`, `Imitating Compliance`, `Imitating Logic`, `Imitating Persistence`, and `Imitating Vengeance`.
+  * Removed `Imitating Allure`, `Imitating Arrogance`, `Imitating Compliance`, `Imitating Logic`, `Imitating Persistence`, and `Imitating Vengeance`, and `Primed`.
   * Added `Burning Passion`: 2-cost Rare Attack with "Deal 7(9) damage for each card in your Exhaust Pile with 0 base damage or Block."
+  * Added `Salvage`: 2-cost Rare Power with "At the end of your turn, gain 1(2) Scrap, play it against a random enemy, and then Exhaust it."
   * Added `Purging Blast`: 1-cost Uncommon Attack with "1(2) random card in your Draw Pile Transfers ALL damage and Block to this, then Exhausts. Deal 0 damage. Gain 0 Block."
   * Added `New Idea`: 1-cost Uncommon Skill with "Gain 2(3) energy. Always Rerolls as a Skill. Reroll: Uncommon Skill."
   * Added `Relic Slam`: 5-cost Uncommon Attack with "Deal 13(18) damage. Costs 1 less energy for each of your Slotted relics. Always Rerolls as an Attack. Reroll: Uncommon Attack."
@@ -20,6 +21,9 @@
   * `Scrappy Strike` buffed from 12(15) damage -> 15(18) damage.
   * `Efficiency Module` adjusted the upgrade from reducing the card's cost by 1 -> increasing the Cooldown reduction by 1.
   * `Overcharge Module` reduced rarity from Rare -> Uncommon.
+  * `Poke And Load` buffed from 5(6) damage -> 5(8) damage.
+  * `Lift And Load` buffed from 4(5) block -> 4(7) block.
+  * `Oil Change` nerfed from the first 4 cards -> first 3 cards.
 * Relics:
   * `Tempting Mirage` now uses the entire character's card pool and adds Reroll: Common Attack to the card.
 * Slotted Relics:

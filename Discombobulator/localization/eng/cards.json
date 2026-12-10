@@ -164,8 +164,6 @@
   "DISCOMBOBULATOR-RELIC_RUSH.title": "Relic Rush",
   "DISCOMBOBULATOR-TREE_BARK.description": "Gain {Block:diff()} [gold]Block[/gold].",
   "DISCOMBOBULATOR-TREE_BARK.title": "Tree Bark",
-  "DISCOMBOBULATOR-PRIMED.description": "Increase the effect of [gold]Siphons[/gold] by {PrimedPower:diff()}.",
-  "DISCOMBOBULATOR-PRIMED.title": "Primed",
   "DISCOMBOBULATOR-VEGGIES_FIRST.description": "Apply {MushroomPower:diff()} [gold]{MushroomPower:plural:Mushroom|Mushrooms}[/gold] and trigger its effect. Any debuffs are applied to ALL enemies.",
   "DISCOMBOBULATOR-VEGGIES_FIRST.title": "Veggies First",
   "DISCOMBOBULATOR-SHAKE_AND_STIR.description": "[gold]Reroll[/gold] a potion.\nDraw {Cards:diff()} {Cards:plural:card|cards}.",
@@ -189,5 +187,7 @@
   "DISCOMBOBULATOR-PURGING_BLAST.description": "{Cards:plural:A|{}} random {Cards:plural:card|cards} in your [gold]Draw Pile[/gold] [gold]{Cards:plural:Transfers|Transfer}[/gold] ALL damage and [gold]Block[/gold] to this, then [gold]{Cards:plural:Exhausts|Exhaust}[/gold].\nDeal {Damage:diff()} damage.\nGain {Block:diff()} [gold]Block[/gold].",
   "DISCOMBOBULATOR-PURGING_BLAST.title": "Purging Blast",
   "DISCOMBOBULATOR-TREMOR.description": "Deal {Damage:diff()} damage.\nGain {Block:diff()} [gold]Block[/gold] twice.\nIncrease the [gold]Cooldown[/gold] of ALL [gold]Slotted[/gold] relics by {Cooldown:diff()}.",
-  "DISCOMBOBULATOR-TREMOR.title": "Tremor"
+  "DISCOMBOBULATOR-TREMOR.title": "Tremor",
+  "DISCOMBOBULATOR-SALVAGE.description": "At the end of your turn, gain {SalvagePower:diff()} [gold]{SalvagePower:plural:Scrap|Scraps}[/gold], play {SalvagePower:plural:it|them} against a random enemy, and then [gold]Exhaust[/gold] {SalvagePower:plural:it|them}",
+  "DISCOMBOBULATOR-SALVAGE.title": "Salvage"
 }

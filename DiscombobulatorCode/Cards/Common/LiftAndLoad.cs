@@ -28,6 +28,6 @@ public class LiftAndLoad() : DiscombobulatorCard(1,
 
     protected override void OnUpgrade()
     {
-        DynamicVars.Block.UpgradeValueBy(1);
+        DynamicVars.Block.UpgradeValueBy(3);
     }
 }

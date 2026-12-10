@@ -10,7 +10,7 @@ public class OilChange() : DiscombobulatorCard(1,
     CardType.Power, CardRarity.Uncommon,
     TargetType.Self)
 {
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new PowerVar<FreshOilPower>(4)];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new PowerVar<FreshOilPower>(3)];
 
     protected override async Task OnPlay(
         PlayerChoiceContext choiceContext,

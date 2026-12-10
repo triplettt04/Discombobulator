@@ -92,9 +92,6 @@
   "DISCOMBOBULATOR-EXTRA_CARD_REWARD_POWER.description": "Gain an additional card reward after this combat.",
   "DISCOMBOBULATOR-EXTRA_CARD_REWARD_POWER.smartDescription": "Gain {Amount:plural:an additional card reward|[blue]{}[/blue] additional card rewards} after this combat.",
   "DISCOMBOBULATOR-EXTRA_CARD_REWARD_POWER.title": "Extra Card Reward",
-  "DISCOMBOBULATOR-PRIMED_POWER.description": "Increase the effect of [gold]Siphons[/gold] by [blue]1[/blue].",
-  "DISCOMBOBULATOR-PRIMED_POWER.smartDescription": "Increase the effect of [gold]Siphons[/gold] by [blue]{Amount}[/blue].",
-  "DISCOMBOBULATOR-PRIMED_POWER.title": "Primed",
   "DISCOMBOBULATOR-FORAGE_POWER.description": "After you [gold]Siphon[/gold], gain [blue]1[/blue] [gold]Block[/gold].",
   "DISCOMBOBULATOR-FORAGE_POWER.smartDescription": "After you [gold]Siphon[/gold], gain [blue]{Amount}[/blue] [gold]Block[/gold].",
   "DISCOMBOBULATOR-FORAGE_POWER.title": "Forage",
@@ -115,5 +112,8 @@
   "DISCOMBOBULATOR-THE_BOOT_POWER.title": "The Boot",
   "DISCOMBOBULATOR-NIBBLE_POWER.description": "Whenever you give any [gold]Mushrooms[/gold], eat [blue]1[/blue] [gold]Herb[/gold].",
   "DISCOMBOBULATOR-NIBBLE_POWER.smartDescription": "Whenever you give any [gold]Mushrooms[/gold], eat [blue]{Amount}[/blue] [gold]Herb[/gold].",
-  "DISCOMBOBULATOR-NIBBLE_POWER.title": "Nibble"
+  "DISCOMBOBULATOR-NIBBLE_POWER.title": "Nibble",
+  "DISCOMBOBULATOR-SALVAGE_POWER.description": "At the end of your turn, gain [blue]1[/blue] [gold]Scrap[/gold], play it against a random enemy, and then [gold]Exhaust[/gold] it.",
+  "DISCOMBOBULATOR-SALVAGE_POWER.smartDescription": "At the end of your turn, gain [blue]{Amount}[/blue] [gold]{Amount:plural:Scrap|Scraps}[/gold], play {Amount:plural:it|them} against a random enemy, and then [gold]Exhaust[/gold] {Amount:plural:it|them}.",
+  "DISCOMBOBULATOR-SALVAGE_POWER.title": "Salvage"
 }
