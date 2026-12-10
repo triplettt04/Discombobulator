@@ -1,16 +1,20 @@
 using Discombobulator.DiscombobulatorCode.Extensions;
 using Discombobulator.DiscombobulatorCode.SlottedRelics;
 using Godot;
+using MegaCrit.Sts2.Core.Assets;
 using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.ControllerInput;
 using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.HoverTips;
 using MegaCrit.Sts2.Core.Localization;
+using MegaCrit.Sts2.Core.Helpers;
 using MegaCrit.Sts2.Core.Logging;
+using MegaCrit.Sts2.Core.Nodes;
 using MegaCrit.Sts2.Core.Nodes.CommonUi;
 using MegaCrit.Sts2.Core.Nodes.HoverTips;
 using MegaCrit.Sts2.Core.Nodes.Screens.Capstones;
 using MegaCrit.Sts2.Core.Nodes.TopBar;
+using MegaCrit.Sts2.Core.TestSupport;
 
 namespace Discombobulator.DiscombobulatorCode.Nodes;
 
@@ -37,8 +41,21 @@ public partial class SlottedRelicsTopBarButton : NTopBarButton
 
     private static string IconPath => "ui/top_bar/slotted_relics.png".ImagePath();
 
+    /// <summary> The relic bar's flash (NRelicInventoryHolder.DoFlash): 3 additive copies of the icon that grow and fade. </summary>
+    private static string FlashScenePath => SceneHelper.GetScenePath("vfx/relic_inventory_flash_vfx");
+
+    private const float IconDisplaySize = 72f;
+
     private Player _player = null!;
     private NCapstoneContainer? _capstones;
+    private Tween? _bumpTween;
+
+    /// <summary> Slot count when last available; -1 until first seen, so a run load doesn't flash. </summary>
+    private int _lastSlotCount = -1;
+
+    /// <summary> The button in the current run's top bar, if it's there. </summary>
+    public static SlottedRelicsTopBarButton? Instance =>
+        NRun.Instance?.GlobalUi.TopBar.Deck.GetParent()?.GetNodeOrNull<SlottedRelicsTopBarButton>(NodeName);
 
     protected override string[] Hotkeys => [Hotkey];
 
@@ -152,6 +169,53 @@ public partial class SlottedRelicsTopBarButton : NTopBarButton
         _wasAvailable = available;
         if (!available && IsOpen())
             NCapstoneContainer.Instance?.Close();
+
+        // Flash when a slot is gained (merchant, Expansion Module, Relic Fence, ...). Only checked while shown, so
+        // a slot gained while hidden flashes when the button comes back. Losing slots doesn't flash.
+        if (available)
+        {
+            int slots = SlottedRelicCatalog.SlotCount(_player);
+            if (_lastSlotCount >= 0 && slots > _lastSlotCount)
+                Flash();
+            _lastSlotCount = slots;
+        }
+    }
+
+    /// <summary> The relic bar's flash on the icon, plus a bump. </summary>
+    public void Flash()
+    {
+        Bump();
+        if (TestMode.IsOn || NRun.Instance?.GlobalUi.AboveTopBarVfxContainer is not { } container ||
+            (_icon as TextureRect)?.Texture is not { } texture)
+            return;
+
+        try
+        {
+            var vfx = PreloadManager.Cache.GetScene(FlashScenePath).Instantiate<Node2D>();
+            vfx.GetNode<GpuParticles2D>("Particles").Texture = texture;
+            container.AddChild(vfx);
+
+            // The particles draw the texture at its own size; scale it to the size the icon is shown at.
+            var globalScale = GetGlobalTransform().Scale;
+            float fit = IconDisplaySize / Mathf.Max(texture.GetWidth(), texture.GetHeight());
+            vfx.GlobalPosition = GlobalPosition + Size * globalScale / 2;
+            vfx.GlobalScale = globalScale * fit;
+        }
+        catch (Exception e)
+        {
+            Log.Warn("Slotted relics button: couldn't create the flash: " + e.Message);
+        }
+    }
+
+    /// <summary> Bumps the button like the deck button does when a card lands in it. </summary>
+    public void Bump()
+    {
+        _bumpTween?.Kill();
+        Scale = Vector2.One;
+        _bumpTween = CreateTween();
+        _bumpTween.TweenProperty(this, "scale", Vector2.One * 1.2f, 0.08f);
+        _bumpTween.TweenProperty(this, "scale", Vector2.One, 0.25f)
+            .SetEase(Tween.EaseType.Out).SetTrans(Tween.TransitionType.Back);
     }
 
     protected override void OnPress()

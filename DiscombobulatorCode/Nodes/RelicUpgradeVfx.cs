@@ -172,7 +172,7 @@ public partial class RelicUpgradeVfx : Node2D
 
     private async Task FlyToSlottedButton(CancellationToken token)
     {
-        var button = NRun.Instance?.GlobalUi.TopBar.Deck.GetParent()?.GetNodeOrNull<Control>(SlottedRelicsTopBarButton.NodeName);
+        var button = SlottedRelicsTopBarButton.Instance;
 
         var fly = CreateTween().SetParallel().SetEase(Tween.EaseType.In).SetTrans(Tween.TransitionType.Cubic);
         if (button != null && button.IsVisibleInTree())
@@ -191,11 +191,7 @@ public partial class RelicUpgradeVfx : Node2D
         if (token.IsCancellationRequested || button == null || !IsInstanceValid(button))
             return;
 
-        // Bump the button like the deck button does when a card lands in it.
-        var bump = button.CreateTween();
-        bump.TweenProperty(button, "scale", Vector2.One * 1.2f, 0.08f);
-        bump.TweenProperty(button, "scale", Vector2.One, 0.25f)
-            .SetEase(Tween.EaseType.Out).SetTrans(Tween.TransitionType.Back);
+        button.Bump();
     }
 
     private static void IgnoreMouse(Node node)
