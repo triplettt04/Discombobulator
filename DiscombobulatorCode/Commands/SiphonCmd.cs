@@ -198,6 +198,22 @@ public class SiphonCmd
         return Task.CompletedTask;
     }
 
+    /// <summary>
+    /// Raises the current cooldown of every slotted relic by <paramref name="amount"/>, up to its max cooldown.
+    /// </summary>
+    public static Task IncreaseCooldownAll(
+        decimal amount,
+        Player player
+    )
+    {
+        foreach (var slottedRelic in GetSlottedRelics(player, true))
+        {
+            ChangeCooldown(slottedRelic, CooldownType.Current, (int)amount);
+        }
+
+        return Task.CompletedTask;
+    }
+
     /// <summary> Whether a slotted relic can be Siphoned (also used by SiphonReadyPreview). </summary>
     public static bool IsReady(DiscombobulatorSlottedRelic relic) => relic.CurrentCooldown == 0 && !relic.IsSiphoning;
 
@@ -210,16 +226,35 @@ public class SiphonCmd
     private static int GetCooldown(DiscombobulatorSlottedRelic relic, CooldownType type) =>
         type == CooldownType.Max ? relic.MaxCooldown : relic.CurrentCooldown;
 
-    private static void ReduceCooldown(DiscombobulatorSlottedRelic relic, CooldownType type, int amount)
+    public static bool CanIncreaseCooldown(DiscombobulatorSlottedRelic relic) =>
+        !relic.HasInfiniteCooldown && relic.CurrentCooldown < relic.MaxCooldown;
+
+    private static void ReduceCooldown(DiscombobulatorSlottedRelic relic, CooldownType type, int amount) =>
+        ChangeCooldown(relic, type, -amount);
+
+    /// <summary>
+    /// Changes a relic's cooldown by <paramref name="delta"/> (negative reduces). The current cooldown never drops
+    /// below 0, and an increase never takes it above the max cooldown. An increase also never lowers a current
+    /// cooldown that a Siphon modifier already pushed above the max.
+    /// </summary>
+    private static void ChangeCooldown(DiscombobulatorSlottedRelic relic, CooldownType type, int delta)
     {
+        if (delta == 0 || (delta > 0 && relic.HasInfiniteCooldown))
+            return;
+
         if (type == CooldownType.Max)
         {
-            relic.MaxCooldown = Math.Max(relic.MaxCooldown - amount, 0);
+            relic.MaxCooldown = Math.Max(relic.MaxCooldown + delta, 0);
             relic.CurrentCooldown = Math.Min(relic.CurrentCooldown, relic.MaxCooldown);
+        }
+        else if (delta < 0)
+        {
+            relic.CurrentCooldown = Math.Max(relic.CurrentCooldown + delta, 0);
         }
         else
         {
-            relic.CurrentCooldown = Math.Max(relic.CurrentCooldown - amount, 0);
+            relic.CurrentCooldown = Math.Max(relic.CurrentCooldown,
+                Math.Min(relic.CurrentCooldown + delta, relic.MaxCooldown));
         }
 
         // Refresh the orb's max/current cooldown labels.

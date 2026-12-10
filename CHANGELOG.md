@@ -2,6 +2,13 @@
 ## TBD
 ### Changes
 * Cards:
+  * Removed `Imitating Allure`, `Imitating Arrogance`, `Imitating Compliance`, `Imitating Logic`, `Imitating Persistence`, and `Imitating Vengeance`.
+  * Added `Burning Passion`: 2-cost Rare Attack with "Deal 7(9) damage for each card in your Exhaust Pile with 0 base damage or Block."
+  * Added `Purging Blast`: 1-cost Uncommon Attack with "1(2) random card in your Draw Pile Transfers ALL damage and Block to this, then Exhausts. Deal 0 damage. Gain 0 Block."
+  * Added `New Idea`: 1-cost Uncommon Skill with "Gain 2(3) energy. Always Rerolls as a Skill. Reroll: Uncommon Skill."
+  * Added `Relic Slam`: 5-cost Uncommon Attack with "Deal 13(18) damage. Costs 1 less energy for each of your Slotted relics. Always Rerolls as an Attack. Reroll: Uncommon Attack."
+  * Added `Nibble`: 2(1)-cost Uncommon Power with "Whenever you give any Mushrooms, eat 1 Herb."
+  * Added `Tremor`: 1-cost Uncommon Attack with "Deal 10(13) damage. Gain 0 Block twice. Increase the Cooldown of ALL Slotted relics by 1."
   * `Scrap Of All Scraps` reworked from "Deal 5(7) damage. Gain 5(7) Block. Transfer 5(7) damage to ALL cards with 0 base damage. Transfer 5(7) damage to ALL cards with 0 base Block. Exhaust." -> "Deal 0 damage. Gain 0 Block. Your cards with 0 base damage or Block have 5 more. Exhaust." and the upgrade removes Exhaust.
   * `Toss Scraps` buffed to draw a card for each card exhausted.
   * `Reuse` nerfed from 5(8) -> 4(6) damage/block.

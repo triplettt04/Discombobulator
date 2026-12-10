@@ -1,18 +1,18 @@
 {
-  "card_id": "CARD.DISCOMBOBULATOR-IMITATING_ALLURE",
-  "portrait_path": "res://images/atlases/card_atlas.sprites/fool/encore.tres",
+  "card_id": "CARD.DISCOMBOBULATOR-RELIC_SLAM",
+  "portrait_path": "res://images/atlases/card_atlas.sprites/ironclad/dismantle.tres",
   "tint": "#ffffff",
-  "hue": 1,
-  "saturation": 0.14,
-  "value": 1,
-  "gamma": 1,
+  "hue": 0.09,
+  "saturation": 0.87,
+  "value": 1.1,
+  "gamma": 1.14,
   "red": 1,
   "red_offset": 1,
   "green": 1,
   "green_offset": 1,
   "blue": 1,
   "blue_offset": 1,
-  "contrast": 1.3,
+  "contrast": 1.13,
   "selective_1": {
     "color": "#ff0000",
     "width": 0.3,
@@ -37,6 +37,6 @@
     "brightness": 1,
     "softness": 0.5
   },
-  "flip_h": false,
+  "flip_h": true,
   "flip_v": false
 }

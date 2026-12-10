@@ -16,6 +16,7 @@ using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Multiplayer.Game;
+using MegaCrit.Sts2.Core.Nodes.Cards;
 using MegaCrit.Sts2.Core.Nodes.Cards.Holders;
 using MegaCrit.Sts2.Core.Nodes.Combat;
 using MegaCrit.Sts2.Core.Nodes.Rooms;
@@ -204,6 +205,31 @@ public class TransferCmd
                 source);
         }
     }
+    
+    public static async Task TransferAllInto(
+        CardModel receiver,
+        IEnumerable<CardModel> givers,
+        IReadOnlyList<TransferKind> kinds,
+        PlayerChoiceContext choiceContext,
+        Player player,
+        AbstractModel source)
+    {
+        var giverList = givers.Where(g => g != receiver).ToList();
+        if (giverList.Count == 0)
+            return;
+
+        using var batch = FromAllBatch.Begin();
+        foreach (var giver in giverList)
+        {
+            foreach (var kind in kinds)
+            {
+                if (StoredValue(giver, kind) <= 0)
+                    continue;
+
+                await TransferToTargets(giver, [receiver], 0, kind, choiceContext, player, source, transferAll: true);
+            }
+        }
+    }
 
     public static async Task TransferToTargets(
         CardModel giver,
@@ -241,11 +267,27 @@ public class TransferCmd
         }
 
         if (transfer.Added != 0)
+        {
+            RefreshOnTable(receivers);
             FlashInHand(receivers);
+        }
 
         await RecordTransfer(kind, giver, receivers, transfer.Removed, transfer.Added, choiceContext, player, source);
     }
     
+    /// <summary>
+    /// Redraws the cards' on-screen nodes so new values show right away, including a card in the play area
+    /// (e.g. the card being played receiving a transfer), which <see cref="FlashInHand"/> doesn't reach.
+    /// </summary>
+    public static void RefreshOnTable(IEnumerable<CardModel> cards)
+    {
+        foreach (var card in cards)
+        {
+            if (card.Pile is { } pile)
+                NCard.FindOnTable(card)?.UpdateVisuals(pile.Type, CardPreviewMode.Normal);
+        }
+    }
+
     public static void FlashInHand(IEnumerable<CardModel> cards)
     {
         if (NPlayerHand.Instance is not { } hand)

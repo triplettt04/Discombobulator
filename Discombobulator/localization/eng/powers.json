@@ -112,5 +112,8 @@
   "DISCOMBOBULATOR-NOXIOUS_AURA_POWER.title": "Noxious Aura",
   "DISCOMBOBULATOR-THE_BOOT_POWER.description": "This turn, round your attack damage up to the nearest [blue]5[/blue].",
   "DISCOMBOBULATOR-THE_BOOT_POWER.smartDescription": "For the next [blue]{Amount}[/blue] {Amount:plural:turn|turns}, round your attack damage up to the nearest [blue]{Threshold:diff()}[/blue].",
-  "DISCOMBOBULATOR-THE_BOOT_POWER.title": "The Boot"
+  "DISCOMBOBULATOR-THE_BOOT_POWER.title": "The Boot",
+  "DISCOMBOBULATOR-NIBBLE_POWER.description": "Whenever you give any [gold]Mushrooms[/gold], eat [blue]1[/blue] [gold]Herb[/gold].",
+  "DISCOMBOBULATOR-NIBBLE_POWER.smartDescription": "Whenever you give any [gold]Mushrooms[/gold], eat [blue]{Amount}[/blue] [gold]Herb[/gold].",
+  "DISCOMBOBULATOR-NIBBLE_POWER.title": "Nibble"
 }
