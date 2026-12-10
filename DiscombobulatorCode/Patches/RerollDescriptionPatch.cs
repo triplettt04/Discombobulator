@@ -49,22 +49,9 @@ static class RerollDescriptionPatch
             return;
 
         LocString rerollText = new LocString("card_keywords", "REROLLED_CARD");
-        rerollText.Add(new IfUpgradedVar(RerollUpgradeDisplay(__instance, __args[1])));
         rerollText.Add("Rarity", rarity.ToString());
         rerollText.Add("Type", type.ToString());
 
         __result = string.Join("\n", __result, rerollText.GetFormattedText());
-    }
-
-    /// <summary> Only show "Upgraded" outside combat. </summary>
-    private static UpgradeDisplay RerollUpgradeDisplay(CardModel card, object previewType)
-    {
-        if (CombatManager.Instance.IsInProgress && (card.Pile?.IsCombatPile ?? true))
-            return UpgradeDisplay.Normal;
-
-        if (previewType.ToString() == "Upgrade")
-            return UpgradeDisplay.UpgradePreview;
-
-        return card.IsUpgraded ? UpgradeDisplay.Upgraded : UpgradeDisplay.Normal;
     }
 }
