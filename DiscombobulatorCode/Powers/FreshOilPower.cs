@@ -32,6 +32,7 @@ public class FreshOilPower() : DiscombobulatorPower
             await PlayerCmd.GainEnergy(1, cardPlay.Player);
             await CardPileCmd.Draw(choiceContext, 1, cardPlay.Player);
             _count++;
+            InvokeDisplayAmountChanged();
         }
     }
 
@@ -39,6 +40,7 @@ public class FreshOilPower() : DiscombobulatorPower
         ICombatState combatState)
     {
         _count = 0;
+        InvokeDisplayAmountChanged();
         return Task.CompletedTask;
     }
 }
