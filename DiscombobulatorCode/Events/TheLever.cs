@@ -37,15 +37,15 @@ public sealed class TheLever() : DiscombobulatorEvent("endless_conveyor")
     private const int Gold = 30;
 
     // Starting weights. The bad outcome of each lever gains BadWeightPerPull every time that lever is pulled.
-    private const int GoldWeight = 3;
+    private const int GoldWeight = 4;
     private const int RerollWeight = 1;
     private const int ScrapWeightBase = 1;
 
-    private const int UpgradeWeight = 4;
+    private const int UpgradeWeight = 3;
     private const int HurtWeightBase = 1;
 
-    private const int RelicWeight = 1;
-    private const int ClumsyWeightBase = 2;
+    private const int RelicWeight = 2;
+    private const int ClumsyWeightBase = 3;
 
     private const int BadWeightPerPull = 1;
 

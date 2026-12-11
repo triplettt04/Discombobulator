@@ -34,7 +34,7 @@ public class BottledDicePotion : DiscombobulatorPotionBase
             new CardSelectorPrefs(
                 CardSelectorPrefsExtension.RerollAsPrompt(CardType.Attack, CardRarity.Rare), 
                 DynamicVars.Cards.IntValue),
-            RerollCmd.Playable,
+            RerollCmd.NotEternal,
             Owner,
             this,
             false,

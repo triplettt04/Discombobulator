@@ -83,7 +83,7 @@ public static class CardSelectorPrefsExtension
     
     public static LocString RerollCurseStatusPrompt => new LocString("card_selection", "TO_REROLL_CURSE_STATUS");
     
-    public static LocString RerollAsPrompt(CardType type = CardType.Attack, CardRarity rarity = CardRarity.Common, bool isUpgraded = false)
+    public static LocString RerollAsPrompt(CardType type = CardType.Attack, CardRarity rarity = CardRarity.Common)
     {
         var sType = type switch
         {
@@ -100,11 +100,10 @@ public static class CardSelectorPrefsExtension
             _ => throw new ArgumentOutOfRangeException(nameof(rarity), rarity, null)
         };
         
-        var sUpgraded = isUpgraded ? "Upgraded" : "";
-        var aOrAn = isUpgraded || rarity == CardRarity.Uncommon ? "an" : "a";
+        var aOrAn = rarity == CardRarity.Uncommon ? "an" : "a";
 
         var prompt = new LocString("card_selection", "TO_REROLL_AS");
-        prompt.Add("RerollAs", string.Join(" ", aOrAn, sUpgraded, sRarity, sType));
+        prompt.Add("RerollAs", string.Join(" ", aOrAn, sRarity, sType));
         return prompt;
     }
 

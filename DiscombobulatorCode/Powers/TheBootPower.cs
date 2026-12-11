@@ -29,7 +29,8 @@ public class TheBootPower() : DiscombobulatorPower
         Decimal amount,
         ValueProp props,
         Creature? dealer,
-        CardModel? cardSource)
+        CardModel? cardSource,
+        DamagePreviewTiming timing)
     {
         return dealer != Owner && dealer != Owner.Player?.Osty || target == Owner || !props.IsPoweredAttack() ? 
             amount : 

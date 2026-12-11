@@ -6,7 +6,7 @@ using MegaCrit.Sts2.Core.Localization.DynamicVars;
 
 namespace Discombobulator.DiscombobulatorCode.Cards.Uncommon;
 
-public class Reduce() : DiscombobulatorCard(0,
+public class Reduce() : DiscombobulatorCard(1,
     CardType.Power, CardRarity.Uncommon,
     TargetType.Self)
 {

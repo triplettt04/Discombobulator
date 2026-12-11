@@ -1,7 +1,7 @@
 ﻿# Changelog
 ## TBD
 ### Changes
-* Cards:
+* **Cards:**
   * Removed `Imitating Allure`, `Imitating Arrogance`, `Imitating Compliance`, `Imitating Logic`, `Imitating Persistence`, and `Imitating Vengeance`, and `Primed`.
   * Added `Burning Passion`: 2-cost Rare Attack with "Deal 7(9) damage for each card in your Exhaust Pile with 0 base damage or Block."
   * Added `Salvage`: 2-cost Rare Power with "At the end of your turn, gain 1(2) Scrap, play it against a random enemy, and then Exhaust it."
@@ -24,16 +24,20 @@
   * `Poke And Load` buffed from 5(6) damage -> 5(8) damage.
   * `Lift And Load` buffed from 4(5) block -> 4(7) block.
   * `Oil Change` nerfed from the first 4 cards -> first 3 cards.
-* Relics:
+  * `Efficiency Module` buffed from 1(2) -> 2(3) Cooldown.
+* **Relics:**
   * `Tempting Mirage` now uses the entire character's card pool and adds Reroll: Common Attack to the card.
-* Slotted Relics:
+* **Slotted Relics:**
   * `Tungsten Rod` buffed from 1 -> 3 damage reduced this turn.
   * `Centennial Puzzle` buffed from 1 -> 3 cards drawn.
   * `The Boot` reworked from Cooldown 0 with "Deal 5 damage to a random enemy" -> Cooldown 1 with "Round your attack damage up to the nearest 5 for this turn".
-* Events:
+* **Events:**
   * `The Lever` now has three levers with low/med/high risk and rewards.
+* **General:**
+  * Effects that Reroll for you can now target unplayable cards, including Curse and Status cards (ex. `Addiction`). Effects that add Reroll to a card can still only target playable cards (ex. `Get You Hooked`).
 
 ### Bug Fixes
+* Updated to support 0.115.0.
 * In multiplayer, a slotted relic directly above the character now has its full click target
 * Fixed hovertips in Crazed Tinkerer event
 * Potions discarded during a Siphon will now be discarded before the Siphon effect (ie. if you procure a potion during the Siphon, it will replace the discarded potion)
@@ -44,7 +48,7 @@
 
 ### Visual Changes
 * Added icons for 6 powers: `Magnetic Dice`, `Nibble`, `Noxious Aura`, `Reduce`, `Salvage`, and `The Boot`. 
-* Removed gold text from Reroll type (ie. Attack/Skill) and rarity (ie. Common/Uncommon/Rare) to reduce visual clutter.
+* Adjusted Reroll text from gold -> blue to better differentiate from other text.
 * Removed "Upgraded" text from upgraded Reroll cards to reduce visual clutter.
 * Slotted relics with dynamic values show the current value (ex. Girya will show the amount of Strength you'll gain when Siphoned).
 * Added a flash to the slot relic button in the top bar when you add a new relic slot. 

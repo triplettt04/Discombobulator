@@ -22,7 +22,8 @@ public class TungstenRodPower() : DiscombobulatorPower
         decimal amount,
         ValueProp props,
         Creature? dealer,
-        CardModel? cardSource)
+        CardModel? cardSource,
+        DamagePreviewTiming timing)
     {
         if (target != Owner || !props.IsPoweredAttack())
             return amount;

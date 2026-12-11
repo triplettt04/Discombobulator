@@ -267,6 +267,8 @@ public class RerollCmd
         ApplyRigging(card);
     }
 
+    public static bool NotEternal(CardModel card) => !card.Keywords.Any(k => k is CardKeyword.Eternal);
+
     public static bool Playable(CardModel card) =>
         !card.Keywords.Any(k => k is CardKeyword.Unplayable or CardKeyword.Eternal);
     

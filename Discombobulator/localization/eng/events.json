@@ -34,7 +34,7 @@
   "DISCOMBOBULATOR-THE_LEVER.title": "The Lever",
   "DISCOMBOBULATOR-THE_LEVER.pages.INITIAL.description": "Three great brass levers jut out of a wall of pipes and gears. A hand-painted sign above them reads [jitter]PULL US[/jitter]. Something deep in the machine is already humming in anticipation.",
   "DISCOMBOBULATOR-THE_LEVER.pages.INITIAL.options.GOLD_LEVER.title": "Pull the Left Lever",
-  "DISCOMBOBULATOR-THE_LEVER.pages.INITIAL.options.GOLD_LEVER.description": "Gain [blue]{Gold}[/blue] [gold]Gold[/gold] ([green]{GoldChance}%[/green]), add [gold]Reroll:[/gold] {RerollRarity} {RerollType} to a card in your [gold]Deck[/gold] ([green]{RerollChance}%[/green]), or add a [gold]Scrap[/gold] to your [gold]Deck[/gold] ([red]{ScrapChance}%[/red]).",
+  "DISCOMBOBULATOR-THE_LEVER.pages.INITIAL.options.GOLD_LEVER.description": "Gain [blue]{Gold}[/blue] [gold]Gold[/gold] ([green]{GoldChance}%[/green]), add [gold]Reroll:[/gold] {RerollRarity} {RerollType} to a random card in your [gold]Deck[/gold] ([green]{RerollChance}%[/green]), or add a [gold]Scrap[/gold] to your [gold]Deck[/gold] ([red]{ScrapChance}%[/red]).",
   "DISCOMBOBULATOR-THE_LEVER.pages.INITIAL.options.GOLD_LEVER_NO_REROLL.title": "Pull the Left Lever",
   "DISCOMBOBULATOR-THE_LEVER.pages.INITIAL.options.GOLD_LEVER_NO_REROLL.description": "Gain [blue]{Gold}[/blue] [gold]Gold[/gold] ([green]{GoldChance}%[/green]), or add a [gold]Scrap[/gold] to your [gold]Deck[/gold] ([red]{ScrapChance}%[/red]).",
   "DISCOMBOBULATOR-THE_LEVER.pages.INITIAL.options.UPGRADE_LEVER.title": "Pull the Middle Lever",

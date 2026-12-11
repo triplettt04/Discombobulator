@@ -26,7 +26,7 @@ public class DriftwoodSlotted() : DiscombobulatorSlottedRelic(
         await RerollCmd.SelectAddRerollAndReroll(
             choiceContext,
             new CardSelectorPrefs(CardSelectorPrefsExtension.RerollAsPrompt(CardType.Skill, CardRarity.Uncommon), 1),
-            RerollCmd.Playable,
+            RerollCmd.NotEternal,
             Owner,
             this,
             cardType: CardType.Skill,

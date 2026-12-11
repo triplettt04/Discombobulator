@@ -26,7 +26,7 @@ public class Addiction() : DiscombobulatorCard(0,
     {
         if (IsUpgraded)
         {
-            foreach (var card in PileType.Hand.GetPile(Owner).Cards.Where(RerollCmd.Playable).ToList())
+            foreach (var card in PileType.Hand.GetPile(Owner).Cards.Where(RerollCmd.NotEternal).ToList())
             {
                 RerollCmd.AddReroll(card, cardType:CardType.Skill, cardRarity:CardRarity.Rare);
                 await RerollCmd.Reroll(card, choiceContext, Owner, this, true, true);
@@ -37,7 +37,7 @@ public class Addiction() : DiscombobulatorCard(0,
             await RerollCmd.SelectAddRerollAndReroll(
                 choiceContext,
                 new CardSelectorPrefs(CardSelectorPrefsExtension.RerollAsPrompt(CardType.Skill, CardRarity.Rare), 1),
-                RerollCmd.Playable,
+                RerollCmd.NotEternal,
                 Owner,
                 this,
                 withoutSelection: true,

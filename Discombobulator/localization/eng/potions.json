@@ -7,7 +7,7 @@
   "DISCOMBOBULATOR-LUBRICANT_POTION.title": "Lubricant",
   "DISCOMBOBULATOR-RESOURCEFUL_POTION.description": "Add {Cards:diff()} [gold]Upgraded Scraps[/gold] into your [gold]Hand[/gold] with {Block:diff()} base [gold]Block[/gold].",
   "DISCOMBOBULATOR-RESOURCEFUL_POTION.title": "Resourceful Potion",
-  "DISCOMBOBULATOR-BOTTLED_DICE_POTION.description": "Choose a card in your [gold]Hand[/gold] to [gold]Reroll[/gold] into a Rare Attack.",
+  "DISCOMBOBULATOR-BOTTLED_DICE_POTION.description": "Choose a card in your [gold]Hand[/gold] to [gold]Reroll[/gold] into a [blue]Rare Attack[/blue].",
   "DISCOMBOBULATOR-BOTTLED_DICE_POTION.title": "Bottled Dice",
   "DISCOMBOBULATOR-BOTTLED_SPARK_POTION.description": "[gold]Siphon[/gold] ALL your [gold]Slotted[/gold] relics.",
   "DISCOMBOBULATOR-BOTTLED_SPARK_POTION.title": "Bottled Spark"

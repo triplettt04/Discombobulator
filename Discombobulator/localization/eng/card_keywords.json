@@ -7,7 +7,7 @@
   "DISCOMBOBULATOR-SIPHON.title": "Siphon",
   "DISCOMBOBULATOR-SLOTTED.description": "Disables a relic's normal effect to be used in combat instead.",
   "DISCOMBOBULATOR-SLOTTED.title": "Slotted",
-  "REROLLED_CARD": "[gold]Reroll:[/gold] {Rarity} {Type}.",
+  "REROLLED_CARD": "[gold]Reroll:[/gold] [blue]{Rarity} {Type}[/blue]",
   "DISCOMBOBULATOR-COOLDOWN.description": "How many turns until a [gold]Slotted[/gold] relic can be [gold]Siphoned[/gold].",
   "DISCOMBOBULATOR-COOLDOWN.title": "Cooldown"
 }
