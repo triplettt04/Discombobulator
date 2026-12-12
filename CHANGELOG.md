@@ -2,6 +2,7 @@
 ## TBD
 ### Visual Changes
 * Added 20 relic icons: `Side Pouch`, `Relic-Shaped Pebble`, `Relic-Shaped Bark`, `Tinkerer's Pouch`, `Tool Belt`, `Expansion Module`, `Counterweight`, `Fluctuating Module`, `Flywheel`, `Loaded Dice`, `Mycelium Network`, `Fairy Harvest`, `Fairy Spores`, `Grease Can`, `Pruning Shears`, `Reinforced Barrel`, `Spore Culture`, `Spore Pouch`, `Tempting Mirage`, `Trash Disposal`.
+* Added rest site visual.
 
 ## 0.2.0
 ### Changes
