@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Shader" path="res://Discombobulator/shaders/rest_site_firelight.gdshader" id="shader_firelight"]
-[ext_resource type="Script" path="res://DiscombobulatorCode/Nodes/RestSiteFirelight.cs" id="script_firelight"]
+[ext_resource type="Script" path="res://DiscombobulatorCode/Nodes/RestSiteRig.cs" id="script_firelight"]
 [ext_resource type="Texture2D" path="res://Discombobulator/images/character/rest_site/shadow.svg" id="tex_rest_site_shadow"]
 [ext_resource type="Texture2D" path="res://Discombobulator/images/character/combat/foot_back.svg" id="tex_combat_foot_back"]
 [ext_resource type="Texture2D" path="res://Discombobulator/images/character/combat/foot_front.svg" id="tex_combat_foot_front"]
@@ -17,6 +17,13 @@
 [ext_resource type="Texture2D" path="res://Discombobulator/images/character/combat/muzzle_flash.svg" id="tex_combat_muzzle_flash"]
 [ext_resource type="Texture2D" path="res://Discombobulator/images/character/combat/drum.svg" id="tex_combat_drum"]
 [ext_resource type="Texture2D" path="res://Discombobulator/images/character/rest_site/drum_cavity.svg" id="tex_rest_site_drum_cavity"]
+[ext_resource type="Texture2D" path="res://Discombobulator/images/character/rest_site/cav_gear_a_teeth.svg" id="tex_rest_site_cav_gear_a_teeth"]
+[ext_resource type="Texture2D" path="res://Discombobulator/images/character/rest_site/cav_gear_b_teeth.svg" id="tex_rest_site_cav_gear_b_teeth"]
+[ext_resource type="Texture2D" path="res://Discombobulator/images/character/rest_site/cav_gear_c_teeth.svg" id="tex_rest_site_cav_gear_c_teeth"]
+[ext_resource type="Texture2D" path="res://Discombobulator/images/character/rest_site/cav_gear_a_hub.svg" id="tex_rest_site_cav_gear_a_hub"]
+[ext_resource type="Texture2D" path="res://Discombobulator/images/character/rest_site/cav_gear_b_hub.svg" id="tex_rest_site_cav_gear_b_hub"]
+[ext_resource type="Texture2D" path="res://Discombobulator/images/character/rest_site/cav_gear_c_hub.svg" id="tex_rest_site_cav_gear_c_hub"]
+[ext_resource type="Texture2D" path="res://Discombobulator/images/character/rest_site/cavity_rim.svg" id="tex_rest_site_cavity_rim"]
 [ext_resource type="Texture2D" path="res://Discombobulator/images/character/combat/socket_plate.svg" id="tex_combat_socket_plate"]
 [ext_resource type="Texture2D" path="res://Discombobulator/images/character/combat/lever_1.svg" id="tex_combat_lever_1"]
 [ext_resource type="Texture2D" path="res://Discombobulator/images/character/combat/lever_2.svg" id="tex_combat_lever_2"]
@@ -35,6 +42,7 @@
 [ext_resource type="Texture2D" path="res://Discombobulator/images/character/combat/head.svg" id="tex_combat_head"]
 [ext_resource type="Texture2D" path="res://Discombobulator/images/character/combat/beard.svg" id="tex_combat_beard"]
 [ext_resource type="Texture2D" path="res://Discombobulator/images/character/combat/nose.svg" id="tex_combat_nose"]
+[ext_resource type="Texture2D" path="res://Discombobulator/images/character/rest_site/hair_cap.svg" id="tex_rest_site_hair_cap"]
 [ext_resource type="Texture2D" path="res://Discombobulator/images/character/combat/goggles.svg" id="tex_combat_goggles"]
 [ext_resource type="Texture2D" path="res://Discombobulator/images/character/combat/arm_front_upper.svg" id="tex_combat_arm_front_upper"]
 [ext_resource type="Texture2D" path="res://Discombobulator/images/character/rest_site/gear.svg" id="tex_rest_site_gear"]
@@ -42,6 +50,12 @@
 [ext_resource type="Texture2D" path="res://Discombobulator/images/character/combat/arm_front_lower.svg" id="tex_combat_arm_front_lower"]
 
 [sub_resource type="ShaderMaterial" id="Firelight"]
+resource_local_to_scene = true
+shader = ExtResource("shader_firelight")
+shader_parameter/rim_color = Color(0.855, 0.894, 0.275, 1)
+shader_parameter/fire_dir = Vector2(1, -0.35)
+
+[sub_resource type="ShaderMaterial" id="GunFirelight"]
 resource_local_to_scene = true
 shader = ExtResource("shader_firelight")
 shader_parameter/rim_color = Color(0.855, 0.894, 0.275, 1)
@@ -254,6 +268,42 @@ tracks/16/keys = {
 "update": 0,
 "values": [Color(1, 1, 1, 1)]
 }
+tracks/17/type = "value"
+tracks/17/imported = false
+tracks/17/enabled = true
+tracks/17/path = NodePath("Gun/drum/drum_cavity/cav_gear_a:rotation")
+tracks/17/interp = 1
+tracks/17/loop_wrap = true
+tracks/17/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [0.00000]
+}
+tracks/18/type = "value"
+tracks/18/imported = false
+tracks/18/enabled = true
+tracks/18/path = NodePath("Gun/drum/drum_cavity/cav_gear_b:rotation")
+tracks/18/interp = 1
+tracks/18/loop_wrap = true
+tracks/18/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [0.24435]
+}
+tracks/19/type = "value"
+tracks/19/imported = false
+tracks/19/enabled = true
+tracks/19/path = NodePath("Gun/drum/drum_cavity/cav_gear_c:rotation")
+tracks/19/interp = 1
+tracks/19/loop_wrap = true
+tracks/19/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [0.08727]
+}
 
 [sub_resource type="Animation" id="Anim_rest"]
 resource_name = "rest"
@@ -362,10 +412,10 @@ tracks/8/path = NodePath("Gnome/torso/head:rotation")
 tracks/8/interp = 2
 tracks/8/loop_wrap = true
 tracks/8/keys = {
-"times": PackedFloat32Array(0, 0.7, 1, 1.05, 1.7, 2.6, 3.05, 3.1, 3.5, 4),
-"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"times": PackedFloat32Array(0, 1.1, 2.4, 3.3, 4),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
 "update": 0,
-"values": [0.08727, 0.05236, 0.05236, 0.10472, 0.06981, 0.12217, 0.12217, 0.15708, 0.10472, 0.08727]
+"values": [0.08727, 0.06981, 0.09774, 0.10472, 0.08727]
 }
 tracks/9/type = "value"
 tracks/9/imported = false
@@ -463,6 +513,42 @@ tracks/16/keys = {
 "update": 0,
 "values": [Color(1, 1, 1, 0.000)]
 }
+tracks/17/type = "value"
+tracks/17/imported = false
+tracks/17/enabled = true
+tracks/17/path = NodePath("Gun/drum/drum_cavity/cav_gear_a:rotation")
+tracks/17/interp = 1
+tracks/17/loop_wrap = true
+tracks/17/keys = {
+"times": PackedFloat32Array(0, 4),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [0.00000, -0.96664]
+}
+tracks/18/type = "value"
+tracks/18/imported = false
+tracks/18/enabled = true
+tracks/18/path = NodePath("Gun/drum/drum_cavity/cav_gear_b:rotation")
+tracks/18/interp = 1
+tracks/18/loop_wrap = true
+tracks/18/keys = {
+"times": PackedFloat32Array(0, 4),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [0.24435, 1.64061]
+}
+tracks/19/type = "value"
+tracks/19/imported = false
+tracks/19/enabled = true
+tracks/19/path = NodePath("Gun/drum/drum_cavity/cav_gear_c:rotation")
+tracks/19/interp = 1
+tracks/19/loop_wrap = true
+tracks/19/keys = {
+"times": PackedFloat32Array(0, 4),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [0.08727, 1.88246]
+}
 
 [sub_resource type="AnimationLibrary" id="AnimLib"]
 _data = {
@@ -479,14 +565,15 @@ mouse_filter = 2
 
 [node name="Visuals" type="Node2D" parent="ControlRoot"]
 unique_name_in_owner = true
-scale = Vector2(2.8, 2.8)
+scale = Vector2(1.96, 1.96)
 material = SubResource("Firelight")
 script = ExtResource("script_firelight")
+BackRowLift = 51.020
 
 [node name="Gun" type="Node2D" parent="ControlRoot/Visuals"]
-position = Vector2(-152, 69.429)
+position = Vector2(-152, 100.04)
+material = SubResource("GunFirelight")
 scale = Vector2(-1, 1)
-use_parent_material = true
 
 [node name="shadow" type="Node2D" parent="ControlRoot/Visuals/Gun"]
 position = Vector2(42, 1)
@@ -650,6 +737,85 @@ use_parent_material = true
 texture = ExtResource("tex_rest_site_drum_cavity")
 centered = false
 offset = Vector2(-86, -86)
+scale = Vector2(0.5, 0.5)
+use_parent_material = true
+
+[node name="cav_gear_a" type="Node2D" parent="ControlRoot/Visuals/Gun/drum/drum_cavity"]
+position = Vector2(-9, -5)
+use_parent_material = true
+
+[node name="Sprite" type="Sprite2D" parent="ControlRoot/Visuals/Gun/drum/drum_cavity/cav_gear_a"]
+texture = ExtResource("tex_rest_site_cav_gear_a_teeth")
+centered = false
+offset = Vector2(-46, -46)
+scale = Vector2(0.5, 0.5)
+use_parent_material = true
+
+[node name="cav_gear_b" type="Node2D" parent="ControlRoot/Visuals/Gun/drum/drum_cavity"]
+position = Vector2(17, 15)
+rotation = 0.24435
+use_parent_material = true
+
+[node name="Sprite" type="Sprite2D" parent="ControlRoot/Visuals/Gun/drum/drum_cavity/cav_gear_b"]
+texture = ExtResource("tex_rest_site_cav_gear_b_teeth")
+centered = false
+offset = Vector2(-30, -30)
+scale = Vector2(0.5, 0.5)
+use_parent_material = true
+
+[node name="cav_gear_c" type="Node2D" parent="ControlRoot/Visuals/Gun/drum/drum_cavity"]
+position = Vector2(20, -19)
+rotation = 0.08727
+use_parent_material = true
+
+[node name="Sprite" type="Sprite2D" parent="ControlRoot/Visuals/Gun/drum/drum_cavity/cav_gear_c"]
+texture = ExtResource("tex_rest_site_cav_gear_c_teeth")
+centered = false
+offset = Vector2(-20, -20)
+scale = Vector2(0.5, 0.5)
+use_parent_material = true
+
+[node name="cav_gear_a_hub" type="Node2D" parent="ControlRoot/Visuals/Gun/drum/drum_cavity"]
+position = Vector2(-9, -5)
+use_parent_material = true
+
+[node name="Sprite" type="Sprite2D" parent="ControlRoot/Visuals/Gun/drum/drum_cavity/cav_gear_a_hub"]
+texture = ExtResource("tex_rest_site_cav_gear_a_hub")
+centered = false
+offset = Vector2(-42, -42)
+scale = Vector2(0.5, 0.5)
+use_parent_material = true
+
+[node name="cav_gear_b_hub" type="Node2D" parent="ControlRoot/Visuals/Gun/drum/drum_cavity"]
+position = Vector2(17, 15)
+use_parent_material = true
+
+[node name="Sprite" type="Sprite2D" parent="ControlRoot/Visuals/Gun/drum/drum_cavity/cav_gear_b_hub"]
+texture = ExtResource("tex_rest_site_cav_gear_b_hub")
+centered = false
+offset = Vector2(-26, -26)
+scale = Vector2(0.5, 0.5)
+use_parent_material = true
+
+[node name="cav_gear_c_hub" type="Node2D" parent="ControlRoot/Visuals/Gun/drum/drum_cavity"]
+position = Vector2(20, -19)
+use_parent_material = true
+
+[node name="Sprite" type="Sprite2D" parent="ControlRoot/Visuals/Gun/drum/drum_cavity/cav_gear_c_hub"]
+texture = ExtResource("tex_rest_site_cav_gear_c_hub")
+centered = false
+offset = Vector2(-16, -16)
+scale = Vector2(0.5, 0.5)
+use_parent_material = true
+
+[node name="cavity_rim" type="Node2D" parent="ControlRoot/Visuals/Gun/drum/drum_cavity"]
+position = Vector2(0, 0)
+use_parent_material = true
+
+[node name="Sprite" type="Sprite2D" parent="ControlRoot/Visuals/Gun/drum/drum_cavity/cavity_rim"]
+texture = ExtResource("tex_rest_site_cavity_rim")
+centered = false
+offset = Vector2(-76, -76)
 scale = Vector2(0.5, 0.5)
 use_parent_material = true
 
@@ -949,6 +1115,17 @@ offset = Vector2(-16, -14)
 scale = Vector2(0.5, 0.5)
 use_parent_material = true
 
+[node name="hair_cap" type="Node2D" parent="ControlRoot/Visuals/Gnome/torso/head"]
+position = Vector2(0, 0)
+use_parent_material = true
+
+[node name="Sprite" type="Sprite2D" parent="ControlRoot/Visuals/Gnome/torso/head/hair_cap"]
+texture = ExtResource("tex_rest_site_hair_cap")
+centered = false
+offset = Vector2(-48, -90)
+scale = Vector2(0.5, 0.5)
+use_parent_material = true
+
 [node name="goggles" type="Node2D" parent="ControlRoot/Visuals/Gnome/torso/head"]
 position = Vector2(8, -24)
 use_parent_material = true
@@ -1016,23 +1193,23 @@ autoplay = &"rest"
 [node name="Hitbox" type="Control" parent="ControlRoot"]
 unique_name_in_owner = true
 layout_mode = 0
-offset_left = -846.0
-offset_top = -386.0
-offset_right = 185.0
+offset_left = -592.0
+offset_top = -270.0
+offset_right = 129.0
 offset_bottom = 206.0
 
 [node name="ThoughtBubbleLeft" type="Control" parent="ControlRoot"]
 unique_name_in_owner = true
 layout_mode = 0
-offset_left = -78.4
-offset_top = -369.6
-offset_right = -78.4
-offset_bottom = -369.6
+offset_left = -54.9
+offset_top = -258.7
+offset_right = -54.9
+offset_bottom = -258.7
 
 [node name="ThoughtBubbleRight" type="Control" parent="ControlRoot"]
 unique_name_in_owner = true
 layout_mode = 0
-offset_left = 145.6
-offset_top = -369.6
-offset_right = 145.6
-offset_bottom = -369.6
+offset_left = 101.9
+offset_top = -258.7
+offset_right = 101.9
+offset_bottom = -258.7
