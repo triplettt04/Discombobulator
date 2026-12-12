@@ -68,6 +68,7 @@ public static class SlottedRelicUpgrades
             return false;
 
         SetLevel(player, relicId, Level(player, relicId) + 1);
+        Analytics.ModAnalytics.SlottedRelicUpgraded(player, relicId);
 
         var orbs = player.PlayerCombatState?.OrbQueue.Orbs
             .OfType<DiscombobulatorSlottedRelic>()

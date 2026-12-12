@@ -36,11 +36,15 @@ public partial class MainFile : Node
 
         harmony.PatchAll(assembly);
 
-        ModConfigRegistry.Register(ModId, new DiscombobulatorConfig());
+        var config = new DiscombobulatorConfig();
+        ModConfigRegistry.Register(ModId, config);
         
         RuntimeHelpers.RunClassConstructor(typeof(SlottedRelicsSpire).TypeHandle);
 
         ExtendedSaveTypes.RegisterListSaveType<ModelId>();
+        Analytics.RunTally.Register();
+        Analytics.DiscombobulatorMetrics.Initialize();
+        Analytics.AnalyticsConsent.Initialize(config);
 
         RuntimeHelpers.RunClassConstructor(typeof(FairyRingSpire).TypeHandle);
         RuntimeHelpers.RunClassConstructor(typeof(MushroomPower).TypeHandle);

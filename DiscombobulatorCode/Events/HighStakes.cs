@@ -73,7 +73,10 @@ public sealed class HighStakes() : DiscombobulatorEvent("welcome_to_wongos")
             new CardSelectorPrefs(CardSelectorPrefs.RemoveSelectionPrompt, 1),
             c => RerollCmd.HasReroll(c) && c.IsRemovable)).FirstOrDefault();
         if (card != null)
+        {
+            TallyPick("fold", card.Id);
             await CardPileCmd.RemoveFromDeck(card);
+        }
 
         SetEventFinished(Page("FOLD"));
     }

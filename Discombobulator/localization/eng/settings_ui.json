@@ -5,5 +5,19 @@
   "DISCOMBOBULATOR-SHOW_VALUE_TABS.title": "Show Damage/Block Tabs",
   "DISCOMBOBULATOR-SHOW_VALUE_TABS.hover.desc": "Shows tabs on the side of cards with their current Damage and [gold]Block[/gold].\nUseful for adding damage/block in your [gold]Hand[/gold] after [gold]Transfers[/gold].",
   "DISCOMBOBULATOR-SHOW_REROLL_DIE.title": "Show Reroll Die",
-  "DISCOMBOBULATOR-SHOW_REROLL_DIE.hover.desc": "Shows an animated die on top of cards that have [gold]Reroll[/gold].\nCan help remind you when a card is permanent or not."
+  "DISCOMBOBULATOR-SHOW_REROLL_DIE.hover.desc": "Shows an animated die on top of cards that have [gold]Reroll[/gold].\nCan help remind you when a card is permanent or not.",
+  "DISCOMBOBULATOR-ANALYTICS.title": "Analytics",
+  "DISCOMBOBULATOR-SAVE_RUNS_LOCALLY.title": "Keep Run Stats on This Computer",
+  "DISCOMBOBULATOR-SAVE_RUNS_LOCALLY.hover.desc": "Saves a summary of each finished Discombobulator run to the game's user folder (discombobulator_analytics/runs.jsonl).\nOnly works when the game's Upload Data setting is on.",
+  "DISCOMBOBULATOR-ANALYTICS_ENABLED.title": "Share Anonymous Run Analytics",
+  "DISCOMBOBULATOR-ANALYTICS_ENABLED.hover.desc": "Sends anonymous Discombobulator run results to help balance the mod. Only works when the game's Upload Data setting is on.",
+  "DISCOMBOBULATOR-COPY_ANALYTICS_ID.title": "Copy Analytics ID",
+  "DISCOMBOBULATOR-COPY_ANALYTICS_ID.hover.desc": "Copies your anonymous ID in case you want to send it to the mod author to have your shared runs deleted.",
+  "DISCOMBOBULATOR-COPY_ID.title": "Copy",
+  "DISCOMBOBULATOR-ANALYTICS_PROMPT.header": "Help Balance the Discombobulator?",
+  "DISCOMBOBULATOR-ANALYTICS_PROMPT.body": "Would you like to share anonymous run data to help balance the Discombobulator?\n\nThis includes your Ascension and your choices for cards, relics, the shop, and combat (NEVER includes your name or Steam account).",
+  "DISCOMBOBULATOR-ANALYTICS_ON.header": "Thank You!",
+  "DISCOMBOBULATOR-ANALYTICS_ON.body": "Your anonymous run data will help balance the Discombobulator.\n\nYou can change this at any time in the mod's settings.",
+  "DISCOMBOBULATOR-ANALYTICS_OFF.header": "Run Data Not Shared",
+  "DISCOMBOBULATOR-ANALYTICS_OFF.body": "Your runs will not be shared.\n\nYou can change this at any time in the mod's settings."
 }

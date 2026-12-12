@@ -82,6 +82,7 @@ public sealed class RustedWorkbench() : DiscombobulatorEvent("tinker_time")
 
         var relicId = Rng.NextItem(candidates)!;
         SlottedRelicModifications.ReduceCooldown(Player, relicId, DynamicVars[CooldownKey].IntValue);
+        TallyPick("tune_up", relicId);
 
         var description = Page("TUNE_UP");
         description.Add("Relic", RelicTitle(relicId));
@@ -114,6 +115,7 @@ public sealed class RustedWorkbench() : DiscombobulatorEvent("tinker_time")
 
         var chosen = candidates[i];
         SlottedRelicModifications.SetDoubled(Player, chosen);
+        TallyPick("overclock", chosen);
         SlottedRelicsSpire.LostSlots[Player] += SlotsLost;
         UnslotOverflow(Player, keep: chosen);
 

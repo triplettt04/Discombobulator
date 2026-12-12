@@ -68,11 +68,15 @@ public sealed class LopsidedScale() : DiscombobulatorEvent("tinker_time")
         decimal moved = Math.Min(TransferAmount, BaseValue(giver, kind));
         PermanentTransferModifier.Add(giver, kind, -moved);
         
+        string kindLabel = kind == TransferKind.Damage ? "damage" : "block";
+        TallyPick($"give_{kindLabel}", giver.Id);
+
         List<CardModel> previewCards = [giver];
 
         foreach (var receiverCard in receiverCards)
         {
             PermanentTransferModifier.Add(receiverCard, kind, moved);
+            TallyPick($"receive_{kindLabel}", receiverCard.Id);
             previewCards.Add(receiverCard);
         }
             

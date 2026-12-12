@@ -1,0 +1,96 @@
+# Discombobulator run analytics
+
+At the end of every run that has a Discombobulator in the party, the mod builds one JSON row: deck, relics, slotted relics, every floor's choices, fights and purchases, plus the mod's own counters (card plays, Siphons, Rerolls, Transfers, slotting, merchant services, event picks). The code is in `DiscombobulatorCode/Analytics/`: the row is built in `RunRow.cs`, and gameplay code records counters through `ModAnalytics.cs`.
+
+The game only tells mods that a run ended when its own **Settings → Upload Data** setting is on, the run wasn't abandoned, it isn't the player's very first run, and the game is a release build. With mods loaded, the game sends nothing to Mega Crit itself.
+
+Where the row goes:
+
+| Setting (mod config → Analytics) | Effect |
+|---|---|
+| Keep Run Stats on This Computer (on by default) | Appends the row to `%APPDATA%\SlayTheSpire2\discombobulator_analytics\runs.jsonl`, and writes it to `last_run.json` so you can check what was built |
+| Share Anonymous Run Analytics (off until the player opts in) | Posts the row to the Worker in this folder. A post that fails for a reason worth retrying (offline, rate limited, server error) is queued in `pending\` and retried after the next successful upload or the next time the Discombobulator is picked |
+| Copy Analytics ID | Copies the player's `player_hash`, so they can ask for their rows to be deleted |
+
+The Share toggle, the Copy button, the consent prompt and uploads all stay hidden or dormant until `DeployedRunsUrl` in `DiscombobulatorCode/Analytics/AnalyticsEndpoint.cs` is set.
+
+## Consent
+
+The player is asked once, the first time they pick the Discombobulator on any character select screen. Turning Share on or off in the settings counts as an answer too. The answer is stored as `AnalyticsConsentVersion`.
+
+When the row starts holding a new kind of data, bump `AnalyticsConsent.CurrentVersion` and update the prompt text in `settings_ui.json` to say what's new. Players who agreed to an older version stop uploading until they are asked again.
+
+## Adding a metric
+
+1. Add a prefix to `ModAnalytics.Keys` and a method to `ModAnalytics` that builds the key.
+2. Call that method at the gameplay site.
+3. Add or extend a query in `queries/`.
+
+Events need no new metric for the option itself. The game records every option picked in the floor's history, which `v_event_choices` reads. Inside a `DiscombobulatorEvent`, call `TallyPick(choice, …)` only for the choice an option leads to, such as which relic, card or roll result. It is stored as `event_pick:<event>:<choice>:<detail>`. If a player opens an option and backs out (Overclock, Tip the Scale), the game still records that option alongside the one picked next.
+
+Keys are written as fixed strings (never class or enum names) so renames don't split the data. When a field or key changes meaning, bump `RunRow.Schema`, add the new number to `KNOWN_SCHEMAS` in `src/row.mjs`, and filter old rows on `schema`.
+
+## Prerequisite
+
+Install [Node.js](https://nodejs.org) 20 or later, then run this in this folder:
+
+```
+npm install
+```
+
+## Phase 1: your own runs, no server
+
+1. Turn on Upload Data in the game, and play and finish Discombobulator runs.
+2. Run `npm run migrate:local` once. It creates a local SQLite copy of the D1 schema and needs no Cloudflare account. If you migrated before the schema changed, delete `.wrangler/state` first and migrate again.
+3. Run `npm run import:local`, which loads `runs.jsonl` into that local database. Rows that don't pass the checks in `src/row.mjs` are skipped and counted. Re-running it skips rows already imported.
+4. Run `npm run report:local`. It writes one CSV per query to `reports/`.
+
+For ad-hoc SQL: `npx wrangler d1 execute discombobulator-analytics --local --command "SELECT count(*) FROM clean_runs"`.
+
+## Phase 2: deploy the Worker (still just you)
+
+1. `npx wrangler login`
+2. `npx wrangler d1 create discombobulator-analytics`, then paste the printed `database_id` into `wrangler.toml`.
+3. `npm run migrate`, which creates the tables and views in the remote D1 database.
+4. `npm run deploy`. Note the printed `https://discombobulator-analytics.<you>.workers.dev` URL.
+5. Put `https://…workers.dev/runs` in `DeployedRunsUrl` (`AnalyticsEndpoint.cs`), rebuild the mod, pick the Discombobulator, and answer **yes** to the prompt.
+6. Optional: `node scripts/import-jsonl.mjs --remote --url https://…workers.dev/runs` posts your Phase 1 runs to the Worker, tagged `source = 'local'`.
+7. `npm run report` writes the CSVs from the deployed database.
+
+To test the mod against a local Worker instead, run `npm run dev` and start the game with the environment variable `DISCOMBOBULATOR_ANALYTICS_URL=http://localhost:8787/runs`.
+
+## Phase 3: public release
+
+Release with `DeployedRunsUrl` set and bump the mod version. Every player then gets the one-time opt-in prompt the first time they pick the Discombobulator. To tell your test rows apart from players' rows, filter on `source`, `mod_version` or `mod_source` (`ModsDirectory` is a manual or dev install, `SteamWorkshop` is a subscriber).
+
+## The data
+
+`migrations/0001_init.sql` defines the `runs` table: one row per player per run, keyed by the row's `run_id`, with the full row in `payload`. In multiplayer each player whose game uploads sends their own row about themselves; `shared_run_id` is the same in every row from one run, so `GROUP BY shared_run_id` puts a party back together. It only repeats if the same party replays the same seed in the same mode and ascension. The filter columns (`ascension`, `victory`, `game_mode` and so on) are generated from the payload, so the Worker and the importer only insert the payload. To filter on another field later, add a migration with `ALTER TABLE runs ADD COLUMN … GENERATED ALWAYS AS (json_extract(payload, '$.field')) VIRTUAL`.
+
+Views:
+
+| View | One row per |
+|---|---|
+| `clean_runs` | Run played as the Discombobulator, with no console commands and no other gameplay mods, in any game mode |
+| `standard_runs` | Clean run in Standard or Daily mode. Win-rate comparisons use this, so Dread and Blitz don't skew them |
+| `v_deck` | Card in the final deck, with enchantment amount and its modifiers (Reroll, permanent Transfers) as JSON in `mods` |
+| `v_floors` | Floor (act, type, room, turns, damage, HP). `room` is the floor's last room; `floor_json` also has every room in `rooms`, with monsters, and the event in `event` |
+| `v_choices` | Card, relic or potion reward offered, with `picked` |
+| `v_relics` | Relic at the end of the run, held or slotted |
+| `v_slotted` | Slotted relic at the end of the run, with level and cooldown changes |
+| `v_tally` | Mod counter for the whole run (`prefix`, `item`, `n`); prefixes are listed in `ModAnalytics.Keys` |
+| `v_floor_tally` | The combat counters (card plays, Siphons, Rerolls, Transfers, potion Rerolls) for one floor, so one fight, with its `room` |
+| `v_event_choices` | Event option picked, with its page and the values its text showed (`vars`) |
+| `v_floor_items` | Potion used or discarded, card gained, removed, upgraded or downgraded, relic removed, purchase, rest-site choice, quest completed |
+
+The ready-made reports in `queries/` cover overview, card picks, card plays, relic choices, slotted relics, mechanics, events, event picks, merchant services, potions, deaths, encounters and per-fight mechanics. The overview and deaths reports are split by game mode.
+
+## Privacy
+
+A row holds no name, Steam ID or IP address. `player_hash` is a salted SHA-256 of the game's random install id, cut to 16 hex characters, so runs from one player can be grouped without identifying them. `shared_run_id` is a salted hash of the seed, mode, ascension and the party's player ids, so it holds no Steam ID either. A player can copy it from the mod's settings to ask for their rows to be deleted:
+
+```
+npx wrangler d1 execute discombobulator-analytics --remote --command "DELETE FROM runs WHERE player_hash = '<id>'"
+```
+
+The Worker uses the IP only for its rate limit and never stores it.

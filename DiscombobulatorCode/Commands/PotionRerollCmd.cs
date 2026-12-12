@@ -77,6 +77,7 @@ public static class PotionRerollCmd
         if (slotIndex >= 0)
             await PotionCmd.Discard(oldPotion);
         await PotionCmd.TryToProcure(newPotion, player, slotIndex);
+        Analytics.ModAnalytics.PotionRerolled(player, oldPotion, newPotion);
     }
 
     // --- Options ---

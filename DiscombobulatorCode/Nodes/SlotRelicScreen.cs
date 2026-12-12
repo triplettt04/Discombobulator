@@ -1,3 +1,4 @@
+using Discombobulator.DiscombobulatorCode.Analytics;
 using Discombobulator.DiscombobulatorCode.SlottedRelics;
 using Godot;
 using MegaCrit.Sts2.Core.ControllerInput;
@@ -184,9 +185,10 @@ public partial class SlotRelicScreen : Control, IOverlayScreen
         }
 
         var ids = SlottedRelicCatalog.SlottedIds(player);
+        ModelId? replacedId = null;
         if (slotIndex < ids.Count)
         {
-            var replacedId = ids[slotIndex];
+            replacedId = ids[slotIndex];
             ids[slotIndex] = relic.Id;
             SlottedRelicCatalog.ReturnToRelics(player, replacedId);
         }
@@ -200,6 +202,7 @@ public partial class SlotRelicScreen : Control, IOverlayScreen
         SlottedRelicsSpire.SlottedRelics[player] = ids;
         if (player.RunState.CurrentRoom is RestSiteRoom)
             SlottedRelicRestSiteTally.Record(player, relic.Id);
+        ModAnalytics.Slotted(player, relic, replacedId, player.RunState.CurrentRoom);
         return true;
     }
 

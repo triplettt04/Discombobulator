@@ -127,6 +127,8 @@ public sealed class RelicFence() : DiscombobulatorEvent("relic_trader")
         SlottedRelicsSpire.SlottedRelics[Player] = ids;
 
         SlottedRelicModifications.IncreaseCooldown(Player, newRelic.Id, DynamicVars[CooldownKey].IntValue);
+        TallyPick("trade_out", oldId);
+        TallyPick("trade_in", newRelic.Id);
 
         var description = Page("TRADE");
         description.Add("Owned", RelicTitle(oldId));

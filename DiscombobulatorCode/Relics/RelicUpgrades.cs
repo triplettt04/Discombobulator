@@ -43,6 +43,7 @@ public static class RelicUpgrades
         if (!CanUpgrade(relic))
             return false;
         SetLevel(relic, GetLevel(relic) + 1);
+        Analytics.ModAnalytics.RelicUpgraded(relic);
         return true;
     }
 

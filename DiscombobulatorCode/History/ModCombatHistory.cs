@@ -1,3 +1,4 @@
+using Discombobulator.DiscombobulatorCode.Analytics;
 using Discombobulator.DiscombobulatorCode.Commands;
 using Discombobulator.DiscombobulatorCode.SlottedRelics;
 using MegaCrit.Sts2.Core.Combat;
@@ -19,6 +20,7 @@ public static class ModCombatHistory
         var entry = new SiphonedEntry(slottedRelic, player, source,
             state.RoundNumber, state.CurrentSide, History, state.Players);
         History.Add(state, entry);
+        ModAnalytics.Siphoned(player, slottedRelic.RelicId, source);
         return entry;
     }
 
@@ -37,6 +39,7 @@ public static class ModCombatHistory
         var entry = new TransferredEntry(kind, giver, receivers, removed, added, player, source,
             state.RoundNumber, state.CurrentSide, History, state.Players);
         History.Add(state, entry);
+        ModAnalytics.Transferred(player, kind, (int)added);
         return entry;
     }
 
@@ -53,6 +56,7 @@ public static class ModCombatHistory
         var entry = new RerolledEntry(original, result, wasRandom, player, source,
             state.RoundNumber, state.CurrentSide, History, state.Players);
         History.Add(state, entry);
+        ModAnalytics.Rerolled(player, original, result, wasRandom);
         return entry;
     }
 

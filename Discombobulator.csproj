@@ -52,6 +52,9 @@
         <Compile Remove="Discombobulator/**"/>
         <Compile Remove="Analyzers/**"/>
         <None Remove="Analyzers/**"/>
+        <Compile Remove="analytics/**"/>
+        <None Remove="analytics/**"/>
+        <Content Remove="analytics/**"/>
         <Compile Remove="materials/**"/>
         <Compile Remove="shaders/**"/>
         <Compile Remove="images/**"/>

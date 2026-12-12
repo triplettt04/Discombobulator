@@ -117,7 +117,27 @@ public sealed class TheLever() : DiscombobulatorEvent("endless_conveyor")
         return (int)Math.Round(100m * weight / weights.Sum(w => w.Weight));
     }
 
-    private Result Roll(List<(Result Result, int Weight)> weights)
+    // Fixed analytics names, so renaming a Result doesn't split the data
+    private static string AnalyticsLabel(Result result) => result switch
+    {
+        Result.Gold => "gold",
+        Result.Reroll => "reroll",
+        Result.Scrap => "scrap",
+        Result.Upgrade => "upgrade",
+        Result.Hurt => "hurt",
+        Result.Relic => "relic",
+        Result.Clumsy => "clumsy",
+        _ => "unknown",
+    };
+
+    private Result Roll(List<(Result Result, int Weight)> weights, string lever)
+    {
+        var result = RollResult(weights);
+        TallyPick(lever, AnalyticsLabel(result));
+        return result;
+    }
+
+    private Result RollResult(List<(Result Result, int Weight)> weights)
     {
         int roll = Rng.NextInt(weights.Sum(w => w.Weight));
         foreach (var (result, weight) in weights)
@@ -181,7 +201,7 @@ public sealed class TheLever() : DiscombobulatorEvent("endless_conveyor")
 
     private async Task PullGoldLever()
     {
-        var result = Roll(GoldLeverWeights());
+        var result = Roll(GoldLeverWeights(), "gold");
         _goldPulls++;
 
         switch (result)
@@ -218,7 +238,7 @@ public sealed class TheLever() : DiscombobulatorEvent("endless_conveyor")
 
     private async Task PullUpgradeLever()
     {
-        var result = Roll(UpgradeLeverWeights());
+        var result = Roll(UpgradeLeverWeights(), "upgrade");
         int hpLoss = HpLoss;
         _upgradePulls++;
 
@@ -241,7 +261,7 @@ public sealed class TheLever() : DiscombobulatorEvent("endless_conveyor")
 
     private async Task PullRelicLever()
     {
-        var result = Roll(RelicLeverWeights());
+        var result = Roll(RelicLeverWeights(), "relic");
         _relicPulls++;
 
         if (result == Result.Clumsy)

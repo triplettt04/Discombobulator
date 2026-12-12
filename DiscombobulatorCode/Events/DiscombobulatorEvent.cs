@@ -42,6 +42,12 @@ public abstract class DiscombobulatorEvent(string fallbackPortrait) : CustomEven
         return Task.CompletedTask;
     }
 
+    /// <summary> Records a second-level pick inside the event (which relic or card an option acted on) for analytics. </summary>
+    protected void TallyPick(string choice, ModelId? target) => Analytics.ModAnalytics.EventPick(Owner, Id, choice, target);
+
+    /// <summary> Records a second-level pick whose outcome isn't a model (e.g. a roll result) for analytics. </summary>
+    protected void TallyPick(string choice, string detail) => Analytics.ModAnalytics.EventPick(Owner, Id, choice, detail);
+
     protected static string RelicTitle(ModelId relicId) => ModelDb.GetById<RelicModel>(relicId).Title.GetFormattedText();
 
     public static bool HasDiscombobulator(IRunState? runState) =>

@@ -75,6 +75,7 @@ public sealed class TheMycologist() : DiscombobulatorEvent("hungry_for_mushrooms
     {
         var power = Offered[index];
         bool prune = IsPrune[index];
+        TallyPick(prune ? "prune" : "cultivate", power.Id);
         if (prune)
             MushroomPower.Pool.Remove(Player, power);
         else

@@ -47,6 +47,9 @@ public abstract class MerchantServiceEntry(Player player) : MerchantEntry(player
 
     protected abstract string LocKey { get; }
 
+    /// <summary> Fixed name for this service in run analytics (service:&lt;key&gt;). Never change it once released. </summary>
+    public abstract string AnalyticsKey { get; }
+
     /// <summary> How much the price goes up for the rest of the run after each purchase. </summary>
     public abstract int PriceIncrease { get; }
 
@@ -77,6 +80,7 @@ public abstract class MerchantServiceEntry(Player player) : MerchantEntry(player
         if (!ignoreCost)
             await PlayerCmd.LoseGold(goldToSpend, _player, GoldLossType.Spent);
         Used = true;
+        Analytics.ModAnalytics.ServiceUsed(_player, AnalyticsKey, goldToSpend);
         return (true, goldToSpend);
     }
 
@@ -140,6 +144,7 @@ public sealed class RelicSlotEntry : MerchantServiceEntry
     public override int PriceIncrease => AscensionHelper.GetValueIfAscension(AscensionLevel.Inflation, 50, 25);
 
     public override string ImageName => "relic_slot";
+    public override string AnalyticsKey => "relic_slot";
 
     protected override string LocKey => "DISCOMBOBULATOR-RELIC_SLOT_SERVICE";
 
@@ -166,6 +171,7 @@ public sealed class RelicUpgradeEntry : MerchantServiceEntry
     public override int PriceIncrease => AscensionHelper.GetValueIfAscension(AscensionLevel.Inflation, 50, 25);
 
     public override string ImageName => "upgrade_relic";
+    public override string AnalyticsKey => "upgrade_relic";
 
     protected override string LocKey => "DISCOMBOBULATOR-RELIC_UPGRADE_SERVICE";
 
@@ -221,6 +227,7 @@ public sealed class SlottedRelicUpgradeEntry : MerchantServiceEntry
     public override int PriceIncrease => AscensionHelper.GetValueIfAscension(AscensionLevel.Inflation, 50, 25);
 
     public override string ImageName => "upgrade_slotted_relic";
+    public override string AnalyticsKey => "upgrade_slotted_relic";
 
     protected override string LocKey => "DISCOMBOBULATOR-SLOTTED_UPGRADE_SERVICE";
 
