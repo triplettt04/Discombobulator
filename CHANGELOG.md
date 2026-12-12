@@ -1,5 +1,5 @@
 ﻿# Changelog
-## TBD
+## 0.2.0
 ### Changes
 * **Cards:**
   * Removed `Imitating Allure`, `Imitating Arrogance`, `Imitating Compliance`, `Imitating Logic`, `Imitating Persistence`, and `Imitating Vengeance`, and `Primed`.

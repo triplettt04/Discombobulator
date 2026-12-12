@@ -3,12 +3,14 @@ A lost gnome clings to his trusty contraption, constantly tinkering to adapt his
 
 This Slay the Spire 2 mod introduces a new character with typical additions like cards, relics, potions, and events, as well as new functionality like upgrading relics and slotting relics to be used in combat instead.
 
-Some stats:
+Some highlights:
 * **91** character cards (same amount as base game characters)
 * **300+** slotted relic variants of base game relics
 * **15+** new relics (and their slotted variants)
 * **5+** potions
 * **9** events
+* Full keyboard/controller support
+* Full multiplayer support
 
 This mod is still in active development, including all visual assets. It is only available on the beta branch.
 
@@ -33,6 +35,8 @@ The Discombobulator starts with 3 relic slots, much like The Defect's orb slots,
 
 ### Transfer
 Transfer damage and block between cards to stack up values where you need them.
+
+*\<Input image of transferred damage to multi-hit\>*
 
 ### Reroll
 When you play a card with **Reroll**, you must choose a new card for it to permanently transform into. And that new card... has Reroll!
