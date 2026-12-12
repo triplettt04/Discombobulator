@@ -1,0 +1,116 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://DiscombobulatorCode/Nodes/DiscombobulatorCardTrail.cs" id="1_vfx"]
+[ext_resource type="Texture2D" path="res://Discombobulator/images/vfx/trail_gear.png" id="4_gear"]
+[ext_resource type="Script" path="res://DiscombobulatorCode/Nodes/DiscombobulatorCardTrailLine.cs" id="5_line"]
+
+[sub_resource type="CanvasItemMaterial" id="Material_add"]
+blend_mode = 1
+
+[sub_resource type="Curve" id="Curve_outer"]
+_data = [Vector2(0, 0.111037), 0.0, 0.0, 0, 0, Vector2(0.839578, 0.663793), -2.61019, -2.61019, 0, 0, Vector2(0.922468, 0.94341), 0.0, 0.0, 0, 0, Vector2(1, 0.685611), 0.0, 0.0, 0, 0]
+point_count = 4
+
+[sub_resource type="Gradient" id="Gradient_outer"]
+offsets = PackedFloat32Array(0, 0.141431, 0.522463)
+colors = PackedColorArray(0, 0, 0, 0, 0.25, 0.25, 0.25, 0.305882, 1, 1, 1, 1)
+
+[sub_resource type="Curve" id="Curve_inner"]
+_data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(0.801075, 0.571397), -3.15833, -3.15833, 0, 0, Vector2(0.900922, 0.367031), 0.0, 0.0, 0, 0, Vector2(0.938291, 0.930834), 0.0, 0.0, 0, 0, Vector2(1, 0.742201), 0.0, 0.0, 0, 0]
+point_count = 5
+
+[sub_resource type="Gradient" id="Gradient_inner"]
+offsets = PackedFloat32Array(0.261231, 0.647255, 0.821549)
+colors = PackedColorArray(0, 0, 0, 0, 0.25, 0.25, 0.25, 0.305882, 1, 1, 1, 1)
+
+[sub_resource type="Gradient" id="Gradient_gears"]
+offsets = PackedFloat32Array(0, 0.554377, 0.806366, 1)
+colors = PackedColorArray(0.9647, 0.8275, 0.4157, 1.0000, 0.8824, 0.6431, 0.1059, 0.4500, 0.6902, 0.4784, 0.0706, 0.4800, 0.5412, 0.3686, 0.0471, 0.0000)
+
+[sub_resource type="Gradient" id="Gradient_sparks"]
+colors = PackedColorArray(1, 0.976442, 0.851033, 1, 0.94, 0.72, 0.2, 0)
+
+[node name="CardTrailDiscombobulator" type="Node2D"]
+show_behind_parent = true
+script = ExtResource("1_vfx")
+
+[node name="Trails" type="Node2D" parent="."]
+
+[node name="OuterTrail" type="Line2D" parent="Trails"]
+modulate = Color(0.8824, 0.6431, 0.1059, 0.7529)
+material = SubResource("Material_add")
+width = 96.0
+width_curve = SubResource("Curve_outer")
+default_color = Color(1, 1, 1, 0.752941)
+gradient = SubResource("Gradient_outer")
+texture_mode = 2
+joint_mode = 2
+script = ExtResource("5_line")
+
+[node name="InnerTrail" type="Line2D" parent="Trails"]
+modulate = Color(0.9647, 0.8275, 0.4157, 0.5020)
+material = SubResource("Material_add")
+width = 64.0
+width_curve = SubResource("Curve_inner")
+gradient = SubResource("Gradient_inner")
+texture_mode = 2
+joint_mode = 2
+script = ExtResource("5_line")
+
+[node name="Sprites" type="Node2D" parent="."]
+
+[node name="BigSparks" type="CPUParticles2D" parent="Sprites"]
+material = SubResource("Material_add")
+amount = 32
+lifetime = 2.0
+randomness = 0.5
+lifetime_randomness = 1.0
+fract_delta = false
+texture = ExtResource("4_gear")
+emission_shape = 3
+emission_rect_extents = Vector2(24, 24)
+direction = Vector2(5, -5)
+gravity = Vector2(0, 0)
+initial_velocity_min = 16.0
+initial_velocity_max = 32.0
+angular_velocity_min = -120.0
+angular_velocity_max = 120.0
+damping_min = 1.0
+damping_max = 5.0
+angle_min = -180.0
+angle_max = 180.0
+scale_amount_min = 0.35
+scale_amount_max = 0.9
+color_ramp = SubResource("Gradient_gears")
+
+[node name="LittleSparks" type="CPUParticles2D" parent="Sprites"]
+material = SubResource("Material_add")
+amount = 64
+lifetime = 0.3
+explosiveness = 0.35
+randomness = 1.0
+lifetime_randomness = 1.0
+fract_delta = false
+emission_shape = 3
+emission_rect_extents = Vector2(24, 24)
+particle_flag_align_y = true
+direction = Vector2(0, -5)
+gravity = Vector2(0, 1960)
+initial_velocity_max = 480.0
+angular_velocity_min = -50.0
+angular_velocity_max = 50.0
+angle_min = -180.0
+angle_max = 180.0
+scale_amount_min = 0.02
+scale_amount_max = 0.05
+color_ramp = SubResource("Gradient_sparks")
+
+[node name="Sprite2D2" type="Sprite2D" parent="Sprites"]
+modulate = Color(0.6902, 0.4784, 0.0706, 0.7529)
+material = SubResource("Material_add")
+scale = Vector2(1.1, 1.054)
+
+[node name="Sprite2D3" type="Sprite2D" parent="Sprites"]
+modulate = Color(0.8824, 0.6431, 0.1059, 0.5020)
+material = SubResource("Material_add")
+scale = Vector2(0.9, 0.9)

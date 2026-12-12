@@ -1,6 +1,7 @@
 using Discombobulator.DiscombobulatorCode.Extensions;
 using Discombobulator.DiscombobulatorCode.SlottedRelics;
 using Godot;
+using MegaCrit.Sts2.addons.mega_text;
 using MegaCrit.Sts2.Core.Assets;
 using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.ControllerInput;
@@ -34,6 +35,12 @@ public partial class SlottedRelicsTopBarButton : NTopBarButton
 
     private const string HsvShaderPath = "res://shaders/hsv.gdshader";
     private const string HotkeyIconScenePath = "res://scenes/ui/hotkey_icon.tscn";
+    private const string CountFontPath = "res://themes/kreon_regular_glyph_space_one.tres";
+    public const string CountLabelName = "SlottedRelicCount";
+
+    /// <summary> The deck count uses 28; "X/Y" is wider, so it is smaller to cover less of the icon. </summary>
+    private const int CountFontSize = 23;
+
     private const string LocTable = "static_hover_tips";
     private const string LocKey = "DISCOMBOBULATOR-SLOTTED_RELICS_BUTTON";
 
@@ -49,6 +56,12 @@ public partial class SlottedRelicsTopBarButton : NTopBarButton
     private Player _player = null!;
     private NCapstoneContainer? _capstones;
     private Tween? _bumpTween;
+    private Tween? _countBumpTween;
+    private MegaLabel? _countLabel;
+
+    /// <summary> Slotted / slot counts last shown on the label; -1 until first shown. </summary>
+    private int _shownSlotted = -1;
+    private int _shownSlots = -1;
 
     /// <summary> Slot count when last available; -1 until first seen, so a run load doesn't flash. </summary>
     private int _lastSlotCount = -1;
@@ -110,7 +123,49 @@ public partial class SlottedRelicsTopBarButton : NTopBarButton
             Log.Warn("Slotted relics button: couldn't create the hotkey icon: " + e.Message);
         }
 
+        button.AddChild(CreateCountLabel());
+
         return button;
+    }
+
+    /// <summary>
+    /// "X/Y" in the bottom-right corner, styled like the deck button's DeckCardCount. It's wider than the deck's
+    /// (which only fits "99") and shrinks its font to fit, for counts like "10/10".
+    /// </summary>
+    private static MegaLabel CreateCountLabel()
+    {
+        var label = new MegaLabel
+        {
+            Name = CountLabelName,
+            MouseFilter = MouseFilterEnum.Ignore,
+            HorizontalAlignment = HorizontalAlignment.Right,
+            VerticalAlignment = VerticalAlignment.Bottom,
+            AutoSizeEnabled = true,
+            MinFontSize = 14,
+            MaxFontSize = CountFontSize,
+            Text = ""
+        };
+        // MegaLabel asserts it has a font override when it enters the tree, so set it first. This is the deck
+        // count's font: Kreon regular with 1px glyph spacing.
+        if (ResourceLoader.Load<Font>(CountFontPath) is { } font)
+            label.AddThemeFontOverride(ThemeConstants.Label.Font, font);
+        label.AddThemeFontSizeOverride(ThemeConstants.Label.FontSize, CountFontSize);
+        label.AddThemeColorOverride(ThemeConstants.Label.FontColor, new Color(1f, 0.964706f, 0.886275f));
+        label.AddThemeColorOverride(ThemeConstants.Label.FontShadowColor, new Color(0f, 0f, 0f, 0.12549f));
+        label.AddThemeColorOverride(ThemeConstants.Label.FontOutlineColor, new Color(0.0980392f, 0.160784f, 0.188235f));
+        label.AddThemeConstantOverride("shadow_offset_x", 4);
+        label.AddThemeConstantOverride("shadow_offset_y", 3);
+        label.AddThemeConstantOverride(ThemeConstants.Label.OutlineSize, 10);   // the deck count has 12 at size 28
+        label.AddThemeConstantOverride("shadow_outline_size", 0);
+
+        // Bottom-right anchored like DeckCardCount (offsets -37,-36 .. -4,0): wider to the left, and shorter for the smaller font.
+        label.AnchorLeft = label.AnchorRight = label.AnchorTop = label.AnchorBottom = 1f;
+        label.OffsetLeft = -72;
+        label.OffsetTop = -31;
+        label.OffsetRight = -4;
+        label.OffsetBottom = 0;
+        label.GrowHorizontal = label.GrowVertical = GrowDirection.Begin;
+        return label;
     }
 
     private static void SetCentered(Control control, float left, float top, float right, float bottom)
@@ -126,7 +181,10 @@ public partial class SlottedRelicsTopBarButton : NTopBarButton
     public override void _Ready()
     {
         InitTopBarButton();
+        _countLabel = GetNodeOrNull<MegaLabel>(CountLabelName);
         Visible = IsAvailable;
+        if (Visible)
+            UpdateCount();
     }
 
     /// <summary> Keeps the open/closed animation in sync however the screen closes (back button, another capstone). </summary>
@@ -178,7 +236,37 @@ public partial class SlottedRelicsTopBarButton : NTopBarButton
             if (_lastSlotCount >= 0 && slots > _lastSlotCount)
                 Flash();
             _lastSlotCount = slots;
+            UpdateCount();
         }
+    }
+
+    /// <summary>
+    /// Shows "slotted/slots". Nothing raises an event when a relic is slotted or a slot is gained/lost, so this is
+    /// checked every frame and only touches the label when a number changes. Pops the label (like the deck count)
+    /// when the slotted count goes up.
+    /// </summary>
+    private void UpdateCount()
+    {
+        if (_countLabel == null)
+            return;
+
+        int slots = SlottedRelicCatalog.SlotCount(_player);
+        int slotted = SlottedRelicCatalog.SlottedIds(_player).Count;
+        if (slotted == _shownSlotted && slots == _shownSlots)
+            return;
+
+        if (_shownSlotted >= 0 && slotted > _shownSlotted)
+        {
+            _countBumpTween?.Kill();
+            _countLabel.PivotOffset = _countLabel.Size * 0.5f;
+            _countBumpTween = CreateTween();
+            _countBumpTween.TweenProperty(_countLabel, "scale", Vector2.One, 0.5).From(Vector2.One * 1.5f)
+                .SetEase(Tween.EaseType.Out).SetTrans(Tween.TransitionType.Expo);
+        }
+
+        _shownSlotted = slotted;
+        _shownSlots = slots;
+        _countLabel.SetTextAutoSize($"{slotted}/{slots}");
     }
 
     /// <summary> The relic bar's flash on the icon, plus a bump. </summary>

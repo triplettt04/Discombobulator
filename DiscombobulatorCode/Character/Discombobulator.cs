@@ -1,8 +1,8 @@
 ﻿using BaseLib.Abstracts;
+using BaseLib.Patches.UI;
 using BaseLib.Utils.NodeFactories;
 using Discombobulator.DiscombobulatorCode.Cards.Basic;
 using Discombobulator.DiscombobulatorCode.Extensions;
-using Discombobulator.DiscombobulatorCode.Relics;
 using Discombobulator.DiscombobulatorCode.Relics.Basic;
 using Godot;
 using MegaCrit.Sts2.Core.Entities.Characters;
@@ -80,4 +80,11 @@ public class Discombobulator : PlaceholderCharacterModel
         $"{MainFile.ResPath}/scenes/rest_site/discombobulator_rest_site.tscn";
     public override string CustomMerchantAnimPath =>
         $"{MainFile.ResPath}/scenes/merchant/discombobulator_merchant.tscn";
+    public override string CustomTrailPath =>
+        $"{MainFile.ResPath}/scenes/vfx/card_trail_discombobulator.tscn";
+    public override string CustomCharacterSelectTransitionPath =>
+        $"{MainFile.ResPath}/materials/transitions/discombobulator_transition_mat.tres";
+
+    public override RelicIconData CustomYummyCookie =>
+        new("yummy_cookie.png".BigRelicImagePath(), "yummy_cookie.png".RelicImagePath(), "yummy_cookie_outline.png".RelicImagePath());
 }

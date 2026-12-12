@@ -5,8 +5,12 @@
 
 ### Visual Changes
 * Added 20 relic icons: `Side Pouch`, `Relic-Shaped Pebble`, `Relic-Shaped Bark`, `Tinkerer's Pouch`, `Tool Belt`, `Expansion Module`, `Counterweight`, `Fluctuating Module`, `Flywheel`, `Loaded Dice`, `Mycelium Network`, `Fairy Harvest`, `Fairy Spores`, `Grease Can`, `Pruning Shears`, `Reinforced Barrel`, `Spore Culture`, `Spore Pouch`, `Tempting Mirage`, `Trash Disposal`.
+* Added `Yummy Cookie` icon.
 * Added rest site visual.
 * Added Merchant visual.
+* Added transition screen visual.
+* Coloured card trail when cards fly across the screen.
+* Added counter to the Slotted relics icon in the top bar: \[\# of slotted relics\] / \[\# of relic slots\]
 
 ## 0.2.0
 ### Changes
