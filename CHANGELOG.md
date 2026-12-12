@@ -1,7 +1,8 @@
 ﻿# Changelog
 ## TBD
-### Changes
-* Added base analytics (opt-in) for Discombobulator balance tuning and future improvements. Currently only store locally, so you can see your own stats.
+### Visual Changes
+* Added relic icons: `Side Pouch`, `Relic-Shaped Pebble`, `Relic-Shaped Bark`, `Tinkerer's Pouch`, `Tool Belt`, `Expansion Module`.
+
 ## 0.2.0
 ### Changes
 * **Cards:**
