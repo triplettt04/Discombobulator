@@ -233,7 +233,7 @@ public partial class RelicPickScreen : Control, IOverlayScreen
             foreach (var node in new Node[] { bottomText, preview })
             {
                 node.GetParent().RemoveChild(node);
-                ClearOwner(node);
+                ClearOwner(node, upgradeScreen);
                 AddChild(node);
             }
 
@@ -256,11 +256,16 @@ public partial class RelicPickScreen : Control, IOverlayScreen
         }
     }
 
-    private static void ClearOwner(Node node)
+    /// <summary>
+    /// Drop ownership by the discarded upgrade screen from a moved subtree. Nodes inside instanced sub-scenes (e.g.
+    /// a button's HotkeyIcon) keep their own owner: their scripts find %Unique children through it.
+    /// </summary>
+    private static void ClearOwner(Node node, Node oldOwner)
     {
-        node.Owner = null;
+        if (node.Owner == oldOwner)
+            node.Owner = null;
         foreach (var child in node.GetChildren())
-            ClearOwner(child);
+            ClearOwner(child, oldOwner);
     }
 
     // --- Preview ---

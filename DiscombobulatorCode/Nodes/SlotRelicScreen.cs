@@ -350,7 +350,7 @@ public partial class SlotRelicScreen : Control, IOverlayScreen
             var label = smithScreen.GetNode<MegaRichTextLabel>("%BottomLabel");
 
             container.GetParent().RemoveChild(container);
-            ClearOwner(container);
+            ClearOwner(container, smithScreen);
             AddChild(container);
             _promptLabel = label;
         }
@@ -365,12 +365,16 @@ public partial class SlotRelicScreen : Control, IOverlayScreen
         }
     }
 
-    /// <summary> Detach the nodes from the Smith scene root. </summary>
-    private static void ClearOwner(Node node)
+    /// <summary>
+    /// Detach the nodes from the Smith scene root. Nodes inside instanced sub-scenes keep their own owner: their
+    /// scripts find %Unique children through it.
+    /// </summary>
+    private static void ClearOwner(Node node, Node oldOwner)
     {
-        node.Owner = null;
+        if (node.Owner == oldOwner)
+            node.Owner = null;
         foreach (var child in node.GetChildren())
-            ClearOwner(child);
+            ClearOwner(child, oldOwner);
     }
 
     private void UpdatePrompt()

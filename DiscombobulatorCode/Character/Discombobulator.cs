@@ -78,4 +78,6 @@ public class Discombobulator : PlaceholderCharacterModel
         $"{MainFile.ResPath}/scenes/creature_visuals/discombobulator.tscn";
     public override string CustomRestSiteAnimPath =>
         $"{MainFile.ResPath}/scenes/rest_site/discombobulator_rest_site.tscn";
+    public override string CustomMerchantAnimPath =>
+        $"{MainFile.ResPath}/scenes/merchant/discombobulator_merchant.tscn";
 }
