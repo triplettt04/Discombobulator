@@ -29,11 +29,12 @@ public class WarHammerSlotted() : DiscombobulatorSlottedRelic(
             .Where(c => c.Pile?.Type != PileType.Exhaust && c.IsUpgradable)
             .ToList()
             .UnstableShuffle(Owner.RunState.Rng.CombatCardSelection)
-            .Take(Amount(DynamicVars.Cards));
-        
+            .Take(Amount(DynamicVars.Cards))
+            .ToList();
+
+        UpgradeWithPreview(cards);
         foreach (var card in cards)
         {
-            CardCmd.Upgrade(card);
             if (card.DeckVersion is { IsUpgradable: true } deckCard)
                 CardCmd.Upgrade(deckCard, CardPreviewStyle.None);
         }

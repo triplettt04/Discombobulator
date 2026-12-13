@@ -34,8 +34,7 @@ public class WarPaintSlotted() : DiscombobulatorSlottedRelic(
             .UnstableShuffle(Owner.RunState.Rng.CombatCardSelection)
             .Take(Amount(DynamicVars.Cards));
         
-        foreach (var card in cards)
-            CardCmd.Upgrade(card);
+        UpgradeWithPreview(cards);
         
         return Task.CompletedTask;
     }

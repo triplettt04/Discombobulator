@@ -11,6 +11,8 @@
 * Added transition screen visual.
 * Coloured card trail when cards fly across the screen.
 * Added counter to the Slotted relics icon in the top bar: \[\# of slotted relics\] / \[\# of relic slots\]
+* Changed "Upgraded" -> "+" on Slotted relic hovertips for brevity.
+* Slotted relics that upgrade cards outside of your Hand now explicitly show the card(s).
 
 ## 0.2.0
 ### Changes

@@ -8,6 +8,8 @@ using Discombobulator.DiscombobulatorCode.Relics;
 using Discombobulator.DiscombobulatorCode.Vars;
 using Godot;
 using MegaCrit.Sts2.Core.Commands;
+using MegaCrit.Sts2.Core.Entities.Cards;
+using MegaCrit.Sts2.Core.Nodes.CommonUi;
 using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Assets;
@@ -265,6 +267,24 @@ public abstract class DiscombobulatorSlottedRelic(int maxCooldown, int currentCo
         if (IsUpgraded)
             CardCmd.Upgrade(card);
         return card;
+    }
+
+    /// <summary>
+    /// Upgrades combat cards with the upgrade visual. Cards in the Hand flash on their own; any upgraded elsewhere
+    /// (Draw, Discard...) are previewed together on screen, like the base Stone Cracker.
+    /// </summary>
+    protected static void UpgradeWithPreview(IEnumerable<CardModel> cards)
+    {
+        var upgraded = cards.Where(c => c.IsUpgradable).ToList();
+        if (upgraded.Count == 0)
+            return;
+
+        CardCmd.Upgrade(upgraded, CardPreviewStyle.HorizontalLayout);
+
+        var offScreen = upgraded.Where(c => c.Pile?.Type is not PileType.Hand).ToList();
+        if (offScreen.Count > 0)
+            // Horizontal runs offscreen past five cards; Messy stacks any number.
+            CardCmd.Preview(offScreen, style: offScreen.Count > 5 ? CardPreviewStyle.MessyLayout : CardPreviewStyle.HorizontalLayout);
     }
 
     /// <summary>

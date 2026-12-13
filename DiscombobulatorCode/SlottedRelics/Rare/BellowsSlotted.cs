@@ -22,8 +22,7 @@ public class BellowsSlotted() : DiscombobulatorSlottedRelic(
         if (cards == null)
             return Task.CompletedTask;
         
-        foreach (var card in cards.Where(c => c.IsUpgradable))
-            CardCmd.Upgrade(card);
+        UpgradeWithPreview(cards);
         
         return Task.CompletedTask;
     }
