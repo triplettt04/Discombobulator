@@ -28,7 +28,7 @@ When the row starts holding a new kind of data, bump `AnalyticsConsent.CurrentVe
 
 Events need no new metric for the option itself. The game records every option picked in the floor's history, which `v_event_choices` reads. Inside a `DiscombobulatorEvent`, call `TallyPick(choice, …)` only for the choice an option leads to, such as which relic, card or roll result. It is stored as `event_pick:<event>:<choice>:<detail>`. If a player opens an option and backs out (Overclock, Tip the Scale), the game still records that option alongside the one picked next.
 
-Keys are written as fixed strings (never class or enum names) so renames don't split the data. When a field or key changes meaning, bump `RunRow.Schema`, add the new number to `KNOWN_SCHEMAS` in `src/row.mjs`, and filter old rows on `schema`. Deploy the Worker before releasing the mod: until then the Worker answers 422 and players' rows wait in their upload queue.
+Keys are written as fixed strings (never class or enum names) so renames don't split the data. When a field or key changes meaning, bump the schema (see [Releasing a new version](#releasing-a-new-version)).
 
 Fields and counters worth knowing about:
 
@@ -73,6 +73,17 @@ To test the mod against a local Worker instead, run `npm run dev` and start the 
 ## Phase 3: public release
 
 Release with `DeployedRunsUrl` set and bump the mod version. Every player then gets the one-time opt-in prompt the first time they pick the Discombobulator. To tell your test rows apart from players' rows, filter on `source`, `mod_version` or `mod_source` (`ModsDirectory` is a manual or dev install, `SteamWorkshop` is a subscriber).
+
+## Releasing a new version
+
+Most releases need nothing: every row carries `mod_version`, so group or filter on it when a balance change makes older numbers misleading. New counters and new row fields need nothing either (old rows just lack them). Otherwise:
+
+| When | Do |
+|---|---|
+| A key or field changes meaning, is renamed or removed | 1. Bump `RunRow.Schema`. 2. Add the new number to `KNOWN_SCHEMAS` in `src/row.mjs`. 3. Filter or split on `schema` in queries that would mix the two meanings. 4. `npm run deploy`. 5. Release the mod. If the mod goes out before the Worker, rows get a 422 and wait in players' upload queues (newest 20 kept), so some can be lost. |
+| The database needs a new column or view | Add a new migration (`migrations/0002_….sql`); never edit one that has run on the deployed database. Run `npm run migrate` (and `npm run migrate:local`) before deploying anything that uses it. |
+| A check in `src/row.mjs` changes | Older mod versions keep sending the old shape. Make new fields `orNull(...)`, or bump the schema and keep accepting the old shape for older schema numbers. |
+| The row collects a new kind of data (more personal, or from outside the run) | Update the consent prompt and raise `CurrentVersion` in `AnalyticsConsent.cs`, so every player is asked again. |
 
 ## The data
 

@@ -1,5 +1,5 @@
 ﻿# Changelog
-## TBD
+## 0.2.1
 ### Changes
 * Added base analytics (opt-in) for Discombobulator balance tuning and future improvements. Currently only store locally, so you can see your own stats.
 
