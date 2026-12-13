@@ -1,4 +1,4 @@
--- One row per player per finished run. Only the payload (the row the mod built) and bookkeeping are written;
+-- One row per player per finished or abandoned run. Only the payload (the row the mod built) and bookkeeping are written;
 -- the filter columns below are generated from the payload, so the Worker and the importer never list them.
 -- To filter on a new field later, add a migration with:
 --   ALTER TABLE runs ADD COLUMN <name> <type> GENERATED ALWAYS AS (json_extract(payload, '$.<field>')) VIRTUAL;
@@ -20,6 +20,7 @@ CREATE TABLE runs (
   game_mode      TEXT    GENERATED ALWAYS AS (json_extract(payload, '$.game_mode')) VIRTUAL,
   ascension      INTEGER GENERATED ALWAYS AS (json_extract(payload, '$.ascension')) VIRTUAL,
   victory        INTEGER GENERATED ALWAYS AS (json_extract(payload, '$.victory')) VIRTUAL,
+  abandoned      INTEGER GENERATED ALWAYS AS (json_extract(payload, '$.abandoned')) VIRTUAL,  -- victory 0, killed_by null
   floor          INTEGER GENERATED ALWAYS AS (json_extract(payload, '$.floor')) VIRTUAL,
   killed_by      TEXT    GENERATED ALWAYS AS (json_extract(payload, '$.killed_by')) VIRTUAL,
   playtime       INTEGER GENERATED ALWAYS AS (json_extract(payload, '$.playtime')) VIRTUAL,
@@ -109,6 +110,13 @@ SELECT f.run_id, f.floor_no, f.act, coalesce(json_extract(f.floor_json, '$.event
        json_extract(e.value, '$.vars') AS vars
 FROM v_floors f, json_each(f.floor_json, '$.event_choices') e
 WHERE f.type != 'Ancient';
+
+-- Ancient options: one row per option offered, with picked. option is the option's key (usually the relic it gives).
+-- v_event_choices leaves Ancient floors out, so this is where they are
+CREATE VIEW v_ancient_choices AS
+SELECT f.run_id, f.floor_no, f.act, coalesce(json_extract(f.floor_json, '$.event'), f.room) AS ancient,
+       json_extract(a.value, '$.key') AS option, json_extract(a.value, '$.picked') AS picked
+FROM v_floors f, json_each(f.floor_json, '$.ancient_choices') a;
 
 -- Items listed per floor: potions used and discarded, cards gained and removed, purchases
 CREATE VIEW v_floor_items AS

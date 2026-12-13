@@ -27,6 +27,6 @@ public class BlackStarSlotted() : DiscombobulatorSlottedRelic(
         PlayerChoiceContext choiceContext,
         Creature? target)
     {
-        await SiphonCmd.CooldownAll(Amount(DynamicVars.Cooldown()), DynamicVars.Cooldown().Type, Owner);
+        await SiphonCmd.CooldownAll(Amount(DynamicVars.Cooldown()), DynamicVars.Cooldown().Type, Owner, this);
     }
 }

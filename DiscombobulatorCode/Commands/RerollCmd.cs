@@ -50,7 +50,10 @@ public class RerollCmd
         if (wasRandom)
             chosenCard = cards.ElementAt(player.PlayerRng.GetRng(PlayerRngType.Transformations).NextInt(cards.Count));
         else
+        {
             chosenCard = await CardSelectCmd.FromChooseACardScreen(choiceContext, cards, player);
+            Analytics.ModAnalytics.RerollOptionsShown(player, cards, chosenCard);
+        }
         
         if (chosenCard == null)
             return;
@@ -73,7 +76,8 @@ public class RerollCmd
             await DiscombobulatorHooks.AfterRerolled(choiceContext, entry);
     }
 
-    public static async Task<CardModel?> RerollInto(CardModel card, CardModel replacement)
+    public static async Task<CardModel?> RerollInto(PlayerChoiceContext choiceContext, CardModel card, 
+        CardModel replacement, AbstractModel source)
     {
         await ContraptionAnim.Play(card.Owner, ContraptionAnim.Reroll, 0.5f);
         if (card.DeckVersion != null)
@@ -88,7 +92,11 @@ public class RerollCmd
 
         //Add to removal/addition queue
         RerollQueueSingleton.AddToDeck.Add(transformedCardResult.Value.cardAdded);
-        return transformedCardResult.Value.cardAdded;
+        var result = transformedCardResult.Value.cardAdded;
+        if (card.Owner is { } player
+            && ModCombatHistory.Rerolled(card, result, wasRandom: true, player, source, forced: true) is { } entry)
+            await DiscombobulatorHooks.AfterRerolled(choiceContext, entry);
+        return result;
     }
 
     public static List<CardModel> GetRerollCards(

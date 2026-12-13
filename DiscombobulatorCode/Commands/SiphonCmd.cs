@@ -120,7 +120,7 @@ public class SiphonCmd
         if (chosen == null)
             return;
 
-        ReduceCooldown(chosen, type, (int)amount);
+        ReduceCooldown(chosen, type, (int)amount, source);
     }
 
     /// <summary> Per-player state for the Siphon/Cooldown chain currently resolving (see <see cref="BeginChain"/>). </summary>
@@ -185,14 +185,15 @@ public class SiphonCmd
     public static Task CooldownAll(
         decimal amount,
         CooldownType type,
-        Player player
+        Player player,
+        AbstractModel source
     )
     {
         // ignoreCooldown: true — every slotted relic, not just the ones already at 0.
         var slottedRelics = GetSlottedRelics(player, true);
         foreach (var slottedRelic in slottedRelics)
         {
-            ReduceCooldown(slottedRelic, type, (int)amount);
+            ReduceCooldown(slottedRelic, type, (int)amount, source);
         }
 
         return Task.CompletedTask;
@@ -203,12 +204,13 @@ public class SiphonCmd
     /// </summary>
     public static Task IncreaseCooldownAll(
         decimal amount,
-        Player player
+        Player player,
+        AbstractModel source
     )
     {
         foreach (var slottedRelic in GetSlottedRelics(player, true))
         {
-            ChangeCooldown(slottedRelic, CooldownType.Current, (int)amount);
+            ChangeCooldown(slottedRelic, CooldownType.Current, (int)amount, source);
         }
 
         return Task.CompletedTask;
@@ -229,19 +231,20 @@ public class SiphonCmd
     public static bool CanIncreaseCooldown(DiscombobulatorSlottedRelic relic) =>
         !relic.HasInfiniteCooldown && relic.CurrentCooldown < relic.MaxCooldown;
 
-    private static void ReduceCooldown(DiscombobulatorSlottedRelic relic, CooldownType type, int amount) =>
-        ChangeCooldown(relic, type, -amount);
+    private static void ReduceCooldown(DiscombobulatorSlottedRelic relic, CooldownType type, int amount, AbstractModel source) =>
+        ChangeCooldown(relic, type, -amount, source);
 
     /// <summary>
     /// Changes a relic's cooldown by <paramref name="delta"/> (negative reduces). The current cooldown never drops
     /// below 0, and an increase never takes it above the max cooldown. An increase also never lowers a current
     /// cooldown that a Siphon modifier already pushed above the max.
     /// </summary>
-    private static void ChangeCooldown(DiscombobulatorSlottedRelic relic, CooldownType type, int delta)
+    private static void ChangeCooldown(DiscombobulatorSlottedRelic relic, CooldownType type, int delta, AbstractModel source)
     {
         if (delta == 0 || (delta > 0 && relic.HasInfiniteCooldown))
             return;
 
+        int before = GetCooldown(relic, type);
         if (type == CooldownType.Max)
         {
             relic.MaxCooldown = Math.Max(relic.MaxCooldown + delta, 0);
@@ -256,6 +259,8 @@ public class SiphonCmd
             relic.CurrentCooldown = Math.Max(relic.CurrentCooldown,
                 Math.Min(relic.CurrentCooldown + delta, relic.MaxCooldown));
         }
+
+        Analytics.ModAnalytics.CooldownChanged(relic.Owner, relic.RelicId, type, GetCooldown(relic, type) - before, source);
 
         // Refresh the orb's max/current cooldown labels.
         SlottedRelicNodes.FindOrb(relic)?.UpdateVisuals(isEvoking: false);

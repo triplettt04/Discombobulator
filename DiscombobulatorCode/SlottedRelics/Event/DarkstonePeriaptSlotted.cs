@@ -29,6 +29,6 @@ public class DarkstonePeriaptSlotted() : DiscombobulatorSlottedRelic(
         if (card == null)
             return;
         
-        await RerollCmd.RerollInto(card, CombatState.CreateCard<Clumsy>(Owner));
+        await RerollCmd.RerollInto(choiceContext, card, CombatState.CreateCard<Clumsy>(Owner), this);
     }
 }

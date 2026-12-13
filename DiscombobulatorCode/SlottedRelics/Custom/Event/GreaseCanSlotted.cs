@@ -26,6 +26,6 @@ public class GreaseCanSlotted() : DiscombobulatorSlottedRelic(
 
     public override async Task Passive(PlayerChoiceContext choiceContext, Creature? target)
     {
-        await SiphonCmd.CooldownAll(Amount(DynamicVars.Cooldown()), DynamicVars.Cooldown().Type, Owner);
+        await SiphonCmd.CooldownAll(Amount(DynamicVars.Cooldown()), DynamicVars.Cooldown().Type, Owner, this);
     }
 }

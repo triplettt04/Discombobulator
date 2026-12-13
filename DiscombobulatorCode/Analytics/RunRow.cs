@@ -27,11 +27,11 @@ internal static class RunRow
     // Keeps this dataset's player ids unlinkable to other mods' datasets
     private const string HashSalt = "discombobulator-analytics:";
 
-    public static JsonObject Build(SerializableRun run, bool isVictory, SerializablePlayer me, Player? live)
+    public static JsonObject Build(SerializableRun run, bool isVictory, bool abandoned, SerializablePlayer me, Player? live)
     {
         var allPoints = run.MapPointHistory.SelectMany(act => act).ToList();
         var lastRoom = allPoints.LastOrDefault()?.Rooms.LastOrDefault();
-        string? killedBy = !isVictory && lastRoom != null && lastRoom.RoomType.IsCombatRoom()
+        string? killedBy = !isVictory && !abandoned && lastRoom != null && lastRoom.RoomType.IsCombatRoom()
             ? lastRoom.ModelId?.Entry
             : null;
         var discoId = ModelDb.GetId<Character.Discombobulator>();
@@ -62,6 +62,7 @@ internal static class RunRow
             ["game_mode"] = run.GameMode.ToString(),
             ["ascension"] = run.Ascension,
             ["victory"] = isVictory,
+            ["abandoned"] = abandoned,
             ["floor"] = allPoints.Count,
             ["acts_reached"] = run.MapPointHistory.Count,
             ["killed_by"] = killedBy,
@@ -69,7 +70,7 @@ internal static class RunRow
             ["num_reloads"] = run.NumReloads,
             ["used_debug"] = run.ExtraFields.UsedDebugCommand,
             ["run"] = RunJson(run, me, live),
-            ["disco"] = live != null ? DiscoJson(live) : null,
+            ["disco"] = live != null ? SafeDiscoJson(live) : null,
         };
     }
 
@@ -267,6 +268,19 @@ internal static class RunRow
         AddIds(json, "bought_colorless", p.BoughtColorless);
         AddIds(json, "quests_completed", p.CompletedQuests);
         return json;
+    }
+
+    // A player rebuilt from a save may lack something the slotted-relic code expects: keep the rest of the row
+    private static JsonObject SafeDiscoJson(Player player)
+    {
+        try
+        {
+            return DiscoJson(player);
+        }
+        catch (Exception e)
+        {
+            return new JsonObject { ["error"] = e.GetType().Name };
+        }
     }
 
     private static JsonObject DiscoJson(Player player)

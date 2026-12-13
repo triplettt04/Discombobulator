@@ -2,7 +2,10 @@
 // The mod builds the row in DiscombobulatorCode/Analytics/RunRow.cs. Only the top level is checked here; the
 // database reads every other field out of the stored payload (see migrations/).
 
-/** Row schema versions this backend understands. Add one when RunRow.Schema is bumped. */
+/**
+ * Row schema versions this backend understands. Add one when RunRow.Schema is bumped, and deploy the Worker before
+ * releasing the mod. A row with a schema missing here gets a 422, and the mod keeps it queued until it's accepted.
+ */
 export const KNOWN_SCHEMAS = [1];
 
 /** @typedef {(value: unknown) => boolean} Check */
@@ -40,6 +43,7 @@ const FIELDS = /** @type {Record<string, Check>} */ ({
   game_mode: text(40),
   ascension: whole(100),
   victory: bool,
+  abandoned: bool,
   floor: whole(1000),
   acts_reached: whole(100),
   killed_by: orNull(text(120)),

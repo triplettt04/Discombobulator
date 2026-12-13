@@ -32,7 +32,7 @@ public class TinkererFormPower() : DiscombobulatorPower
         // Breathing room after the previous start-of-turn effect, then show the cooldowns ticking down.
         await Cmd.CustomScaledWait(StartDelayFastSeconds, StartDelaySeconds);
         Flash();
-        await SiphonCmd.CooldownAll(Amount, CooldownType.Current, player);
+        await SiphonCmd.CooldownAll(Amount, CooldownType.Current, player, this);
         await Cmd.CustomScaledWait(StartDelayFastSeconds, StartDelaySeconds);
 
         await SiphonCmd.Siphon(1, choiceContext, player, this);

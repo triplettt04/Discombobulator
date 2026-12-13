@@ -39,7 +39,7 @@ public static class ModCombatHistory
         var entry = new TransferredEntry(kind, giver, receivers, removed, added, player, source,
             state.RoundNumber, state.CurrentSide, History, state.Players);
         History.Add(state, entry);
-        ModAnalytics.Transferred(player, kind, (int)added);
+        ModAnalytics.Transferred(player, kind, (int)(added * receivers.Count));
         return entry;
     }
 
@@ -48,7 +48,8 @@ public static class ModCombatHistory
         CardModel result,
         bool wasRandom,
         Player player,
-        AbstractModel source)
+        AbstractModel source,
+        bool forced = false)
     {
         if (player.Creature.CombatState is not { } state)
             return null;
@@ -56,7 +57,7 @@ public static class ModCombatHistory
         var entry = new RerolledEntry(original, result, wasRandom, player, source,
             state.RoundNumber, state.CurrentSide, History, state.Players);
         History.Add(state, entry);
-        ModAnalytics.Rerolled(player, original, result, wasRandom);
+        ModAnalytics.Rerolled(player, original, result, wasRandom, forced);
         return entry;
     }
 

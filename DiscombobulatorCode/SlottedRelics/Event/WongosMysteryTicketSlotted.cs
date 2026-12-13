@@ -27,7 +27,7 @@ public class WongosMysteryTicketSlotted() : DiscombobulatorSlottedRelic(
         PlayerChoiceContext choiceContext,
         Creature? target)
     {
-        await SiphonCmd.CooldownAll(Amount(DynamicVars.Cooldown()), DynamicVars.Cooldown().Type, Owner);
+        await SiphonCmd.CooldownAll(Amount(DynamicVars.Cooldown()), DynamicVars.Cooldown().Type, Owner, this);
         await SiphonCmd.SiphonAll(choiceContext, Owner, this);
     }
 }

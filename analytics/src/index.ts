@@ -2,7 +2,7 @@
 // The mod builds the row in DiscombobulatorCode/Analytics/RunRow.cs; src/row.mjs says what a valid row looks like.
 // Only the payload is inserted: the filter columns are generated from it (see migrations/).
 
-import { rowProblem } from './row.mjs';
+import { KNOWN_SCHEMAS, rowProblem } from './row.mjs';
 
 interface Env {
   DB: D1Database;
@@ -39,6 +39,11 @@ export default {
     } catch {
       return reply(400, 'The body is not JSON.');
     }
+    // A schema this Worker doesn't know yet means the mod was released before the Worker was redeployed. 422 tells the
+    // mod to keep the row and send it again later, instead of dropping it like a row that's simply wrong
+    if (typeof run === 'object' && run !== null && Number.isInteger(run.schema) && !KNOWN_SCHEMAS.includes(run.schema as number))
+      return reply(422, 'Unknown schema. Redeploy the Worker with this schema in KNOWN_SCHEMAS.');
+
     const problem = rowProblem(run);
     if (problem) return reply(400, problem);
 

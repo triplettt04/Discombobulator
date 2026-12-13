@@ -43,7 +43,7 @@ public class Tremor() : DiscombobulatorCard(1,
         await CreatureCmd.GainBlock(Owner.Creature, DynamicVars.Block, play, true);
         await CreatureCmd.GainBlock(Owner.Creature, DynamicVars.Block, play);
 
-        await SiphonCmd.IncreaseCooldownAll(DynamicVars[CooldownVar.Key].BaseValue, Owner);
+        await SiphonCmd.IncreaseCooldownAll(DynamicVars[CooldownVar.Key].BaseValue, Owner, this);
     }
 
     protected override void OnUpgrade()

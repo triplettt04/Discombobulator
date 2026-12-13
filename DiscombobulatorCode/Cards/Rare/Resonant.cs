@@ -34,6 +34,7 @@ public class Resonant() : DiscombobulatorCard(1,
             await SiphonCmd.CooldownAll(
                 DynamicVars[CooldownVar.Key].BaseValue,
                 ((CooldownVar)DynamicVars[CooldownVar.Key]).Type,
-                play.Player);
+                play.Player,
+                this);
     }
 }

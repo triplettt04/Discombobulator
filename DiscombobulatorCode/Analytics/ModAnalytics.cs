@@ -28,13 +28,27 @@ public static class ModAnalytics
         public const string RerollChosen = "reroll:chosen";
         public const string RerollFrom = "reroll_from:";
         public const string RerollInto = "reroll_into:";
+        public const string RerollForced = "reroll:forced";
+        public const string RerollOffered = "reroll_offer:";
+        public const string RerollPicked = "reroll_pick:";
         public const string RerollsPerFight = "reroll_fight:";
         public const string Transfer = "transfer:";
         public const string TransferAmount = "transfer_amt:";
+        public const string Cooldown = "cooldown:";
+        public const string CooldownAmount = "cooldown_amt:";
+        public const string CooldownRelic = "cooldown_relic:";
+        public const string CooldownSource = "cooldown_src:";
         public const string Slot = "slot:";
+        public const string SlotOffered = "slot_offer:";
+        public const string SlotScreen = "slot_screen:";
+        public const string SlotEmpty = "slot_empty:";
+        public const string SlotOutcome = "slot_outcome:";
+        public const string SlotHeld = "slot_held:";
+        public const string SlotKept = "slot_kept:";
         public const string Unslot = "unslot:";
         public const string SlotVia = "slot_via:";
         public const string SlottedFloors = "slotted_floors:";
+        public const string SlottedFights = "slotted_fights:";
         public const string SlottedUpgrade = "slot_upgrade:";
         public const string RelicUpgrade = "relic_upgrade:";
         public const string Service = "service:";
@@ -57,6 +71,7 @@ public static class ModAnalytics
         RunTally.AddOnFloor(player, Keys.SiphonSource, source);
     }
 
+    /// <param name="amount">The total added across every receiver, truncated like the game's own totals.</param>
     public static void Transferred(Player player, TransferKind kind, int amount)
     {
         var label = TransferLabel(kind);
@@ -64,11 +79,34 @@ public static class ModAnalytics
         RunTally.AddOnFloor(player, Keys.TransferAmount + label, amount);
     }
 
-    public static void Rerolled(Player player, AbstractModel original, AbstractModel result, bool wasRandom)
+    /// <param name="forced">An effect turned the card into a set card (Darkstone Periapt), rather than the player Rerolling it.</param>
+    public static void Rerolled(Player player, AbstractModel original, AbstractModel result, bool wasRandom, bool forced = false)
     {
-        RunTally.AddOnFloor(player, wasRandom ? Keys.RerollRandom : Keys.RerollChosen);
+        RunTally.AddOnFloor(player, forced ? Keys.RerollForced : wasRandom ? Keys.RerollRandom : Keys.RerollChosen);
         RunTally.AddOnFloor(player, Keys.RerollFrom, original);
         RunTally.AddOnFloor(player, Keys.RerollInto, result);
+    }
+
+    /// <summary> The cards a chosen Reroll showed, and the one picked (null when the player picked none). </summary>
+    public static void RerollOptionsShown(Player player, IEnumerable<CardModel> options, CardModel? picked)
+    {
+        foreach (var option in options)
+            RunTally.AddOnFloor(player, Keys.RerollOffered, option);
+        if (picked != null)
+            RunTally.AddOnFloor(player, Keys.RerollPicked, picked);
+    }
+
+    /// <summary> A slotted relic's cooldown changed. <paramref name="change"/> is what was actually applied: negative is a reduction. </summary>
+    public static void CooldownChanged(Player? player, ModelId relicId, CooldownType type, int change, AbstractModel? source)
+    {
+        if (change == 0)
+            return;
+        var label = $"{(change < 0 ? "cut" : "raise")}_{CooldownLabel(type)}";
+        RunTally.AddOnFloor(player, Keys.Cooldown + label);
+        RunTally.AddOnFloor(player, Keys.CooldownAmount + label, Math.Abs(change));
+        RunTally.AddOnFloor(player, $"{Keys.CooldownRelic}{label}:{RunTally.Label(relicId)}");
+        // The card, power or relic behind it: one count per relic it changed
+        RunTally.AddOnFloor(player, $"{Keys.CooldownSource}{label}:{RunTally.Label(source)}");
     }
 
     public static void PotionRerolled(Player player, PotionModel from, PotionModel into)
@@ -86,6 +124,9 @@ public static class ModAnalytics
             // Every fight gets a count key, "0" included, so they add up to "fights"
             RunTally.Add(player, Keys.SiphonsPerFight + ModCombatHistory.Siphons(player).Count());
             RunTally.Add(player, Keys.RerollsPerFight + ModCombatHistory.Rerolls(player).Count());
+            // Each slotted relic's fights, so Siphons can be read per fight it could have been Siphoned in
+            foreach (var relicId in SlottedRelicCatalog.SlottedIds(player))
+                RunTally.Add(player, Keys.SlottedFights + RunTally.Label(relicId));
         }
     }
 
@@ -113,6 +154,27 @@ public static class ModAnalytics
             RunTally.Add(player, Keys.Unslot + RunTally.Label(replaced));
         RunTally.Add(player, Keys.Slot, relic);
         RunTally.Add(player, Keys.SlotVia + RoomLabel(room));
+    }
+
+    /// <summary>
+    /// Call once per screen, with what it showed before anything was slotted: the relics it offered, the relics already
+    /// slotted, how many slots were empty, and the outcome: whether a relic was slotted and, if so, which slotted relic
+    /// it replaced.
+    /// </summary>
+    public static void SlotScreenShown(Player player, IEnumerable<RelicModel> offered, IReadOnlyList<ModelId> slottedBefore,
+        int emptySlots, bool slotted, ModelId? replaced, AbstractRoom? room)
+    {
+        RunTally.Add(player, Keys.SlotScreen + RoomLabel(room));
+        RunTally.Add(player, Keys.SlotEmpty + emptySlots);
+        RunTally.Add(player, Keys.SlotOutcome + (!slotted ? "none" : replaced != null ? "swap" : "empty"));
+        foreach (var relic in offered)
+            RunTally.Add(player, Keys.SlotOffered, relic);
+        foreach (var relicId in slottedBefore)
+        {
+            RunTally.Add(player, Keys.SlotHeld + RunTally.Label(relicId));
+            if (!relicId.Equals(replaced))
+                RunTally.Add(player, Keys.SlotKept + RunTally.Label(relicId));
+        }
     }
 
     public static void SlottedRelicUpgraded(Player player, ModelId relicId) =>
@@ -143,6 +205,13 @@ public static class ModAnalytics
         TransferKind.Damage => "damage",
         TransferKind.Block => "block",
         TransferKind.Energy => "energy",
+        _ => "unknown",
+    };
+
+    private static string CooldownLabel(CooldownType type) => type switch
+    {
+        CooldownType.Current => "current",
+        CooldownType.Max => "max",
         _ => "unknown",
     };
 

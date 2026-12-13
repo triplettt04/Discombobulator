@@ -1,5 +1,4 @@
 using BaseLib.Abstracts;
-using Discombobulator.DiscombobulatorCode.Cards;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
@@ -9,12 +8,12 @@ using MegaCrit.Sts2.Core.Runs;
 
 namespace Discombobulator.DiscombobulatorCode.Analytics;
 
-/// <summary> Combat counters for run analytics: mod card plays and per-fight Siphon and Reroll volumes. </summary>
+/// <summary> Combat counters for run analytics: card plays and per-fight Siphon and Reroll volumes. </summary>
 public sealed class AnalyticsCombatHooks() : CustomSingletonModel(HookType.Combat)
 {
     public override Task AfterCardPlayed(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
-        if (cardPlay.Card is DiscombobulatorCard { Owner: { } player } card)
+        if (cardPlay.Card is { Owner: { } player } card)
             ModAnalytics.CardPlayed(player, card);
         return Task.CompletedTask;
     }

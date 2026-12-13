@@ -5,13 +5,16 @@ namespace Discombobulator.DiscombobulatorCode.Analytics;
 
 /// <summary>
 /// Posts rows to the analytics Worker. A row that fails for a reason worth retrying (network, busy, server error) is
-/// queued on disk and retried the next time an upload succeeds or the Discombobulator is picked.
+/// queued on disk and retried the next time an upload succeeds or the Discombobulator is picked. So is a row whose
+/// schema the Worker doesn't know yet (the mod was released before the Worker was redeployed), until it does.
 /// </summary>
 internal static class RunMetricsUploader
 {
     private static readonly HttpClient Client = CreateClient();
 
     private static bool _retrying;
+
+    private const string UnknownSchemaMessage = "Missing or wrong: schema.";
 
     private static HttpClient CreateClient()
     {
@@ -35,9 +38,10 @@ internal static class RunMetricsUploader
 
     private static async Task UploadThenFlush(string row)
     {
-        if (await Send(row) is Outcome.Retry)
+        var outcome = await Send(row);
+        if (outcome is Outcome.Retry or Outcome.Hold)
             AnalyticsStore.AddPending(row);
-        else
+        if (outcome is not Outcome.Retry)
             RetryPending(); // We're online: a good moment to send what's queued
     }
 
@@ -49,9 +53,16 @@ internal static class RunMetricsUploader
             MainFile.Logger.Info($"Discombobulator analytics: retrying {pending.Count} queued upload(s).");
             foreach (var (path, row) in pending)
             {
-                if (await Send(row) is Outcome.Retry)
-                    return; // Still offline or busy: keep the rest for next time
-                AnalyticsStore.RemovePending(path);
+                switch (await Send(row))
+                {
+                    case Outcome.Retry:
+                        return;
+                    case Outcome.Hold:
+                        continue;
+                    default:
+                        AnalyticsStore.RemovePending(path);
+                        break;
+                }
             }
         }
         finally
@@ -68,6 +79,8 @@ internal static class RunMetricsUploader
         Rejected,
         /// <summary> Offline, timed out, rate limited or a server error: keep the row and try again later. </summary>
         Retry,
+        /// <summary> The Worker doesn't know the row's schema yet: keep the row until it's redeployed. </summary>
+        Hold,
     }
 
     private static async Task<Outcome> Send(string row)
@@ -85,7 +98,12 @@ internal static class RunMetricsUploader
 
             var body = await response.Content.ReadAsStringAsync();
             MainFile.Logger.Warn($"Discombobulator analytics upload refused ({(int)response.StatusCode}): {body}");
-            return (int)response.StatusCode is 408 or 429 or >= 500 ? Outcome.Retry : Outcome.Rejected;
+            int status = (int)response.StatusCode;
+            if (status is 408 or 429 or >= 500)
+                return Outcome.Retry;
+            if (status == 422 || (status == 400 && body.Contains(UnknownSchemaMessage, StringComparison.Ordinal)))
+                return Outcome.Hold;
+            return Outcome.Rejected;
         }
         catch (Exception e) when (e is HttpRequestException or TaskCanceledException)
         {

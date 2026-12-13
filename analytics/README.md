@@ -1,15 +1,15 @@
 # Discombobulator run analytics
 
-At the end of every run that has a Discombobulator in the party, the mod builds one JSON row: deck, relics, slotted relics, every floor's choices, fights and purchases, plus the mod's own counters (card plays, Siphons, Rerolls, Transfers, slotting, merchant services, event picks). The code is in `DiscombobulatorCode/Analytics/`: the row is built in `RunRow.cs`, and gameplay code records counters through `ModAnalytics.cs`.
+At the end of every run that has a Discombobulator in the party, abandoned runs included, the mod builds one JSON row: deck, relics, slotted relics, every floor's choices, fights and purchases, plus the mod's own counters (card plays, Siphons, Rerolls and the options they showed, Transfers, Cooldown changes, slotting and the relics offered for it, merchant services, event picks). The code is in `DiscombobulatorCode/Analytics/`: the row is built in `RunRow.cs`, and gameplay code records counters through `ModAnalytics.cs`.
 
-The game only tells mods that a run ended when its own **Settings → Upload Data** setting is on, the run wasn't abandoned, it isn't the player's very first run, and the game is a release build. With mods loaded, the game sends nothing to Mega Crit itself.
+The game only tells mods that a run ended when its own **Settings → Upload Data** setting is on, the run wasn't abandoned, it isn't the player's very first run, and the game is a release build. With mods loaded, the game sends nothing to Mega Crit itself. Abandoned runs are caught by `Patches/AbandonedRunAnalyticsPatch.cs`, which applies the same checks apart from the abandon one. A run abandoned from the main menu has no live run state left, so the player is rebuilt from the save (`Player.FromSerializable`), which BaseLib fills with the mod's saved fields: counters and slotted relics come through as for any other run.
 
 Where the row goes:
 
 | Setting (mod config → Analytics) | Effect |
 |---|---|
 | Keep Run Stats on This Computer (on by default) | Appends the row to `%APPDATA%\SlayTheSpire2\discombobulator_analytics\runs.jsonl`, and writes it to `last_run.json` so you can check what was built |
-| Share Anonymous Run Analytics (off until the player opts in) | Posts the row to the Worker in this folder. A post that fails for a reason worth retrying (offline, rate limited, server error) is queued in `pending\` and retried after the next successful upload or the next time the Discombobulator is picked |
+| Share Anonymous Run Analytics (off until the player opts in) | Posts the row to the Worker in this folder. A post that fails for a reason worth retrying (offline, rate limited, server error) is queued in `pending\` and retried after the next successful upload or the next time the Discombobulator is picked. So is a row whose schema the Worker doesn't know yet (it answers 422): it waits in the queue, which keeps the newest 20 rows, until the Worker is redeployed |
 | Copy Analytics ID | Copies the player's `player_hash`, so they can ask for their rows to be deleted |
 
 The Share toggle, the Copy button, the consent prompt and uploads all stay hidden or dormant until `DeployedRunsUrl` in `DiscombobulatorCode/Analytics/AnalyticsEndpoint.cs` is set.
@@ -28,7 +28,18 @@ When the row starts holding a new kind of data, bump `AnalyticsConsent.CurrentVe
 
 Events need no new metric for the option itself. The game records every option picked in the floor's history, which `v_event_choices` reads. Inside a `DiscombobulatorEvent`, call `TallyPick(choice, …)` only for the choice an option leads to, such as which relic, card or roll result. It is stored as `event_pick:<event>:<choice>:<detail>`. If a player opens an option and backs out (Overclock, Tip the Scale), the game still records that option alongside the one picked next.
 
-Keys are written as fixed strings (never class or enum names) so renames don't split the data. When a field or key changes meaning, bump `RunRow.Schema`, add the new number to `KNOWN_SCHEMAS` in `src/row.mjs`, and filter old rows on `schema`.
+Keys are written as fixed strings (never class or enum names) so renames don't split the data. When a field or key changes meaning, bump `RunRow.Schema`, add the new number to `KNOWN_SCHEMAS` in `src/row.mjs`, and filter old rows on `schema`. Deploy the Worker before releasing the mod: until then the Worker answers 422 and players' rows wait in their upload queue.
+
+Fields and counters worth knowing about:
+
+- `abandoned` on the row (and a generated `abandoned` column). An abandoned run has `victory` false and no `killed_by`. `clean_runs` keeps them, so win rates count them as losses.
+- `play:` counts every card the player plays, not only the mod's. Filter on `item LIKE 'DISCOMBOBULATOR-%'` for the mod's cards.
+- `transfer_amt:` counts the amount every receiver got, as the game's own Transfer totals do.
+- `cooldown:`, `cooldown_amt:`, `cooldown_relic:` and `cooldown_src:` (the card, power or relic behind it) for each change to a slotted relic's cooldown. The item says `cut_` or `raise_`, then `current` or `max`.
+- `reroll:forced` for a card turned into a set card by an effect (Darkstone Periapt). It is a Reroll in the combat history too, so it counts in `reroll_fight:`.
+- `reroll_offer:` and `reroll_pick:` for the options a chosen Reroll showed and the one picked.
+- For each Slot Relic screen: `slot_screen:` (where it was opened), `slot_offer:` (each relic it offered), `slot_held:` (each relic already slotted, so one the player could have swapped out), `slot_kept:` (of those, each one not swapped out), `slot_empty:` (how many slots were empty) and `slot_outcome:` (`empty` for a relic put in an empty slot, `swap`, or `none`).
+- `slotted_fights:` for the fights each relic spent slotted.
 
 ## Prerequisite
 
@@ -41,7 +52,7 @@ npm install
 ## Phase 1: your own runs, no server
 
 1. Turn on Upload Data in the game, and play and finish Discombobulator runs.
-2. Run `npm run migrate:local` once. It creates a local SQLite copy of the D1 schema and needs no Cloudflare account. If you migrated before the schema changed, delete `.wrangler/state` first and migrate again.
+2. Run `npm run migrate:local`. It creates a local SQLite copy of the D1 schema and needs no Cloudflare account. Run it again after pulling a new migration.
 3. Run `npm run import:local`, which loads `runs.jsonl` into that local database. Rows that don't pass the checks in `src/row.mjs` are skipped and counted. Re-running it skips rows already imported.
 4. Run `npm run report:local`. It writes one CSV per query to `reports/`.
 
@@ -81,9 +92,10 @@ Views:
 | `v_tally` | Mod counter for the whole run (`prefix`, `item`, `n`); prefixes are listed in `ModAnalytics.Keys` |
 | `v_floor_tally` | The combat counters (card plays, Siphons, Rerolls, Transfers, potion Rerolls) for one floor, so one fight, with its `room` |
 | `v_event_choices` | Event option picked, with its page and the values its text showed (`vars`) |
+| `v_ancient_choices` | Ancient option offered, with `picked` |
 | `v_floor_items` | Potion used or discarded, card gained, removed, upgraded or downgraded, relic removed, purchase, rest-site choice, quest completed |
 
-The ready-made reports in `queries/` cover overview, card picks, card plays, relic choices, slotted relics, mechanics, events, event picks, merchant services, potions, deaths, encounters and per-fight mechanics. The overview and deaths reports are split by game mode.
+The ready-made reports in `queries/` cover overview, card picks, card plays, relic choices, slotted relics, mechanics, events, event picks, merchant services, potions, deaths, encounters, per-fight mechanics, abandons, Reroll picks and Ancient choices. The overview, deaths and abandons reports are split by game mode.
 
 ## Privacy
 

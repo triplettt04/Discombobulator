@@ -128,8 +128,17 @@ public partial class SlotRelicScreen : Control, IOverlayScreen
         {
             indexes = (await synchronizer.WaitForRemoteChoice(player, choiceId)).AsIndexes();
         }
+        
+        var offered = player.Relics.Where(SlottedRelicCatalog.IsSlottable).ToList();
+        var slottedBefore = SlottedRelicCatalog.SlottedIds(player).ToList();
+        int emptySlots = Math.Max(0, SlottedRelicCatalog.SlotCount(player) - slottedBefore.Count);
+        var room = player.RunState.CurrentRoom;
 
-        if (indexes.Count != 2 || !TrySlot(indexes[0], indexes[1], player))
+        bool slotted = indexes.Count == 2 && TrySlot(indexes[0], indexes[1], player);
+        ModelId? replaced = slotted && indexes[1] < slottedBefore.Count ? slottedBefore[indexes[1]] : null;
+        ModAnalytics.SlotScreenShown(player, offered, slottedBefore, emptySlots, slotted, replaced, room);
+
+        if (!slotted)
             return false;
         
         if (player.RunState.CurrentRoom is RestSiteRoom)
