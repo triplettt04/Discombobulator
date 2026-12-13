@@ -3,6 +3,10 @@
 ### Changes
 * Added base analytics (opt-in) for Discombobulator balance tuning and future improvements. Currently only store locally, so you can see your own stats.
 
+### Bug Fixes
+* Slotted relics with infinite cooldown now display correctly for the Cooldown hovertip.
+* `Burning Passion` now shows the number of hits in combat.
+
 ### Visual Changes
 * Added 20 relic icons: `Side Pouch`, `Relic-Shaped Pebble`, `Relic-Shaped Bark`, `Tinkerer's Pouch`, `Tool Belt`, `Expansion Module`, `Counterweight`, `Fluctuating Module`, `Flywheel`, `Loaded Dice`, `Mycelium Network`, `Fairy Harvest`, `Fairy Spores`, `Grease Can`, `Pruning Shears`, `Reinforced Barrel`, `Spore Culture`, `Spore Pouch`, `Tempting Mirage`, `Trash Disposal`.
 * Added `Yummy Cookie` icon.

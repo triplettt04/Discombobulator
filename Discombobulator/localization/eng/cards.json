@@ -176,7 +176,7 @@
   "DISCOMBOBULATOR-MAGNETIC_DICE.title": "Magnetic Dice",
   "DISCOMBOBULATOR-NOXIOUS_AURA.description": "Gain {Block:diff()} [gold]Block[/gold].\nEat {MushroomPower:diff()} [gold]{MushroomPower:plural:Mushroom|Mushrooms}[/gold].\nWhenever you are attacked this turn, give {NoxiousAuraPower:diff()} [gold]{NoxiousAuraPower:plural:Mushroom|Mushrooms}[/gold] back.",
   "DISCOMBOBULATOR-NOXIOUS_AURA.title": "Noxious Aura",
-  "DISCOMBOBULATOR-BURNING_PASSION.description": "Deal {Damage:diff()} for each card in your [gold]Exhaust Pile[/gold] with 0 base damage or [gold]Block[/gold].",
+  "DISCOMBOBULATOR-BURNING_PASSION.description": "Deal {Damage:diff()} for each card in your [gold]Exhaust Pile[/gold] with 0 base damage or [gold]Block[/gold].{InCombat:\n(Hits {CalculatedHits:diff()} {CalculatedHits:plural:time|times})|}",
   "DISCOMBOBULATOR-BURNING_PASSION.title": "Burning Passion",
   "DISCOMBOBULATOR-NEW_IDEA.description": "Gain {Energy:energyIcons()}.\nAlways [gold]Rerolls[/gold] as a Skill.",
   "DISCOMBOBULATOR-NEW_IDEA.title": "New Idea",
