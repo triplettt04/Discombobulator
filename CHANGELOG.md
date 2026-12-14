@@ -1,7 +1,11 @@
 ﻿# Changelog
 ## 0.2.2
+### Changes
+* Removed `Pen Nib`, `Rage`, and `Double Damage` powers from the Herb buff pool for enemies, as they had no effect.
+
 ### Bug Fixes
 * \[Multiplayer\] Fixed an issue where one player killing an enemy while another is Siphoning would softlock their game.
+* \[Multiplayer\] Fixed Herb buffs doubling twice when applied on enemies.
 
 ## 0.2.1
 ### Changes
