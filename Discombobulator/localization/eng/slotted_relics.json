@@ -636,5 +636,7 @@
   "DISCOMBOBULATOR-TRASH_DISPOSAL_SLOTTED.title": "Trash Disposal",
   "DISCOMBOBULATOR-TRASH_DISPOSAL_SLOTTED.description": "[gold]Siphon: Exhaust[/gold] ALL your cards with 0 base damage or [gold]Block[/gold].",
   "DISCOMBOBULATOR-REINFORCED_BARREL_SLOTTED.title": "Reinforced Barrel",
-  "DISCOMBOBULATOR-REINFORCED_BARREL_SLOTTED.description": "[gold]Siphon:[/gold] Your cards with 0 base damage or [gold]Block[/gold] have {ReusePower} more."
+  "DISCOMBOBULATOR-REINFORCED_BARREL_SLOTTED.description": "[gold]Siphon:[/gold] Your cards with 0 base damage or [gold]Block[/gold] have {ReusePower} more.",
+  "DISCOMBOBULATOR-SWORD_OF_STONE_SLOTTED.title": "Sword Of Stone",
+  "DISCOMBOBULATOR-SWORD_OF_STONE_SLOTTED.description": "[gold]Siphon:[/gold] Max [gold]Cooldown[/gold] increases by [blue]1[/blue]. If the max [gold]Cooldown[/gold] is [blue]{Siphons:diff()}[/blue] or greater, gain [blue]{StrengthPower:diff()}[/blue] [gold]Strength[/gold]."
 }

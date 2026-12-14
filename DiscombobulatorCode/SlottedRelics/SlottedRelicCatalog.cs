@@ -156,7 +156,6 @@ public static class SlottedRelicCatalog
         ModelDb.GetId<RunicPyramid>(),
         ModelDb.GetId<SongBow>(),
         ModelDb.GetId<Storyteller>(),
-        ModelDb.GetId<SwordOfStone>(),
         ModelDb.GetId<TeaOfDiscourtesy>(),
         ModelDb.GetId<TouchOfOrobas>(),
         ModelDb.GetId<WingedBoots>(),
