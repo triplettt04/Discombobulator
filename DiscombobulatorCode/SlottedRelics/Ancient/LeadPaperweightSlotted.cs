@@ -28,4 +28,6 @@ public class LeadPaperweightSlotted() : DiscombobulatorSlottedRelic(
         card.SetToFreeThisTurn();
         await CardPileCmd.AddGeneratedCardToCombat(card, PileType.Hand, Owner);
     }
+
+    protected override void OnUpgrade() => DynamicVars[MaxCooldownKey].UpgradeValueBy(-1);
 }

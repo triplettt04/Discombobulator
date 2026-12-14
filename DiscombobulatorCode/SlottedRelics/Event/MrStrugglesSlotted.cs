@@ -16,7 +16,7 @@ public class MrStrugglesSlotted() : DiscombobulatorSlottedRelic(
     relicId: ModelDb.GetId<MrStruggles>()
 )
 {
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new DamageVar(0, ValueProp.Unpowered)];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new DamageVar(3, ValueProp.Unpowered)];
 
     public override async Task Passive(
         PlayerChoiceContext choiceContext,
@@ -29,7 +29,7 @@ public class MrStrugglesSlotted() : DiscombobulatorSlottedRelic(
         await CreatureCmd.Damage(choiceContext, CombatState.HittableEnemies, damage, ValueProp.Unpowered, Owner.Creature);
     }
 
-    /// <summary> The turn number, plus the upgrade's bonus damage. 0 before the first turn. </summary>
+    /// <summary> The turn number plus bonus damage. </summary>
     private int DamageFor(Player player)
     {
         var turn = player.PlayerCombatState?.TurnNumber ?? 0;

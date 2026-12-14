@@ -35,7 +35,7 @@ public class TinkererFormPower() : DiscombobulatorPower
         await SiphonCmd.CooldownAll(Amount, CooldownType.Current, player, this);
         await Cmd.CustomScaledWait(StartDelayFastSeconds, StartDelaySeconds);
 
-        await SiphonCmd.Siphon(1, choiceContext, player, this);
+        await SiphonCmd.Siphon(2, choiceContext, player, this);
 
         // Let the siphoned effect finish animating before the next start-of-turn action.
         await Cmd.CustomScaledWait(EndDelayFastSeconds, EndDelaySeconds);

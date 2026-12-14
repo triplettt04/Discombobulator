@@ -1,4 +1,24 @@
 ﻿# Changelog
+## 0.3.0
+### Changes
+* **Cards:**
+  * `Infused Shot` buffed from "Deal 20(25) damage. Siphon 2." -> "Deal 20 damage. Siphon 2(3)."
+  * `Tinkerer Form` buffed from Siphon 1 -> Siphon 2.
+  * `Overconfident` buffed from "Siphon ALL your Slotted relics. Give 2(1) Herbs to ALL enemies." -> "Siphon ALL your Slotted relics (twice). Give 1 Herb to ALL enemies."
+* **Slotted relics:**
+  * `Mr Struggles` buffed to do 3 more damage.
+  * `The Boot` buffed from 1 turn -> 2 turns.
+  * `Game Piece` buffed from drawing 1 card -> 2 cards.
+  * `Ornamental Fan` buffed from 4 Block -> 6 Block.
+  * `Fairy Spores` buffed from 1 Mushroom -> 2 Mushrooms.
+  * `Music Box` buffed to set the Ethereal copy's cost to 0 this turn until played.
+  * `Unceasing Top` reworked from Cooldown 0 with "Draw 1(2) card(s)" -> Cooldown 0 with "Discard ALL cards in your Hand and then draw that many (+1)."
+  * `Gnarled Hammer` buffed/reworked from Cooldown 0 with "Transfer 3(4) damage" -> Cooldown 1 with "Deal 6(9) damage to a random enemy for each Attack in your Hand".
+  * `Sand Castle` buffed/reworked from Cooldown 1(0) with "Upgrade ALL cards in your Hand" -> Cooldown 1 with "Deal 6(9) damage to a random enemy for each Upgraded card in your Hand".
+  * `Prayer Wheel` buffed/reworked from Cooldown 8(7) with "Gain an additional card reward after this combat" -> Cooldown 4(3) with "Deal damage equal to the number of cards in your Deck to a random enemy".
+  * `Lead Paperweight` nerfed the upgrade from 2 cards -> -1 Cooldown.
+* Reduced the cost of Merchant services (new relic slot, upgrade relic, upgrade slotted relic) by 25.
+
 ## 0.2.2
 ### Changes
 * Removed `Pen Nib`, `Rage`, and `Double Damage` powers from the Herb buff pool for enemies, as they had no effect.

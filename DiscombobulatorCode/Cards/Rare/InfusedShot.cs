@@ -42,6 +42,6 @@ public class InfusedShot() : DiscombobulatorCard(3,
 
     protected override void OnUpgrade()
     {
-        DynamicVars.Damage.UpgradeValueBy(5);
+        DynamicVars[SiphonVar.Key].UpgradeValueBy(1);
     }
 }

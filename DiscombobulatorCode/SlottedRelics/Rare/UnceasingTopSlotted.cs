@@ -1,4 +1,5 @@
 using MegaCrit.Sts2.Core.Commands;
+using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
@@ -13,12 +14,13 @@ public class UnceasingTopSlotted() : DiscombobulatorSlottedRelic(
     relicId: ModelDb.GetId<UnceasingTop>()
 )
 {
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new CardsVar(1)];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new CardsVar(0)];
 
     public override async Task Passive(
         PlayerChoiceContext choiceContext,
         Creature? target)
     {
-        await CardPileCmd.Draw(choiceContext, Amount(DynamicVars.Cards), Owner);
+        var handCards = PileType.Hand.GetPile(Owner).Cards;
+        await CardCmd.DiscardAndDraw(choiceContext, handCards, handCards.Count + Amount(DynamicVars.Cards));
     }
 }

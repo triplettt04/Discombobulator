@@ -19,7 +19,7 @@ public class Overconfident() : DiscombobulatorCard(1,
 {
     protected override IEnumerable<DynamicVar> CanonicalVars => [
         new SiphonVar(0), 
-        new PowerVar<HerbPower>(2)
+        new PowerVar<HerbPower>(1)
     ];
 
     public override IEnumerable<CardKeyword> CanonicalKeywords => [DiscombobulatorKeywords.Siphon];
@@ -34,6 +34,9 @@ public class Overconfident() : DiscombobulatorCard(1,
         CardPlay play)
     {
         await SiphonCmd.SiphonAll(choiceContext, Owner, this);
+        
+        if(IsUpgraded)
+            await SiphonCmd.SiphonAll(choiceContext, Owner, this);
 
         await PowerCmd.Apply<HerbPower>(
             choiceContext,
@@ -41,10 +44,5 @@ public class Overconfident() : DiscombobulatorCard(1,
             DynamicVars[HerbPower.Name].BaseValue,
             Owner.Creature,
             this);
-    }
-
-    protected override void OnUpgrade()
-    {
-        DynamicVars[HerbPower.Name].UpgradeValueBy(-1);
     }
 }

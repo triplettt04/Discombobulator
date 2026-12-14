@@ -15,7 +15,7 @@ public class TheBootSlotted() : DiscombobulatorSlottedRelic(
     relicId: ModelDb.GetId<TheBoot>()
 )
 {
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new PowerVar<TheBootPower>(1)];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new PowerVar<TheBootPower>(2)];
 
     public override async Task Passive(
         PlayerChoiceContext choiceContext,
