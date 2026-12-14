@@ -4,6 +4,7 @@
 * Removed `Pen Nib`, `Rage`, and `Double Damage` powers from the Herb buff pool for enemies, as they had no effect.
 
 ### Bug Fixes
+* `Lubricant` potion can now be used at rest sites.
 * \[Multiplayer\] Fixed an issue where one player killing an enemy while another is Siphoning would softlock their game.
 * \[Multiplayer\] Fixed Herb buffs doubling twice when applied on enemies.
 * \[Multiplayer\] Fixed `Fresh Oil` and `Music Box` powers applying to other players when playing cards.

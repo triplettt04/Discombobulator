@@ -21,9 +21,6 @@ public class LubricantPotion : DiscombobulatorPotion
 
     public override TargetType TargetType => !CombatManager.Instance.IsInProgress ? TargetType.Self : TargetType.AllEnemies;
 
-    public override bool PassesCustomUsabilityCheck =>
-        CombatManager.Instance.IsInProgress || Owner.RunState.CurrentRoom is not RestSiteRoom;
-
     protected override IEnumerable<DynamicVar> CanonicalVars => [new PowerVar<WeakPower>(2)];
 
     public override IEnumerable<IHoverTip> ExtraHoverTips => [
