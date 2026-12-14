@@ -1,8 +1,10 @@
 using Discombobulator.DiscombobulatorCode.Relics;
+using Discombobulator.DiscombobulatorCode.Relics.Upgrades;
 using Discombobulator.DiscombobulatorCode.SlottedRelics;
 using HarmonyLib;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Localization;
+using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models;
 
 namespace Discombobulator.DiscombobulatorCode.Patches;
@@ -45,5 +47,54 @@ public static class RelicUpgradeTitlePatch
         var upgraded = new LocString(DiscombobulatorSlottedRelic.LocTable, UpgradedTitleKey);
         upgraded.Add("Title", title);
         return upgraded;
+    }
+}
+
+/// <summary>
+/// Adds a <see cref="CustomRelicUpgrade"/>'s <see cref="CustomRelicUpgrade.ExtraVars"/> when the relic's DynamicVarSet is first
+/// built (DynamicVarSet has no Add). Clones copy them, and loaded relics rebuild them before the upgrade re-syncs.
+/// </summary>
+[HarmonyPatch(typeof(RelicModel), nameof(RelicModel.DynamicVars), MethodType.Getter)]
+public static class RelicUpgradeExtraVarsPatch
+{
+    private static readonly AccessTools.FieldRef<RelicModel, DynamicVarSet?> DynamicVarsField =
+        AccessTools.FieldRefAccess<RelicModel, DynamicVarSet?>("_dynamicVars");
+
+    private static readonly Func<RelicModel, IEnumerable<DynamicVar>> CanonicalVars =
+        AccessTools.MethodDelegate<Func<RelicModel, IEnumerable<DynamicVar>>>(
+            AccessTools.PropertyGetter(typeof(RelicModel), "CanonicalVars"));
+
+    [HarmonyPrefix]
+    public static void Prefix(RelicModel __instance)
+    {
+        if (DynamicVarsField(__instance) != null || RelicUpgradeRegistry.For(__instance.Id) is not { } upgrade)
+            return;
+
+        var extra = upgrade.ExtraVars.ToList();
+        if (extra.Count == 0)
+            return;
+
+        var vars = new DynamicVarSet(CanonicalVars(__instance).Concat(extra));
+        vars.InitializeWithOwner(__instance);
+        DynamicVarsField(__instance) = vars;
+    }
+}
+
+/// <summary>
+/// While upgraded, a relic with a <see cref="CustomRelicUpgrade"/> uses "&lt;RELIC_ID&gt;.upgradedDescription" from the
+/// relics table if it exists. DynamicDescription and EventDescription (when there's no event text) build on this.
+/// </summary>
+[HarmonyPatch(typeof(RelicModel), "Description", MethodType.Getter)]
+public static class RelicUpgradeDescriptionPatch
+{
+    [HarmonyPostfix]
+    public static void Postfix(RelicModel __instance, ref LocString __result)
+    {
+        if (!__instance.IsMutable || RelicUpgrades.GetLevel(__instance) <= 0 ||
+            RelicUpgradeRegistry.For(__instance.Id) is not { UseUpgradedDescription: true })
+            return;
+
+        if (LocString.GetIfExists("relics", __instance.Id.Entry + CustomRelicUpgrade.UpgradedDescriptionSuffix) is { } upgraded)
+            __result = upgraded;
     }
 }

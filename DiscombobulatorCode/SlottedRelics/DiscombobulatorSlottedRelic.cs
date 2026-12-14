@@ -1,9 +1,7 @@
 using BaseLib.Abstracts;
-using Discombobulator.DiscombobulatorCode.Commands;
 using Discombobulator.DiscombobulatorCode.History;
 using Discombobulator.DiscombobulatorCode.Hooks;
 using Discombobulator.DiscombobulatorCode.Nodes;
-using Discombobulator.DiscombobulatorCode.Powers;
 using Discombobulator.DiscombobulatorCode.Relics;
 using Discombobulator.DiscombobulatorCode.Vars;
 using Godot;
@@ -19,7 +17,6 @@ using MegaCrit.Sts2.Core.HoverTips;
 using MegaCrit.Sts2.Core.Localization;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models;
-using MegaCrit.Sts2.Core.Models.Powers;
 
 namespace Discombobulator.DiscombobulatorCode.SlottedRelics;
 
@@ -364,10 +361,11 @@ public abstract class DiscombobulatorSlottedRelic(int maxCooldown, int currentCo
     }
 
     /// <summary>
-    /// Upgrades the normal (unslotted) relic once. Default: apply the same change
-    /// the slotted upgrade makes to every var the relic also has under the same name.
+    /// Upgrades the normal (unslotted) relic once by applying the same change the slotted upgrade makes to every var
+    /// the relic also has under the same name. This is the fallback for relics without a hand-picked
+    /// <see cref="Relics.Upgrades.CustomRelicUpgrade"/>; write one of those to customize a relic's upgrade.
     /// </summary>
-    public virtual void UpgradeRelic(RelicModel relic, int newLevel)
+    public void UpgradeRelic(RelicModel relic, int newLevel)
     {
         var probe = SlottedRelicCatalog.Create(relic.Id, newLevel - 1);
         var before = probe.DynamicVars.Values.ToDictionary(v => v.Name, v => v.BaseValue);

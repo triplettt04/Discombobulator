@@ -1,0 +1,62 @@
+using MegaCrit.Sts2.Core.Localization.DynamicVars;
+using MegaCrit.Sts2.Core.Models;
+
+namespace Discombobulator.DiscombobulatorCode.Relics.Upgrades;
+
+/// <summary>
+/// A hand-picked upgrade for a relic in its relic (unslotted) form, mainly for base-game and other mods' relics we
+/// can't edit. Subclass <see cref="CustomRelicUpgrade{TRelic}"/>; every concrete subclass in this assembly is found by
+/// <see cref="RelicUpgradeRegistry"/>. Mod relics can implement <see cref="IUpgradableRelic"/> instead.
+/// Relics with neither fall back to their slotted variant's <see cref="SlottedRelics.DiscombobulatorSlottedRelic.UpgradeRelic"/>.
+/// <para>Authoring patterns:</para>
+/// <list type="number">
+/// <item><b>Existing vars</b>: change them in <c>Apply</c>, e.g. <c>relic.DynamicVars.Block.UpgradeValueBy(4)</c>.
+/// The description updates by itself.</item>
+/// <item><b>Hardcoded numbers</b> (relics with no vars, e.g. Pen Nib's 10): add a var in <see cref="ExtraVars"/>
+/// at the base-game value, change it in <c>Apply</c>, and add a nested <c>[HarmonyPatch]</c> class in the same file
+/// that replaces the constant with <see cref="Value"/> (prefix or transpiler).</item>
+/// <item><b>Text</b>: add <c>"&lt;RELIC_ID&gt;.upgradedDescription"</c> to <c>localization/eng/relics.json</c>.
+/// It replaces the description while the relic is upgraded and can use the vars, including <see cref="ExtraVars"/>.</item>
+/// </list>
+/// </summary>
+public abstract class CustomRelicUpgrade
+{
+    public const string UpgradedDescriptionSuffix = ".upgradedDescription";
+
+    public abstract ModelId RelicId { get; }
+
+    public virtual int MaxLevel => 1;
+
+    /// <summary>
+    /// Vars added to the relic's DynamicVarSet when it's created, at their un-upgraded value. Return new instances on
+    /// every call. Patches read them back with <see cref="Value"/>.
+    /// </summary>
+    public virtual IEnumerable<DynamicVar> ExtraVars => [];
+
+    /// <summary> Applies one upgrade level (<paramref name="newLevel"/> is the level being reached). Change DynamicVars here. </summary>
+    public virtual void Apply(RelicModel relic, int newLevel) { }
+
+    /// <summary> Whether "&lt;RELIC_ID&gt;.upgradedDescription" replaces the description while upgraded (if the key exists). </summary>
+    public virtual bool UseUpgradedDescription => true;
+
+    /// <summary> The relic's saved upgrade level. </summary>
+    public static int Level(RelicModel relic) => RelicUpgrades.GetLevel(relic);
+
+    /// <summary> A var's current value, or <paramref name="fallback"/> (the base-game constant) if the relic doesn't have it. </summary>
+    public static decimal Value(RelicModel relic, string key, decimal fallback) =>
+        relic.DynamicVars.TryGetValue(key, out var dynamicVar) ? dynamicVar.BaseValue : fallback;
+
+    /// <inheritdoc cref="Value"/>
+    public static int IntValue(RelicModel relic, string key, int fallback) => (int)Value(relic, key, fallback);
+}
+
+/// <summary> A <see cref="CustomRelicUpgrade"/> for <typeparamref name="TRelic"/>. </summary>
+public abstract class CustomRelicUpgrade<TRelic> : CustomRelicUpgrade where TRelic : RelicModel
+{
+    public override ModelId RelicId => ModelDb.GetId<TRelic>();
+
+    public sealed override void Apply(RelicModel relic, int newLevel) => Apply((TRelic)relic, newLevel);
+
+    /// <inheritdoc cref="CustomRelicUpgrade.Apply(RelicModel, int)"/>
+    protected virtual void Apply(TRelic relic, int newLevel) { }
+}

@@ -1,3 +1,4 @@
+using Discombobulator.DiscombobulatorCode.Relics.Upgrades;
 using Discombobulator.DiscombobulatorCode.SlottedRelics;
 using Discombobulator.DiscombobulatorCode.SlottedRelics.Custom.Basic;
 using MegaCrit.Sts2.Core.Entities.Players;
@@ -17,8 +18,9 @@ public interface IUpgradableRelic
 /// Upgrades of relics in the inventory. The level is saved on the relic instance
 /// (<see cref="SlottedRelicsSpire.RelicLevel"/>) and moves to <see cref="SlottedRelicUpgrades"/> while the relic is slotted.
 /// <para>
-/// The relic-form effect comes from <see cref="IUpgradableRelic"/> (mod relics) or the relic's slotted variant's
-/// <see cref="DiscombobulatorSlottedRelic.UpgradeRelic"/> (by default mirroring the slotted upgrade onto same-named vars).
+/// The relic-form effect comes from, in order: <see cref="IUpgradableRelic"/> (mod relics), a hand-picked
+/// <see cref="CustomRelicUpgrade"/> (see <see cref="RelicUpgradeRegistry"/>), or the relic's slotted variant's
+/// <see cref="DiscombobulatorSlottedRelic.UpgradeRelic"/> (mirroring the slotted upgrade onto same-named vars).
 /// Vanilla relics read their numbers from DynamicVars when their hooks run, so changing BaseValue changes behaviour.
 /// </para>
 /// </summary>
@@ -33,7 +35,9 @@ public static class RelicUpgrades
     }
 
     public static int MaxLevel(RelicModel relic) =>
-        relic is IUpgradableRelic upgradable ? upgradable.MaxUpgradeLevel : SlottedDefinition(relic.Id)?.MaxUpgradeLevel ?? 0;
+        relic is IUpgradableRelic upgradable ? upgradable.MaxUpgradeLevel
+        : RelicUpgradeRegistry.For(relic.Id) is { } upgrade ? upgrade.MaxLevel
+        : SlottedDefinition(relic.Id)?.MaxUpgradeLevel ?? 0;
 
     public static bool CanUpgrade(RelicModel relic) => GetLevel(relic) < MaxLevel(relic);
 
@@ -96,7 +100,7 @@ public static class RelicUpgrades
 
         var canonical = ModelDb.GetById<RelicModel>(relicId);
         bool result;
-        if (canonical is IUpgradableRelic)
+        if (canonical is IUpgradableRelic || RelicUpgradeRegistry.For(relicId) != null)
         {
             result = true;
         }
@@ -128,6 +132,8 @@ public static class RelicUpgrades
     {
         if (relic is IUpgradableRelic upgradable)
             upgradable.OnUpgrade(newLevel);
+        else if (RelicUpgradeRegistry.For(relic.Id) is { } upgrade)
+            upgrade.Apply(relic, newLevel);
         else
             SlottedDefinition(relic.Id)?.UpgradeRelic(relic, newLevel);
     }

@@ -14,14 +14,7 @@ public class HappyFlowerSlotted() : DiscombobulatorSlottedRelic(
 )
 {
     protected override IEnumerable<DynamicVar> CanonicalVars => [new EnergyVar(1)];
-
-    public override void UpgradeRelic(RelicModel relic, int newLevel)
-    {
-        relic.DynamicVars["Turns"].UpgradeValueBy(-1);
-        if (relic is HappyFlower flower)
-            flower.TurnsSeen = Math.Min(flower.TurnsSeen, relic.DynamicVars["Turns"].IntValue - 1);
-    }
-
+    
     public override async Task Passive(
         PlayerChoiceContext choiceContext,
         Creature? target)
