@@ -5,6 +5,8 @@
 
 ### Bug Fixes
 * `Lubricant` potion can now be used at rest sites.
+* `Trash Disposal` now flashes when it stops a `Scrap` from being created.
+* `Relic Circle` now has a counter to track the number of siphons remaining this turn that will not affect the cooldown.
 * \[Multiplayer\] Fixed an issue where one player killing an enemy while another is Siphoning would softlock their game.
 * \[Multiplayer\] Fixed Herb buffs doubling twice when applied on enemies.
 * \[Multiplayer\] Fixed `Fresh Oil` and `Music Box` powers applying to other players when playing cards.

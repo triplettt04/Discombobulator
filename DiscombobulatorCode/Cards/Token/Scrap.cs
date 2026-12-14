@@ -70,6 +70,14 @@ public class Scrap() : DiscombobulatorTokenCard(1,
         return scrapList;
     }
 
-    private static int GetAmount(Player owner, int amount) => 
-        owner.GetRelic<TrashDisposal>() == null ? amount : Math.Max(amount - 1, 0);
+    private static int GetAmount(Player owner, int amount)
+    {
+        var relic = owner.GetRelic<TrashDisposal>();
+        if(relic == null)
+            return amount;
+        
+        relic.Flash();
+        return Math.Max(amount - 1, 0);
+    }
+        
 }
