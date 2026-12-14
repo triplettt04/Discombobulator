@@ -6,6 +6,7 @@
 ### Bug Fixes
 * \[Multiplayer\] Fixed an issue where one player killing an enemy while another is Siphoning would softlock their game.
 * \[Multiplayer\] Fixed Herb buffs doubling twice when applied on enemies.
+* \[Multiplayer\] Fixed `Fresh Oil` and `Music Box` powers applying to other players when playing cards.
 
 ## 0.2.1
 ### Changes

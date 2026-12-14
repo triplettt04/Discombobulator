@@ -27,13 +27,13 @@ public class FreshOilPower() : DiscombobulatorPower
 
     public override async Task AfterCardPlayed(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
-        if (_count < Amount && TransferCmd.HasZeroAttackOrBlock(cardPlay.Card))
-        {
-            await PlayerCmd.GainEnergy(1, cardPlay.Player);
-            await CardPileCmd.Draw(choiceContext, 1, cardPlay.Player);
-            _count++;
-            InvokeDisplayAmountChanged();
-        }
+        if (cardPlay.Card.Owner != Owner.Player || _count >= Amount || !TransferCmd.HasZeroAttackOrBlock(cardPlay.Card))
+            return;
+
+        await PlayerCmd.GainEnergy(1, cardPlay.Player);
+        await CardPileCmd.Draw(choiceContext, 1, cardPlay.Player);
+        _count++;
+        InvokeDisplayAmountChanged();
     }
 
     public override Task BeforeSideTurnStart(PlayerChoiceContext choiceContext, CombatSide side, IReadOnlyList<Creature> participants,

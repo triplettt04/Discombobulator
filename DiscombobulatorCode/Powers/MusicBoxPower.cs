@@ -20,7 +20,7 @@ public class MusicBoxPower() : DiscombobulatorPower
 
     public override async Task AfterCardPlayed(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
-        if (cardPlay.Card.Type != CardType.Attack)
+        if (cardPlay.Card.Owner != Owner.Player || cardPlay.Card.Type != CardType.Attack)
             return;
         
         var cardClone = cardPlay.Card.CreateClone();
