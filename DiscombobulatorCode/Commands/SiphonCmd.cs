@@ -151,6 +151,12 @@ public class SiphonCmd
     public static IDisposable BeginChain(Player player)
     {
         object? combat = player.Creature.CombatState;
+        if (Chains.TryGetValue(player, out var stale) && stale.Combat != combat && IsLocalChooser(player))
+        {
+            Log.Warn("Siphon: found a chain left over from an earlier combat, clearing its input lock");
+            ClearLocalLock(restoreUi: false);
+        }
+
         if (!Chains.TryGetValue(player, out var chain) || chain.Combat != combat)
         {
             // A chain that never ended (e.g. combat ended mid-Siphon) may have left discards behind.
@@ -453,6 +459,29 @@ public class SiphonCmd
         var targetScene = GD.Load<PackedScene>(TargetScenePath);
         var targets = new List<SlottedRelicSelect>();
         var selection = new TaskCompletionSource<int>(TaskCreationOptions.RunContinuationsAsynchronously);
+        bool closed = false;
+
+        void Close(bool restoreUi)
+        {
+            if (closed)
+                return;
+            closed = true;
+
+            EndControllerPick(orbManager, restoreUi);
+            if (restoreUi)
+                HidePrompt();
+            foreach (var target in targets)
+            {
+                if (!GodotObject.IsInstanceValid(target))
+                    continue;
+                target.Deactivate();
+                target.QueueFree();
+            }
+        }
+
+        // If the combat ends while this pick is open, ResetLocalState closes it without completing it (see there).
+        Action<bool> abandon = Close;
+        _abandonLocalPick = abandon;
 
         try
         {
@@ -468,7 +497,8 @@ public class SiphonCmd
                 target.Initialize(nOrb);
                 target.Selected += _ =>
                 {
-                    selection.TrySetResult(relicIndex);
+                    if (!closed)
+                        selection.TrySetResult(relicIndex);
                 };
 
                 nOrb.AddChild(target);
@@ -490,15 +520,14 @@ public class SiphonCmd
         }
         finally
         {
-            EndControllerPick(orbManager);
-            HidePrompt();
-            foreach (var target in targets)
-            {
-                target.Deactivate();
-                target.QueueFree();
-            }
+            if (_abandonLocalPick == abandon)
+                _abandonLocalPick = null;
+            Close(restoreUi: true);
         }
     }
+
+    /// <summary> Closes the open local relic pick without completing it (set while <see cref="WaitForLocalClick"/> waits). </summary>
+    private static Action<bool>? _abandonLocalPick;
 
     /// <summary> The orbs that can be picked while a local relic pick is open (for <see cref="PickFocusedControl"/>). </summary>
     private static List<NOrb>? _pickOrbs;
@@ -525,7 +554,7 @@ public class SiphonCmd
         orbs[0].TryGrabFocus();
     }
 
-    private static void EndControllerPick(NOrbManager orbManager)
+    private static void EndControllerPick(NOrbManager orbManager, bool restoreUi = true)
     {
         if (_pickOrbs == null)
             return;
@@ -539,6 +568,10 @@ public class SiphonCmd
                 orb.Disconnect(Control.SignalName.FocusEntered, onFocus);
         }
         PickFocusCallbacks.Clear();
+
+        // A pick dropped as a new combat is set up belongs to a room that is gone: leave the new one alone.
+        if (!restoreUi)
+            return;
 
         if (GodotObject.IsInstanceValid(orbManager))
             orbManager.UpdateControllerNavigation();
@@ -735,6 +768,60 @@ public class SiphonCmd
         _modeBeforeSiphon = null;
 
         RefreshEndTurnButton();
+    }
+
+    /// <summary>
+    /// Drops every Siphon chain and the local input lock. Normally a chain's end undoes its lock, but a chain can be
+    /// left hanging: if the combat ends while the local player is picking a relic (e.g. a teammate kills the last
+    /// enemy in multiplayer), the game cancels the paused action and the pick is never answered. Without this the
+    /// static lock would outlive the combat and keep End Turn disabled and the hand unlit in the next one.
+    /// <para>The hanging pick is closed but not completed: completing it would resume the cancelled action, which
+    /// would send its choice to the other players and run the picked relic's effect after the combat.</para>
+    /// </summary>
+    /// <param name="restoreUi">
+    /// True when the combat room is still on screen (combat end): undo the hand dim, card tuck and prompt.
+    /// False when a new combat is being set up: the old room is gone, so only the state is cleared.
+    /// </param>
+    public static void ResetLocalState(bool restoreUi)
+    {
+        // Discards held for a pick that will never be sent: send them on their own, like the end of a chain does.
+        // Not on setup: the players they belonged to may be from before a reload.
+        if (restoreUi)
+        {
+            foreach (var player in Chains.Keys.ToList())
+                FlushDeferredDiscards(player);
+        }
+        DeferredDiscards.Clear();
+        // Every peer runs this at the same point (combat end / setup), so the chains stay in sync.
+        Chains.Clear();
+
+        ClearLocalLock(restoreUi);
+    }
+
+    /// <summary> Closes a hanging local relic pick and releases the input lock. Leaves the chains alone. </summary>
+    private static void ClearLocalLock(bool restoreUi)
+    {
+        if (_abandonLocalPick is { } abandon)
+        {
+            _abandonLocalPick = null;
+            Log.Info("Siphon: closing a relic pick whose chain will never finish");
+            abandon(restoreUi);
+        }
+
+        if (restoreUi)
+        {
+            RestorePlayedCards();
+            UnlockHandInput();
+        }
+        else
+        {
+            IsLockingInput = false;
+            _modeBeforeSiphon = null;
+            _playedCardsTucked = false;
+            _handDimTween = null;
+        }
+
+        _cardsRestPosition = null;
     }
 
     private static Tween? _handDimTween;

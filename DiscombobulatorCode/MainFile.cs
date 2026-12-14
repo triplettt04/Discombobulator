@@ -4,6 +4,8 @@ using Discombobulator.DiscombobulatorCode.Relics;
 using System.Reflection;
 using BaseLib.Config;
 using BaseLib.Patches.Saves;
+using Discombobulator.DiscombobulatorCode.Commands;
+using MegaCrit.Sts2.Core.Combat;
 using Discombobulator.DiscombobulatorCode.Relics.Event;
 using Discombobulator.DiscombobulatorCode.SlottedRelics;
 using Godot;
@@ -51,5 +53,7 @@ public partial class MainFile : Node
         RuntimeHelpers.RunClassConstructor(typeof(HerbPower).TypeHandle);
         
         RunManager.Instance.RoomEntered += SlottedRelicCatalog.UnslotAllIfNoAccess;
+        CombatManager.Instance.CombatEnded += _ => SiphonCmd.ResetLocalState(restoreUi: true);
+        CombatManager.Instance.CombatSetUp += _ => SiphonCmd.ResetLocalState(restoreUi: false);
     }
 }
