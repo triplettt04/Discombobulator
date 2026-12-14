@@ -23,6 +23,9 @@
 ### Visual Changes
 * "Siphon ALL your Slotted relics" now displays as simply "Siphon ALL" for brevity and consistency (Siphon 1, Siphon 2, etc.)
 
+### Bug Fixes
+* Fixed localization errors in `Storybook`, `Art of War`, and `Stone Humidifier` Slotted relics.
+
 ## 0.2.2
 ### Changes
 * Removed `Pen Nib`, `Rage`, and `Double Damage` powers from the Herb buff pool for enemies, as they had no effect.
