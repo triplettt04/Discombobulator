@@ -14,9 +14,12 @@ namespace Discombobulator.DiscombobulatorCode.Relics.Upgrades;
 /// The description updates by itself.</item>
 /// <item><b>Hardcoded numbers</b> (relics with no vars, e.g. Pen Nib's 10): add a var in <see cref="ExtraVars"/>
 /// at the base-game value, change it in <c>Apply</c>, and add a nested <c>[HarmonyPatch]</c> class in the same file
-/// that replaces the constant with <see cref="Value"/> (prefix or transpiler).</item>
-/// <item><b>Text</b>: add <c>"&lt;RELIC_ID&gt;.upgradedDescription"</c> to <c>localization/eng/relics.json</c>.
-/// It replaces the description while the relic is upgraded and can use the vars, including <see cref="ExtraVars"/>.</item>
+/// that replaces the constant with <see cref="Value"/> (a postfix, <see cref="UpgradePatching.ReplaceConstants"/>, or
+/// <see cref="UpgradePatching.Then"/> for async hooks). Then override the base game's <c>"&lt;RELIC_ID&gt;.description"</c>
+/// in <c>localization/eng/relics.json</c> with the var in place of the number (mod text replaces base text), so it
+/// reads correctly at every level. Extra vars exist on every instance, canonical included, at the base-game value.</item>
+/// <item><b>Different wording when upgraded</b> (an effect, not a number, changes): add
+/// <c>"&lt;RELIC_ID&gt;.upgradedDescription"</c> instead. It replaces the description only while upgraded.</item>
 /// </list>
 /// </summary>
 public abstract class CustomRelicUpgrade

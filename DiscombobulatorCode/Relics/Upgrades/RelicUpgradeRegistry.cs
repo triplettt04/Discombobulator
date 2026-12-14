@@ -11,6 +11,8 @@ public static class RelicUpgradeRegistry
 
     public static CustomRelicUpgrade? For(ModelId relicId) => ByRelicId.GetValueOrDefault(relicId);
 
+    public static IEnumerable<CustomRelicUpgrade> All => ByRelicId.Values;
+
     private static Dictionary<ModelId, CustomRelicUpgrade> Build()
     {
         var result = new Dictionary<ModelId, CustomRelicUpgrade>();
