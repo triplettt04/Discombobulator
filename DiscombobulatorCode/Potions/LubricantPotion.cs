@@ -19,7 +19,7 @@ public class LubricantPotion : DiscombobulatorPotion
 
     public override PotionUsage Usage => PotionUsage.AnyTime;
 
-    public override TargetType TargetType => !CombatManager.Instance.IsInProgress ? TargetType.Self : TargetType.AllEnemies;
+    public override TargetType TargetType => !CombatManager.Instance.IsInProgress ? TargetType.AnyPlayer : TargetType.AllEnemies;
 
     protected override IEnumerable<DynamicVar> CanonicalVars => [new PowerVar<WeakPower>(2)];
 

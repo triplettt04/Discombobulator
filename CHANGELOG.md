@@ -10,6 +10,8 @@
   * `Addiction` buffed to be able to target Eternal cards (and `Bottled Dice`, `Driftwood`, and `Meat Cleaver` updated to explicitly indicate non-Eternal cards).
 * **Events:**
   * `The Lever`'s Right Lever buffed from 40/60 initial chance between relic and Clumsy -> 50/50.
+* **Potions:**
+  * `Lubricant` can now be thrown at an ally out of combat in multiplayer.
 * **Relics:**
   * Customized relic upgrades to ensure every relic has an upgrade (or explicitly does not have an upgraded form).
 * **Slotted relics:**
