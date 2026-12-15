@@ -57,6 +57,9 @@ public class SiphonCmd
         bool random = false
     )
     {
+        // Return any card the source already had the player pick, so it isn't still up during the Siphoned relics' picks.
+        source.InvokeExecutionFinished();
+
         using var chain = BeginChain(player);
         for (int i = 0; i < amount; i++)
         {
@@ -91,6 +94,9 @@ public class SiphonCmd
             ThinkCmd.Play(new LocString("combat_messages", "NO_SIPHONABLE_RELICS"), player.Creature, SiphonTiming.NothingToChooseThinkSeconds);
             return;
         }
+
+        // Same as in Siphon: return cards the source already had the player pick.
+        source.InvokeExecutionFinished();
 
         // One chain across every relic, so picks opened by their effects count together.
         using var chain = BeginChain(player);

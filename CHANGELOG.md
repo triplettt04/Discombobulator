@@ -124,6 +124,7 @@
 * "Siphon ALL your Slotted relics" now displays as simply "Siphon ALL" for brevity and consistency (Siphon 1, Siphon 2, etc.)
 
 ### Bug Fixes
+* Multiple Siphons that display a card selection screen no longer nest incorrectly.
 * Fixed localization errors in `Storybook`, `Art of War`, and `Stone Humidifier` Slotted relics.
 * `Lubricant` potion can now be used at rest sites.
 * `Trash Disposal` now flashes when it stops a `Scrap` from being created.

@@ -433,7 +433,10 @@ public abstract class DiscombobulatorSlottedRelic(int maxCooldown, int currentCo
                 {
                     int repeats = RepeatCount;
                     for (int i = 0; i < repeats; i++)
+                    {
                         await Passive(choiceContext, null);
+                        InvokeExecutionFinished();
+                    }
                 }
             }
         }
