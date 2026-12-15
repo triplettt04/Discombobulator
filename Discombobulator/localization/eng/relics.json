@@ -87,5 +87,18 @@
   "HISTORY_COURSE.description": "At the start of your turn, play {Upgraded:cond:>0?an [gold]Upgraded[/gold]|a} copy of your last played Attack.",
   "BING_BONG.description": "Whenever you add a card to your [gold]Deck[/gold], add one additional {Upgraded:cond:>0?[gold]Upgraded[/gold] |}copy.",
   "MUMMIFIED_HAND.description": "Whenever you play a Power, {Cards:plural:a random card|[blue]{}[/blue] random cards} in your [gold]Hand[/gold] {Cards:plural:is|are} free to play that turn.",
-  "DEMON_TONGUE.description": "{Times:plural:The first time|The first [blue]{}[/blue] times} you lose HP on your turn, heal HP equal to the amount lost."
+  "DEMON_TONGUE.description": "{Times:plural:The first time|The first [blue]{}[/blue] times} you lose HP on your turn, heal HP equal to the amount lost.",
+  "DREAM_CATCHER.description": "Whenever you [gold]Rest[/gold], you may add {Rewards:plural:a card|up to [blue]{}[/blue] cards} to your [gold]Deck[/gold].",
+  "DREAM_CATCHER.additionalRestSiteHealText": "Add {Rewards:plural:a card|up to [blue]{}[/blue] cards} to your [gold]Deck[/gold] from Dream Catcher.",
+  "PRAYER_WHEEL.description": "Normal enemies drop an additional {Upgraded:cond:>0?[gold]Upgraded[/gold] |}card reward.",
+  "WHITE_STAR.description": "[gold]Elites[/gold] drop an additional {Upgraded:cond:>0?[gold]Upgraded[/gold] |}[gold]Rare[/gold] card reward.",
+  "BLACK_STAR.description": "[gold]Elites[/gold] drop an additional {Upgraded:cond:>0?[gold]Upgraded[/gold] |}Relic when defeated.",
+  "DRIFTWOOD.description": "You may reroll each card reward {Rerolls:cond:==1?once|==2?twice|[blue]{}[/blue] times}.",
+  "LASTING_CANDY.description": "Every other combat, your card rewards gain an additional {Upgraded:cond:>0?[gold]Upgraded[/gold] |}Power.",
+  "LAVA_LAMP.description": "At the end of combat, [gold]Upgrade[/gold] all card rewards if you took {Damage:cond:>0?[blue]{}[/blue] or less damage|no damage}.",
+  "DINGY_RUG.description": "Card rewards can now contain {Upgraded:cond:>0?[gold]Upgraded[/gold] |}Colorless cards.",
+  "GLITTER.description": "[gold]Enchant[/gold] all card rewards with [purple]Glam[/purple]{Times:cond:>1? [blue]{}[/blue]|}.",
+  "WHITE_BEAST_STATUE.description": "{Potions:cond:>1?[blue]{}[/blue] |}[gold]Potions[/gold] always appear in combat rewards.",
+  "SHOVEL.description": "You can now dig at [gold]Rest Sites[/gold] to obtain a random {Upgraded:cond:>0?[gold]Upgraded[/gold] |}[gold]Relic[/gold].",
+  "LORDS_PARASOL.description": "When you encounter the [gold]Merchant[/gold], immediately obtain EVERYTHING he sells{Removals:cond:>0? and remove an additional card from your [gold]Deck[/gold]|}."
 }

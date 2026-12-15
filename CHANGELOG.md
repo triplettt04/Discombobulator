@@ -7,7 +7,7 @@
   * `Tinkerer Form` buffed from Siphon 1 -> Siphon 2.
   * `Overconfident` buffed from "Siphon ALL your Slotted relics. Give 2(1) Herbs to ALL enemies." -> "Siphon ALL your Slotted relics (twice). Give 1 Herb to ALL enemies."
 * **Relics:**
-  * Customized relic upgrades for 26 relics
+  * Customized relic upgrades for 38 relics
 * **Slotted relics:**
   * `Sword of Stone` added a slotted variant: Cooldown 0 with "Increase max Cooldown by 1. If the max Cooldown is 2 or greater, gain 3(5) Strength."
   * `Mr Struggles` buffed to do 3 more damage.
