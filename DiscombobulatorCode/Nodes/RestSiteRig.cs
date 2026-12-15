@@ -1,6 +1,7 @@
 using System.Text.RegularExpressions;
 using Godot;
 using MegaCrit.Sts2.Core.Nodes.RestSite;
+using MegaCrit.Sts2.Core.Random;
 
 namespace Discombobulator.DiscombobulatorCode.Nodes;
 
@@ -29,6 +30,7 @@ public partial class RestSiteRig : Node2D
 
     private static readonly Regex LogName = new(@"^RestSite[LR]Log\d*$");
 
+    private static readonly StringName RestAnim = new("rest");
     private static readonly StringName FireDir = new("fire_dir");
     private static readonly StringName RimColor = new("rim_color");
     private static readonly StringName Glow = new("glow");
@@ -57,6 +59,7 @@ public partial class RestSiteRig : Node2D
         var act = FindAncestor<NRestSiteCharacter>()?.Player?.RunState?.CurrentActIndex ?? 0;
         SetParam(RimColor, ActRimColors[Mathf.Clamp(act, 0, ActRimColors.Length - 1)]);
         UpdateDirection();
+        StartAtRandomTime();
         // the room adds the background before the characters, but seat and flip are settled after AddChild
         CallDeferred(MethodName.StageForSeat);
     }
@@ -78,6 +81,16 @@ public partial class RestSiteRig : Node2D
             _gunMaterial.SetShaderParameter(MaskIo, inv.Origin);
             _gunMaterial.SetShaderParameter(MaskSize, _log.Size);
         }
+    }
+
+    /// <summary>Same as NRestSiteCharacter does for the Spine loops. Rng.Chaotic is the game's cosmetic RNG, so this
+    /// doesn't touch the run's seeded rolls.</summary>
+    private void StartAtRandomTime()
+    {
+        if (GetNodeOrNull<AnimationPlayer>("AnimationPlayer") is not { } player || !player.HasAnimation(RestAnim))
+            return;
+        player.Play(RestAnim);
+        player.Seek(player.CurrentAnimationLength * Rng.Chaotic.NextFloat(), true);
     }
 
     private void StageForSeat()

@@ -122,6 +122,7 @@
 
 ### Visual Changes
 * "Siphon ALL your Slotted relics" now displays as simply "Siphon ALL" for brevity and consistency (Siphon 1, Siphon 2, etc.)
+* Rest site animation starts at a random point, so multiple Discombobulators aren't animating in unison.
 
 ### Bug Fixes
 * Multiple Siphons that display a card selection screen no longer nest incorrectly.
