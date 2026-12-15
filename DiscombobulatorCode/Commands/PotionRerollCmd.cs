@@ -254,6 +254,21 @@ public static class PotionRerollCmd
     private static Dictionary<NPotionHolder, int>? _pickHolders;
     private static TaskCompletionSource<int>? _pickSelection;
 
+    /// <summary>
+    /// While a local potion pick is open, the holder that default focus should land on: the focused candidate, or the
+    /// first one. Tucking the played card away makes the game refocus its default control (the hand) a moment later.
+    /// </summary>
+    public static Control? PickFocusedControl
+    {
+        get
+        {
+            if (_pickHolders == null)
+                return null;
+            var valid = _pickHolders.Keys.Where(GodotObject.IsInstanceValid).ToList();
+            return valid.FirstOrDefault(h => h.HasFocus()) ?? valid.FirstOrDefault();
+        }
+    }
+
     /// <summary> True for the whole local reroll: potion holders show tips but never open the use/discard popup. </summary>
     public static bool IsPicking => _pickHolders != null || _localRerolls > 0;
 

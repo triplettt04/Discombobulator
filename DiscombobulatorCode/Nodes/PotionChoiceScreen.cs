@@ -1,4 +1,5 @@
 using Godot;
+using MegaCrit.Sts2.Core.ControllerInput;
 using MegaCrit.Sts2.Core.Entities.Multiplayer;
 using MegaCrit.Sts2.Core.HoverTips;
 using MegaCrit.Sts2.Core.Localization;
@@ -38,7 +39,7 @@ public partial class PotionChoiceScreen : Control, IOverlayScreen
 
     public bool UseSharedBackstop => true;
 
-    public Control? DefaultFocusedControl => _cells.Count > 0 ? _cells[_cells.Count / 2] : null;
+    public Control? DefaultFocusedControl => _cells.Count > 0 ? _cells[0] : null;
 
     public static async Task<int?> Show(IReadOnlyList<PotionModel> potions, LocString header)
     {
@@ -134,6 +135,14 @@ public partial class PotionChoiceScreen : Control, IOverlayScreen
             }
 
             cell.Pressed += () => Select(index);
+            // Godot buttons only confirm on ui_accept, which the game leaves unbound; Space/A send its own select action.
+            cell.GuiInput += input =>
+            {
+                if (!input.IsActionPressed(MegaInput.select))
+                    return;
+                cell.AcceptEvent();
+                Select(index);
+            };
             cell.MouseEntered += () => OnHover(cell, nPotion, potion, true);
             cell.MouseExited += () => OnHover(cell, nPotion, potion, false);
             cell.FocusEntered += () => OnHover(cell, nPotion, potion, true);

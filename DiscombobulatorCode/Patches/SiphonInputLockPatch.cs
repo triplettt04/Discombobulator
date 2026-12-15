@@ -109,7 +109,7 @@ public static class SiphonHandFocusPatch
 }
 
 /// <summary>
-/// While a local relic pick is open, keyboard/controller focus belongs on the pickable orbs, not the (locked) hand,
+/// While a local relic or potion pick is open, keyboard/controller focus belongs on what can be picked, not the (locked) hand,
 /// if anything asks the combat room for its default focus mid-pick.
 /// </summary>
 [HarmonyPatch(typeof(NCombatRoom), nameof(NCombatRoom.DefaultFocusedControl), MethodType.Getter)]
@@ -118,7 +118,7 @@ public static class SiphonPickFocusPatch
     [HarmonyPostfix]
     public static void Postfix(ref Control __result)
     {
-        if (SiphonCmd.PickFocusedControl is { } orb)
-            __result = orb;
+        if ((SiphonCmd.PickFocusedControl ?? PotionRerollCmd.PickFocusedControl) is { } pick)
+            __result = pick;
     }
 }
