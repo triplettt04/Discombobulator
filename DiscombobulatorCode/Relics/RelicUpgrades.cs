@@ -70,11 +70,36 @@ public static class RelicUpgrades
         }
     }
 
+    /// <summary>
     /// <inheritdoc cref="RunUpgradeEffects(RelicModel)"/>
+    /// Also runs the effects of upgrades bought while a relic was slotted. A slotted relic has no instance, so those
+    /// run on a stand-in owned by <paramref name="player"/> (or on the relic itself if it's been unslotted since):
+    /// effects on the Deck or the run (Eggs, repeated pickups) happen as usual; state kept on the relic is lost, as
+    /// it is anyway when a relic is unslotted (it comes back as a fresh copy).
+    /// </summary>
     public static async Task RunUpgradeEffects(Player player)
     {
         foreach (var relic in player.Relics.ToList())
             await RunUpgradeEffects(relic);
+
+        while (SlottedRelicsSpire.PendingSlottedUpgradeEffects[player] is { Count: > 0 } pending)
+        {
+            var relicId = pending[0];
+            pending.RemoveAt(0);
+            SlottedRelicsSpire.PendingSlottedUpgradeEffects[player] = pending;
+            if (RelicUpgradeRegistry.For(relicId) is not { } upgrade)
+                continue;
+
+            var relic = player.Relics.FirstOrDefault(r => r.Id == relicId);
+            int level = relic != null ? GetLevel(relic) : SlottedRelicUpgrades.Level(player, relicId);
+            if (relic == null)
+            {
+                relic = ModelDb.GetById<RelicModel>(relicId).ToMutable();
+                relic.Owner = player;
+                SetLevel(relic, level);
+            }
+            await upgrade.OnUpgraded(relic, level);
+        }
     }
 
     public static bool Upgrade(Player player, ModelId relicId)
@@ -126,9 +151,13 @@ public static class RelicUpgrades
 
         var canonical = ModelDb.GetById<RelicModel>(relicId);
         bool result;
-        if (canonical is IUpgradableRelic || RelicUpgradeRegistry.For(relicId) != null)
+        if (canonical is IUpgradableRelic)
         {
             result = true;
+        }
+        else if (RelicUpgradeRegistry.For(relicId) is { } upgrade)
+        {
+            result = upgrade.MaxLevel > 0;
         }
         else if (SlottedDefinition(relicId) == null)
         {

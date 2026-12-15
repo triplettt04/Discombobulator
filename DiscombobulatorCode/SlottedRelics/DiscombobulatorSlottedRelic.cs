@@ -295,7 +295,7 @@ public abstract class DiscombobulatorSlottedRelic(int maxCooldown, int currentCo
         foreach (var dynamicVar in DynamicVars.Values)
         {
             var upgradeValue = _upgradeValues(dynamicVar, true);
-            if (upgradeValue != -1)
+            if (upgradeValue != 0)
             {
                 dynamicVar.UpgradeValueBy(upgradeValue);
                 upgraded = true;
@@ -307,12 +307,12 @@ public abstract class DiscombobulatorSlottedRelic(int maxCooldown, int currentCo
         //If it has no DynamicVars and no relevant upgrade to Cooldown, nothing to do.
     }
 
-    private static int _upgradeValues(DynamicVar var, bool isSlotted)
+    private static decimal _upgradeValues(DynamicVar var, bool isSlotted)
     {
         if (var is StringVar or CalculationBaseVar or CalculatedDamageVar or CalculatedBlockVar)
-            return -1;
+            return 0;
             
-        var upgradeValue = -1;
+        decimal upgradeValue = 0;
         switch (var.Name)
         {
             case DamageVar.defaultName:
@@ -331,6 +331,9 @@ public abstract class DiscombobulatorSlottedRelic(int maxCooldown, int currentCo
             case PotionsVar.Key:
             case "Discard":
             case "Copies":
+            case "EnergyThreshold":
+            case "DamageThreshold":
+            case "ExhaustAmount":
                 break;
             case "VigorPower":
             case "PoisonPower":
@@ -338,6 +341,16 @@ public abstract class DiscombobulatorSlottedRelic(int maxCooldown, int currentCo
             case "ThornsPower": 
             case "PlatingPower":
                 upgradeValue = 2;
+                break;
+            case "DamageDecrease":
+                upgradeValue = (decimal)-0.25;
+                break;
+            case "GoldIncrease":
+                upgradeValue = (decimal)0.25;
+                break;
+            case "Discount":
+            case "HpThreshold":
+                upgradeValue = 25;
                 break;
             default: 
                 //Including Power, Cards, Heal, Energy, Repeat, MaxHp, Siphon, Cooldown, Multiplier, CalculationExtra (ExtraBlock)
@@ -370,16 +383,15 @@ public abstract class DiscombobulatorSlottedRelic(int maxCooldown, int currentCo
     }
 
     /// <summary>
-    /// Upgrades the normal (unslotted) relic once by applying the same change the slotted upgrade makes to every var
-    /// the relic also has under the same name. This is the fallback for relics without a hand-picked
+    /// Upgrades the normal (unslotted) relic once. This is the fallback for relics without a hand-picked
     /// <see cref="Relics.Upgrades.CustomRelicUpgrade"/>; write one of those to customize a relic's upgrade.
     /// </summary>
     public void UpgradeRelic(RelicModel relic, int newLevel)
     {
         foreach (var dynamicVar in relic.DynamicVars.Values)
         {
-            var upgradeValue = _upgradeValues(dynamicVar, true);
-            if (upgradeValue != -1)
+            var upgradeValue = _upgradeValues(dynamicVar, false);
+            if (upgradeValue != 0)
             {
                 dynamicVar.UpgradeValueBy(upgradeValue);
             }

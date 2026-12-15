@@ -62,11 +62,17 @@ public static class UpgradedRewards
     /// <summary> Upgrades the relic this reward rolls, once it's rolled. </summary>
     public static void UpgradeWhenPopulated(RelicReward reward) => RelicRewardsToUpgrade.AddOrUpdate(reward, new object());
 
-    /// <summary> Upgrades a relic that isn't owned yet (no analytics, since it has no owner). </summary>
+    /// <summary>
+    /// Upgrades a relic that isn't owned yet (no analytics, since it has no owner). Its one-time upgrade effect is
+    /// queued, and runs right after it's obtained (see RelicUpgradeEffectPatches.ObtainPatch).
+    /// </summary>
     public static void UpgradeUnowned(RelicModel relic)
     {
-        if (RelicUpgrades.CanUpgrade(relic))
-            RelicUpgrades.SetLevel(relic, RelicUpgrades.GetLevel(relic) + 1);
+        if (!RelicUpgrades.CanUpgrade(relic))
+            return;
+        RelicUpgrades.SetLevel(relic, RelicUpgrades.GetLevel(relic) + 1);
+        if (RelicUpgradeRegistry.For(relic.Id) != null)
+            SlottedRelics.SlottedRelicsSpire.PendingUpgradeEffects[relic]++;
     }
 
     [HarmonyPatch(typeof(RelicReward), nameof(RelicReward.Populate))]

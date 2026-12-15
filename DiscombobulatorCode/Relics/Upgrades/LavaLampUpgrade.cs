@@ -3,8 +3,6 @@ using HarmonyLib;
 using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models.Relics;
-using MegaCrit.Sts2.Core.Rooms;
-using MegaCrit.Sts2.Core.ValueProps;
 
 namespace Discombobulator.DiscombobulatorCode.Relics.Upgrades;
 
@@ -29,26 +27,25 @@ public class LavaLampUpgrade : CustomRelicUpgrade<LavaLamp>
         private static void Postfix(LavaLamp __instance) => DamageTaken.AddOrUpdate(__instance, new StrongBox<int>(0));
     }
 
-    /// <summary> Same checks as the base hook, but only marks the combat once the total goes over the allowance. </summary>
+    /// <summary>
+    /// The base hook marks the combat as soon as damage counts. When it does, add that damage to the total and undo
+    /// the mark while the total is within the allowance.
+    /// </summary>
     [HarmonyPatch(typeof(LavaLamp), nameof(LavaLamp.AfterDamageReceived))]
     internal static class DamagePatch
     {
-        private static bool Prefix(LavaLamp __instance, Creature target, DamageResult result, ValueProp props, ref Task __result)
+        private static void Prefix(LavaLamp __instance, out bool __state) => __state = __instance.TookDamageThisCombat;
+
+        private static void Postfix(LavaLamp __instance, DamageResult result, bool __state)
         {
             int allowance = IntValue(__instance, DamageKey, 0);
-            if (allowance <= 0)
-                return true;
-
-            __result = Task.CompletedTask;
-            if (__instance.Owner.RunState.CurrentRoom is not CombatRoom || target != __instance.Owner.Creature ||
-                result.UnblockedDamage <= 0 || props.HasFlag(ValueProp.Unblockable))
-                return false;
+            if (allowance <= 0 || __state || !__instance.TookDamageThisCombat)
+                return;
 
             var taken = DamageTaken.GetOrCreateValue(__instance);
             taken.Value += result.UnblockedDamage;
-            if (taken.Value > allowance)
-                __instance.TookDamageThisCombat = true;
-            return false;
+            if (taken.Value <= allowance)
+                __instance.TookDamageThisCombat = false;
         }
     }
 }

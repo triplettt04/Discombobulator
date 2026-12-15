@@ -27,6 +27,9 @@ public class SlottedRelicsSpire
     /// <summary> Relic upgrade effects (CustomRelicUpgrade.OnUpgraded) queued but not run yet. </summary>
     public static readonly SavedSpireField<RelicModel, int> PendingUpgradeEffects = new(() => 0, "DISCOMBOBULATOR-PENDING_UPGRADE_EFFECTS");
 
+    /// <summary> Upgrade effects queued by upgrades bought while the relic was slotted, one entry per upgrade. </summary>
+    public static readonly SavedSpireField<Player, List<ModelId>> PendingSlottedUpgradeEffects = ModelIdListField.Create("DISCOMBOBULATOR-PENDING_SLOTTED_UPGRADE_EFFECTS");
+
     /// <summary> Relic slots bought from the merchant, on top of the character's base slots. </summary>
     public static readonly SavedSpireField<Player, int> ExtraSlots = new(() => 0, "DISCOMBOBULATOR-EXTRA_SLOTS");
 
@@ -76,6 +79,12 @@ public static class SlottedRelicUpgrades
 
         SetLevel(player, relicId, Level(player, relicId) + 1);
         Analytics.ModAnalytics.SlottedRelicUpgraded(player, relicId);
+        if (Relics.Upgrades.RelicUpgradeRegistry.For(relicId) != null)
+        {
+            var pending = SlottedRelicsSpire.PendingSlottedUpgradeEffects[player] ?? [];
+            pending.Add(relicId);
+            SlottedRelicsSpire.PendingSlottedUpgradeEffects[player] = pending;
+        }
 
         var orbs = player.PlayerCombatState?.OrbQueue.Orbs
             .OfType<DiscombobulatorSlottedRelic>()

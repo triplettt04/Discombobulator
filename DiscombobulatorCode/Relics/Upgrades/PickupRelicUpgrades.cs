@@ -44,6 +44,77 @@ public class StorybookUpgrade : RepeatPickupUpgrade<Storybook>;
 public class TanxsWhistleUpgrade : RepeatPickupUpgrade<TanxsWhistle>;
 public class DollysMirrorUpgrade : RepeatPickupUpgrade<DollysMirror>;
 
+// Pickup relics with a number: they repeat at their normal number (Sand Castle+ upgrades another 6 cards).
+public class ArcaneScrollUpgrade : RepeatPickupUpgrade<ArcaneScroll>;
+public class AstrolabeUpgrade : RepeatPickupUpgrade<Astrolabe>;
+public class BeautifulBraceletUpgrade : RepeatPickupUpgrade<BeautifulBracelet>;
+public class BiiigHugUpgrade : RepeatPickupUpgrade<BiiigHug>;
+public class CallingBellUpgrade : RepeatPickupUpgrade<CallingBell>;
+public class ClawsUpgrade : RepeatPickupUpgrade<Claws>;
+public class EmptyCageUpgrade : RepeatPickupUpgrade<EmptyCage>;
+public class FakeLeesWaffleUpgrade : RepeatPickupUpgrade<FakeLeesWaffle>;
+public class FakeMangoUpgrade : RepeatPickupUpgrade<FakeMango>;
+public class FurCoatUpgrade : RepeatPickupUpgrade<FurCoat>;
+public class GnarledHammerUpgrade : RepeatPickupUpgrade<GnarledHammer>;
+public class GoldenPearlUpgrade : RepeatPickupUpgrade<GoldenPearl>;
+public class KaleidoscopeUpgrade : RepeatPickupUpgrade<Kaleidoscope>;
+public class KifudaUpgrade : RepeatPickupUpgrade<Kifuda>;
+public class LargeCapsuleUpgrade : RepeatPickupUpgrade<LargeCapsule>;
+public class LeafyPoulticeUpgrade : RepeatPickupUpgrade<LeafyPoultice>;
+public class LeesWaffleUpgrade : RepeatPickupUpgrade<LeesWaffle>;
+public class LoomingFruitUpgrade : RepeatPickupUpgrade<LoomingFruit>;
+public class MangoUpgrade : RepeatPickupUpgrade<Mango>;
+public class NewLeafUpgrade : RepeatPickupUpgrade<NewLeaf>;
+public class NutritiousOysterUpgrade : RepeatPickupUpgrade<NutritiousOyster>;
+public class OldCoinUpgrade : RepeatPickupUpgrade<OldCoin>;
+public class OrreryUpgrade : RepeatPickupUpgrade<Orrery>;
+public class PearUpgrade : RepeatPickupUpgrade<Pear>;
+public class PomanderUpgrade : RepeatPickupUpgrade<Pomander>;
+public class PreciseScissorsUpgrade : RepeatPickupUpgrade<PreciseScissors>;
+public class PunchDaggerUpgrade : RepeatPickupUpgrade<PunchDagger>;
+public class RoyalStampUpgrade : RepeatPickupUpgrade<RoyalStamp>;
+public class SandCastleUpgrade : RepeatPickupUpgrade<SandCastle>;
+public class SeaGlassUpgrade : RepeatPickupUpgrade<SeaGlass>;
+public class SignetRingUpgrade : RepeatPickupUpgrade<SignetRing>;
+public class StrawberryUpgrade : RepeatPickupUpgrade<Strawberry>;
+public class TriBoomerangUpgrade : RepeatPickupUpgrade<TriBoomerang>;
+public class WarPaintUpgrade : RepeatPickupUpgrade<WarPaint>;
+public class WhetstoneUpgrade : RepeatPickupUpgrade<Whetstone>;
+public class YummyCookieUpgrade : RepeatPickupUpgrade<YummyCookie>;
+
+/// <summary> A pickup relic that repeats its pickup only once (one upgrade). </summary>
+public abstract class OncePickupUpgrade<TRelic> : RepeatPickupUpgrade<TRelic> where TRelic : RelicModel
+{
+    public override int MaxLevel => 1;
+}
+
+// Potion slots.
+public class AlchemicalCofferUpgrade : OncePickupUpgrade<AlchemicalCoffer>;
+public class PhialHolsterUpgrade : OncePickupUpgrade<PhialHolster>;
+public class PotionBeltUpgrade : OncePickupUpgrade<PotionBelt>;
+
+// Pickups with a downside, repeated downside included.
+public class CursedPearlUpgrade : OncePickupUpgrade<CursedPearl>;
+public class DistinguishedCapeUpgrade : OncePickupUpgrade<DistinguishedCape>;
+public class NeowsBonesUpgrade : OncePickupUpgrade<NeowsBones>;
+public class HeftyTabletUpgrade : OncePickupUpgrade<HeftyTablet>;
+public class PreservedFogUpgrade : OncePickupUpgrade<PreservedFog>;
+public class FragrantMushroomUpgrade : OncePickupUpgrade<FragrantMushroom>;
+public class PrecariousShearsUpgrade : OncePickupUpgrade<PrecariousShears>;
+public class SereTalonUpgrade : OncePickupUpgrade<SereTalon>;
+
+/// <summary>
+/// A relic whose relic form can't be upgraded (its slotted form still can). Stops the automatic upgrade from changing
+/// its numbers.
+/// </summary>
+public abstract class NoRelicUpgrade<TRelic> : CustomRelicUpgrade<TRelic> where TRelic : RelicModel
+{
+    public override int MaxLevel => 0;
+}
+
+/// <summary> Removes cards and gives them back over time; repeating that needs its own design. </summary>
+public class PaelsToothUpgrade : NoRelicUpgrade<PaelsTooth>;
+
 /// <summary>
 /// Upgrades your last Basic Strike and Defend again. The base effect picks the last ones even if they're already
 /// Upgraded, which would do nothing the second time, so this picks the last ones that can still be Upgraded.
@@ -111,3 +182,18 @@ public class GoldenCompassUpgrade : RepeatPickupUpgrade<GoldenCompass>
         }
     }
 }
+
+// Repeat their pickup, any number of times.
+public class CauldronUpgrade : RepeatPickupUpgrade<Cauldron>;
+public class DustyTomeUpgrade : RepeatPickupUpgrade<DustyTome>;
+public class PaelsGrowthUpgrade : RepeatPickupUpgrade<PaelsGrowth>;
+
+// Not upgradable in relic form.
+public class CircletUpgrade : NoRelicUpgrade<Circlet>;
+public class FakeMerchantsRugUpgrade : NoRelicUpgrade<FakeMerchantsRug>;
+public class FakeSneckoEyeUpgrade : NoRelicUpgrade<FakeSneckoEye>;
+public class IceCreamUpgrade : NoRelicUpgrade<IceCream>;
+public class JuzuBraceletUpgrade : NoRelicUpgrade<JuzuBracelet>;
+public class MeatCleaverUpgrade : NoRelicUpgrade<MeatCleaver>;
+public class MiniatureTentUpgrade : NoRelicUpgrade<MiniatureTent>;
+public class WongoCustomerAppreciationBadgeUpgrade : NoRelicUpgrade<WongoCustomerAppreciationBadge>;

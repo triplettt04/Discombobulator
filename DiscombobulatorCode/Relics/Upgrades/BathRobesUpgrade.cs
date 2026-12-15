@@ -1,10 +1,8 @@
 using Discombobulator.DiscombobulatorCode.SlottedRelics;
 using HarmonyLib;
-using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Relics;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models.Relics;
-using MegaCrit.Sts2.Core.Rooms;
 
 namespace Discombobulator.DiscombobulatorCode.Relics.Upgrades;
 
@@ -23,41 +21,41 @@ public class BathRobesUpgrade : CustomRelicUpgrade<BathRobes>
     /// <summary> Upgrading a spent Bath Robes counts its one heal and brings it back for the rest. </summary>
     protected override Task OnUpgraded(BathRobes relic, int newLevel)
     {
-        if (!relic.WasUsed)
-            return Task.CompletedTask;
-        SlottedRelicsSpire.RelicUses[relic] = Math.Max(SlottedRelicsSpire.RelicUses[relic], 1);
-        if (SlottedRelicsSpire.RelicUses[relic] < IntValue(relic, UsesKey, 1))
+        if (relic.WasUsed)
         {
-            relic.WasUsed = false;
-            relic.Status = RelicStatus.Normal;
+            SlottedRelicsSpire.RelicUses[relic] = Math.Max(SlottedRelicsSpire.RelicUses[relic], 1);
+            RestoreIfUsesLeft(relic);
         }
         return Task.CompletedTask;
     }
 
-    private static async Task Heal(BathRobes relic, int uses)
+    private static void RestoreIfUsesLeft(BathRobes relic)
     {
-        var creature = relic.Owner.Creature;
-        relic.Flash();
-        await CreatureCmd.Heal(creature, creature.MaxHp - creature.CurrentHp);
-        SlottedRelicsSpire.RelicUses[relic]++;
-        if (SlottedRelicsSpire.RelicUses[relic] >= uses)
-            relic.WasUsed = true;
+        if (SlottedRelicsSpire.RelicUses[relic] >= IntValue(relic, UsesKey, 1))
+            return;
+        relic.WasUsed = false;
+        relic.Status = RelicStatus.Normal;
     }
 
-    /// <summary> Same as the base hook, but only spent once every heal is used. </summary>
+    /// <summary> After the base hook heals (and marks the relic used), counts the heal and un-uses it if heals are left. </summary>
     [HarmonyPatch(typeof(BathRobes), nameof(BathRobes.BeforeCombatStart))]
     internal static class Patch
     {
-        private static bool Prefix(BathRobes __instance, ref Task __result)
+        private static void Prefix(BathRobes __instance, out bool __state) => __state = __instance.WasUsed;
+
+        private static void Postfix(BathRobes __instance, bool __state, ref Task __result)
         {
-            int uses = IntValue(__instance, UsesKey, 1);
-            if (uses <= 1)
-                return true;
-            var owner = __instance.Owner;
-            __result = !__instance.WasUsed && !owner.Creature.IsDead && owner.RunState.CurrentRoom.RoomType == RoomType.Boss
-                ? Heal(__instance, uses)
-                : Task.CompletedTask;
-            return false;
+            if (__state || IntValue(__instance, UsesKey, 1) <= 1)
+                return;
+            __result = UpgradePatching.Then(__result, () =>
+            {
+                if (__instance.WasUsed)
+                {
+                    SlottedRelicsSpire.RelicUses[__instance]++;
+                    RestoreIfUsesLeft(__instance);
+                }
+                return Task.CompletedTask;
+            });
         }
     }
 }

@@ -96,6 +96,7 @@ public sealed class RustedWorkbench() : DiscombobulatorEvent("tinker_time")
 
         foreach (var relicId in candidates)
             SlottedRelicUpgrades.Upgrade(Player, relicId);
+        await Relics.RelicUpgrades.RunUpgradeEffects(Player);
 
         SetEventFinished(Page("OVERHAUL"));
     }

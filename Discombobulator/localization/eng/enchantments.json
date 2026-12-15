@@ -1,5 +1,6 @@
 {
   "DISCOMBOBULATOR-TRICK_CARD.title": "Trick Card",
   "DISCOMBOBULATOR-TRICK_CARD.description": "When this card [gold]Rerolls[/gold], choose from [blue]3[/blue] options.",
-  "GLAM.description": "This card has [gold]Replay[/gold]{Times:cond:>1? [blue]{}[/blue]|} once per combat."
+  "GLAM.description": "This card has [gold]Replay[/gold]{Times:cond:>1? [blue]{}[/blue]|} once per combat.",
+  "GOOPY.extraCardText": "Permanently increase this card's [gold]Block[/gold] by [blue]{Gain}[/blue]."
 }

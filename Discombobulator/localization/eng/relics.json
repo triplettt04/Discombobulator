@@ -108,5 +108,12 @@
   "DELICATE_FROND.description": "At the start of each combat, fill all empty potion slots with random {Upgraded:cond:>0?Uncommon or Rare |}[gold]Potions[/gold].",
   "PETRIFIED_TOAD.description": "At the start of each combat, procure {Potions:plural:a [gold]Potion-Shaped Rock[/gold]|[blue]{}[/blue] [gold]Potion-Shaped Rocks[/gold]}.",
   "BATH_ROBES.description": "At the start of the next {Uses:plural:[gold]Boss[/gold] combat|[blue]{}[/blue] [gold]Boss[/gold] combats}, heal all of your HP.",
-  "BYRDINE.description": "Upon pickup, [gold]Transform[/gold] [gold]Byrd Swoop[/gold] into {Upgraded:cond:>0?[gold]Upgraded[/gold] |}[gold]God Byrd[/gold]. A [gold]Byrdine[/gold] will accompany you in battles."
+  "BYRDINE.description": "Upon pickup, [gold]Transform[/gold] [gold]Byrd Swoop[/gold] into {Upgraded:cond:>0?[gold]Upgraded[/gold] |}[gold]God Byrd[/gold]. A [gold]Byrdine[/gold] will accompany you in battles.",
+  "BRILLIANT_SCARF.description": "The [blue]{Cards}th[/blue] card you play from your hand each turn is free.",
+  "PAELS_CLAW.description": "Upon pickup, [gold]Enchant[/gold] all [gold]Defends[/gold] with [purple]{EnchantmentName}[/purple].{Upgraded:cond:>0? [purple]{EnchantmentName}[/purple] cards gain [blue]2[/blue] [gold]Block[/gold] when played.|}",
+  "PAELS_CLAW.eventDescription": "[gold]Enchant[/gold] all [gold]Defends[/gold] with [purple]{EnchantmentName}[/purple].{Upgraded:cond:>0? [purple]{EnchantmentName}[/purple] cards gain [blue]2[/blue] [gold]Block[/gold] when played.|}",
+  "UNDYING_SIGIL.description": "Enemies with at least as much [gold]Doom[/gold] as HP deal [blue]{DamageDecrease:percentLess()}%[/blue] less damage.",
+  "BIZARRE_LAMP.description": "At the start of each combat, add {Upgraded:cond:>0?[blue]2[/blue] [gold]Joys[/gold] and [blue]2[/blue] [gold]Sadnesses[/gold]|a [gold]Joy[/gold] and a [gold]Sadness[/gold]} into your [gold]Hand[/gold].",
+  "EMOTION_CHIP.description": "If you lost HP during the previous turn, trigger the passive ability of all Orbs{Upgraded:cond:>0? [blue]twice[/blue]|} at the start of your turn.",
+  "BEATING_REMNANT.description": "You cannot lose more than [blue]{MaxHpLoss}[/blue] HP in a single turn."
 }

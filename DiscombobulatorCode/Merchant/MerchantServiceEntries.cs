@@ -255,6 +255,7 @@ public sealed class SlottedRelicUpgradeEntry : MerchantServiceEntry
 
         MerchantServiceSpire.SlottedUpgradesBought[_player]++;
         RelicUpgradeVfx.PlaySlotted(_player, candidates[i]);
+        await RelicUpgrades.RunUpgradeEffects(_player);
         return true;
     }
 
