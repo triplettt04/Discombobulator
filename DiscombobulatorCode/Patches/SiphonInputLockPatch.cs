@@ -109,6 +109,22 @@ public static class SiphonHandFocusPatch
 }
 
 /// <summary>
+/// Turning off hand navigation (e.g. when a hand selection opens) moves focus from the focused card to the card container,
+/// which passes it straight back to a card that can't take focus anymore, so Godot logs a warning. Keep focus on the
+/// container instead: it's where focus ends up anyway, and EnableControllerNavigation moves it back to a card from there.
+/// </summary>
+[HarmonyPatch(typeof(NPlayerHand), nameof(NPlayerHand.DefaultFocusedControl), MethodType.Getter)]
+public static class HandUnfocusableCardPatch
+{
+    [HarmonyPostfix]
+    public static void Postfix(NPlayerHand __instance, ref Control __result)
+    {
+        if (__result is NHandCardHolder { FocusMode: Control.FocusModeEnum.None })
+            __result = __instance.CardHolderContainer;
+    }
+}
+
+/// <summary>
 /// While a local relic or potion pick is open, keyboard/controller focus belongs on what can be picked, not the (locked) hand,
 /// if anything asks the combat room for its default focus mid-pick.
 /// </summary>

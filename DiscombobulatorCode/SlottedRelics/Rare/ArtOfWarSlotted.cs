@@ -14,12 +14,12 @@ public class ArtOfWarSlotted() : DiscombobulatorSlottedRelic(
     relicId: ModelDb.GetId<ArtOfWar>()
 )
 {
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new PowerVar<EnergyNextTurnPower>(3)];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new EnergyVar(3)];
 
     public override async Task Passive(
         PlayerChoiceContext choiceContext,
         Creature? target)
     {
-        await PowerCmd.Apply<EnergyNextTurnPower>(choiceContext, Owner.Creature, Amount(DynamicVars["EnergyNextTurnPower"]), Owner.Creature, null);
+        await PowerCmd.Apply<EnergyNextTurnPower>(choiceContext, Owner.Creature, Amount(DynamicVars.Energy), Owner.Creature, null);
     }
 }

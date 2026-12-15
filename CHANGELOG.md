@@ -1,4 +1,9 @@
 ﻿# Changelog
+## TBD
+### Bug Fixes
+* Cards with no base damage or Block value of their own (ex. `Fisticuffs`) no longer count as having 0 base damage or Block.
+* Fixed the hovertip of the `Art of War` Slotted relic.
+
 ## 0.3.0
 ### Changes
 * Reduced the cost of Merchant services (new relic slot, upgrade relic, upgrade slotted relic) by 25.

@@ -28,7 +28,7 @@ public class ReusePower() : DiscombobulatorPower
         CardModel? card,
         CardPlay? cardPlay)
     {
-        return Owner != dealer || !props.IsPoweredAttack() || card == null || TransferCmd.CardDamage(card) != 0 ? 0M : Amount;
+        return Owner != dealer || !props.IsPoweredAttack() || card == null || !TransferCmd.HasZeroAttack(card) ? 0M : Amount;
     }
 
     public override decimal ModifyBlockAdditive(
@@ -38,6 +38,6 @@ public class ReusePower() : DiscombobulatorPower
         CardModel? cardSource, 
         CardPlay? cardPlay)
     {
-        return cardSource == null || !cardSource.GainsBlock || TransferCmd.CardBlock(cardSource) != 0 ? 0 : Amount;
+        return cardSource == null || !TransferCmd.HasZeroBlock(cardSource) ? 0 : Amount;
     }
 }

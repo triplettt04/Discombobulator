@@ -47,8 +47,11 @@ public class TransferCmd
     public static bool TransfersToAll(Player player) => player.Creature.HasPower<DistributionPower>();
 
     public static bool HasZeroAttackOrBlock(CardModel card) => HasZeroAttack(card) || HasZeroBlock(card);
-    public static bool HasZeroAttack(CardModel card) => card.Type == CardType.Attack && CardDamage(card) == 0;
-    public static bool HasZeroBlock(CardModel card) => card.GainsBlock && CardBlock(card) == 0;
+    public static bool HasZeroAttack(CardModel card) => card.Type == CardType.Attack && HasZeroValue(card, TransferKind.Damage);
+    public static bool HasZeroBlock(CardModel card) => card.GainsBlock && HasZeroValue(card, TransferKind.Block);
+    
+    private static bool HasZeroValue(CardModel card, TransferKind kind) =>
+        ReceivingVarName(card, kind) != null && StoredValue(card, kind) == 0;
 
     public static decimal TransferBonus(Player player, TransferKind kind) =>
         DiscombobulatorHooks.ModifyTransferBonus(player, kind, player.Creature.GetPower<OverchargePower>()?.Amount ?? 0);
