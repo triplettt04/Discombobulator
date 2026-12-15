@@ -15,8 +15,8 @@ public class DemonTongueUpgrade : CustomRelicUpgrade<DemonTongue>
 
     protected override void Apply(DemonTongue relic, int newLevel) => relic.DynamicVars[TimesKey].UpgradeValueBy(1);
 
-    private static readonly AccessTools.FieldRef<DemonTongue, bool> TriggeredThisTurn =
-        AccessTools.FieldRefAccess<DemonTongue, bool>("_triggeredThisTurn");
+    private static readonly Lazy<AccessTools.FieldRef<DemonTongue, bool>?> TriggeredThisTurn = UpgradePatching.Bind(
+        "DemonTongue._triggeredThisTurn", () => AccessTools.FieldRefAccess<DemonTongue, bool>("_triggeredThisTurn"));
 
     private sealed class Counter
     {
@@ -35,7 +35,7 @@ public class DemonTongueUpgrade : CustomRelicUpgrade<DemonTongue>
         private static void Prefix(DemonTongue __instance, Creature target, DamageResult result)
         {
             int extra = IntValue(__instance, TimesKey, 1) - 1;
-            if (extra <= 0 || !TriggeredThisTurn(__instance))
+            if (extra <= 0 || TriggeredThisTurn.Value is not { } triggered || !triggered(__instance))
                 return;
 
             var owner = __instance.Owner.Creature;
@@ -47,7 +47,7 @@ public class DemonTongueUpgrade : CustomRelicUpgrade<DemonTongue>
                 return;
 
             counter.ExtraTriggers++;
-            TriggeredThisTurn(__instance) = false;
+            triggered(__instance) = false;
         }
     }
 

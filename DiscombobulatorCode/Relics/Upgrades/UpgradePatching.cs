@@ -2,6 +2,8 @@ using System.Reflection;
 using System.Reflection.Emit;
 using System.Runtime.CompilerServices;
 using HarmonyLib;
+using MegaCrit.Sts2.Core.Entities.Players;
+using MegaCrit.Sts2.Core.Entities.RestSite;
 
 namespace Discombobulator.DiscombobulatorCode.Relics.Upgrades;
 
@@ -15,10 +17,10 @@ public static class UpgradePatching
     /// <summary>
     /// Transpiler helper: replaces every load of each int constant with a call to its getter (a static method taking
     /// the patched method's relic), so the getter supplies the value. Decimal literals (<c>ldc.i4 n; newobj decimal</c>)
-    /// are left alone. Logs a warning if nothing matched, which means the base game changed.
+    /// are left alone. Logs a warning unless exactly <paramref name="expected"/> loads matched (the base game changed).
     /// </summary>
     public static IEnumerable<CodeInstruction> ReplaceConstants(IEnumerable<CodeInstruction> instructions,
-        MethodBase original, params (int Constant, MethodInfo Getter)[] replacements)
+        MethodBase original, int expected, params (int Constant, MethodInfo Getter)[] replacements)
     {
         var list = instructions.ToList();
         int replaced = 0;
@@ -37,7 +39,7 @@ public static class UpgradePatching
             }
         }
 
-        WarnIfNone(replaced, original);
+        WarnIfUnexpected(replaced, expected, original);
         return list;
     }
 
@@ -47,7 +49,7 @@ public static class UpgradePatching
     /// <see cref="ReplaceConstants"/> for small constants that also appear elsewhere in the method.
     /// </summary>
     public static IEnumerable<CodeInstruction> ReplaceConstantAfterCall(IEnumerable<CodeInstruction> instructions,
-        MethodBase original, MethodInfo call, int constant, MethodInfo getter)
+        MethodBase original, int expected, MethodInfo call, int constant, MethodInfo getter)
     {
         var list = instructions.ToList();
         int replaced = 0;
@@ -59,7 +61,7 @@ public static class UpgradePatching
             replaced++;
         }
 
-        WarnIfNone(replaced, original);
+        WarnIfUnexpected(replaced, expected, original);
         return list;
     }
 
@@ -68,7 +70,7 @@ public static class UpgradePatching
     /// <paramref name="adjust"/>(result, relic), e.g. adding a bonus to <c>TurnNumber</c>.
     /// </summary>
     public static IEnumerable<CodeInstruction> AdjustCallResult(IEnumerable<CodeInstruction> instructions,
-        MethodBase original, MethodInfo call, MethodInfo adjust)
+        MethodBase original, int expected, MethodInfo call, MethodInfo adjust)
     {
         var list = instructions.ToList();
         int adjusted = 0;
@@ -82,9 +84,32 @@ public static class UpgradePatching
             adjusted++;
         }
 
-        WarnIfNone(adjusted, original);
+        WarnIfUnexpected(adjusted, expected, original);
         return list;
     }
+
+    /// <summary>
+    /// Binds a private base-game member on first use. If the game renamed it, logs once and gives null, so only the
+    /// upgrade that needs it stops working instead of the base relic.
+    /// </summary>
+    public static Lazy<T?> Bind<T>(string member, Func<T?> bind) where T : class => new(() =>
+    {
+        try
+        {
+            if (bind() is { } bound)
+                return bound;
+        }
+        catch (Exception)
+        {
+            // Reported below.
+        }
+        MainFile.Logger.Warn($"Relic upgrade couldn't find {member}; the base game may have changed.");
+        return null;
+    });
+
+    /// <summary> RestSiteOption's private Owner. </summary>
+    public static readonly Lazy<Func<RestSiteOption, Player>?> RestSiteOwner = Bind("RestSiteOption.Owner", () =>
+        AccessTools.MethodDelegate<Func<RestSiteOption, Player>>(AccessTools.PropertyGetter(typeof(RestSiteOption), "Owner")));
 
     /// <summary> The MoveNext of an async method's state machine, where its body lives (the target for a transpiler). </summary>
     public static MethodInfo AsyncMoveNext(MethodInfo asyncMethod) =>
@@ -125,10 +150,11 @@ public static class UpgradePatching
         index + 1 < list.Count && list[index + 1].opcode == OpCodes.Newobj &&
         list[index + 1].operand is ConstructorInfo { DeclaringType: var type } && type == typeof(decimal);
 
-    private static void WarnIfNone(int count, MethodBase original)
+    private static void WarnIfUnexpected(int count, int expected, MethodBase original)
     {
-        if (count == 0)
-            MainFile.Logger.Warn($"Relic upgrade patch changed nothing in {original.DeclaringType?.Name}.{original.Name}.");
+        if (count != expected)
+            MainFile.Logger.Warn($"Relic upgrade patch matched {count} of {expected} expected places in " +
+                                 $"{original.DeclaringType?.Name}.{original.Name}; the base game may have changed.");
     }
 }
 

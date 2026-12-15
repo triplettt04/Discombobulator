@@ -17,8 +17,9 @@ public class UnceasingTopUpgrade : CustomRelicUpgrade<UnceasingTop>
 
     protected override void Apply(UnceasingTop relic, int newLevel) => relic.DynamicVars[CardsKey].UpgradeValueBy(1);
 
-    private static readonly Func<PlayerTurnPhase, bool> IsValidPhase = AccessTools.MethodDelegate<Func<PlayerTurnPhase, bool>>(
-        AccessTools.Method(typeof(UnceasingTop), "IsValidPhase"));
+    private static readonly Lazy<Func<PlayerTurnPhase, bool>?> IsValidPhase = UpgradePatching.Bind(
+        "UnceasingTop.IsValidPhase", () => AccessTools.MethodDelegate<Func<PlayerTurnPhase, bool>>(
+            AccessTools.Method(typeof(UnceasingTop), "IsValidPhase")));
 
     /// <summary> After the base game's draw, draws the extra cards under the same conditions. </summary>
     [HarmonyPatch(typeof(UnceasingTop), nameof(UnceasingTop.AfterHandEmptied))]
@@ -27,11 +28,11 @@ public class UnceasingTopUpgrade : CustomRelicUpgrade<UnceasingTop>
         private static void Postfix(UnceasingTop __instance, PlayerChoiceContext choiceContext, Player player, ref Task __result)
         {
             int extra = IntValue(__instance, CardsKey, 1) - 1;
-            if (extra <= 0 || player != __instance.Owner)
+            if (extra <= 0 || player != __instance.Owner || IsValidPhase.Value is not { } isValidPhase)
                 return;
 
-            __result = UpgradePatching.Then(__result, () =>
-                IsValidPhase(player.PlayerCombatState.Phase) ? CardPileCmd.Draw(choiceContext, extra, player) : Task.CompletedTask);
+            __result = UpgradePatching.Then(__result, () => player.PlayerCombatState != null && 
+                isValidPhase(player.PlayerCombatState.Phase) ? CardPileCmd.Draw(choiceContext, extra, player) : Task.CompletedTask);
         }
     }
 }

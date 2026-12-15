@@ -19,11 +19,8 @@ public class GiryaUpgrade : CustomRelicUpgrade<Girya>
 
     public static int MaxLifts(Girya relic) => IntValue(relic, LiftsKey, BaseLifts);
 
-    private static readonly Func<RestSiteOption, Player> OptionOwner = AccessTools.MethodDelegate<Func<RestSiteOption, Player>>(
-        AccessTools.PropertyGetter(typeof(RestSiteOption), "Owner"));
-
     public static int MaxLiftsForOption(LiftRestSiteOption option) =>
-        OptionOwner(option).GetRelic<Girya>() is { } relic ? MaxLifts(relic) : BaseLifts;
+        UpgradePatching.RestSiteOwner.Value?.Invoke(option).GetRelic<Girya>() is { } relic ? MaxLifts(relic) : BaseLifts;
 
     /// <summary> Replaces the hardcoded 3 in the Lift option's availability and its "lifts left" text. </summary>
     [HarmonyPatch]
@@ -36,7 +33,7 @@ public class GiryaUpgrade : CustomRelicUpgrade<Girya>
         ];
 
         private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions, MethodBase __originalMethod) =>
-            UpgradePatching.ReplaceConstants(instructions, __originalMethod,
+            UpgradePatching.ReplaceConstants(instructions, __originalMethod, 1,
                 (BaseLifts, AccessTools.Method(typeof(GiryaUpgrade),
                     __originalMethod.DeclaringType == typeof(Girya) ? nameof(MaxLifts) : nameof(MaxLiftsForOption))));
     }

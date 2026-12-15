@@ -25,7 +25,7 @@ public class MrStrugglesUpgrade : CustomRelicUpgrade<MrStruggles>
             UpgradePatching.AsyncMoveNext(AccessTools.Method(typeof(MrStruggles), nameof(MrStruggles.AfterPlayerTurnStart)));
 
         private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions, MethodBase original) =>
-            UpgradePatching.AdjustCallResult(instructions, original,
+            UpgradePatching.AdjustCallResult(instructions, original, 1,
                 AccessTools.PropertyGetter(typeof(PlayerCombatState), nameof(PlayerCombatState.TurnNumber)),
                 AccessTools.Method(typeof(MrStrugglesUpgrade), nameof(AddBonus)));
     }

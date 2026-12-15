@@ -21,7 +21,7 @@ public class RazorToothUpgrade : UpgradedFlagUpgrade<RazorTooth>
     {
         private static void Postfix(Player player, ref Task __result)
         {
-            if (player.PlayerCombatState.TurnNumber > 1 || player.GetRelic<RazorTooth>() is not { } relic || !IsUpgraded(relic))
+            if (player.PlayerCombatState == null || player.PlayerCombatState.TurnNumber > 1 || player.GetRelic<RazorTooth>() is not { } relic || !IsUpgraded(relic))
                 return;
             __result = UpgradePatching.Then(__result, () =>
             {

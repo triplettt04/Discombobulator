@@ -41,7 +41,7 @@ public class GhostSeedUpgrade : UpgradedFlagUpgrade<GhostSeed>
     {
         private static void Postfix(Player player, PlayerChoiceContext playerChoiceContext, ref Task __result)
         {
-            if (player.PlayerCombatState.TurnNumber > 1 || player.GetRelic<GhostSeed>() is not { } relic || !IsUpgraded(relic))
+            if (player.PlayerCombatState == null || player.PlayerCombatState.TurnNumber > 1 || player.GetRelic<GhostSeed>() is not { } relic || !IsUpgraded(relic))
                 return;
             __result = UpgradePatching.Then(__result, () => ExhaustAll(relic, player, playerChoiceContext));
         }

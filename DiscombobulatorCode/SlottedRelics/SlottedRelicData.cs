@@ -1,4 +1,4 @@
-﻿using BaseLib.Abstracts;
+using BaseLib.Abstracts;
 using BaseLib.Utils;
 using Discombobulator.DiscombobulatorCode.Extensions;
 using MegaCrit.Sts2.Core.Combat;
@@ -21,8 +21,11 @@ public class SlottedRelicsSpire
     public static readonly SavedSpireField<RelicModel, int> RelicLevel = new(() => 0, "DISCOMBOBULATOR-RELIC_LEVEL");
     public static readonly SpireField<RelicModel, int> AppliedRelicLevel = new(() => 0);
 
-    /// <summary> Per-relic state for relic upgrades: heals used (Bath Robes+), extra special-path act + 1 (Golden Compass+). </summary>
+    /// <summary> Uses of an upgraded relic spent so far (Bath Robes+ heals). </summary>
     public static readonly SavedSpireField<RelicModel, int> RelicUses = new(() => 0, "DISCOMBOBULATOR-RELIC_USES");
+
+    /// <summary> The extra Act an upgraded Golden Compass gives the special path, or -1. </summary>
+    public static readonly SavedSpireField<RelicModel, int> ExtraGoldenPathAct = new(() => -1, "DISCOMBOBULATOR-EXTRA_GOLDEN_PATH_ACT");
 
     /// <summary> Relic upgrade effects (CustomRelicUpgrade.OnUpgraded) queued but not run yet. </summary>
     public static readonly SavedSpireField<RelicModel, int> PendingUpgradeEffects = new(() => 0, "DISCOMBOBULATOR-PENDING_UPGRADE_EFFECTS");
@@ -53,6 +56,7 @@ public class SlottedRelicsSpire
         RelicLevel.CopyOnClone((_, dst, level) => RelicLevel[dst] = level);
         AppliedRelicLevel.CopyOnClone((_, dst, level) => AppliedRelicLevel[dst] = level);
         RelicUses.CopyOnClone((_, dst, uses) => RelicUses[dst] = uses);
+        ExtraGoldenPathAct.CopyOnClone((_, dst, act) => ExtraGoldenPathAct[dst] = act);
     }
 }
 
@@ -79,12 +83,7 @@ public static class SlottedRelicUpgrades
 
         SetLevel(player, relicId, Level(player, relicId) + 1);
         Analytics.ModAnalytics.SlottedRelicUpgraded(player, relicId);
-        if (Relics.Upgrades.RelicUpgradeRegistry.For(relicId) != null)
-        {
-            var pending = SlottedRelicsSpire.PendingSlottedUpgradeEffects[player] ?? [];
-            pending.Add(relicId);
-            SlottedRelicsSpire.PendingSlottedUpgradeEffects[player] = pending;
-        }
+        Relics.RelicUpgrades.QueueSlottedEffect(player, relicId);
 
         var orbs = player.PlayerCombatState?.OrbQueue.Orbs
             .OfType<DiscombobulatorSlottedRelic>()

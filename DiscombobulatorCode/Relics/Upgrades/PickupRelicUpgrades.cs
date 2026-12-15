@@ -136,12 +136,12 @@ public class NeowsTalismanUpgrade : RepeatPickupUpgrade<NeowsTalisman>
 /// <summary> Loses all Gold again, and the next card reward is Enchanted with Glam again. </summary>
 public class SilkenTressUpgrade : RepeatPickupUpgrade<SilkenTress>
 {
-    private static readonly Action<SilkenTress, bool> SetIsUsed =
-        AccessTools.MethodDelegate<Action<SilkenTress, bool>>(AccessTools.PropertySetter(typeof(SilkenTress), "IsUsed"));
+    private static readonly Lazy<Action<SilkenTress, bool>?> SetIsUsed = UpgradePatching.Bind("SilkenTress.IsUsed setter",
+        () => AccessTools.MethodDelegate<Action<SilkenTress, bool>>(AccessTools.PropertySetter(typeof(SilkenTress), "IsUsed")));
 
     protected override async Task Repeat(SilkenTress relic)
     {
-        SetIsUsed(relic, false);
+        SetIsUsed.Value?.Invoke(relic, false);
         relic.Status = RelicStatus.Normal;
         await relic.AfterObtained();
     }
@@ -149,16 +149,15 @@ public class SilkenTressUpgrade : RepeatPickupUpgrade<SilkenTress>
 
 /// <summary>
 /// The pickup effect replaces the current Act's Map; repeating it mid-Act would rebuild the Map under you, so the
-/// upgrade gives the NEXT Act the special path as well (nothing past the final Act). The relic keeps its own act;
-/// the extra one is saved in <see cref="SlottedRelicsSpire.RelicUses"/> as act index + 1.
+/// upgrade gives the NEXT Act the special path as well (nothing past the final Act).
 /// </summary>
 public class GoldenCompassUpgrade : RepeatPickupUpgrade<GoldenCompass>
 {
-    private static int ExtraAct(GoldenCompass relic) => SlottedRelicsSpire.RelicUses[relic] - 1;
+    private static int ExtraAct(GoldenCompass relic) => SlottedRelicsSpire.ExtraGoldenPathAct[relic];
 
     protected override Task Repeat(GoldenCompass relic)
     {
-        SlottedRelicsSpire.RelicUses[relic] = relic.Owner.RunState.CurrentActIndex + 2;
+        SlottedRelicsSpire.ExtraGoldenPathAct[relic] = relic.Owner.RunState.CurrentActIndex + 1;
         return Task.CompletedTask;
     }
 

@@ -36,6 +36,9 @@ public abstract class CustomRelicUpgrade
     /// </summary>
     public virtual IEnumerable<DynamicVar> ExtraVars => [];
 
+    /// <summary> Base-game vars this upgrade changes; <see cref="RelicUpgradeRegistry"/> warns at startup if one is missing. </summary>
+    public virtual IEnumerable<string> RequiredVars => [];
+
     /// <summary> Applies one upgrade level (<paramref name="newLevel"/> is the level being reached). Change DynamicVars here. </summary>
     public virtual void Apply(RelicModel relic, int newLevel) { }
 

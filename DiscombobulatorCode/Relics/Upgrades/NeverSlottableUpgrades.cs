@@ -16,66 +16,30 @@ namespace Discombobulator.DiscombobulatorCode.Relics.Upgrades;
 
 // ---- Starter relics (and their Ancient versions) ----
 
-public class BurningBloodUpgrade : VarChangeUpgrade<BurningBlood>
-{
-    protected override (string Key, int Change)[] Changes => [(HealVar.defaultName, 2)];
-}
+public class BurningBloodUpgrade() : VarChangeUpgrade<BurningBlood>((HealVar.defaultName, 2));
 
-public class BlackBloodUpgrade : VarChangeUpgrade<BlackBlood>
-{
-    protected override (string Key, int Change)[] Changes => [(HealVar.defaultName, 3)];
-}
+public class BlackBloodUpgrade() : VarChangeUpgrade<BlackBlood>((HealVar.defaultName, 3));
 
-public class RingOfTheSnakeUpgrade : VarChangeUpgrade<RingOfTheSnake>
-{
-    protected override (string Key, int Change)[] Changes => [(CardsVar.defaultName, 1)];
-}
+public class RingOfTheSnakeUpgrade() : VarChangeUpgrade<RingOfTheSnake>((CardsVar.defaultName, 1));
 
 /// <summary> Draws extra cards on the first 4 turns instead of 3. </summary>
-public class RingOfTheDrakeUpgrade : VarChangeUpgrade<RingOfTheDrake>
-{
-    protected override (string Key, int Change)[] Changes => [("Turns", 1)];
-}
+public class RingOfTheDrakeUpgrade() : VarChangeUpgrade<RingOfTheDrake>(("Turns", 1));
 
-public class CrackedCoreUpgrade : VarChangeUpgrade<CrackedCore>
-{
-    protected override (string Key, int Change)[] Changes => [("Lightning", 1)];
-}
+public class CrackedCoreUpgrade() : VarChangeUpgrade<CrackedCore>(("Lightning", 1));
 
-public class InfusedCoreUpgrade : VarChangeUpgrade<InfusedCore>
-{
-    protected override (string Key, int Change)[] Changes => [("ExtraDamage", 1)];
-}
+public class InfusedCoreUpgrade() : VarChangeUpgrade<InfusedCore>(("ExtraDamage", 1));
 
-public class BoundPhylacteryUpgrade : VarChangeUpgrade<BoundPhylactery>
-{
-    protected override (string Key, int Change)[] Changes => [(SummonVar.defaultName, 1)];
-}
+public class BoundPhylacteryUpgrade() : VarChangeUpgrade<BoundPhylactery>((SummonVar.defaultName, 1));
 
-public class PhylacteryUnboundUpgrade : VarChangeUpgrade<PhylacteryUnbound>
-{
-    protected override (string Key, int Change)[] Changes => [("StartOfCombat", 2), ("StartOfTurn", 1)];
-}
+public class PhylacteryUnboundUpgrade() : VarChangeUpgrade<PhylacteryUnbound>(("StartOfCombat", 2), ("StartOfTurn", 1));
 
-public class DivineRightUpgrade : VarChangeUpgrade<DivineRight>
-{
-    protected override (string Key, int Change)[] Changes => [(StarsVar.defaultName, 1)];
-}
+public class DivineRightUpgrade() : VarChangeUpgrade<DivineRight>((StarsVar.defaultName, 1));
 
-public class DivineDestinyUpgrade : VarChangeUpgrade<DivineDestiny>
-{
-    protected override (string Key, int Change)[] Changes => [(StarsVar.defaultName, 2)];
-}
+public class DivineDestinyUpgrade() : VarChangeUpgrade<DivineDestiny>((StarsVar.defaultName, 2));
 
-public class SongBowUpgrade : VarChangeUpgrade<SongBow>
-{
-    protected override (string Key, int Change)[] Changes => [("AimPower", 2)];
-}
+public class SongBowUpgrade() : VarChangeUpgrade<SongBow>(("AimPower", 2));
 
-public class StorytellerUpgrade : VarChangeUpgrade<Storyteller>
-{
-    protected override (string Key, int Change)[] Changes => [("AimPower", 3), ("EndOfTurnAim", 1)];
-}
+public class StorytellerUpgrade() : VarChangeUpgrade<Storyteller>(("AimPower", 3), ("EndOfTurnAim", 1));
 
 // ---- Ancient ----
 
@@ -115,10 +79,7 @@ public class RunicPyramidUpgrade : NoRelicUpgrade<RunicPyramid>;
 public class PaelsEyeUpgrade : NoRelicUpgrade<PaelsEye>;
 
 /// <summary> Sleeps for 1 turn instead of 2. </summary>
-public class PaelsLegionUpgrade : VarChangeUpgrade<PaelsLegion>
-{
-    protected override (string Key, int Change)[] Changes => [("Turns", -1)];
-}
+public class PaelsLegionUpgrade() : VarChangeUpgrade<PaelsLegion>(("Turns", -1));
 
 /// <summary>
 /// Ignore paths 4 times instead of 3. The 3 is fixed in code and its "Rooms" var holds the uses left, so the
@@ -162,7 +123,7 @@ public class WingedBootsUpgrade : CustomRelicUpgrade<WingedBoots>
         ];
 
         private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions, MethodBase __originalMethod) =>
-            UpgradePatching.ReplaceConstants(instructions, __originalMethod,
+            UpgradePatching.ReplaceConstants(instructions, __originalMethod, 1,
                 (BaseUses, AccessTools.Method(typeof(WingedBootsUpgrade), nameof(Uses))));
     }
 }
@@ -170,16 +131,10 @@ public class WingedBootsUpgrade : CustomRelicUpgrade<WingedBoots>
 // ---- Other ----
 
 /// <summary> Can't lose more than 15 HP in a turn instead of 20 (text overridden to read the var). </summary>
-public class BeatingRemnantUpgrade : VarChangeUpgrade<BeatingRemnant>
-{
-    protected override (string Key, int Change)[] Changes => [("MaxHpLoss", -5)];
-}
+public class BeatingRemnantUpgrade() : VarChangeUpgrade<BeatingRemnant>(("MaxHpLoss", -5));
 
 /// <summary> Heals to 75% instead of 50%. </summary>
-public class LizardTailUpgrade : VarChangeUpgrade<LizardTail>
-{
-    protected override (string Key, int Change)[] Changes => [(HealVar.defaultName, 25)];
-}
+public class LizardTailUpgrade() : VarChangeUpgrade<LizardTail>((HealVar.defaultName, 25));
 
 /// <summary> One upgrade: Upgrades your Byrd Swoop. </summary>
 public class ByrdpipUpgrade : CustomRelicUpgrade<Byrdpip>
@@ -201,10 +156,7 @@ public class ByrdpipUpgrade : CustomRelicUpgrade<Byrdpip>
 }
 
 /// <summary> Lose 3 HP at the start of each combat instead of 4. </summary>
-public class RoyalPoisonUpgrade : VarChangeUpgrade<RoyalPoison>
-{
-    protected override (string Key, int Change)[] Changes => [(DamageVar.defaultName, -1)];
-}
+public class RoyalPoisonUpgrade() : VarChangeUpgrade<RoyalPoison>((DamageVar.defaultName, -1));
 
 public class TeaOfDiscourtesyUpgrade : NoRelicUpgrade<TeaOfDiscourtesy>;
 

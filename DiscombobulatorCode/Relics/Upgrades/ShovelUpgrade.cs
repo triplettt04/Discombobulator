@@ -11,9 +11,6 @@ namespace Discombobulator.DiscombobulatorCode.Relics.Upgrades;
 /// <summary> Digging obtains an Upgraded Relic (when that relic has an upgrade). </summary>
 public class ShovelUpgrade : UpgradedFlagUpgrade<Shovel>
 {
-    private static readonly Func<RestSiteOption, Player> OptionOwner = AccessTools.MethodDelegate<Func<RestSiteOption, Player>>(
-        AccessTools.PropertyGetter(typeof(RestSiteOption), "Owner"));
-
     /// <summary> Set while an upgraded Shovel's Dig runs; holds whether the dug relic was upgraded yet. </summary>
     private static readonly HookScope<StrongBox<bool>> Digging = new();
 
@@ -21,7 +18,7 @@ public class ShovelUpgrade : UpgradedFlagUpgrade<Shovel>
     internal static class DigPatch
     {
         private static void Prefix(DigRestSiteOption __instance, out StrongBox<bool>? __state) =>
-            __state = OptionOwner(__instance).GetRelic<Shovel>() is { } shovel && IsUpgraded(shovel)
+            __state = UpgradePatching.RestSiteOwner.Value?.Invoke(__instance).GetRelic<Shovel>() is { } shovel && IsUpgraded(shovel)
                 ? Digging.Enter(new StrongBox<bool>(false))
                 : Digging.Current;
 
@@ -37,7 +34,7 @@ public class ShovelUpgrade : UpgradedFlagUpgrade<Shovel>
             if (Digging.Current is not { Value: false } upgraded)
                 return;
             upgraded.Value = true;
-            UpgradedRewards.UpgradeUnowned(relic);
+            RelicUpgrades.Upgrade(relic, recordAnalytics: false);
         }
     }
 }

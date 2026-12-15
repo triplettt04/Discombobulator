@@ -19,8 +19,9 @@ public class GamblingChipUpgrade : CustomRelicUpgrade<GamblingChip>
 
     protected override void Apply(GamblingChip relic, int newLevel) => relic.DynamicVars[CardsKey].UpgradeValueBy(1);
 
-    private static readonly Func<RelicModel, LocString> SelectionScreenPrompt = AccessTools.MethodDelegate<Func<RelicModel, LocString>>(
-        AccessTools.PropertyGetter(typeof(RelicModel), "SelectionScreenPrompt"));
+    private static readonly Lazy<Func<RelicModel, LocString>?> SelectionScreenPrompt = UpgradePatching.Bind(
+        "RelicModel.SelectionScreenPrompt", () => AccessTools.MethodDelegate<Func<RelicModel, LocString>>(
+            AccessTools.PropertyGetter(typeof(RelicModel), "SelectionScreenPrompt")));
 
     /// <summary> Replaces the hook once upgraded: the base game's version can't draw more than it discarded. </summary>
     [HarmonyPatch(typeof(GamblingChip), nameof(GamblingChip.AfterPlayerTurnStart))]
@@ -29,19 +30,20 @@ public class GamblingChipUpgrade : CustomRelicUpgrade<GamblingChip>
         private static bool Prefix(GamblingChip __instance, PlayerChoiceContext choiceContext, Player player, ref Task __result)
         {
             int extra = IntValue(__instance, CardsKey, 0);
-            if (extra <= 0)
+            if (extra <= 0 || SelectionScreenPrompt.Value is not { } prompt)
                 return true;
 
-            __result = Upgraded(__instance, choiceContext, player, extra);
+            __result = Upgraded(__instance, choiceContext, player, extra, prompt(__instance));
             return false;
         }
 
-        private static async Task Upgraded(GamblingChip relic, PlayerChoiceContext choiceContext, Player player, int extra)
+        private static async Task Upgraded(GamblingChip relic, PlayerChoiceContext choiceContext, Player player, int extra,
+            LocString prompt)
         {
-            if (player != relic.Owner || relic.Owner.PlayerCombatState.TurnNumber > 1)
+            if (player != relic.Owner || relic.Owner.PlayerCombatState == null || relic.Owner.PlayerCombatState.TurnNumber > 1)
                 return;
 
-            var prefs = new CardSelectorPrefs(SelectionScreenPrompt(relic), 0, 999999999);
+            var prefs = new CardSelectorPrefs(prompt, 0, 999999999);
             var discarded = (await CardSelectCmd.FromHandForDiscard(choiceContext, relic.Owner, prefs, null, relic)).ToList();
             if (discarded.Count != 0)
                 await CardCmd.DiscardAndDraw(choiceContext, discarded, discarded.Count + extra);

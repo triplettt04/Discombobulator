@@ -27,8 +27,8 @@ public abstract class UpgradedFlagUpgrade<TRelic> : CustomRelicUpgrade<TRelic> w
 /// <summary> Upgrades the cards or relic offered by a reward. </summary>
 public static class UpgradedRewards
 {
-    private static readonly AccessTools.FieldRef<CardReward, List<CardCreationResult>> RewardCards =
-        AccessTools.FieldRefAccess<CardReward, List<CardCreationResult>>("_cards");
+    private static readonly Lazy<AccessTools.FieldRef<CardReward, List<CardCreationResult>>?> RewardCards =
+        UpgradePatching.Bind("CardReward._cards", () => AccessTools.FieldRefAccess<CardReward, List<CardCreationResult>>("_cards"));
 
     private static readonly ConditionalWeakTable<RelicReward, object> RelicRewardsToUpgrade = new();
 
@@ -36,7 +36,9 @@ public static class UpgradedRewards
     public static void UpgradeCardsOf(CardReward reward, RelicModel source) =>
         reward.AfterGenerated += () =>
         {
-            foreach (CardCreationResult result in RewardCards(reward))
+            if (RewardCards.Value is not { } cards)
+                return;
+            foreach (CardCreationResult result in cards(reward))
                 Upgrade(result, source);
         };
 
@@ -62,26 +64,13 @@ public static class UpgradedRewards
     /// <summary> Upgrades the relic this reward rolls, once it's rolled. </summary>
     public static void UpgradeWhenPopulated(RelicReward reward) => RelicRewardsToUpgrade.AddOrUpdate(reward, new object());
 
-    /// <summary>
-    /// Upgrades a relic that isn't owned yet (no analytics, since it has no owner). Its one-time upgrade effect is
-    /// queued, and runs right after it's obtained (see RelicUpgradeEffectPatches.ObtainPatch).
-    /// </summary>
-    public static void UpgradeUnowned(RelicModel relic)
-    {
-        if (!RelicUpgrades.CanUpgrade(relic))
-            return;
-        RelicUpgrades.SetLevel(relic, RelicUpgrades.GetLevel(relic) + 1);
-        if (RelicUpgradeRegistry.For(relic.Id) != null)
-            SlottedRelics.SlottedRelicsSpire.PendingUpgradeEffects[relic]++;
-    }
-
     [HarmonyPatch(typeof(RelicReward), nameof(RelicReward.Populate))]
     internal static class RelicRewardPatch
     {
         private static void Postfix(RelicReward __instance)
         {
             if (__instance.Relic is { } relic && RelicRewardsToUpgrade.Remove(__instance))
-                UpgradeUnowned(relic);
+                RelicUpgrades.Upgrade(relic, recordAnalytics: false);
         }
     }
 }

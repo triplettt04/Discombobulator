@@ -22,7 +22,7 @@ public class BellowsUpgrade : CustomRelicUpgrade<Bellows>
     internal static class Patch
     {
         private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions, MethodBase original) =>
-            UpgradePatching.ReplaceConstantAfterCall(instructions, original,
+            UpgradePatching.ReplaceConstantAfterCall(instructions, original, 1,
                 AccessTools.PropertyGetter(typeof(PlayerCombatState), nameof(PlayerCombatState.TurnNumber)), 1,
                 AccessTools.Method(typeof(BellowsUpgrade), nameof(Hands)));
     }

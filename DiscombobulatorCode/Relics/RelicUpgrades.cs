@@ -41,16 +41,30 @@ public static class RelicUpgrades
 
     public static bool CanUpgrade(RelicModel relic) => GetLevel(relic) < MaxLevel(relic);
 
-    /// <summary> Upgrades a relic in the inventory once. </summary>
-    public static bool Upgrade(RelicModel relic)
+    /// <summary>
+    /// Upgrades a relic once and queues its one-time effect. Pass <paramref name="recordAnalytics"/> false for a
+    /// relic that isn't owned yet (Black Star+, Shovel+): its effect then runs once it's obtained.
+    /// </summary>
+    public static bool Upgrade(RelicModel relic, bool recordAnalytics = true)
     {
         if (!CanUpgrade(relic))
             return false;
         SetLevel(relic, GetLevel(relic) + 1);
-        Analytics.ModAnalytics.RelicUpgraded(relic);
+        if (recordAnalytics)
+            Analytics.ModAnalytics.RelicUpgraded(relic);
         if (RelicUpgradeRegistry.For(relic.Id) != null)
             SlottedRelicsSpire.PendingUpgradeEffects[relic]++;
         return true;
+    }
+
+    /// <summary> Queues the one-time effect of an upgrade bought while the relic was slotted. </summary>
+    public static void QueueSlottedEffect(Player player, ModelId relicId)
+    {
+        if (RelicUpgradeRegistry.For(relicId) == null)
+            return;
+        var pending = SlottedRelicsSpire.PendingSlottedUpgradeEffects[player] ?? [];
+        pending.Add(relicId);
+        SlottedRelicsSpire.PendingSlottedUpgradeEffects[player] = pending;
     }
 
     /// <summary>
@@ -62,11 +76,12 @@ public static class RelicUpgrades
     public static async Task RunUpgradeEffects(RelicModel relic)
     {
         var upgrade = RelicUpgradeRegistry.For(relic.Id);
-        while (SlottedRelicsSpire.PendingUpgradeEffects[relic] > 0)
+        while (SlottedRelicsSpire.PendingUpgradeEffects[relic] is var pending and > 0)
         {
-            SlottedRelicsSpire.PendingUpgradeEffects[relic]--;
+            SlottedRelicsSpire.PendingUpgradeEffects[relic] = pending - 1;
+            // Each queued effect gets the level its own upgrade reached.
             if (upgrade != null)
-                await upgrade.OnUpgraded(relic, GetLevel(relic));
+                await upgrade.OnUpgraded(relic, GetLevel(relic) - pending + 1);
         }
     }
 
@@ -91,7 +106,8 @@ public static class RelicUpgrades
                 continue;
 
             var relic = player.Relics.FirstOrDefault(r => r.Id == relicId);
-            int level = relic != null ? GetLevel(relic) : SlottedRelicUpgrades.Level(player, relicId);
+            int level = (relic != null ? GetLevel(relic) : SlottedRelicUpgrades.Level(player, relicId))
+                - pending.Count(id => id == relicId);
             if (relic == null)
             {
                 relic = ModelDb.GetById<RelicModel>(relicId).ToMutable();

@@ -22,7 +22,7 @@ public class BookmarkUpgrade : CustomRelicUpgrade<Bookmark>
     internal static class Patch
     {
         private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions, MethodBase __originalMethod) =>
-            UpgradePatching.ReplaceConstants(instructions, __originalMethod,
+            UpgradePatching.ReplaceConstants(instructions, __originalMethod, 1,
                 (-BaseCost, AccessTools.Method(typeof(BookmarkUpgrade), nameof(CostChange))));
     }
 }
