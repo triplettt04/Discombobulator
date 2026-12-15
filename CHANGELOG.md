@@ -1,10 +1,13 @@
 ﻿# Changelog
 ## 0.3.0
 ### Changes
+* Reduced the cost of Merchant services (new relic slot, upgrade relic, upgrade slotted relic) by 25.
 * **Cards:**
   * `Infused Shot` buffed from "Deal 20(25) damage. Siphon 2." -> "Deal 20 damage. Siphon 2(3)."
   * `Tinkerer Form` buffed from Siphon 1 -> Siphon 2.
   * `Overconfident` buffed from "Siphon ALL your Slotted relics. Give 2(1) Herbs to ALL enemies." -> "Siphon ALL your Slotted relics (twice). Give 1 Herb to ALL enemies."
+* **Relics:**
+  * Customized relic upgrades for 26 relics
 * **Slotted relics:**
   * `Sword of Stone` added a slotted variant: Cooldown 0 with "Increase max Cooldown by 1. If the max Cooldown is 2 or greater, gain 3(5) Strength."
   * `Mr Struggles` buffed to do 3 more damage.
@@ -110,7 +113,6 @@
   * `Counterweight` reworked from Cooldown 2 with "Transfer 4(5) damage" -> Cooldown 4 with "Transfers get 2(3) additional damage or Block".
   * `Fluctuating Module` buffed from Cooldown 2 -> 1.
   * `Flywheel` buffed from Cooldown 3 -> 2.
-* Reduced the cost of Merchant services (new relic slot, upgrade relic, upgrade slotted relic) by 25.
 
 ### Visual Changes
 * "Siphon ALL your Slotted relics" now displays as simply "Siphon ALL" for brevity and consistency (Siphon 1, Siphon 2, etc.)
