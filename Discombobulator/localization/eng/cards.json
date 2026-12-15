@@ -112,7 +112,7 @@
   "DISCOMBOBULATOR-OVERUSE.title": "Overuse",
   "DISCOMBOBULATOR-GARDENING_GLOVES.description": "You get {Options} options when [gold]Rerolling[/gold].",
   "DISCOMBOBULATOR-GARDENING_GLOVES.title": "Gardening Gloves",
-  "DISCOMBOBULATOR-OVERCONFIDENT.description": "[gold]Siphon[/gold] ALL {IfUpgraded:show:twice|}.\nGive {HerbPower:diff()} [gold]{HerbPower:plural:Herb|Herbs}[/gold] to ALL enemies.",
+  "DISCOMBOBULATOR-OVERCONFIDENT.description": "[gold]Siphon[/gold] ALL{IfUpgraded:show: twice|}.\nGive {HerbPower:diff()} [gold]{HerbPower:plural:Herb|Herbs}[/gold] to ALL enemies.",
   "DISCOMBOBULATOR-OVERCONFIDENT.title": "Overconfident",
   "DISCOMBOBULATOR-SCRAP_OF_ALL_SCRAPS.description": "Deal {Damage:diff()} damage.\nGain {Block:diff()} [gold]Block[/gold].\nYour cards with 0 base damage or [gold]Block[/gold] have {ReusePower:diff()} more.",
   "DISCOMBOBULATOR-SCRAP_OF_ALL_SCRAPS.title": "Scrap Of All Scraps",

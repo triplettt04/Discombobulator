@@ -44,8 +44,8 @@ public sealed class TheLever() : DiscombobulatorEvent("endless_conveyor")
     private const int UpgradeWeight = 3;
     private const int HurtWeightBase = 1;
 
-    private const int RelicWeight = 2;
-    private const int ClumsyWeightBase = 3;
+    private const int RelicWeight = 1;
+    private const int ClumsyWeightBase = 1;
 
     private const int BadWeightPerPull = 1;
 

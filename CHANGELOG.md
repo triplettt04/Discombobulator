@@ -2,10 +2,14 @@
 ## 0.3.0
 ### Changes
 * Reduced the cost of Merchant services (new relic slot, upgrade relic, upgrade slotted relic) by 25.
+* Removed `Pen Nib`, `Rage`, and `Double Damage` powers from the Herb buff pool for enemies, as they had no effect.
 * **Cards:**
   * `Infused Shot` buffed from "Deal 20(25) damage. Siphon 2." -> "Deal 20 damage. Siphon 2(3)."
   * `Tinkerer Form` buffed from Siphon 1 -> Siphon 2.
   * `Overconfident` buffed from "Siphon ALL your Slotted relics. Give 2(1) Herbs to ALL enemies." -> "Siphon ALL your Slotted relics (twice). Give 1 Herb to ALL enemies."
+  * `Addiction` buffed to be able to target Eternal cards (and `Bottled Dice`, `Driftwood`, and `Meat Cleaver` updated to explicitly indicate non-Eternal cards).
+* **Events:**
+  * `The Lever`'s Right Lever buffed from 40/60 initial chance between relic and Clumsy -> 50/50.
 * **Relics:**
   * Customized relic upgrades to ensure every relic has an upgrade (or explicitly does not have an upgraded form).
 * **Slotted relics:**
@@ -119,12 +123,6 @@
 
 ### Bug Fixes
 * Fixed localization errors in `Storybook`, `Art of War`, and `Stone Humidifier` Slotted relics.
-
-## 0.2.2
-### Changes
-* Removed `Pen Nib`, `Rage`, and `Double Damage` powers from the Herb buff pool for enemies, as they had no effect.
-
-### Bug Fixes
 * `Lubricant` potion can now be used at rest sites.
 * `Trash Disposal` now flashes when it stops a `Scrap` from being created.
 * `Relic Circle` now has a counter to track the number of siphons remaining this turn that will not affect the cooldown.

@@ -35,7 +35,7 @@ public class MrStrugglesSlotted() : DiscombobulatorSlottedRelic(
         var turn = player.PlayerCombatState?.TurnNumber ?? 0;
         if (turn <= 0)
             return 0;
-        return IsUpgraded ? turn + Amount(DynamicVars.Damage) : turn;
+        return turn + Amount(DynamicVars.Damage);
     }
 
     protected override bool AddPreviewVars(LocString preview, Player player)

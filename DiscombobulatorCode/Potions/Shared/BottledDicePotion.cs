@@ -24,7 +24,10 @@ public class BottledDicePotion : DiscombobulatorPotionBase
 
     protected override IEnumerable<DynamicVar> CanonicalVars => [new CardsVar(1)];
 
-    public override IEnumerable<IHoverTip> ExtraHoverTips => [HoverTipFactory.FromKeyword(DiscombobulatorKeywords.Reroll)];
+    public override IEnumerable<IHoverTip> ExtraHoverTips => [
+        HoverTipFactory.FromKeyword(DiscombobulatorKeywords.Reroll),
+        HoverTipFactory.FromKeyword(CardKeyword.Eternal)
+    ];
 
     protected override async Task OnUse(PlayerChoiceContext choiceContext, Creature? target)
     {
