@@ -10,27 +10,33 @@ using MegaCrit.Sts2.Core.Models.Relics;
 namespace Discombobulator.DiscombobulatorCode.SlottedRelics.Ancient;
 
 public class NeowsBonesSlotted() : DiscombobulatorSlottedRelic(
-    maxCooldown: 2,
+    maxCooldown: 1,
     currentCooldown: 0,
     relicId: ModelDb.GetId<NeowsBones>()
 )
 {
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new RepeatVar(1)];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new CardsVar(1)];
 
     public override async Task Passive(
         PlayerChoiceContext choiceContext,
         Creature? target)
     {
-        var card = (await CardSelectCmd.FromHand(
-            choiceContext,
-            Owner,
-            new CardSelectorPrefs(CardSelectorPrefs.ExhaustSelectionPrompt, 1),
-            c => c.Type == CardType.Curse || c.Type == CardType.Status,
-            this))
-            .FirstOrDefault();
-        if (card != null)
-            await CardCmd.Exhaust(choiceContext, card);
-    }
+        if (Owner.PlayerCombatState == null)
+            return;
+        
+        var pool = Owner.PlayerCombatState.AllCards.Where(c => c.Type is CardType.Curse or CardType.Status).ToList();
 
-    protected override void OnUpgrade() => DynamicVars[MaxCooldownKey].UpgradeValueBy(-1);
+        for (int i = 0; i < Amount(DynamicVars.Cards); i++)
+        {
+            if (pool.Count == 0)
+                break;
+            
+            var card = Owner.RunState.Rng.CombatCardSelection.NextItem(pool);
+            if (card == null)
+                break;
+            
+            pool.Remove(card);
+            await CardCmd.Exhaust(choiceContext, card);
+        }
+    }
 }

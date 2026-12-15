@@ -9,7 +9,7 @@ using MegaCrit.Sts2.Core.Models.Relics;
 namespace Discombobulator.DiscombobulatorCode.SlottedRelics.Event;
 
 public class SwordOfJadeSlotted() : DiscombobulatorSlottedRelic(
-    maxCooldown: 2,
+    maxCooldown: 0,
     currentCooldown: 0,
     relicId: ModelDb.GetId<SwordOfJade>()
 )
@@ -21,5 +21,10 @@ public class SwordOfJadeSlotted() : DiscombobulatorSlottedRelic(
         Creature? target)
     {
         await PowerCmd.Apply<StrengthPower>(choiceContext, Owner.Creature, Amount(DynamicVars.Strength), Owner.Creature, null);
+    }
+    
+    protected override void OnUpgrade()
+    {
+        DynamicVars.Strength.UpgradeValueBy(2);
     }
 }

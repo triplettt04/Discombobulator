@@ -6,28 +6,27 @@ using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Models.Relics;
+using MegaCrit.Sts2.Core.ValueProps;
 
 namespace Discombobulator.DiscombobulatorCode.SlottedRelics.Ancient;
 
 public class PrecariousShearsSlotted() : DiscombobulatorSlottedRelic(
-    maxCooldown: 1,
+    maxCooldown: 4,
     currentCooldown: 0,
     relicId: ModelDb.GetId<PrecariousShears>()
 )
 {
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new RepeatVar(1)];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new DamageVar(16, ValueProp.Unpowered)];
 
     public override async Task Passive(
         PlayerChoiceContext choiceContext,
         Creature? target)
     {
-        var card = (await CardSelectCmd.FromCombatPile(
-            choiceContext,
-            PileType.Draw.GetPile(Owner),
-            Owner,
-            new CardSelectorPrefs(CardSelectorPrefs.ExhaustSelectionPrompt, 1)))
-            .FirstOrDefault();
-        if (card != null)
-            await CardCmd.Exhaust(choiceContext, card);
+        var enemy = Owner.RunState.Rng.CombatTargets.NextItem(CombatState.HittableEnemies);
+        if (enemy == null)
+            return;
+        await CreatureCmd.Damage(choiceContext, enemy, Amount(DynamicVars.Damage), ValueProp.Unpowered, Owner.Creature);
     }
+
+    protected override void OnUpgrade() => DynamicVars.Damage.UpgradeValueBy(4);
 }

@@ -16,8 +16,100 @@
   * `Unceasing Top` reworked from Cooldown 0 with "Draw 1(2) card(s)" -> Cooldown 0 with "Discard ALL cards in your Hand and then draw that many (+1)."
   * `Gnarled Hammer` buffed/reworked from Cooldown 0 with "Transfer 3(4) damage" -> Cooldown 1 with "Deal 6(9) damage to a random enemy for each Attack in your Hand".
   * `Sand Castle` buffed/reworked from Cooldown 1(0) with "Upgrade ALL cards in your Hand" -> Cooldown 1 with "Deal 6(9) damage to a random enemy for each Upgraded card in your Hand".
-  * `Prayer Wheel` buffed/reworked from Cooldown 8(7) with "Gain an additional card reward after this combat" -> Cooldown 4(3) with "Deal damage equal to the number of cards in your Deck to a random enemy".
+  * `Prayer Wheel` buffed/reworked from Cooldown 8(7) with "Gain an additional card reward after this combat" -> Cooldown 3(2) with "Deal damage equal to the number of cards in your Deck to a random enemy".
   * `Lead Paperweight` nerfed the upgrade from 2 cards -> -1 Cooldown.
+  * `Bag of Marbles` buffed from Cooldown 3 -> 1.
+  * `Bag of Preparation` buffed from Cooldown 3 -> 1.
+  * `Bronze Scales` buffed from Cooldown 3 with "Gain 3(4) Thorns" -> Cooldown 2 with "Gain 3(5) Thorns".
+  * `Lantern` buffed from 1 Energy -> 2.
+  * `Gorget` buffed from Cooldown 3 with "Gain 4(5) Plating" -> Cooldown 2 with "Gain 4(6) Plating".
+  * `Booming Conch` buffed from Cooldown 3 -> 2.
+  * `Art of War` buffed from 2 Energy -> 3.
+  * `Pael's Tears` buffed from Cooldown 1 with "Gain 2(3) Energy next turn" -> Cooldown 0 with "Gain 3(4) Energy next turn"
+  * `Happy Flower` buffed from Cooldown 1 with "Gain 1(2) Energy" to Cooldown 2 with "Gain 2(3) Energy".
+  * `Candelabra` buffed from Cooldown 3 -> 1.
+  * `Very Hot Cocoa` buffed from 3 Energy -> 4.
+  * `Chandelier` buffed from Cooldown 5 -> 2.
+  * `Happy Flower???` buffed from Cooldown 4 with "50% chance to gain 1(2) Energy" -> Cooldown 2 with "50% chance to gain 2(3) Energy".
+  * `Gremlin Horn` buffed from Cooldown 4 with "Gain 1(2) Energy and draw 1(2) card" -> Cooldown 1 with "Gain 1(2) Energy and draw 1(2) card for each living enemy."
+  * `Venerable Tea Set` buffed from 1 Energy -> 2.
+  * `Venerable Tea Set???` buffed from 1 Energy -> 2.
+  * `Ice Cream` buffed from Cooldown 3 with "Gain 2(3) energy" -> Cooldown 2 with "Gain energy next turn equal to your current energy (+1)".
+  * `Red Mask` buffed from Cooldown 3 -> 1.
+  * `Hand Drill` buffed from Cooldown 2 -> 1.
+  * `Oddly Smooth Stone` buffed from Cooldown 3 -> 2.
+  * `Kunai` buffed from Cooldown 3 -> 1.
+  * `Rainbow Ring` buffed from Cooldown 4 -> 2.
+  * `Belt Buckle` buffed from Cooldown 3 -> 2.
+  * `Vajra` buffed from Cooldown 3 -> 2.
+  * `Sword of Jade` buffed from Cooldown 2 with "Gain 3(4) Strength" -> Cooldown 0 with "Gain 3(5) Strength".
+  * `Toasty Mittens` buffed from 1 Strength -> 2.
+  * `Reptile Trinket` buffed from Cooldown 1 -> 0.
+  * `Shuriken` buffed from Cooldown 2 -> 1.
+  * `Mighty Wings` reworked from Cooldown 4 with "Gain 2(3) Strength" -> Cooldown 4(3) with "Deal 30 damage to a random enemy."
+  * `Thumbscrew` buffed from Cooldown 2 with "Gain 1(2) Strength" -> Cooldown 1 with "Gain 2(3) Strength".
+  * `Petrified Toad` buffed from Cooldown 2 -> 1.
+  * `Gambling Chip` buffed from Cooldown 3 -> 1.
+  * `Snecko Eye` reworked from Cooldown 1(0) with "Randomize the costs of the cards in your Hand this turn" -> Cooldown 1(0) with "The highest cost card in your Hand is free to play this turn until played."
+  * `Fake Snecko Eye` reworked from Cooldown 1(0) with "Randomize the cost of a random card in your Hand this combat" -> Cooldown 2(1) with "The lowest cost card in your Hand is free to play this turn until played"
+  * `Pael's Blood` buffed from Draw 1 -> 2 cards.
+  * `Fiddle` buffed to make the card free to play this turn until played.
+  * `Pocketwatch` buffed from Cooldown 3 -> 1.
+  * `Pendulum` buffed from Draw 1 -> 2 cards.
+  * `Pollinous Core` buffed from Draw 3 -> 4 cards.
+  * `Joss Paper` buffed from Cooldown 3 with "Draw 1(2) card" -> Cooldown 2(1) with "Draw 1 card for every 2 cards in your Exhaust Pile".
+  * `Game Piece` bufed from Cooldown 1 -> 0.
+  * `The Abacus` reworked from Cooldown 2 with "Gain 6(8) Block" -> Cooldown 3(2) with "Gain 1 Block for each card in your Exhaust Pile".
+  * `Iron Club` buffed from Cooldown 0 with "Draw 1(2) card" -> Cooldown 1 with "Draw 4(5) cards".
+  * `Dowsing Rod` nerfed from putting the `Abundance` in your Draw Pile -> Discard Pile.
+  * `Precarious Shears` reworked from Cooldown 1(0) with "Exhaust a card in your Draw Pile" -> Cooldown 4 with "Deal 16(20) damage to a random enemy".
+  * `Precise Scissors` reworked from Cooldown 1(0) with "Exhaust a card in your Draw Pile" -> Cooldown 3 with "Deal 3(4) damage to a random enemy for each card in your Draw Pile."
+  * `Electric Shrymp` buffed from Cooldown 3 -> 1.
+  * `Pael's Horn` buffed from Cooldown 3 -> 1.
+  * `Vexing Puzzlebox` buffed from Cooldown 3 -> 2.
+  * `Toolbox` buffed from Cooldown 3 -> 1.
+  * `Radiant Pearl` buffed from Cooldown 3 -> 1.
+  * `Choices Paradox` buffed from Cooldown 3 -> 0.
+  * `Pael's Tooth` reworked from Cooldown 2(1) with "Exhaust a card in your Hand. Upgrade ALL cards in your Hand" -> Cooldown 2 with "Gain 5(7) Block for each Upgraded card in your Hand".
+  * `Mercury Hourglass` buffed from 3 damage -> 6.
+  * `Biiig Hug` reworked from Cooldown 0 with "Exhaust any number of cards in your Hand (+1). Add a Soot into your Hand." ->  Cooldown 1 with "Exhaust any number of cards in your Hand and draw an equal amount (+1). Exhaust a random Soot."
+  * `Arcane Scroll` buffed from Cooldown 3 -> 1.
+  * `Hefty Tablet` buffed from "Add a random Rare card to your Hand" -> "Choose 1 of 3 Rare cards to add to your Hand".
+  * `Neow's Bones` reworked from Cooldown 2 with "Exhaust a Curse or Status in your Hand (twice)" -> Cooldown 1 with "Exhaust a random Curse or Status card (twice)".
+  * `Neow's Torment` buffed from 1 card -> 2.
+  * `Jewelry Box` buffed from Cooldown 3 -> 2.
+  * `Glass Eye` buffed from Cooldown 3 -> 2.
+  * `Sea Glass` buffed from Cooldown 3 -> 2.
+  * `Nutritious Soup` adjusted upgrade from 4 damage -> -1 Cooldown.
+  * `Distinguished Cape` buffed from adding the `Apparition` to your Discard Pile -> Draw Pile.
+  * `Sere Talon` buffed from adding the `Wish` to your Discard Pile -> Draw Pile.
+  * `White Star` buffed from Cooldown 3 -> 1.
+  * `Black Star` buffed from reducing the Cooldown of ALL Slotted relics by 1 -> 2.
+  * `Silver Crucible` buffed from Cooldown 3 -> 2.
+  * `Strike Dummy` buffed from Cooldown 4 -> 3.
+  * `Strike Dummy???` buffed from Cooldown 2 -> 1.
+  * `Miniature Cannon` buffed from Cooldown 4 -> 3.
+  * `Sai` buffed from 7 Block -> 10.
+  * `Orichalcum` buffed from Cooldown 0 with "Gain 6 Block" to Cooldown 1 with "Gain 8 Block".
+  * `Orichalcum???` buffed from Cooldown 0 with "50% chance to gain 6 Block" to Cooldown 1 with "50% chance to gain 8 Block".
+  * `Ripple Basin` buffed from 4 Block -> 6 Block.
+  * `Cloak Clasp` buffed from Cooldown 0 with "Gain 1(2) Block for each card in your Hand" -> Cooldown 1 with "Gain 2(3) Block for each card in your Hand".
+  * `Ornamental Fan` buffed/reworked from Cooldown 0 with "Gain 6 Block" -> Cooldown 1 with "Gain 4 Block for each Attack in your Hand".
+  * `Tuning Fork` buffed from 7 Block -> 10.
+  * `Intimidating Helmet` buffed from Cooldown 0 with "Gain 4 Block" -> Cooldown 2 with "Gain 16 Block".
+  * `Kifuda` reworked from "Transfer 3 Block" -> "Gain 3 Block for each Skill in your Hand".
+  * `Sturdy Clamp` reworked from "Gain 10 Block" -> "Gain 2 Blur".
+  * `Obsidian Vice` buffed from Cooldown 0 with "Deal 1(2) damage to a random enemy for each card in your Hand" -> Cooldown 1 with "Deal 3(5) damage to a random enemy for each card in your Hand".
+  * `Stone Calendar` buffed from Cooldown 3 with "Deal 13(16) damage to ALL enemies" -> Cooldown 5 with "Deal 26(30) damage to ALL enemies".
+  * `Kusarigama` buffed from 6 damage -> 12.
+  * `Letter Opener` buffed from Cooldown 1 with "Deal 5(8) damage to ALL enemies" -> Cooldown 3 with "Deal 15(18) damage to ALL enemies".
+  * `Lost Wisp` buffed from 8 damage -> 10.
+  * `Tanx's Whistle` buffed from Cooldown 2 with "Deal 11(14) damage to a random enemy" -> Cooldown 1 with "Deal 33(36) damage to a random enemy".
+  * `Juzu Bracelet` buffed from 1 damage -> 2.
+  * `Loaded Dice` buffed from the next card -> 2 cards.
+  * `Counterweight` reworked from Cooldown 2 with "Transfer 4(5) damage" -> Cooldown 4 with "Transfers get 2(3) additional damage or Block".
+  * `Fluctuating Module` buffed from Cooldown 2 -> 1.
+  * `Flywheel` buffed from Cooldown 3 -> 2.
 * Reduced the cost of Merchant services (new relic slot, upgrade relic, upgrade slotted relic) by 25.
 
 ### Visual Changes

@@ -12,12 +12,12 @@ using MegaCrit.Sts2.Core.ValueProps;
 namespace Discombobulator.DiscombobulatorCode.SlottedRelics.Rare;
 
 public class CloakClaspSlotted() : DiscombobulatorSlottedRelic(
-    maxCooldown: 0,
+    maxCooldown: 1,
     currentCooldown: 0,
     relicId: ModelDb.GetId<CloakClasp>()
 )
 {
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new BlockVar(1, ValueProp.Unpowered)];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new BlockVar(2, ValueProp.Unpowered)];
 
     public override async Task Passive(
         PlayerChoiceContext choiceContext,

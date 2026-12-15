@@ -5,6 +5,7 @@ using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Models.Powers;
 using MegaCrit.Sts2.Core.Models.Relics;
+using MegaCrit.Sts2.Core.ValueProps;
 
 namespace Discombobulator.DiscombobulatorCode.SlottedRelics.Event;
 
@@ -14,17 +15,23 @@ public class MightyWingsSlotted() : DiscombobulatorSlottedRelic(
     relicId: ModelDb.GetId<MightyWings>()
 )
 {
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new PowerVar<StrengthPower>(2)];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new DamageVar(30, ValueProp.Unpowered)];
 
     public override async Task Passive(
         PlayerChoiceContext choiceContext,
         Creature? target)
     {
-        await PowerCmd.Apply<StrengthPower>(
+        var enemy = Owner.RunState.Rng.CombatTargets.NextItem(CombatState.HittableEnemies);
+        if (enemy == null)
+            return;
+
+        await CreatureCmd.Damage(
             choiceContext, 
-            Owner.Creature, 
-            Amount(DynamicVars.Strength), 
-            Owner.Creature, 
-            null);
+            enemy, 
+            Amount(DynamicVars.Damage), 
+            ValueProp.Unpowered,
+            Owner.Creature);
     }
+    
+    protected override void OnUpgrade() => DynamicVars[MaxCooldownKey].UpgradeValueBy(-1);
 }

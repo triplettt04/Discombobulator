@@ -8,12 +8,12 @@ using MegaCrit.Sts2.Core.Models.Relics;
 namespace Discombobulator.DiscombobulatorCode.SlottedRelics.Ancient;
 
 public class IronClubSlotted() : DiscombobulatorSlottedRelic(
-    maxCooldown: 0,
+    maxCooldown: 1,
     currentCooldown: 0,
     relicId: ModelDb.GetId<IronClub>()
 )
 {
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new CardsVar(1)];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new CardsVar(4)];
 
     public override async Task Passive(
         PlayerChoiceContext choiceContext,

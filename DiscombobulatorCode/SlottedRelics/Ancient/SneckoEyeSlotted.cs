@@ -2,9 +2,7 @@ using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Models;
-using MegaCrit.Sts2.Core.Models.Enchantments;
 using MegaCrit.Sts2.Core.Models.Relics;
-using MegaCrit.Sts2.Core.Nodes.Cards;
 
 namespace Discombobulator.DiscombobulatorCode.SlottedRelics.Ancient;
 
@@ -18,12 +16,19 @@ public class SneckoEyeSlotted() : DiscombobulatorSlottedRelic(
         PlayerChoiceContext choiceContext,
         Creature? target)
     {
-        var slither = ModelDb.Enchantment<Slither>();
-        foreach (var card in PileType.Hand.GetPile(Owner).Cards.Where(slither.CanEnchant).ToList())
-        {
-            card.EnergyCost.SetThisTurn(Owner.RunState.Rng.CombatEnergyCosts.NextInt(4), false);
-            NCard.FindOnTable(card)?.PlayRandomizeCostAnim();
-        }
+        var cards = PileType.Hand.GetPile(Owner).Cards
+            .Where(c => !c.Keywords.Contains(CardKeyword.Unplayable) && !c.EnergyCost.CostsX)
+            .ToList();
+        if (cards.Count == 0)
+            return Task.CompletedTask;
+
+        var max = cards.Max(c => c.EnergyCost.GetResolved());
+        if (max <= 0)
+            return Task.CompletedTask;
+
+        var card = Owner.RunState.Rng.CombatCardSelection.NextItem(
+            cards.Where(c => c.EnergyCost.GetResolved() == max));
+        card?.SetToFreeThisTurn();
         return Task.CompletedTask;
     }
 }

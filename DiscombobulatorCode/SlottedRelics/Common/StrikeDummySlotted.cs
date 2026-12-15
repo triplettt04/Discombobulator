@@ -9,7 +9,7 @@ using MegaCrit.Sts2.Core.Models.Relics;
 namespace Discombobulator.DiscombobulatorCode.SlottedRelics.Common;
 
 public class StrikeDummySlotted() : DiscombobulatorSlottedRelic(
-    maxCooldown: 4,
+    maxCooldown: 3,
     currentCooldown: 0,
     relicId: ModelDb.GetId<StrikeDummy>()
 )

@@ -14,7 +14,7 @@ public class LostWispSlotted() : DiscombobulatorSlottedRelic(
     relicId: ModelDb.GetId<LostWisp>()
 )
 {
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new DamageVar(8, ValueProp.Unpowered)];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new DamageVar(10, ValueProp.Unpowered)];
 
     public override async Task Passive(
         PlayerChoiceContext choiceContext,

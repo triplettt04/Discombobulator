@@ -30,7 +30,7 @@ public class TemptingMirageSlotted() : DiscombobulatorSlottedRelic(
         
         var card = rerollCards.ElementAt(Owner.RunState.Rng.Niche.NextInt(rerollCards.Count));
         
-        card.EnergyCost.SetThisTurnOrUntilPlayed(0);
+        card.SetToFreeThisTurn();
         TransferCmd.FlashInHand([card]);
     }
 }

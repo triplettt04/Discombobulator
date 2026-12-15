@@ -25,7 +25,7 @@ public class MusicBoxPower() : DiscombobulatorPower
         
         var cardClone = cardPlay.Card.CreateClone();
         cardClone.AddKeyword(CardKeyword.Ethereal);
-        cardClone.EnergyCost.SetThisTurnOrUntilPlayed(0);
+        cardClone.SetToFreeThisTurn();
         await CardPileCmd.AddGeneratedCardToCombat(cardClone, PileType.Hand, cardPlay.Player);
         await PowerCmd.Decrement(this);
     }

@@ -15,7 +15,7 @@ public class ToastyMittensSlotted() : DiscombobulatorSlottedRelic(
     relicId: ModelDb.GetId<ToastyMittens>()
 )
 {
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new PowerVar<StrengthPower>(1)];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new PowerVar<StrengthPower>(2)];
 
     public override async Task Passive(
         PlayerChoiceContext choiceContext,

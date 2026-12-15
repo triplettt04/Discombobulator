@@ -9,7 +9,7 @@ using MegaCrit.Sts2.Core.Models.Relics;
 namespace Discombobulator.DiscombobulatorCode.SlottedRelics.Uncommon;
 
 public class ReptileTrinketSlotted() : DiscombobulatorSlottedRelic(
-    maxCooldown: 1,
+    maxCooldown: 0,
     currentCooldown: 0,
     relicId: ModelDb.GetId<ReptileTrinket>()
 )

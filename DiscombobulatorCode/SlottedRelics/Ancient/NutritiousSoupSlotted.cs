@@ -22,4 +22,6 @@ public class NutritiousSoupSlotted() : DiscombobulatorSlottedRelic(
     {
         await PowerCmd.Apply<StrikeDummyPower>(choiceContext, Owner.Creature, Amount(DynamicVars["StrikeDummyPower"]), Owner.Creature, null);
     }
+
+    protected override void OnUpgrade() => DynamicVars[MaxCooldownKey].UpgradeValueBy(-1);
 }

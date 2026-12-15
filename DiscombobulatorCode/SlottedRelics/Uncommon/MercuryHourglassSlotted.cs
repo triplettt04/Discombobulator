@@ -14,7 +14,7 @@ public class MercuryHourglassSlotted() : DiscombobulatorSlottedRelic(
     relicId: ModelDb.GetId<MercuryHourglass>()
 )
 {
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new DamageVar(3, ValueProp.Unpowered)];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new DamageVar(6, ValueProp.Unpowered)];
 
     public override async Task Passive(
         PlayerChoiceContext choiceContext,

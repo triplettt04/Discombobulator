@@ -19,7 +19,7 @@ public class DistinguishedCapeSlotted() : DiscombobulatorSlottedRelic(
         PlayerChoiceContext choiceContext,
         Creature? target)
     {
-        await CardPileCmd.AddGeneratedCardToCombat(UpgradeIfRelicUpgraded(CombatState.CreateCard<Apparition>(Owner)), PileType.Discard, Owner);
+        await CardPileCmd.AddGeneratedCardToCombat(UpgradeIfRelicUpgraded(CombatState.CreateCard<Apparition>(Owner)), PileType.Draw, Owner);
         await CardPileCmd.AddGeneratedCardToCombat(CombatState.CreateCard<Clumsy>(Owner), PileType.Discard, Owner);
     }
 

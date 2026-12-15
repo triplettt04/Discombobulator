@@ -13,7 +13,7 @@ public class VeryHotCocoaSlotted() : DiscombobulatorSlottedRelic(
     relicId: ModelDb.GetId<VeryHotCocoa>()
 )
 {
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new EnergyVar(3)];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new EnergyVar(4)];
 
     public override async Task Passive(
         PlayerChoiceContext choiceContext,

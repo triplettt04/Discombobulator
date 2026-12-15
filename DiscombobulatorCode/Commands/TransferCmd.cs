@@ -457,7 +457,7 @@ public class TransferCmd
             return;
 
         await ContraptionAnim.Play(player, ContraptionAnim.Transfer, 0.15f);
-        giver.EnergyCost.SetThisCombat(0);
+        giver.SetToFreeThisCombat();
         target.EnergyCost.AddThisCombat(amount);
 
         await RecordTransfer(TransferKind.Energy, giver, [target], amount, amount, context, player, source);

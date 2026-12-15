@@ -11,7 +11,7 @@ using MegaCrit.Sts2.Core.Models;
 namespace Discombobulator.DiscombobulatorCode.SlottedRelics.Custom.Shop;
 
 public class FlywheelSlotted() : DiscombobulatorSlottedRelic(
-    maxCooldown: 3,
+    maxCooldown: 2,
     currentCooldown: 0,
     relicId: ModelDb.GetId<Flywheel>()
 )

@@ -17,7 +17,7 @@ public class JuzuBraceletSlotted() : DiscombobulatorSlottedRelic(
     relicId: ModelDb.GetId<JuzuBracelet>()
 )
 {
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new DamageVar(1, ValueProp.Unpowered)];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new DamageVar(2, ValueProp.Unpowered)];
 
     public override async Task Passive(
         PlayerChoiceContext choiceContext,

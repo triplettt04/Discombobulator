@@ -16,7 +16,7 @@ public class BlackStarSlotted() : DiscombobulatorSlottedRelic(
     relicId: ModelDb.GetId<BlackStar>()
 )
 {
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new CooldownVar(1)];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new CooldownVar(2)];
 
     protected override IEnumerable<IHoverTip> ExtraHoverTips => [
         HoverTipFactory.FromKeyword(DiscombobulatorKeywords.Cooldown),

@@ -9,12 +9,12 @@ using MegaCrit.Sts2.Core.ValueProps;
 namespace Discombobulator.DiscombobulatorCode.SlottedRelics.Uncommon;
 
 public class OrichalcumSlotted() : DiscombobulatorSlottedRelic(
-    maxCooldown: 0,
+    maxCooldown: 1,
     currentCooldown: 0,
     relicId: ModelDb.GetId<Orichalcum>()
 )
 {
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new BlockVar(6, ValueProp.Unpowered)];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new BlockVar(8, ValueProp.Unpowered)];
 
     public override async Task Passive(
         PlayerChoiceContext choiceContext,

@@ -8,12 +8,12 @@ using MegaCrit.Sts2.Core.Models.Relics;
 namespace Discombobulator.DiscombobulatorCode.SlottedRelics.Event;
 
 public class FakeHappyFlowerSlotted() : DiscombobulatorSlottedRelic(
-    maxCooldown: 4,
+    maxCooldown: 2,
     currentCooldown: 0,
     relicId: ModelDb.GetId<FakeHappyFlower>()
 )
 {
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new EnergyVar(1)];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new EnergyVar(2)];
 
     public override async Task Passive(
         PlayerChoiceContext choiceContext,

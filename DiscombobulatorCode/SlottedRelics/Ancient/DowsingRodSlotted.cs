@@ -23,7 +23,7 @@ public class DowsingRodSlotted() : DiscombobulatorSlottedRelic(
     {
         CardCmd.PreviewCardPileAdd(await CardPileCmd.AddGeneratedCardToCombat(
             UpgradeIfRelicUpgraded(CombatState.CreateCard<Abundance>(Owner)),
-            PileType.Draw,
+            PileType.Discard,
             Owner,
             CardPilePosition.Random));
     }

@@ -3,6 +3,7 @@ using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models;
+using MegaCrit.Sts2.Core.Models.Powers;
 using MegaCrit.Sts2.Core.Models.Relics;
 using MegaCrit.Sts2.Core.ValueProps;
 
@@ -14,12 +15,17 @@ public class SturdyClampSlotted() : DiscombobulatorSlottedRelic(
     relicId: ModelDb.GetId<SturdyClamp>()
 )
 {
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new BlockVar(10, ValueProp.Unpowered)];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new PowerVar<BlurPower>(2)];
 
     public override async Task Passive(
         PlayerChoiceContext choiceContext,
         Creature? target)
     {
-        await CreatureCmd.GainBlock(Owner.Creature, Amount(DynamicVars.Block), ValueProp.Unpowered, null);
+        await PowerCmd.Apply<BlurPower>(
+            choiceContext,
+            Owner.Creature,
+            Amount(DynamicVars["BlurPower"]),
+            Owner.Creature,
+            null);
     }
 }

@@ -9,7 +9,7 @@ using MegaCrit.Sts2.Core.Models.Relics;
 namespace Discombobulator.DiscombobulatorCode.SlottedRelics.Rare;
 
 public class RainbowRingSlotted() : DiscombobulatorSlottedRelic(
-    maxCooldown: 4,
+    maxCooldown: 2,
     currentCooldown: 0,
     relicId: ModelDb.GetId<RainbowRing>()
 )

@@ -1,4 +1,5 @@
 using MegaCrit.Sts2.Core.Commands;
+using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
@@ -8,7 +9,7 @@ using MegaCrit.Sts2.Core.Models.Relics;
 namespace Discombobulator.DiscombobulatorCode.SlottedRelics.Uncommon;
 
 public class JossPaperSlotted() : DiscombobulatorSlottedRelic(
-    maxCooldown: 3,
+    maxCooldown: 2,
     currentCooldown: 0,
     relicId: ModelDb.GetId<JossPaper>()
 )
@@ -19,6 +20,9 @@ public class JossPaperSlotted() : DiscombobulatorSlottedRelic(
         PlayerChoiceContext choiceContext,
         Creature? target)
     {
-        await CardPileCmd.Draw(choiceContext, Amount(DynamicVars.Cards), Owner);
+        var multiplier = PileType.Exhaust.GetPile(Owner).Cards.Count / 2;
+        await CardPileCmd.Draw(choiceContext, Amount(DynamicVars.Cards) * multiplier, Owner);
     }
+
+    protected override void OnUpgrade() => DynamicVars[MaxCooldownKey].UpgradeValueBy(-1);
 }

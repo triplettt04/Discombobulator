@@ -14,7 +14,7 @@ public class KusarigamaSlotted() : DiscombobulatorSlottedRelic(
     relicId: ModelDb.GetId<Kusarigama>()
 )
 {
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new DamageVar(6, ValueProp.Unpowered)];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new DamageVar(12, ValueProp.Unpowered)];
 
     public override async Task Passive(
         PlayerChoiceContext choiceContext,

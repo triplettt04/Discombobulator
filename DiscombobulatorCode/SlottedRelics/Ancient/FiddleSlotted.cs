@@ -25,6 +25,7 @@ public class FiddleSlotted() : DiscombobulatorSlottedRelic(
             return;
         var copy = Owner.RunState.Rng.CombatCardSelection.NextItem(cards)!.CreateClone();
         CardCmd.ApplyKeyword(copy, CardKeyword.Ethereal);
+        copy.SetToFreeThisTurn();
         await CardPileCmd.AddGeneratedCardToCombat(copy, PileType.Hand, Owner);
     }
 }

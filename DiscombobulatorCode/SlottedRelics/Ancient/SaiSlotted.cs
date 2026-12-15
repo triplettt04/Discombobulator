@@ -14,7 +14,7 @@ public class SaiSlotted() : DiscombobulatorSlottedRelic(
     relicId: ModelDb.GetId<Sai>()
 )
 {
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new BlockVar(7, ValueProp.Unpowered)];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new BlockVar(10, ValueProp.Unpowered)];
 
     public override async Task Passive(
         PlayerChoiceContext choiceContext,

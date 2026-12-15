@@ -21,13 +21,16 @@ public class LoadedDiceSlotted() : DiscombobulatorSlottedRelic(
     /// <summary> Rerolls still to get the extra options. The orb only lives for one combat, so this resets each combat. </summary>
     private int _charges;
 
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new OptionsVar(3)];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [
+        new CardsVar(2),
+        new OptionsVar(3)
+    ];
 
     protected override bool IsScaling(DynamicVar dynamicVar) => dynamicVar.Name != OptionsVar.Key && base.IsScaling(dynamicVar);
 
     public override Task Passive(PlayerChoiceContext choiceContext, Creature? target)
     {
-        _charges++;
+        _charges+=Amount(DynamicVars.Cards);
         return Task.CompletedTask;
     }
 

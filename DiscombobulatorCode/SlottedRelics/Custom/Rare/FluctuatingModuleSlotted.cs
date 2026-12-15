@@ -12,7 +12,7 @@ using MegaCrit.Sts2.Core.Models.CardPools;
 namespace Discombobulator.DiscombobulatorCode.SlottedRelics.Custom.Rare;
 
 public class FluctuatingModuleSlotted() : DiscombobulatorSlottedRelic(
-    maxCooldown: 2,
+    maxCooldown: 1,
     currentCooldown: 0,
     relicId: ModelDb.GetId<FluctuatingModule>()
 )

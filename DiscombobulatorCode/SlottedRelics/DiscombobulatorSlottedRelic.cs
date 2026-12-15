@@ -294,18 +294,17 @@ public abstract class DiscombobulatorSlottedRelic(int maxCooldown, int currentCo
         var upgraded = false;
         foreach (var dynamicVar in DynamicVars.Values)
         {
-            if (dynamicVar is StringVar)
+            if (dynamicVar is StringVar or CalculationBaseVar or CalculatedDamageVar or CalculatedBlockVar)
                 continue;
             
             var upgradeValue = -1;
             switch (dynamicVar.Name)
             {
                 case DamageVar.defaultName:
-                case CalculatedDamageVar.defaultName:
                     upgradeValue = 3;
                     break;
                 case BlockVar.defaultName:
-                case CalculatedBlockVar.defaultName:
+                case ExtraDamageVar.defaultName:
                     upgradeValue = 2;
                     break;
                 case ForgeVar.defaultName:
@@ -321,9 +320,12 @@ public abstract class DiscombobulatorSlottedRelic(int maxCooldown, int currentCo
                 case "VigorPower":
                 case "PoisonPower":
                 case "MysticLighterPower":
+                case "ThornsPower": 
+                case "PlatingPower":
                     upgradeValue = 2;
                     break;
-                default: //Including Power, Cards, Heal, Energy, Repeat, MaxHp, Siphon, Cooldown, Multiplier
+                default: 
+                //Including Power, Cards, Heal, Energy, Repeat, MaxHp, Siphon, Cooldown, Multiplier, CalculationExtra (ExtraBlock)
                     upgradeValue = 1;
                     break;
             }

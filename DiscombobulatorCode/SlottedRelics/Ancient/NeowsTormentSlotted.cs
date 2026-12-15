@@ -14,7 +14,7 @@ public class NeowsTormentSlotted() : DiscombobulatorSlottedRelic(
     relicId: ModelDb.GetId<NeowsTorment>()
 )
 {
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new RepeatVar(1)];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new CardsVar(2)];
 
     public override async Task Passive(
         PlayerChoiceContext choiceContext,
@@ -23,6 +23,19 @@ public class NeowsTormentSlotted() : DiscombobulatorSlottedRelic(
         var cards = PileType.Discard.GetPile(Owner).Cards.ToList();
         if (cards.Count == 0)
             return;
-        await CardPileCmd.Add(Owner.RunState.Rng.CombatCardSelection.NextItem(cards)!, PileType.Hand);
+        
+        for (int i = 0; i < Amount(DynamicVars.Cards); i++)
+        {
+            if (cards.Count == 0)
+                break;
+            
+            var card = Owner.RunState.Rng.CombatCardSelection.NextItem(cards);
+            if (card == null)
+                break;
+            
+            cards.Remove(card);
+            await CardPileCmd.Add(card, PileType.Hand);
+        }
+        
     }
 }

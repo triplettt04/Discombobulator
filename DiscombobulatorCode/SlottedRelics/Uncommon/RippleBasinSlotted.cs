@@ -14,7 +14,7 @@ public class RippleBasinSlotted() : DiscombobulatorSlottedRelic(
     relicId: ModelDb.GetId<RippleBasin>()
 )
 {
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new BlockVar(4, ValueProp.Unpowered)];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new BlockVar(6, ValueProp.Unpowered)];
 
     public override async Task Passive(
         PlayerChoiceContext choiceContext,

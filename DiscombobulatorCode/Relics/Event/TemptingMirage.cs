@@ -35,7 +35,7 @@ public class TemptingMirage : DiscombobulatorRelic
         
         RerollCmd.AddReroll(selectCard);
         selectCard.AddKeyword(CardKeyword.Ethereal);
-        selectCard.EnergyCost.SetThisTurnOrUntilPlayed(0);
+        selectCard.SetToFreeThisTurn();
         
         Flash();
 

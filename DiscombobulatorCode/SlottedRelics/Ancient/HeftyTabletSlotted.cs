@@ -1,3 +1,4 @@
+using Discombobulator.DiscombobulatorCode.Vars;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.Creatures;
@@ -15,15 +16,24 @@ public class HeftyTabletSlotted() : DiscombobulatorSlottedRelic(
     relicId: ModelDb.GetId<HeftyTablet>()
 )
 {
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new RepeatVar(1)];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new OptionsVar(3), new PicksVar(1)];
 
     public override async Task Passive(
         PlayerChoiceContext choiceContext,
         Creature? target)
     {
-        var card = CardFactory.GetDistinctForCombat(Owner, Owner.Character.CardPool.GetUnlockedCards(Owner.UnlockState, Owner.RunState.CardMultiplayerConstraint).Where(c => c.Rarity == CardRarity.Rare), 1, Owner.RunState.Rng.CombatCardGeneration).FirstOrDefault();
-        if (card == null)
+        var options = CardFactory.GetDistinctForCombat(
+                Owner, 
+                Owner.Character.CardPool.GetUnlockedCards(Owner.UnlockState, Owner.RunState.CardMultiplayerConstraint)
+                    .Where(c => c.Rarity == CardRarity.Rare), 
+                Amount(DynamicVars.Options()), 
+                Owner.RunState.Rng.CombatCardGeneration)
+            .ToList();
+        if (options.Count == 0)
             return;
-        await CardPileCmd.AddGeneratedCardToCombat(card, PileType.Hand, Owner);
+        foreach (var card in await ChooseCards(choiceContext, options, false))
+        {
+            await CardPileCmd.AddGeneratedCardToCombat(card, PileType.Hand, Owner);
+        }
     }
 }

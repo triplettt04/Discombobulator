@@ -13,7 +13,7 @@ public class PollinousCoreSlotted() : DiscombobulatorSlottedRelic(
     relicId: ModelDb.GetId<PollinousCore>()
 )
 {
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new CardsVar(3)];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new CardsVar(4)];
 
     public override async Task Passive(
         PlayerChoiceContext choiceContext,

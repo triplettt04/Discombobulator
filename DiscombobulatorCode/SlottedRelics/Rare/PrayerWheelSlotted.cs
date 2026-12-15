@@ -12,7 +12,7 @@ using MegaCrit.Sts2.Core.ValueProps;
 namespace Discombobulator.DiscombobulatorCode.SlottedRelics.Rare;
 
 public class PrayerWheelSlotted() : DiscombobulatorSlottedRelic(
-    maxCooldown: 4,
+    maxCooldown: 3,
     currentCooldown: 0,
     relicId: ModelDb.GetId<PrayerWheel>()
 )

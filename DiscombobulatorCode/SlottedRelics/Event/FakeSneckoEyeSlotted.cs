@@ -2,14 +2,12 @@ using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Models;
-using MegaCrit.Sts2.Core.Models.Enchantments;
 using MegaCrit.Sts2.Core.Models.Relics;
-using MegaCrit.Sts2.Core.Nodes.Cards;
 
 namespace Discombobulator.DiscombobulatorCode.SlottedRelics.Event;
 
 public class FakeSneckoEyeSlotted() : DiscombobulatorSlottedRelic(
-    maxCooldown: 1,
+    maxCooldown: 2,
     currentCooldown: 0,
     relicId: ModelDb.GetId<FakeSneckoEye>()
 )
@@ -18,15 +16,19 @@ public class FakeSneckoEyeSlotted() : DiscombobulatorSlottedRelic(
         PlayerChoiceContext choiceContext,
         Creature? target)
     {
-        var card = Owner.RunState.Rng.CombatCardSelection.NextItem(PileType.Hand.GetPile(Owner).Cards
-            .Where(ModelDb.Enchantment<Slither>().CanEnchant).ToList());
-        
-        if (card == null)
+        var cards = PileType.Hand.GetPile(Owner).Cards
+            .Where(c => !c.Keywords.Contains(CardKeyword.Unplayable)
+                        && !c.EnergyCost.CostsX
+                        && c.EnergyCost.GetResolved() > 0)
+            .ToList();
+        if (cards.Count == 0)
             return Task.CompletedTask;
-        
-        card.EnergyCost.SetThisCombat(Owner.RunState.Rng.CombatEnergyCosts.NextInt(4), false);
-        NCard.FindOnTable(card)?.PlayRandomizeCostAnim();
-         
+
+        var min = cards.Min(c => c.EnergyCost.GetResolved());
+
+        var card = Owner.RunState.Rng.CombatCardSelection.NextItem(
+            cards.Where(c => c.EnergyCost.GetResolved() == min));
+        card?.SetToFreeThisTurn();
         return Task.CompletedTask;
     }
 }

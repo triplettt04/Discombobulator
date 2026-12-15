@@ -9,12 +9,12 @@ using MegaCrit.Sts2.Core.ValueProps;
 namespace Discombobulator.DiscombobulatorCode.SlottedRelics.Rare;
 
 public class StoneCalendarSlotted() : DiscombobulatorSlottedRelic(
-    maxCooldown: 3,
+    maxCooldown: 5,
     currentCooldown: 0,
     relicId: ModelDb.GetId<StoneCalendar>()
 )
 {
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new DamageVar(13, ValueProp.Unpowered)];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new DamageVar(26, ValueProp.Unpowered)];
 
     public override async Task Passive(
         PlayerChoiceContext choiceContext,
@@ -22,4 +22,6 @@ public class StoneCalendarSlotted() : DiscombobulatorSlottedRelic(
     {
         await CreatureCmd.Damage(choiceContext, CombatState.HittableEnemies, Amount(DynamicVars.Damage), ValueProp.Unpowered, Owner.Creature);
     }
+
+    protected override void OnUpgrade() => DynamicVars.Damage.UpgradeValueBy(4);
 }
