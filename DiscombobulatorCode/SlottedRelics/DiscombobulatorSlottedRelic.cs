@@ -294,43 +294,7 @@ public abstract class DiscombobulatorSlottedRelic(int maxCooldown, int currentCo
         var upgraded = false;
         foreach (var dynamicVar in DynamicVars.Values)
         {
-            if (dynamicVar is StringVar or CalculationBaseVar or CalculatedDamageVar or CalculatedBlockVar)
-                continue;
-            
-            var upgradeValue = -1;
-            switch (dynamicVar.Name)
-            {
-                case DamageVar.defaultName:
-                    upgradeValue = 3;
-                    break;
-                case BlockVar.defaultName:
-                case ExtraDamageVar.defaultName:
-                    upgradeValue = 2;
-                    break;
-                case ForgeVar.defaultName:
-                case GoldVar.defaultName:
-                    upgradeValue = 5;
-                    break;
-                case MaxCooldownKey:
-                case OptionsVar.Key:
-                case PotionsVar.Key:
-                case "Discard":
-                case "Copies":
-                    break;
-                case "VigorPower":
-                case "PoisonPower":
-                case "MysticLighterPower":
-                case "ThornsPower": 
-                case "PlatingPower":
-                    upgradeValue = 2;
-                    break;
-                default: 
-                //Including Power, Cards, Heal, Energy, Repeat, MaxHp, Siphon, Cooldown, Multiplier, CalculationExtra (ExtraBlock)
-                //Picks
-                    upgradeValue = 1;
-                    break;
-            }
-
+            var upgradeValue = _upgradeValues(dynamicVar, true);
             if (upgradeValue != -1)
             {
                 dynamicVar.UpgradeValueBy(upgradeValue);
@@ -341,6 +305,48 @@ public abstract class DiscombobulatorSlottedRelic(int maxCooldown, int currentCo
             DynamicVars[MaxCooldownKey].UpgradeValueBy(-1);
         
         //If it has no DynamicVars and no relevant upgrade to Cooldown, nothing to do.
+    }
+
+    private static int _upgradeValues(DynamicVar var, bool isSlotted)
+    {
+        if (var is StringVar or CalculationBaseVar or CalculatedDamageVar or CalculatedBlockVar)
+            return -1;
+            
+        var upgradeValue = -1;
+        switch (var.Name)
+        {
+            case DamageVar.defaultName:
+                upgradeValue = 3;
+                break;
+            case BlockVar.defaultName:
+            case ExtraDamageVar.defaultName:
+                upgradeValue = 2;
+                break;
+            case ForgeVar.defaultName:
+            case GoldVar.defaultName:
+                upgradeValue = 5;
+                break;
+            case MaxCooldownKey:
+            case OptionsVar.Key:
+            case PotionsVar.Key:
+            case "Discard":
+            case "Copies":
+                break;
+            case "VigorPower":
+            case "PoisonPower":
+            case "MysticLighterPower":
+            case "ThornsPower": 
+            case "PlatingPower":
+                upgradeValue = 2;
+                break;
+            default: 
+                //Including Power, Cards, Heal, Energy, Repeat, MaxHp, Siphon, Cooldown, Multiplier, CalculationExtra (ExtraBlock)
+                //Picks
+                upgradeValue = 1;
+                break;
+        }
+
+        return upgradeValue;
     }
 
     /// <summary> Upgrades this instance once. Does not persist; use <see cref="RelicUpgrades.Upgrade(MegaCrit.Sts2.Core.Entities.Players.Player, ModelId)"/> for that. </summary>
@@ -370,15 +376,13 @@ public abstract class DiscombobulatorSlottedRelic(int maxCooldown, int currentCo
     /// </summary>
     public void UpgradeRelic(RelicModel relic, int newLevel)
     {
-        var probe = SlottedRelicCatalog.Create(relic.Id, newLevel - 1);
-        var before = probe.DynamicVars.Values.ToDictionary(v => v.Name, v => v.BaseValue);
-        probe.UpgradeInternal();
-
-        foreach (var upgraded in probe.DynamicVars.Values)
+        foreach (var dynamicVar in relic.DynamicVars.Values)
         {
-            decimal delta = upgraded.BaseValue - before[upgraded.Name];
-            if (upgraded.Name != MaxCooldownKey && delta != 0 && relic.DynamicVars.TryGetValue(upgraded.Name, out var target))
-                target.UpgradeValueBy(delta);
+            var upgradeValue = _upgradeValues(dynamicVar, true);
+            if (upgradeValue != -1)
+            {
+                dynamicVar.UpgradeValueBy(upgradeValue);
+            }
         }
     }
 
