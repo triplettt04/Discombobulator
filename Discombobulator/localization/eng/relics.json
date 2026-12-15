@@ -100,5 +100,13 @@
   "GLITTER.description": "[gold]Enchant[/gold] all card rewards with [purple]Glam[/purple]{Times:cond:>1? [blue]{}[/blue]|}.",
   "WHITE_BEAST_STATUE.description": "{Potions:cond:>1?[blue]{}[/blue] |}[gold]Potions[/gold] always appear in combat rewards.",
   "SHOVEL.description": "You can now dig at [gold]Rest Sites[/gold] to obtain a random {Upgraded:cond:>0?[gold]Upgraded[/gold] |}[gold]Relic[/gold].",
-  "LORDS_PARASOL.description": "When you encounter the [gold]Merchant[/gold], immediately obtain EVERYTHING he sells{Removals:cond:>0? and remove an additional card from your [gold]Deck[/gold]|}."
+  "LORDS_PARASOL.description": "When you encounter the [gold]Merchant[/gold], immediately obtain EVERYTHING he sells{Removals:cond:>0? and remove an additional card from your [gold]Deck[/gold]|}.",
+  "BELLOWS.description": "The first {Hands:plural:[gold]Hand[/gold] you draw each combat is|[blue]{}[/blue] [gold]Hands[/gold] you draw each combat are} [gold]Upgraded[/gold].",
+  "RAZOR_TOOTH.description": "{Upgraded:cond:>0?At the start of combat, [gold]Upgrade[/gold] ALL your Attacks and Skills. |}Every time you play an Attack or Skill, [gold]Upgrade[/gold] it for the remainder of combat.",
+  "GHOST_SEED.description": "[gold]Strikes[/gold] and [gold]Defends[/gold] gain [gold]Ethereal[/gold].{Upgraded:cond:>0? At the start of combat, [gold]Exhaust[/gold] ALL of them.|}",
+  "MR_STRUGGLES.description": "At the start of your turn, deal damage equal to the turn number{Damage:cond:>0? plus [blue]{}[/blue]|} to ALL enemies.",
+  "DELICATE_FROND.description": "At the start of each combat, fill all empty potion slots with random {Upgraded:cond:>0?Uncommon or Rare |}[gold]Potions[/gold].",
+  "PETRIFIED_TOAD.description": "At the start of each combat, procure {Potions:plural:a [gold]Potion-Shaped Rock[/gold]|[blue]{}[/blue] [gold]Potion-Shaped Rocks[/gold]}.",
+  "BATH_ROBES.description": "At the start of the next {Uses:plural:[gold]Boss[/gold] combat|[blue]{}[/blue] [gold]Boss[/gold] combats}, heal all of your HP.",
+  "BYRDINE.description": "Upon pickup, [gold]Transform[/gold] [gold]Byrd Swoop[/gold] into {Upgraded:cond:>0?[gold]Upgraded[/gold] |}[gold]God Byrd[/gold]. A [gold]Byrdine[/gold] will accompany you in battles."
 }

@@ -21,6 +21,12 @@ public class SlottedRelicsSpire
     public static readonly SavedSpireField<RelicModel, int> RelicLevel = new(() => 0, "DISCOMBOBULATOR-RELIC_LEVEL");
     public static readonly SpireField<RelicModel, int> AppliedRelicLevel = new(() => 0);
 
+    /// <summary> Per-relic state for relic upgrades: heals used (Bath Robes+), extra special-path act + 1 (Golden Compass+). </summary>
+    public static readonly SavedSpireField<RelicModel, int> RelicUses = new(() => 0, "DISCOMBOBULATOR-RELIC_USES");
+
+    /// <summary> Relic upgrade effects (CustomRelicUpgrade.OnUpgraded) queued but not run yet. </summary>
+    public static readonly SavedSpireField<RelicModel, int> PendingUpgradeEffects = new(() => 0, "DISCOMBOBULATOR-PENDING_UPGRADE_EFFECTS");
+
     /// <summary> Relic slots bought from the merchant, on top of the character's base slots. </summary>
     public static readonly SavedSpireField<Player, int> ExtraSlots = new(() => 0, "DISCOMBOBULATOR-EXTRA_SLOTS");
 
@@ -43,6 +49,7 @@ public class SlottedRelicsSpire
     {
         RelicLevel.CopyOnClone((_, dst, level) => RelicLevel[dst] = level);
         AppliedRelicLevel.CopyOnClone((_, dst, level) => AppliedRelicLevel[dst] = level);
+        RelicUses.CopyOnClone((_, dst, uses) => RelicUses[dst] = uses);
     }
 }
 

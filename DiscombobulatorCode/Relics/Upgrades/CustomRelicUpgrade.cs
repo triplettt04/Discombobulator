@@ -39,6 +39,14 @@ public abstract class CustomRelicUpgrade
     /// <summary> Applies one upgrade level (<paramref name="newLevel"/> is the level being reached). Change DynamicVars here. </summary>
     public virtual void Apply(RelicModel relic, int newLevel) { }
 
+    /// <summary>
+    /// A one-time effect when an owned relic is upgraded during the run (Merchant service, Tinkerer's Pouch…), after
+    /// <see cref="Apply"/>. Unlike <c>Apply</c>, it doesn't run again on load, and not for relics upgraded before
+    /// they're owned (Black Star+, Shovel+). It may open screens; see <see cref="RelicUpgrades.RunUpgradeEffects(RelicModel)"/>
+    /// for when it runs.
+    /// </summary>
+    public virtual Task OnUpgraded(RelicModel relic, int newLevel) => Task.CompletedTask;
+
     /// <summary> Whether "&lt;RELIC_ID&gt;.upgradedDescription" replaces the description while upgraded (if the key exists). </summary>
     public virtual bool UseUpgradedDescription => true;
 
@@ -62,4 +70,9 @@ public abstract class CustomRelicUpgrade<TRelic> : CustomRelicUpgrade where TRel
 
     /// <inheritdoc cref="CustomRelicUpgrade.Apply(RelicModel, int)"/>
     protected virtual void Apply(TRelic relic, int newLevel) { }
+
+    public sealed override Task OnUpgraded(RelicModel relic, int newLevel) => OnUpgraded((TRelic)relic, newLevel);
+
+    /// <inheritdoc cref="CustomRelicUpgrade.OnUpgraded(RelicModel, int)"/>
+    protected virtual Task OnUpgraded(TRelic relic, int newLevel) => Task.CompletedTask;
 }

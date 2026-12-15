@@ -48,7 +48,33 @@ public static class RelicUpgrades
             return false;
         SetLevel(relic, GetLevel(relic) + 1);
         Analytics.ModAnalytics.RelicUpgraded(relic);
+        if (RelicUpgradeRegistry.For(relic.Id) != null)
+            SlottedRelicsSpire.PendingUpgradeEffects[relic]++;
         return true;
+    }
+
+    /// <summary>
+    /// Runs the <see cref="Upgrades.CustomRelicUpgrade.OnUpgraded"/> effects that <see cref="Upgrade(RelicModel)"/> queued.
+    /// The Merchant service runs them right away; upgrades made while combat is ending (Tinkerer's Pouch) run just
+    /// before that combat's rewards, or on entering the next non-combat room (see RelicUpgradeEffectPatches).
+    /// The queue is saved, and each effect is dequeued before it runs so a reload never repeats it.
+    /// </summary>
+    public static async Task RunUpgradeEffects(RelicModel relic)
+    {
+        var upgrade = RelicUpgradeRegistry.For(relic.Id);
+        while (SlottedRelicsSpire.PendingUpgradeEffects[relic] > 0)
+        {
+            SlottedRelicsSpire.PendingUpgradeEffects[relic]--;
+            if (upgrade != null)
+                await upgrade.OnUpgraded(relic, GetLevel(relic));
+        }
+    }
+
+    /// <inheritdoc cref="RunUpgradeEffects(RelicModel)"/>
+    public static async Task RunUpgradeEffects(Player player)
+    {
+        foreach (var relic in player.Relics.ToList())
+            await RunUpgradeEffects(relic);
     }
 
     public static bool Upgrade(Player player, ModelId relicId)

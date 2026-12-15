@@ -205,6 +205,7 @@ public sealed class RelicUpgradeEntry : MerchantServiceEntry
 
         MerchantServiceSpire.RelicUpgradesBought[_player]++;
         RelicUpgradeVfx.PlayInventory(relic);
+        await RelicUpgrades.RunUpgradeEffects(relic);
         return true;
     }
 
