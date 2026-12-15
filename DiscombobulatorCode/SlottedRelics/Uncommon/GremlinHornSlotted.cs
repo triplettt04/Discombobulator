@@ -19,7 +19,7 @@ public class GremlinHornSlotted() : DiscombobulatorSlottedRelic(
         PlayerChoiceContext choiceContext,
         Creature? target)
     {
-        var multiplier = CombatState.Enemies.Count;
+        var multiplier = CombatState.Enemies.Count(e => e.IsAlive);
         await PlayerCmd.GainEnergy(Amount(DynamicVars.Energy) * multiplier, Owner);
         await CardPileCmd.Draw(choiceContext, Amount(DynamicVars.Cards) * multiplier, Owner);
     }

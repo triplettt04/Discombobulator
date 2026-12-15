@@ -18,17 +18,13 @@ public class PaelsToothSlotted() : DiscombobulatorSlottedRelic(
     relicId: ModelDb.GetId<PaelsTooth>()
 )
 {
-    protected override IEnumerable<DynamicVar> CanonicalVars => [
-        new CalculationBaseVar(0),
-        new CalculationExtraVar(5),
-        new CalculatedBlockVar(ValueProp.Unpowered).WithMultiplier((card, _) => BlockFor(card.Owner))
-    ];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new CalculationExtraVar(5)];
 
     public override async Task Passive(
         PlayerChoiceContext choiceContext,
         Creature? target)
     {
-        await CreatureCmd.GainBlock(Owner.Creature, Amount(DynamicVars.CalculatedBlock), ValueProp.Unpowered, null);
+        await CreatureCmd.GainBlock(Owner.Creature, Amount(DynamicVars.CalculationExtra) * BlockFor(Owner), ValueProp.Unpowered, null);
     }
     
     private static int BlockFor(Player player) => PileType.Hand.GetPile(player).Cards.Count(c => c.IsUpgraded);
@@ -37,7 +33,7 @@ public class PaelsToothSlotted() : DiscombobulatorSlottedRelic(
     {
         if (player.Creature.CombatState == null)
             return false;
-        preview.Add("Block", BlockFor(player));
+        preview.Add("Block", Amount(DynamicVars.CalculationExtra) * BlockFor(player));
         return true;
     }
 

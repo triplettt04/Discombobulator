@@ -326,6 +326,7 @@ public abstract class DiscombobulatorSlottedRelic(int maxCooldown, int currentCo
                     break;
                 default: 
                 //Including Power, Cards, Heal, Energy, Repeat, MaxHp, Siphon, Cooldown, Multiplier, CalculationExtra (ExtraBlock)
+                //Picks
                     upgradeValue = 1;
                     break;
             }

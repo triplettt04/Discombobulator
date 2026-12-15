@@ -23,6 +23,7 @@ public class BiiigHugSlotted() : DiscombobulatorSlottedRelic(
         Creature? target)
     {
         var hand = PileType.Hand.GetPile(Owner).Cards;
+        var exhausted = 0;
         if (hand.Count > 0)
         {
             var cards = (await CardSelectCmd.FromHand(
@@ -33,14 +34,15 @@ public class BiiigHugSlotted() : DiscombobulatorSlottedRelic(
                 this)).ToList();
             foreach (var card in cards)
                 await CardCmd.Exhaust(choiceContext, card);
-            await CardPileCmd.Draw(choiceContext, Amount(DynamicVars.Cards) + cards.Count, Owner);
+            exhausted = cards.Count;
         }
+        await CardPileCmd.Draw(choiceContext, Amount(DynamicVars.Cards) + exhausted, Owner);
 
-        if (Owner.PlayerCombatState == null)
-            return;
-
+        // Only cards still in play: AllCards would also include the Exhaust and Play piles.
         var soot = Owner.RunState.Rng.CombatCardSelection.NextItem(
-            Owner.PlayerCombatState.AllCards.Where(c => c is Soot));
+            new[] { PileType.Hand, PileType.Draw, PileType.Discard }
+                .SelectMany(p => p.GetPile(Owner).Cards)
+                .Where(c => c is Soot));
 
         if (soot == null)
             return;

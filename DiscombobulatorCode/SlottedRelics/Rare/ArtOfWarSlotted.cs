@@ -20,6 +20,6 @@ public class ArtOfWarSlotted() : DiscombobulatorSlottedRelic(
         PlayerChoiceContext choiceContext,
         Creature? target)
     {
-        await PowerCmd.Apply<EnergyNextTurnPower>(choiceContext, Owner.Creature, Amount(DynamicVars.Energy), Owner.Creature, null);
+        await PowerCmd.Apply<EnergyNextTurnPower>(choiceContext, Owner.Creature, Amount(DynamicVars["EnergyNextTurnPower"]), Owner.Creature, null);
     }
 }

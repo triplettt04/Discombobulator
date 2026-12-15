@@ -17,11 +17,7 @@ public class PrayerWheelSlotted() : DiscombobulatorSlottedRelic(
     relicId: ModelDb.GetId<PrayerWheel>()
 )
 {
-    protected override IEnumerable<DynamicVar> CanonicalVars => [
-        new CalculationBaseVar(0),
-        new ExtraDamageVar(1),
-        new CalculatedDamageVar(ValueProp.Unpowered).WithMultiplier((card, _) => PileType.Deck.GetPile(card.Owner).Cards.Count)
-    ];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new ExtraDamageVar(1)];
 
     public override async Task Passive(
         PlayerChoiceContext choiceContext,
@@ -34,10 +30,12 @@ public class PrayerWheelSlotted() : DiscombobulatorSlottedRelic(
         await CreatureCmd.Damage(
             choiceContext, 
             enemy, 
-            Amount(DynamicVars.CalculatedDamage), 
+            Amount(DynamicVars.ExtraDamage) * DamageFor(Owner), 
             ValueProp.Unpowered,
             Owner.Creature);
     }
+
+    private static int DamageFor(Player player) => PileType.Deck.GetPile(player).Cards.Count;
 
     protected override void OnUpgrade() => DynamicVars[MaxCooldownKey].UpgradeValueBy(-1);
     
@@ -45,7 +43,7 @@ public class PrayerWheelSlotted() : DiscombobulatorSlottedRelic(
     {
         if (player.Creature.CombatState == null)
             return false;
-        preview.Add("Damage", Amount(DynamicVars.CalculatedDamage));
+        preview.Add("Damage", Amount(DynamicVars.ExtraDamage) * DamageFor(player));
         return true;
     }
 }

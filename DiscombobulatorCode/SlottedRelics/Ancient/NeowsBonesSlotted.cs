@@ -21,10 +21,10 @@ public class NeowsBonesSlotted() : DiscombobulatorSlottedRelic(
         PlayerChoiceContext choiceContext,
         Creature? target)
     {
-        if (Owner.PlayerCombatState == null)
-            return;
-        
-        var pool = Owner.PlayerCombatState.AllCards.Where(c => c.Type is CardType.Curse or CardType.Status).ToList();
+        var pool = new[] { PileType.Hand, PileType.Draw, PileType.Discard }
+            .SelectMany(p => p.GetPile(Owner).Cards)
+            .Where(c => c.Type is CardType.Curse or CardType.Status)
+            .ToList();
 
         for (int i = 0; i < Amount(DynamicVars.Cards); i++)
         {
