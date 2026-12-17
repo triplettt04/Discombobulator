@@ -11,7 +11,7 @@ namespace Discombobulator.DiscombobulatorCode.Cards.Basic;
 
 public class PullTheLever() : DiscombobulatorCard(1,
     CardType.Attack, CardRarity.Basic,
-    TargetType.Self)
+    TargetType.AnyEnemy)
 {
     protected override IEnumerable<DynamicVar> CanonicalVars => [
         new DamageVar(4, ValueProp.Move),
