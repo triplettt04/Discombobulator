@@ -115,5 +115,19 @@
   "UNDYING_SIGIL.description": "Enemies with at least as much [gold]Doom[/gold] as HP deal [blue]{DamageDecrease:percentLess()}%[/blue] less damage.",
   "BIZARRE_LAMP.description": "At the start of each combat, add {Upgraded:cond:>0?[blue]2[/blue] [gold]Joys[/gold] and [blue]2[/blue] [gold]Sadnesses[/gold]|a [gold]Joy[/gold] and a [gold]Sadness[/gold]} into your [gold]Hand[/gold].",
   "EMOTION_CHIP.description": "If you lost HP during the previous turn, trigger the passive ability of all Orbs{Upgraded:cond:>0? [blue]twice[/blue]|} at the start of your turn.",
-  "BEATING_REMNANT.description": "You cannot lose more than [blue]{MaxHpLoss}[/blue] HP in a single turn."
+  "BEATING_REMNANT.description": "You cannot lose more than [blue]{MaxHpLoss}[/blue] HP in a single turn.",
+  "GOLDEN_COMPASS.upgradeEffect": "replace the next [gold]Act[/gold]'s Map with a single special path.",
+  "SILKEN_TRESS.upgradeEffect": "lose all [gold]Gold[/gold]. [gold]Enchant[/gold] all cards in your next card reward with [purple]Glam[/purple].",
+  "FUR_COAT.upgradeEffect": "mark [blue]{Combats}[/blue] more random combats ahead of you in this [gold]Act[/gold].",
+  "DUSTY_TOME.upgradeEffect": "[gold]Upgrade[/gold] [gold]{Card}[/gold].",
+  "FROZEN_EGG.upgradeEffect": "[gold]Upgrade[/gold] [blue]{Cards}[/blue] random Powers in your [gold]Deck[/gold].",
+  "MOLTEN_EGG.upgradeEffect": "[gold]Upgrade[/gold] [blue]{Cards}[/blue] random Attacks in your [gold]Deck[/gold].",
+  "TOXIC_EGG.upgradeEffect": "[gold]Upgrade[/gold] [blue]{Cards}[/blue] random Skills in your [gold]Deck[/gold].",
+  "ARCHAIC_TOOTH.upgradeEffect": "[gold]Upgrade[/gold] the Ancient card this relic gave you.",
+  "TOUCH_OF_OROBAS.upgradeEffect": "[gold]Upgrade[/gold] the Ancient relic this relic gave you.",
+  "BYRDPIP.upgradeEffect": "[gold]Upgrade[/gold] your [gold]Byrd Swoop[/gold].",
+  "BYRDINE.upgradeEffect": "[gold]Upgrade[/gold] your [gold]God Byrd[/gold].",
+  "WUPPY.upgradeEffect": "[gold]Wuppy[/gold] gains [blue]{Hp}[/blue] Max HP and heals [blue]{Hp}[/blue] HP.",
+  "BONE_TEA.upgradeEffect": "reset this relic to [blue]{Combats}[/blue] {Combats:plural:combat|combats} remaining.",
+  "EMBER_TEA.upgradeEffect": "reset this relic to [blue]{Combats}[/blue] {Combats:plural:combat|combats} remaining."
 }

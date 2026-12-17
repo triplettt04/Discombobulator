@@ -16,12 +16,15 @@ using MegaCrit.Sts2.Core.TextEffects;
 
 namespace Discombobulator.DiscombobulatorCode.Patches;
 
-/// <summary> Turns the hand's upgrade-select preview into a transfer preview while a <see cref="TransferSelection"/> is active. </summary>
+/// <summary>
+/// Previews a transfer while a <see cref="TransferSelection"/> is active. Picking two cards turns the hand's
+/// upgrade-select preview into a from/to preview; picking one shows the values on the selected card itself.
+/// </summary>
 [HarmonyPatch]
 public static class TransferSelectionPatch
 {
     private static TransferSelection? ActiveFor(NPlayerHand hand) =>
-        hand.CurrentMode == NPlayerHand.Mode.UpgradeSelect ? TransferSelection.Current : null;
+        TransferSelection.Current is { } selection && hand.CurrentMode == selection.HandMode ? selection : null;
 
     private static bool IsFromTo(NPlayerHand hand) => ActiveFor(hand)?.Kind == TransferSelectionKind.FromTo;
 
@@ -29,12 +32,42 @@ public static class TransferSelectionPatch
     
     private static readonly List<CardModel> PendingReceivers = [];
     
-    [HarmonyPrefix]
-    [HarmonyPatch(typeof(NPlayerHand), nameof(NPlayerHand.SelectCards))]
-    public static void SelectCards(ref NPlayerHand.Mode __3)
+    /// <summary> Redraws a single picked card once it's in the selected container, so it shows its preview values. </summary>
+    [HarmonyPostfix]
+    [HarmonyPatch(typeof(NPlayerHand), nameof(NPlayerHand.SelectCardInSimpleMode))]
+    public static void SelectCardInSimpleMode(NPlayerHand __instance)
     {
-        if (TransferSelection.Current != null)
-            __3 = NPlayerHand.Mode.UpgradeSelect;
+        if (ActiveFor(__instance) != null && __instance._selectedCards.LastOrDefault() is { } card)
+            __instance.GetCard(card)?.UpdateVisuals(PileOf(card), CardPreviewMode.Normal);
+    }
+
+    /// <summary>
+    /// Draws a single picked card from a preview copy with the transfer applied. The node keeps its real model (the
+    /// hand finds cards by it), so the copy is only swapped in while drawing. Once the card is deselected or the
+    /// selection ends, the next redraw shows its real values.
+    /// </summary>
+    [HarmonyPrefix]
+    [HarmonyPatch(typeof(NCard), nameof(NCard.UpdateVisuals))]
+    public static void UpdateVisualsPrefix(NCard __instance, out CardModel? __state)
+    {
+        __state = null;
+        if (TransferSelection.Current == null || __instance.GetParent() is not NSelectedHandCardHolder ||
+            __instance._model is not { } card || Hand is not { } hand ||
+            ActiveFor(hand) is not { } selection || !hand._selectedCards.Contains(card))
+            return;
+
+        var preview = Preview(card, selection.ApplySinglePreview);
+        __state = card;
+        __instance._model = preview;
+    }
+
+    // A finalizer, so the real model is restored after the postfixes (which draw the card's markers) and on errors.
+    [HarmonyFinalizer]
+    [HarmonyPatch(typeof(NCard), nameof(NCard.UpdateVisuals))]
+    public static void UpdateVisualsFinalizer(NCard __instance, CardModel? __state)
+    {
+        if (__state != null)
+            __instance._model = __state;
     }
 
     [HarmonyPrefix]
@@ -126,7 +159,7 @@ public static class TransferSelectionPatch
     [HarmonyPatch(typeof(NUpgradePreview), nameof(NUpgradePreview.Reload))]
     public static bool Reload(NUpgradePreview __instance)
     {
-        if (Hand is not { } hand || ActiveFor(hand) is not { } selection)
+        if (Hand is not { } hand || ActiveFor(hand) is not { Kind: TransferSelectionKind.FromTo } selection)
             return true;
 
         __instance.RemoveExistingCards();
@@ -135,23 +168,14 @@ public static class TransferSelectionPatch
         if (card == null)
             return false;
 
-        if (selection.Kind == TransferSelectionKind.FromTo)
+        AddSlot(__instance, __instance._before, Preview(card, selection.ApplyGiverPreview), PileOf(card));
+
+        if (hand._selectedCards.Count > 1)
         {
-            var giver = card;
-            AddSlot(__instance, __instance._before, Preview(giver, p => selection.ApplyGiverPreview(p)), true, PileOf(giver));
-
-            var receiver = hand._selectedCards.Count > 1 ? hand._selectedCards[1] : null;
-            if (receiver != null)
-                AddSlot(__instance, __instance._after,
-                    Preview(receiver, p => selection.ApplyReceiverPreview(p, giver)), true, PileOf(receiver));
-            return false;
+            var receiver = hand._selectedCards[1];
+            AddSlot(__instance, __instance._after,
+                Preview(receiver, p => selection.ApplyReceiverPreview(p, card)), PileOf(receiver));
         }
-
-        // One card: the real card on the left, its value after the transfer on the right.
-        AddSlot(__instance, __instance._before, card, true, PileOf(card));
-        AddSlot(__instance, __instance._after, selection.Kind == TransferSelectionKind.From
-            ? Preview(card, p => selection.ApplyGiverPreview(p))
-            : Preview(card, p => selection.ApplyReceiverPreview(p, selection.Giver)), false, PileOf(card));
         return false;
     }
 
@@ -167,23 +191,20 @@ public static class TransferSelectionPatch
     
     private static PileType PileOf(CardModel card) => card.Pile?.Type ?? PileType.None;
     
-    private static NPreviewCardHolder? AddSlot(NUpgradePreview preview, Control slot, CardModel card, bool clickable,
-        PileType pile)
+    private static void AddSlot(NUpgradePreview preview, Control slot, CardModel card, PileType pile)
     {
         var node = NCard.Create(card, ModelVisibility.Visible);
         if (node == null)
-            return null;
+            return;
 
-        var holder = NPreviewCardHolder.Create(node, !clickable, clickable);
+        var holder = NPreviewCardHolder.Create(node, showHoverTips: false, scaleOnHover: true);
         if (holder == null)
-            return null;
+            return;
 
         slot.AddChildSafely(holder);
-        holder.FocusMode = clickable ? Control.FocusModeEnum.All : Control.FocusModeEnum.None;
-        if (clickable)
-            holder.Connect(NCardHolder.SignalName.Pressed, Callable.From<NCardHolder>(preview.ReturnCard));
+        holder.FocusMode = Control.FocusModeEnum.All;
+        holder.Connect(NCardHolder.SignalName.Pressed, Callable.From<NCardHolder>(preview.ReturnCard));
         holder.CardNode?.UpdateVisuals(pile, CardPreviewMode.Normal);
-        return holder;
     }
 }
 

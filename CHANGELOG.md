@@ -1,8 +1,21 @@
 ﻿# Changelog
 ## TBD
+### Visual Changes
+* The Merchant's relic upgrade screens has a new layout with improved usability and green preview text.
+* Relic upgrade previews now show the upgrade's one-time effect, if applicable.
+* The card selection prompt for Transferring to/from a single card is now visually distinct from when you must choose two.
+
 ### Bug Fixes
+* Keyboard/Controller can no longer move around the relic grid behind the Merchant's relic upgrade preview.
+* Upgrading a Slotted relic no longer triggers the normal relic's upgrade instantly (it now only triggers once you unslot the relic).
+* Upgrading `Fur Coat` now properly marks additional combats ahead of you.
+* Upgrading `Dusty Tome` now properly upgrades one of your Ancient cards.
+* Upgrading `Silken Tress` now properly enchants your next card reward with Glam.
+* `Purging Blast` now properly highlights its upgrade text in previews.
 * Cards with no base damage or Block value of their own (ex. `Fisticuffs`) no longer count as having 0 base damage or Block.
 * Fixed the hovertip of the `Art of War` Slotted relic.
+* `Yummy Cookie` shows the correct character's icon.
+* Card previews in the `Lopsided Scale` and `High Stakes` events are now centered.
 
 ## 0.3.0
 ### Changes

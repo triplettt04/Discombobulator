@@ -15,15 +15,13 @@ using MegaCrit.Sts2.Core.Nodes.Screens.Overlays;
 namespace Discombobulator.DiscombobulatorCode.Nodes;
 
 /// <summary>
-/// One relic offered on a <see cref="RelicPickScreen"/>: the relic shown in the grid (with <paramref name="GridTips"/>
-/// before its own tip), and the before/after relics and tips shown in the upgrade preview.
+/// One relic offered on a <see cref="RelicPickScreen"/>: the relic, all of its tips in the grid, and the before/after
+/// tips shown in the upgrade preview.
 /// </summary>
 public sealed record RelicPickOption(
     RelicModel Relic,
     List<IHoverTip> GridTips,
-    RelicModel Before,
     List<IHoverTip> BeforeTips,
-    RelicModel After,
     List<IHoverTip> AfterTips);
 
 /// <summary>
@@ -40,7 +38,10 @@ public partial class RelicPickScreen : Control, IOverlayScreen
     private const float CellSize = 130f;
     private const float RelicScale = 1.6f;
     private const float PreviewRelicScale = 3f;
-    private const float PreviewOffset = 280f;
+    // Preview layout, from the middle of the screen: the relic, with the arrows below it and tips either side of those.
+    private const float PreviewRelicY = -170f;
+    private const float PreviewTipsX = 140f;
+    private const float PreviewTipsMargin = 60f;
     private const float GlowPadding = 32f;
 
     private IReadOnlyList<RelicPickOption> _options = [];
@@ -53,18 +54,21 @@ public partial class RelicPickScreen : Control, IOverlayScreen
     private Tween? _fadeTween;
 
     private Control? _preview;
+    private Control? _previewRelic;
     private Control? _previewBefore;
     private Control? _previewAfter;
     private NBackButton? _previewCancel;
     private NConfirmButton? _previewConfirm;
     private int? _previewIndex;
+    private NRelicBasicHolder? _previewedHolder;
 
     public NetScreenType ScreenType => NetScreenType.CardSelection;
 
     public bool UseSharedBackstop => true;
 
+    /// <summary> Nothing has focus during the preview, like the card upgrade screen: its buttons have hotkeys. </summary>
     public Control? DefaultFocusedControl =>
-        _previewIndex != null ? _previewConfirm : _holders.FirstOrDefault() ?? (Control?)_backButton;
+        _previewIndex != null ? null : _holders.FirstOrDefault() ?? (Control?)_backButton;
 
     public void AfterOverlayShown() => Visible = true;
 
@@ -167,17 +171,18 @@ public partial class RelicPickScreen : Control, IOverlayScreen
             Callable.From(() => CenterAt(holder, new Vector2(CellSize, CellSize) / 2)).CallDeferred();
 
             _holders.Add(holder);
-            NodeHoverTips.Set(holder, [.. option.GridTips, option.Relic.HoverTip]);
+            NodeHoverTips.Set(holder, option.GridTips);
             int index = i;
             holder.Connect(NClickableControl.SignalName.Released,
-                Callable.From<NClickableControl>(_ => ShowPreview(index)));
+                Callable.From<NClickableControl>(_ => ShowPreview(index, holder)));
         }
     }
 
+    /// <summary> Centres a scaled control on a point. Scaling is around its pivot, which is the middle for relics. </summary>
     private static void CenterAt(Control control, Vector2 center)
     {
         if (IsInstanceValid(control))
-            control.Position = center - control.Size * control.Scale / 2;
+            control.Position = center - control.PivotOffset - (control.Size / 2 - control.PivotOffset) * control.Scale;
     }
 
     private void BuildBackButton()
@@ -210,7 +215,7 @@ public partial class RelicPickScreen : Control, IOverlayScreen
             var promptLabel = upgradeScreen.GetNode<MegaRichTextLabel>("%BottomLabel");
             var preview = upgradeScreen.GetNode<Control>("%UpgradeSinglePreviewContainer");
 
-            // The card preview node is card-only: keep its arrows and put relic anchors either side of them.
+            // The card preview node is card-only: keep its arrows and put the relic above them.
             var cardPreview = preview.GetNode<Control>("UpgradePreview");
             var arrows = cardPreview.GetNode<Control>("Arrows");
             cardPreview.RemoveChild(arrows);
@@ -219,8 +224,11 @@ public partial class RelicPickScreen : Control, IOverlayScreen
 
             var relicPreview = new Control { Name = "RelicUpgradePreview", MouseFilter = MouseFilterEnum.Ignore };
             relicPreview.AddChild(arrows);
-            _previewBefore = new Control { Name = "Before", Position = new Vector2(-PreviewOffset, 0), MouseFilter = MouseFilterEnum.Ignore };
-            _previewAfter = new Control { Name = "After", Position = new Vector2(PreviewOffset, 0), MouseFilter = MouseFilterEnum.Ignore };
+            _previewRelic = new Control { Name = "Relic", Position = new Vector2(0, PreviewRelicY), MouseFilter = MouseFilterEnum.Ignore };
+            // Only own the tips on each side (a control can have one set).
+            _previewBefore = new Control { Name = "Before", MouseFilter = MouseFilterEnum.Ignore };
+            _previewAfter = new Control { Name = "After", MouseFilter = MouseFilterEnum.Ignore };
+            relicPreview.AddChild(_previewRelic);
             relicPreview.AddChild(_previewBefore);
             relicPreview.AddChild(_previewAfter);
             preview.AddChild(relicPreview);
@@ -240,6 +248,7 @@ public partial class RelicPickScreen : Control, IOverlayScreen
             promptLabel.Text = _prompt.GetFormattedText();
             _preview = preview;
             _preview.Visible = false;
+            _preview.MouseFilter = MouseFilterEnum.Stop;
             _previewCancel.Connect(NClickableControl.SignalName.Released, Callable.From<NButton>(_ => HidePreview()));
             _previewConfirm.Connect(NClickableControl.SignalName.Released, Callable.From<NButton>(_ => ConfirmPreview()));
             _previewCancel.Disable();
@@ -270,52 +279,54 @@ public partial class RelicPickScreen : Control, IOverlayScreen
 
     // --- Preview ---
 
-    private void ShowPreview(int index)
+    private void ShowPreview(int index, NRelicBasicHolder holder)
     {
         if (_completion.Task.IsCompleted || _previewIndex != null)
             return;
 
         // Without the preview (scene changed), picking confirms straight away.
-        if (_preview == null || _previewBefore == null || _previewAfter == null)
+        if (_preview == null || _previewRelic == null || _previewBefore == null || _previewAfter == null)
         {
             Complete(index);
             return;
         }
 
         _previewIndex = index;
+        _previewedHolder = holder;
         var option = _options[index];
-        var before = AddPreviewRelic(_previewBefore, option.Before);
-        var after = AddPreviewRelic(_previewAfter, option.After);
+        AddPreviewRelic(_previewRelic, option.Relic);
+
+        // Disabled relics can't be focused or hovered, and drop the tips they're showing.
+        GetViewport().GuiReleaseFocus();
+        foreach (var gridHolder in _holders)
+            gridHolder.Disable();
 
         _preview.Visible = true;
         _backButton?.Disable();
         _previewCancel?.Enable();
         _previewConfirm?.Enable();
 
-        // Tips face outwards: before's on the left, after's on the right. Wait a frame so the relics are laid out.
+        // Wait until the preview is laid out.
         Callable.From(() =>
         {
-            if (_previewIndex != index)
-                return;
-            ShowTips(_previewBefore, before, option.BeforeTips, HoverTipAlignment.Left);
-            ShowTips(_previewAfter, after, option.AfterTips, HoverTipAlignment.Right);
+            if (_previewIndex == index)
+                ShowPreviewTips(_previewBefore, _previewAfter, option);
         }).CallDeferred();
     }
 
-    private static NRelicBasicHolder? AddPreviewRelic(Control anchor, RelicModel relic)
+    private static void AddPreviewRelic(Control anchor, RelicModel relic)
     {
         var holder = NRelicBasicHolder.Create(relic);
         if (holder == null)
-            return null;
+            return;
 
         anchor.AddChild(holder);
         holder.Scale = Vector2.One * PreviewRelicScale;
         IgnoreMouse(holder);
         Callable.From(() => CenterAt(holder, Vector2.Zero)).CallDeferred();
-        return holder;
     }
 
-    /// <summary> The preview relics are just pictures: no hover or click. </summary>
+    /// <summary> The preview relic is just a picture: no hover or click. </summary>
     private static void IgnoreMouse(Node node)
     {
         if (node is Control control)
@@ -327,13 +338,18 @@ public partial class RelicPickScreen : Control, IOverlayScreen
             IgnoreMouse(child);
     }
 
-    private static void ShowTips(Control owner, NRelicBasicHolder? holder, List<IHoverTip> tips, HoverTipAlignment alignment)
+    /// <summary> Current tips left of the arrows, upgraded tips right of them, top-aligned and centred on the arrows. </summary>
+    private static void ShowPreviewTips(Control before, Control after, RelicPickOption option)
     {
-        if (holder == null || !IsInstanceValid(holder) || tips.Count == 0)
-            return;
+        var beforeSet = NHoverTipSet.CreateAndShow(before, option.BeforeTips);
+        var afterSet = NHoverTipSet.CreateAndShow(after, option.AfterTips);
 
-        var size = holder.Size * holder.GetGlobalTransform().Scale;
-        NHoverTipSet.CreateAndShow(owner, tips)?.SetAlignment(new Rect2(holder.GlobalPosition, size), alignment);
+        float height = Math.Max(beforeSet?._textHoverTipContainer.Size.Y ?? 0, afterSet?._textHoverTipContainer.Size.Y ?? 0);
+        var center = before.GlobalPosition;
+        float top = Math.Max(center.Y - height / 2, PreviewTipsMargin);
+        var arrows = new Rect2(center.X - PreviewTipsX, top, PreviewTipsX * 2, 0);
+        beforeSet?.SetAlignment(arrows, HoverTipAlignment.Left);
+        afterSet?.SetAlignment(arrows, HoverTipAlignment.Right);
     }
 
     private void HidePreview()
@@ -344,11 +360,15 @@ public partial class RelicPickScreen : Control, IOverlayScreen
         _previewIndex = null;
         ClearPreview();
         _backButton?.Enable();
+        foreach (var holder in _holders)
+            holder.Enable();
+        _previewedHolder?.TryGrabFocus();
+        _previewedHolder = null;
     }
 
     private void ClearPreview()
     {
-        foreach (var anchor in new[] { _previewBefore, _previewAfter })
+        foreach (var anchor in new[] { _previewRelic, _previewBefore, _previewAfter })
         {
             if (anchor == null)
                 continue;

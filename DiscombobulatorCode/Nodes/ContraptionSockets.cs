@@ -124,7 +124,9 @@ public partial class ContraptionSockets : Node2D
         if (sprite == null)
             return;
 
-        var texture = relicId != null ? ModelDb.GetById<RelicModel>(relicId).Icon : null;
+        var texture = relicId != null && _player != null
+            ? SlottedRelicCatalog.RelicForDisplay(_player, relicId).Icon
+            : null;
         sprite.Texture = texture;
         sprite.Visible = texture != null;
         if (texture == null)

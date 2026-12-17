@@ -96,7 +96,6 @@ public sealed class RustedWorkbench() : DiscombobulatorEvent("tinker_time")
 
         foreach (var relicId in candidates)
             SlottedRelicUpgrades.Upgrade(Player, relicId);
-        await Relics.RelicUpgrades.RunUpgradeEffects(Player);
 
         SetEventFinished(Page("OVERHAUL"));
     }
@@ -119,6 +118,7 @@ public sealed class RustedWorkbench() : DiscombobulatorEvent("tinker_time")
         TallyPick("overclock", chosen);
         SlottedRelicsSpire.LostSlots[Player] += SlotsLost;
         UnslotOverflow(Player, keep: chosen);
+        await Relics.RelicUpgrades.RunUpgradeEffects(Player);
 
         var description = Page("OVERCLOCK");
         description.Add("Relic", RelicTitle(chosen));
@@ -159,6 +159,6 @@ public sealed class RustedWorkbench() : DiscombobulatorEvent("tinker_time")
         var relic = SlottedRelicCatalog.RelicFormForDisplay(Player, relicId);
         List<IHoverTip> gridTips = SlottedRelicTips.SlottedList(relic);
         List<IHoverTip> previewTips = [relic.HoverTip, .. gridTips];
-        return new RelicPickOption(relic, gridTips, relic, previewTips, relic, previewTips);
+        return new RelicPickOption(relic, [.. gridTips, relic.HoverTip], previewTips, previewTips);
     }
 }

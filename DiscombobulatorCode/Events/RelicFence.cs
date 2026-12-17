@@ -119,6 +119,7 @@ public sealed class RelicFence() : DiscombobulatorEvent("relic_trader")
         var ids = SlottedRelicCatalog.SlottedIds(Player);
         int slot = ids.IndexOf(oldId);
         SlottedRelicUpgrades.SetLevel(Player, oldId, 0);
+        Relics.RelicUpgrades.ClearSlottedEffects(Player, oldId);
         SlottedRelicCatalog.TakeFromRelics(Player, newRelic);
         if (slot >= 0)
             ids[slot] = newRelic.Id;

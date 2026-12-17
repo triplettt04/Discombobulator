@@ -4,6 +4,7 @@ using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.Relics;
+using MegaCrit.Sts2.Core.Localization;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Models.Cards;
@@ -46,13 +47,20 @@ public class StorytellerUpgrade() : VarChangeUpgrade<Storyteller>(("AimPower", 3
 /// <summary> One upgrade: Upgrades the Ancient card it Transformed your starter card into. </summary>
 public class ArchaicToothUpgrade : CustomRelicUpgrade<ArchaicTooth>
 {
-    protected override Task OnUpgraded(ArchaicTooth relic, int newLevel)
+    private static CardModel? UpgradableAncientCard(ArchaicTooth relic)
     {
         if (relic.AncientCard == null)
-            return Task.CompletedTask;
+            return null;
         var ancientId = CardModel.FromSerializable(relic.AncientCard).Id;
-        var card = PileType.Deck.GetPile(relic.Owner).Cards.FirstOrDefault(c => c.Id == ancientId && c.IsUpgradable);
-        if (card != null)
+        return PileType.Deck.GetPile(relic.Owner).Cards.FirstOrDefault(c => c.Id == ancientId && c.IsUpgradable);
+    }
+
+    protected override LocString? UpgradeEffectText(ArchaicTooth relic) =>
+        UpgradableAncientCard(relic) != null ? base.UpgradeEffectText(relic) : null;
+
+    protected override Task OnUpgraded(ArchaicTooth relic, int newLevel)
+    {
+        if (UpgradableAncientCard(relic) is { } card)
         {
             relic.Flash();
             CardCmd.Upgrade([card], CardPreviewStyle.HorizontalLayout);
@@ -64,11 +72,17 @@ public class ArchaicToothUpgrade : CustomRelicUpgrade<ArchaicTooth>
 /// <summary> One upgrade: upgrades the Ancient starter relic it gave you, if that relic can still be upgraded. </summary>
 public class TouchOfOrobasUpgrade : CustomRelicUpgrade<TouchOfOrobas>
 {
+    private static RelicModel? UpgradableGivenRelic(TouchOfOrobas relic) =>
+        relic.UpgradedRelic is { } id
+            ? relic.Owner.Relics.FirstOrDefault(r => r.Id == id) is { } given && RelicUpgrades.CanUpgrade(given) ? given : null
+            : null;
+
+    protected override LocString? UpgradeEffectText(TouchOfOrobas relic) =>
+        UpgradableGivenRelic(relic) != null ? base.UpgradeEffectText(relic) : null;
+
     protected override async Task OnUpgraded(TouchOfOrobas relic, int newLevel)
     {
-        if (relic.UpgradedRelic is not { } id || relic.Owner.Relics.FirstOrDefault(r => r.Id == id) is not { } given)
-            return;
-        if (!RelicUpgrades.Upgrade(given))
+        if (UpgradableGivenRelic(relic) is not { } given || !RelicUpgrades.Upgrade(given))
             return;
         relic.Flash();
         await RelicUpgrades.RunUpgradeEffects(given);
@@ -139,13 +153,21 @@ public class LizardTailUpgrade() : VarChangeUpgrade<LizardTail>((HealVar.default
 /// <summary> One upgrade: Upgrades your Byrd Swoop. </summary>
 public class ByrdpipUpgrade : CustomRelicUpgrade<Byrdpip>
 {
-    protected override Task OnUpgraded(Byrdpip relic, int newLevel)
+    private static List<CardModel> UpgradableSwoops(Byrdpip relic)
     {
         var owner = relic.Owner;
         IEnumerable<CardModel> cards = PileType.Deck.GetPile(owner).Cards;
         if (CombatManager.Instance.IsInProgress)
             cards = cards.Concat(owner.PlayerCombatState.AllCards);
-        var swoops = cards.Where(c => c is ByrdSwoop && c.IsUpgradable).ToList();
+        return cards.Where(c => c is ByrdSwoop && c.IsUpgradable).ToList();
+    }
+
+    protected override LocString? UpgradeEffectText(Byrdpip relic) =>
+        UpgradableSwoops(relic).Count > 0 ? base.UpgradeEffectText(relic) : null;
+
+    protected override Task OnUpgraded(Byrdpip relic, int newLevel)
+    {
+        var swoops = UpgradableSwoops(relic);
         if (swoops.Count > 0)
         {
             relic.Flash();
@@ -164,6 +186,15 @@ public class TeaOfDiscourtesyUpgrade : NoRelicUpgrade<TeaOfDiscourtesy>;
 public class WuppyUpgrade : CustomRelicUpgrade<Wuppy>
 {
     private const int ExtraHp = 10;
+
+    protected override LocString? UpgradeEffectText(Wuppy relic)
+    {
+        if (relic.MaxHp == 0)
+            return null;
+        var text = base.UpgradeEffectText(relic);
+        text?.Add("Hp", ExtraHp);
+        return text;
+    }
 
     protected override Task OnUpgraded(Wuppy relic, int newLevel)
     {

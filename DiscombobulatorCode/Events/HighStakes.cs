@@ -43,12 +43,19 @@ public sealed class HighStakes() : DiscombobulatorEvent("welcome_to_wongos")
         return options;
     }
 
+    /// <summary> How many cards the full-screen grid fits on screen: two rows of five. </summary>
+    private const int MaxGridCards = 10;
+
+    /// <summary> Previews any number of cards, scattering them when there are too many for the grid. </summary>
+    private static void PreviewCards(List<CardModel> cards) =>
+        CardCmd.Preview(cards, 2f, cards.Count > MaxGridCards ? CardPreviewStyle.MessyLayout : CardPreviewStyle.GridLayout);
+
     private async Task Refuse()
     {
         var cards = RerollCards();
         foreach (var card in cards)
             await RerollCmd.RemoveReroll(card);
-        CardCmd.Preview(cards, 2f, CardPreviewStyle.EventLayout);
+        PreviewCards(cards);
 
         SetEventFinished(Page("REFUSE"));
     }
@@ -61,7 +68,7 @@ public sealed class HighStakes() : DiscombobulatorEvent("welcome_to_wongos")
             var (type, rarity) = RollReroll(Rng);
             RerollCmd.AddReroll(card, cardType: type, cardRarity: rarity);
         }
-        CardCmd.Preview(cards, 2f, CardPreviewStyle.EventLayout);
+        PreviewCards(cards);
 
         SetEventFinished(Page("DOUBLE_DOWN"));
         return Task.CompletedTask;

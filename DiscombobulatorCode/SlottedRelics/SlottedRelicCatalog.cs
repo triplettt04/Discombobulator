@@ -181,7 +181,19 @@ public static class SlottedRelicCatalog
             return;
 
         SlottedRelicUpgrades.SetLevel(player, relic.Id, RelicUpgrades.GetLevel(relic));
+        RelicUpgrades.QueueSlottedEffect(player, relic.Id, SlottedRelicsSpire.PendingUpgradeEffects[relic]);
         player.RemoveRelicInternal(relic);
+    }
+
+    /// <summary>
+    /// A copy of the relic owned by <paramref name="player"/>, for display only (not added to the inventory). Some
+    /// relics (Yummy Cookie) pick their icon from their owner's character, and a random one if they have no owner.
+    /// </summary>
+    public static RelicModel RelicForDisplay(Player player, ModelId relicId)
+    {
+        var relic = ModelDb.GetById<RelicModel>(relicId).ToMutable();
+        relic.Owner = player;
+        return relic;
     }
 
     /// <summary>
@@ -190,18 +202,23 @@ public static class SlottedRelicCatalog
     /// </summary>
     public static RelicModel RelicFormForDisplay(Player player, ModelId relicId)
     {
-        var relic = ModelDb.GetById<RelicModel>(relicId).ToMutable();
+        var relic = RelicForDisplay(player, relicId);
         RelicUpgrades.SetLevel(relic, SlottedRelicUpgrades.Level(player, relicId));
         return relic;
     }
 
-    /// <summary> Puts a slotted relic back in the inventory as a fresh copy, carrying its upgrade level over. </summary>
+    /// <summary>
+    /// Puts a slotted relic back in the inventory as a fresh copy, carrying its upgrade level over. Call
+    /// <see cref="RelicUpgrades.RunUpgradeEffects(Player)"/> afterwards to run the effects of upgrades it got while
+    /// slotted; otherwise they run before the next combat rewards or on entering the next non-combat room.
+    /// </summary>
     public static void ReturnToRelics(Player player, ModelId relicId)
     {
         var relic = ModelDb.GetById<RelicModel>(relicId).ToMutable();
         relic.FloorAddedToDeck = player.RunState.TotalFloor;
         RelicUpgrades.SetLevel(relic, SlottedRelicUpgrades.Level(player, relicId));
         SlottedRelicUpgrades.SetLevel(player, relicId, 0);
+        RelicUpgrades.MoveSlottedEffects(player, relic);
         player.AddRelicInternal(relic);
 
         if (LocalContext.IsMe(player))

@@ -30,7 +30,7 @@ public class SlottedRelicsSpire
     /// <summary> Relic upgrade effects (CustomRelicUpgrade.OnUpgraded) queued but not run yet. </summary>
     public static readonly SavedSpireField<RelicModel, int> PendingUpgradeEffects = new(() => 0, "DISCOMBOBULATOR-PENDING_UPGRADE_EFFECTS");
 
-    /// <summary> Upgrade effects queued by upgrades bought while the relic was slotted, one entry per upgrade. </summary>
+    /// <summary> Upgrade effects queued by upgrades bought while the relic is slotted, one entry per upgrade. They run once it's unslotted. </summary>
     public static readonly SavedSpireField<Player, List<ModelId>> PendingSlottedUpgradeEffects = ModelIdListField.Create("DISCOMBOBULATOR-PENDING_SLOTTED_UPGRADE_EFFECTS");
 
     /// <summary> Relic slots bought from the merchant, on top of the character's base slots. </summary>

@@ -420,7 +420,7 @@ public class TransferCmd
             else
             {
                 using (transferPreview.Begin())
-                    result = await NCombatRoom.Instance!.Ui.Hand.SelectCards(prefs, filter, source, NPlayerHand.Mode.UpgradeSelect);
+                    result = await NCombatRoom.Instance!.Ui.Hand.SelectCards(prefs, filter, source, transferPreview.HandMode);
             }
             RunManager.Instance.PlayerChoiceSynchronizer.SyncLocalChoice(player, choiceId!.Value, PlayerChoiceResult.FromMutableCombatCards(result));
         }

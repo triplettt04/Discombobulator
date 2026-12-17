@@ -1,5 +1,6 @@
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
+using MegaCrit.Sts2.Core.Localization;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Models.Relics;
 using MegaCrit.Sts2.Core.Nodes.CommonUi;
@@ -35,6 +36,13 @@ public abstract class EggUpgrade<TRelic> : CustomRelicUpgrade<TRelic> where TRel
             CardCmd.Upgrade(picked, CardPreviewStyle.HorizontalLayout);
         }
         return Task.CompletedTask;
+    }
+
+    protected override LocString? UpgradeEffectText(TRelic relic)
+    {
+        var text = base.UpgradeEffectText(relic);
+        text?.Add("Cards", CardsPerUpgrade);
+        return text;
     }
 }
 

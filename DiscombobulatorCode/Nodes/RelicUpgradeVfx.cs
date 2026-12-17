@@ -55,9 +55,7 @@ public partial class RelicUpgradeVfx : Node2D
         if (!LocalContext.IsMe(player))
             return;
 
-        var display = ModelDb.GetById<RelicModel>(relicId).ToMutable();
-        RelicUpgrades.SetLevel(display, SlottedRelicUpgrades.Level(player, relicId));
-        Add(new RelicUpgradeVfx { _display = display });
+        Add(new RelicUpgradeVfx { _display = SlottedRelicCatalog.RelicFormForDisplay(player, relicId) });
     }
 
     private static void Add(RelicUpgradeVfx vfx)

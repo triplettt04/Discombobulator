@@ -34,6 +34,17 @@ public static class RelicUpgrades
         Sync(relic);
     }
 
+    /// <summary>
+    /// A copy of an owned relic one level higher, for display only. It keeps the relic's state, which descriptions show.
+    /// </summary>
+    public static RelicModel UpgradedCopyForDisplay(RelicModel relic)
+    {
+        var copy = (RelicModel)relic.MutableClone();
+        SlottedRelicsSpire.AppliedRelicLevel[copy] = SlottedRelicsSpire.AppliedRelicLevel[relic];
+        SetLevel(copy, GetLevel(relic) + 1);
+        return copy;
+    }
+
     public static int MaxLevel(RelicModel relic) =>
         relic is IUpgradableRelic upgradable ? upgradable.MaxUpgradeLevel
         : RelicUpgradeRegistry.For(relic.Id) is { } upgrade ? upgrade.MaxLevel
@@ -57,15 +68,34 @@ public static class RelicUpgrades
         return true;
     }
 
-    /// <summary> Queues the one-time effect of an upgrade bought while the relic was slotted. </summary>
-    public static void QueueSlottedEffect(Player player, ModelId relicId)
+    /// <summary>
+    /// Queues the one-time effects of upgrades bought while the relic is slotted. They wait until it's unslotted
+    /// (<see cref="MoveSlottedEffects"/>).
+    /// </summary>
+    public static void QueueSlottedEffect(Player player, ModelId relicId, int count = 1)
     {
-        if (RelicUpgradeRegistry.For(relicId) == null)
+        if (count <= 0 || RelicUpgradeRegistry.For(relicId) == null)
             return;
         var pending = SlottedRelicsSpire.PendingSlottedUpgradeEffects[player] ?? [];
-        pending.Add(relicId);
+        pending.AddRange(Enumerable.Repeat(relicId, count));
         SlottedRelicsSpire.PendingSlottedUpgradeEffects[player] = pending;
     }
+
+    /// <summary> Removes a slotted relic's queued effects, returning how many there were. </summary>
+    public static int ClearSlottedEffects(Player player, ModelId relicId)
+    {
+        var pending = SlottedRelicsSpire.PendingSlottedUpgradeEffects[player] ?? [];
+        int count = pending.RemoveAll(id => id == relicId);
+        SlottedRelicsSpire.PendingSlottedUpgradeEffects[player] = pending;
+        return count;
+    }
+
+    /// <summary>
+    /// Moves the effects queued while slotted onto the <paramref name="unslotted"/> relic. They run at the next
+    /// <see cref="RunUpgradeEffects(Player)"/>.
+    /// </summary>
+    public static void MoveSlottedEffects(Player player, RelicModel unslotted) =>
+        SlottedRelicsSpire.PendingUpgradeEffects[unslotted] += ClearSlottedEffects(player, unslotted.Id);
 
     /// <summary>
     /// Runs the <see cref="Upgrades.CustomRelicUpgrade.OnUpgraded"/> effects that <see cref="Upgrade(RelicModel)"/> queued.
@@ -85,37 +115,11 @@ public static class RelicUpgrades
         }
     }
 
-    /// <summary>
-    /// <inheritdoc cref="RunUpgradeEffects(RelicModel)"/>
-    /// Also runs the effects of upgrades bought while a relic was slotted. A slotted relic has no instance, so those
-    /// run on a stand-in owned by <paramref name="player"/> (or on the relic itself if it's been unslotted since):
-    /// effects on the Deck or the run (Eggs, repeated pickups) happen as usual; state kept on the relic is lost, as
-    /// it is anyway when a relic is unslotted (it comes back as a fresh copy).
-    /// </summary>
+    /// <summary> Runs the queued effects of every relic in the inventory. Slotted relics' effects keep waiting. </summary>
     public static async Task RunUpgradeEffects(Player player)
     {
         foreach (var relic in player.Relics.ToList())
             await RunUpgradeEffects(relic);
-
-        while (SlottedRelicsSpire.PendingSlottedUpgradeEffects[player] is { Count: > 0 } pending)
-        {
-            var relicId = pending[0];
-            pending.RemoveAt(0);
-            SlottedRelicsSpire.PendingSlottedUpgradeEffects[player] = pending;
-            if (RelicUpgradeRegistry.For(relicId) is not { } upgrade)
-                continue;
-
-            var relic = player.Relics.FirstOrDefault(r => r.Id == relicId);
-            int level = (relic != null ? GetLevel(relic) : SlottedRelicUpgrades.Level(player, relicId))
-                - pending.Count(id => id == relicId);
-            if (relic == null)
-            {
-                relic = ModelDb.GetById<RelicModel>(relicId).ToMutable();
-                relic.Owner = player;
-                SetLevel(relic, level);
-            }
-            await upgrade.OnUpgraded(relic, level);
-        }
     }
 
     public static bool Upgrade(Player player, ModelId relicId)

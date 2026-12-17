@@ -1,6 +1,7 @@
 ﻿using BaseLib.Utils;
 using Discombobulator.DiscombobulatorCode.Nodes;
 using Discombobulator.DiscombobulatorCode.Relics;
+using Discombobulator.DiscombobulatorCode.Relics.Upgrades;
 using Discombobulator.DiscombobulatorCode.SlottedRelics;
 using HarmonyLib;
 using MegaCrit.Sts2.Core.Commands;
@@ -125,10 +126,35 @@ public abstract class MerchantServiceEntry(Player player) : MerchantEntry(player
     /// <summary> Preview tips: the relic's normal description, then its slotted description if the player can slot. </summary>
     protected List<IHoverTip> PreviewTips(RelicModel relic) => [relic.HoverTip, .. GridTips(relic)];
 
-    /// <summary> A fresh copy of the relic at the given upgrade level, for display. </summary>
-    protected static RelicModel RelicAtLevel(ModelId relicId, int level)
+    /// <summary>
+    /// The pick screen's entry for upgrading <paramref name="current"/> into <paramref name="upgraded"/> (a display
+    /// copy). The grid and the preview's right side show the upgraded tips, with the changes in green and the
+    /// upgrade's one-time effect as the relic tip's last line. A slotted relic's effect waits until it's unslotted.
+    /// </summary>
+    protected RelicPickOption UpgradeOption(RelicModel current, RelicModel upgraded, bool slotted)
     {
-        var relic = ModelDb.GetById<RelicModel>(relicId).ToMutable();
+        string? effectLine = null;
+        if (RelicUpgradeRegistry.For(current.Id) is { } upgrade)
+        {
+            if (upgrade.UpgradeEffectText(current) is { } effect)
+            {
+                var line = new LocString("static_hover_tips",
+                    "DISCOMBOBULATOR-UPGRADE_EFFECT" + (slotted ? ".lineSlotted" : ".line"));
+                line.Add("Effect", effect.GetFormattedText());
+                effectLine = line.GetFormattedText();
+            }
+            upgrade.ApplyEffectToPreview(upgraded);
+        }
+
+        var relicTip = UpgradePreviewText.Highlight(current.HoverTip, upgraded.HoverTip, effectLine);
+        var slottedTips = GridTips(current).Zip(GridTips(upgraded), (b, a) => UpgradePreviewText.Highlight(b, a)).ToList();
+        return new RelicPickOption(current, [.. slottedTips, relicTip], PreviewTips(current), [relicTip, .. slottedTips]);
+    }
+
+    /// <summary> A fresh copy of the relic at the given upgrade level, for display. </summary>
+    protected RelicModel RelicAtLevel(ModelId relicId, int level)
+    {
+        var relic = SlottedRelicCatalog.RelicForDisplay(_player, relicId);
         RelicUpgrades.SetLevel(relic, level);
         return relic;
     }
@@ -209,13 +235,8 @@ public sealed class RelicUpgradeEntry : MerchantServiceEntry
         return true;
     }
 
-    private RelicPickOption Option(RelicModel relic)
-    {
-        int level = RelicUpgrades.GetLevel(relic);
-        var current = RelicAtLevel(relic.Id, level);
-        var upgraded = RelicAtLevel(relic.Id, level + 1);
-        return new RelicPickOption(relic, GridTips(relic), current, PreviewTips(current), upgraded, PreviewTips(upgraded));
-    }
+    private RelicPickOption Option(RelicModel relic) =>
+        UpgradeOption(relic, RelicUpgrades.UpgradedCopyForDisplay(relic), slotted: false);
 }
 
 /// <summary> Upgrades a slotted relic. </summary>
@@ -255,16 +276,13 @@ public sealed class SlottedRelicUpgradeEntry : MerchantServiceEntry
 
         MerchantServiceSpire.SlottedUpgradesBought[_player]++;
         RelicUpgradeVfx.PlaySlotted(_player, candidates[i]);
-        await RelicUpgrades.RunUpgradeEffects(_player);
         return true;
     }
 
     private RelicPickOption Option(ModelId relicId)
     {
         int level = SlottedRelicUpgrades.Level(_player, relicId);
-        var current = RelicAtLevel(relicId, level);
-        var upgraded = RelicAtLevel(relicId, level + 1);
-        return new RelicPickOption(current, GridTips(current), current, PreviewTips(current), upgraded, PreviewTips(upgraded));
+        return UpgradeOption(RelicAtLevel(relicId, level), RelicAtLevel(relicId, level + 1), slotted: true);
     }
 }
 

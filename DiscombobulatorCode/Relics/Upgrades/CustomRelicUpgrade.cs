@@ -1,3 +1,4 @@
+using MegaCrit.Sts2.Core.Localization;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models;
 
@@ -20,11 +21,15 @@ namespace Discombobulator.DiscombobulatorCode.Relics.Upgrades;
 /// reads correctly at every level. Extra vars exist on every instance, canonical included, at the base-game value.</item>
 /// <item><b>Different wording when upgraded</b> (an effect, not a number, changes): add
 /// <c>"&lt;RELIC_ID&gt;.upgradedDescription"</c> instead. It replaces the description only while upgraded.</item>
+/// <item><b>One-time effect when upgraded</b>: override <c>OnUpgraded</c>, and describe it in
+/// <c>"&lt;RELIC_ID&gt;.upgradeEffect"</c>, which the upgrade preview
+/// shows after "Upon upgrade, " as the last line of the relic's tip (so start it in lower case).</item>
 /// </list>
 /// </summary>
 public abstract class CustomRelicUpgrade
 {
     public const string UpgradedDescriptionSuffix = ".upgradedDescription";
+    public const string UpgradeEffectSuffix = ".upgradeEffect";
 
     public abstract ModelId RelicId { get; }
 
@@ -45,10 +50,24 @@ public abstract class CustomRelicUpgrade
     /// <summary>
     /// A one-time effect when an owned relic is upgraded during the run (Merchant service, Tinkerer's Pouch…), after
     /// <see cref="Apply"/>. Unlike <c>Apply</c>, it doesn't run again on load, and not for relics upgraded before
-    /// they're owned (Black Star+, Shovel+). It may open screens; see <see cref="RelicUpgrades.RunUpgradeEffects(RelicModel)"/>
+    /// they're owned (Black Star+, Shovel+). For a slotted relic it waits until the relic is unslotted. It may open screens; see <see cref="RelicUpgrades.RunUpgradeEffects(RelicModel)"/>
     /// for when it runs.
     /// </summary>
     public virtual Task OnUpgraded(RelicModel relic, int newLevel) => Task.CompletedTask;
+
+    /// <summary>
+    /// What <see cref="OnUpgraded"/> would do to <paramref name="relic"/> right now, for the upgrade preview:
+    /// "&lt;RELIC_ID&gt;.upgradeEffect" by default, or null to show nothing. Return null when it would do nothing.
+    /// For a slotted relic, <paramref name="relic"/> is a fresh copy, like the one it's unslotted as.
+    /// </summary>
+    public virtual LocString? UpgradeEffectText(RelicModel relic) =>
+        LocString.GetIfExists("relics", RelicId.Entry + UpgradeEffectSuffix);
+
+    /// <summary>
+    /// Makes the preview's display copy read as it will after <see cref="OnUpgraded"/>, for effects that change the
+    /// relic's own description (a Tea's combat counter). Must only change <paramref name="copy"/>.
+    /// </summary>
+    public virtual void ApplyEffectToPreview(RelicModel copy) { }
 
     /// <summary> Whether "&lt;RELIC_ID&gt;.upgradedDescription" replaces the description while upgraded (if the key exists). </summary>
     public virtual bool UseUpgradedDescription => true;
@@ -78,4 +97,14 @@ public abstract class CustomRelicUpgrade<TRelic> : CustomRelicUpgrade where TRel
 
     /// <inheritdoc cref="CustomRelicUpgrade.OnUpgraded(RelicModel, int)"/>
     protected virtual Task OnUpgraded(TRelic relic, int newLevel) => Task.CompletedTask;
+
+    public sealed override void ApplyEffectToPreview(RelicModel copy) => ApplyEffectToPreview((TRelic)copy);
+
+    /// <inheritdoc cref="CustomRelicUpgrade.ApplyEffectToPreview(RelicModel)"/>
+    protected virtual void ApplyEffectToPreview(TRelic copy) { }
+
+    public sealed override LocString? UpgradeEffectText(RelicModel relic) => UpgradeEffectText((TRelic)relic);
+
+    /// <inheritdoc cref="CustomRelicUpgrade.UpgradeEffectText(RelicModel)"/>
+    protected virtual LocString? UpgradeEffectText(TRelic relic) => base.UpgradeEffectText(relic);
 }

@@ -143,6 +143,8 @@ public partial class SlotRelicScreen : Control, IOverlayScreen
         
         if (player.RunState.CurrentRoom is RestSiteRoom)
             SlottedRelicRestSiteSingleton.MarkJustSlotted(player);
+        // The relic swapped out may have been upgraded while slotted.
+        await Relics.RelicUpgrades.RunUpgradeEffects(player);
         return true;
     }
     

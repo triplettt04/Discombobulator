@@ -6,5 +6,8 @@
   "DISCOMBOBULATOR-NOT_SLOTTABLE.title": "Not Slottable",
   "DISCOMBOBULATOR-NOT_SLOTTABLE.description": "This relic can't be [gold]Slotted[/gold].",
   "DISCOMBOBULATOR-SLOTTED_RELICS_BUTTON.title": "Slotted Relics{Hotkey:choose(None):| ({})}",
-  "DISCOMBOBULATOR-SLOTTED_RELICS_BUTTON.description": "View your [gold]Slotted[/gold] relics."
+  "DISCOMBOBULATOR-SLOTTED_RELICS_BUTTON.description": "View your [gold]Slotted[/gold] relics.",
+  "DISCOMBOBULATOR-UPGRADE_EFFECT.line": "Upon upgrade, {Effect}",
+  "DISCOMBOBULATOR-UPGRADE_EFFECT.lineSlotted": "Once unslotted, {Effect}",
+  "DISCOMBOBULATOR-UPGRADE_EFFECT.repeatPickup": "trigger this effect again."
 }

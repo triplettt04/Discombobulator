@@ -2,10 +2,13 @@ using Discombobulator.DiscombobulatorCode.SlottedRelics;
 using HarmonyLib;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Relics;
+using MegaCrit.Sts2.Core.Localization;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Models.Relics;
 using MegaCrit.Sts2.Core.Entities.Cards;
+using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.Map;
+using MegaCrit.Sts2.Core.Nodes.CommonUi;
 using MegaCrit.Sts2.Core.Rooms;
 using MegaCrit.Sts2.Core.Runs;
 
@@ -24,6 +27,11 @@ public abstract class RepeatPickupUpgrade<TRelic> : CustomRelicUpgrade<TRelic> w
 
     /// <summary> The pickup effect; the relic's own by default. </summary>
     protected virtual Task Repeat(TRelic relic) => relic.AfterObtained();
+
+    /// <summary> The relic's own "upgradeEffect" text if it has one. </summary>
+    protected override LocString? UpgradeEffectText(TRelic relic) =>
+        base.UpgradeEffectText(relic)
+        ?? new LocString("static_hover_tips", "DISCOMBOBULATOR-UPGRADE_EFFECT.repeatPickup");
 }
 
 public class DowsingRodUpgrade : RepeatPickupUpgrade<DowsingRod>;
@@ -54,7 +62,6 @@ public class ClawsUpgrade : RepeatPickupUpgrade<Claws>;
 public class EmptyCageUpgrade : RepeatPickupUpgrade<EmptyCage>;
 public class FakeLeesWaffleUpgrade : RepeatPickupUpgrade<FakeLeesWaffle>;
 public class FakeMangoUpgrade : RepeatPickupUpgrade<FakeMango>;
-public class FurCoatUpgrade : RepeatPickupUpgrade<FurCoat>;
 public class GnarledHammerUpgrade : RepeatPickupUpgrade<GnarledHammer>;
 public class GoldenPearlUpgrade : RepeatPickupUpgrade<GoldenPearl>;
 public class KaleidoscopeUpgrade : RepeatPickupUpgrade<Kaleidoscope>;
@@ -145,6 +152,9 @@ public class SilkenTressUpgrade : RepeatPickupUpgrade<SilkenTress>
         relic.Status = RelicStatus.Normal;
         await relic.AfterObtained();
     }
+
+    /// <summary> No longer reads as used up. </summary>
+    protected override void ApplyEffectToPreview(SilkenTress copy) => SetIsUsed.Value?.Invoke(copy, false);
 }
 
 /// <summary>
@@ -160,6 +170,12 @@ public class GoldenCompassUpgrade : RepeatPickupUpgrade<GoldenCompass>
         SlottedRelicsSpire.ExtraGoldenPathAct[relic] = relic.Owner.RunState.CurrentActIndex + 1;
         return Task.CompletedTask;
     }
+
+    /// <summary> Nothing in the final Act. </summary>
+    protected override LocString? UpgradeEffectText(GoldenCompass relic) =>
+        relic.Owner.RunState.CurrentActIndex + 1 >= relic.Owner.RunState.Acts.Count
+            ? null
+            : base.UpgradeEffectText(relic);
 
     [HarmonyPatch(typeof(GoldenCompass), nameof(GoldenCompass.ModifyGeneratedMap))]
     internal static class MapPatch
@@ -184,8 +200,36 @@ public class GoldenCompassUpgrade : RepeatPickupUpgrade<GoldenCompass>
 
 // Repeat their pickup, any number of times.
 public class CauldronUpgrade : RepeatPickupUpgrade<Cauldron>;
-public class DustyTomeUpgrade : RepeatPickupUpgrade<DustyTome>;
 public class PaelsGrowthUpgrade : RepeatPickupUpgrade<PaelsGrowth>;
+
+/// <summary>
+/// Upgrades one of your character's Ancient cards in your Deck, if any can be, instead of giving its card again.
+/// </summary>
+public class DustyTomeUpgrade : RepeatPickupUpgrade<DustyTome>
+{
+    private static CardModel? UpgradableAncientCard(Player player)
+    {
+        var pool = player.Character.CardPool.AllCardIds;
+        return PileType.Deck.GetPile(player).Cards
+            .FirstOrDefault(c => c.Rarity == CardRarity.Ancient && c.IsUpgradable && pool.Contains(c.Id));
+    }
+
+    protected override Task Repeat(DustyTome relic)
+    {
+        if (UpgradableAncientCard(relic.Owner) is { } card)
+            CardCmd.Upgrade([card], CardPreviewStyle.HorizontalLayout);
+        return Task.CompletedTask;
+    }
+
+    protected override LocString? UpgradeEffectText(DustyTome relic)
+    {
+        if (UpgradableAncientCard(relic.Owner) is not { } card)
+            return null;
+        var text = base.UpgradeEffectText(relic);
+        text?.Add("Card", card.Title);
+        return text;
+    }
+}
 
 // Not upgradable in relic form.
 public class CircletUpgrade : NoRelicUpgrade<Circlet>;

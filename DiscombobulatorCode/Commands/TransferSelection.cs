@@ -1,6 +1,7 @@
 using Discombobulator.DiscombobulatorCode.Patches;
 using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.Models;
+using MegaCrit.Sts2.Core.Nodes.Combat;
 
 namespace Discombobulator.DiscombobulatorCode.Commands;
 
@@ -36,11 +37,23 @@ public sealed class TransferSelection(
     public AbstractModel Source { get; } = source;
     public bool TransferAll { get; } = transferAll;
 
+    public NPlayerHand.Mode HandMode =>
+        Kind == TransferSelectionKind.FromTo ? NPlayerHand.Mode.UpgradeSelect : NPlayerHand.Mode.SimpleSelect;
+
     public IDisposable Begin()
     {
         var previous = Current;
         Current = this;
         return new Scope(previous);
+    }
+
+    /// <summary> Applies the transfer to a preview copy of the selected card, when only one card is picked. </summary>
+    public void ApplySinglePreview(CardModel preview)
+    {
+        if (Kind == TransferSelectionKind.From)
+            ApplyGiverPreview(preview);
+        else
+            ApplyReceiverPreview(preview, Giver);
     }
 
     public void ApplyGiverPreview(CardModel preview)

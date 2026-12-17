@@ -35,7 +35,9 @@ public abstract class DiscombobulatorSlottedRelic(int maxCooldown, int currentCo
     
     public override Color DarkenedColor => new("008585");
     
-    private RelicModel Relic => ModelDb.GetById<RelicModel>(RelicId);
+    private RelicModel Relic => DescribedPlayer is { } player
+        ? SlottedRelicCatalog.RelicForDisplay(player, RelicId)
+        : ModelDb.GetById<RelicModel>(RelicId);
     
     public override string? CustomIconPath => Relic.ResolvedBigIconPath;
     private const float SpriteSize = 94f * 0.35f;

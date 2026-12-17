@@ -80,7 +80,7 @@ public sealed class LopsidedScale() : DiscombobulatorEvent("tinker_time")
             previewCards.Add(receiverCard);
         }
             
-        CardCmd.Preview(previewCards, 2f, CardPreviewStyle.EventLayout);
+        CardCmd.Preview(previewCards, 2f);
 
         var description = Page(kind == TransferKind.Damage ? "TIP_THE_SCALE" : "BALANCE_IT");
         description.Add("Giver", giver.Title);
