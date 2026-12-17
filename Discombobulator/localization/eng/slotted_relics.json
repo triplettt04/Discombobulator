@@ -332,7 +332,7 @@
   "DISCOMBOBULATOR-GOLDEN_COMPASS_SLOTTED.title": "Golden Compass",
   "DISCOMBOBULATOR-STORYBOOK_SLOTTED.description": "[gold]Siphon:[/gold] Raise your Max HP by [blue]{MaxHp:diff()}[/blue].",
   "DISCOMBOBULATOR-STORYBOOK_SLOTTED.title": "Storybook",
-  "DISCOMBOBULATOR-YUMMY_COOKIE_SLOTTED.description": "[gold]Siphon:[/gold] [gold]Upgrade[/gold] ALL cards in your [gold]Hand[/gold].",
+  "DISCOMBOBULATOR-YUMMY_COOKIE_SLOTTED.description": "[gold]Siphon:[/gold] For the next [blue]{YummyCookiePower:diff()}[/blue] {YummyCookiePower:plural:turn|turns}, your [gold]Upgraded[/gold] cards cost [blue]1[/blue] less {energyPrefix:energyIcons(1)}.",
   "DISCOMBOBULATOR-YUMMY_COOKIE_SLOTTED.title": "Yummy Cookie",
   "DISCOMBOBULATOR-DISTINGUISHED_CAPE_SLOTTED.description": "[gold]Siphon:[/gold] Add an [gold]Apparition{IfUpgraded:show:+|}[/gold] into your [gold]Draw Pile[/gold] and a [gold]Clumsy[/gold] into your [gold]Discard Pile[/gold].",
   "DISCOMBOBULATOR-DISTINGUISHED_CAPE_SLOTTED.title": "Distinguished Cape",

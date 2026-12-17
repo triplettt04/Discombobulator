@@ -115,5 +115,8 @@
   "DISCOMBOBULATOR-NIBBLE_POWER.title": "Nibble",
   "DISCOMBOBULATOR-SALVAGE_POWER.description": "At the end of your turn, gain [blue]1[/blue] [gold]Scrap[/gold], play it against a random enemy, and then [gold]Exhaust[/gold] it.",
   "DISCOMBOBULATOR-SALVAGE_POWER.smartDescription": "At the end of your turn, gain [blue]{Amount}[/blue] [gold]{Amount:plural:Scrap|Scraps}[/gold], play {Amount:plural:it|them} against a random enemy, and then [gold]Exhaust[/gold] {Amount:plural:it|them}.",
-  "DISCOMBOBULATOR-SALVAGE_POWER.title": "Salvage"
+  "DISCOMBOBULATOR-SALVAGE_POWER.title": "Salvage",
+  "DISCOMBOBULATOR-YUMMY_COOKIE_POWER.description": "For the next [blue]1[/blue] turn, your [gold]Upgraded[/gold] cards cost [blue]1[/blue] less {energyPrefix:energyIcons(1)}.",
+  "DISCOMBOBULATOR-YUMMY_COOKIE_POWER.smartDescription": "For the next [blue]{Amount}[/blue] {Amount:plural:turn|turns}, your [gold]Upgraded[/gold] cards cost [blue]1[/blue] less {energyPrefix:energyIcons(1)}.",
+  "DISCOMBOBULATOR-YUMMY_COOKIE_POWER.title": "Yummy Cookie"
 }
