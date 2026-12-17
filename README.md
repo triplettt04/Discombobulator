@@ -8,7 +8,7 @@ Some highlights:
 * **300+** slotted relic variants of base game relics
 * **15+** new relics (and their slotted variants)
 * **5+** potions
-* **9** events
+* **10** events
 * Full keyboard/controller support
 * Full multiplayer support
 

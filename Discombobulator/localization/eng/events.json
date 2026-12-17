@@ -128,5 +128,13 @@
   "DISCOMBOBULATOR-CRAZED_TINKERER.pages.INITIAL.options.REINFORCE_THEM.title": "Reinforce Them",
   "DISCOMBOBULATOR-CRAZED_TINKERER.pages.INITIAL.options.REINFORCE_THEM.description": "Obtain [gold]Reinforced Barrel[/gold].",
   "DISCOMBOBULATOR-CRAZED_TINKERER.pages.DESTROY_THEM.description": "His shoulders relax, and he walks to the workbench on his left. \"Yes, yes. That is it. That is the way.\"\n\nThen, faster than you thought was possible, he rushes over to the main controls of your contraption and rewires one of its levers through a module with an exhaust pipe. He pulls the lever, and smoke billows from the pipe.\n\n\"No scraps. NO SCRAPS!\"",
-  "DISCOMBOBULATOR-CRAZED_TINKERER.pages.REINFORCE_THEM.description": "His shoulders relax, and he walks to the workbench on his left. \"Yes, yes. That is it. That is the way.\"\n\nThen, faster than you thought was possible, he rushes over to the barrel of your contraption and rips it off, replacing it with his own modified version.\n\n\"More scraps. MORE SCRAPS!\""
+  "DISCOMBOBULATOR-CRAZED_TINKERER.pages.REINFORCE_THEM.description": "His shoulders relax, and he walks to the workbench on his left. \"Yes, yes. That is it. That is the way.\"\n\nThen, faster than you thought was possible, he rushes over to the barrel of your contraption and rips it off, replacing it with his own modified version.\n\n\"More scraps. MORE SCRAPS!\"",
+  "DISCOMBOBULATOR-GLOWING_BLUEPRINT.title": "Glowing Blueprint",
+  "DISCOMBOBULATOR-GLOWING_BLUEPRINT.pages.INITIAL.description": "Ahead of you, a stone tablet is hovering in place. You squint and make out the first few sentences inscribed into its surface.\n\nIt's a blueprint for specialized grease. You think it would improve you contraption's connection to its [gold]Slotted[/gold] relics.",
+  "DISCOMBOBULATOR-GLOWING_BLUEPRINT.pages.INITIAL.options.TAKE_IT.title": "Take It",
+  "DISCOMBOBULATOR-GLOWING_BLUEPRINT.pages.INITIAL.options.TAKE_IT.description": "Take [red]{HpLoss}[/red] damage. Obtain [gold]Grease Can[/gold].",
+  "DISCOMBOBULATOR-GLOWING_BLUEPRINT.pages.INITIAL.options.LOOK_PAST_IT.title": "Look Past It",
+  "DISCOMBOBULATOR-GLOWING_BLUEPRINT.pages.INITIAL.options.LOOK_PAST_IT.description": "Procure a [gold]Lubricant[/gold].",
+  "DISCOMBOBULATOR-GLOWING_BLUEPRINT.pages.TAKE_IT.description": "You yank the tablet from its position, but it's lighter than you expect. It [red]SMACKS[/red] you in the face.\n\nYou spend some time following its instructions until you've produced the liquid gold. Your contraption almost purrs in excitement.",
+  "DISCOMBOBULATOR-GLOWING_BLUEPRINT.pages.LOOK_PAST_IT.description": "There's no time to recreate what may be complete nonsense. As you glance past the tablet, you see another's attempt littered on the ground.\n\nIt may not be revolutionary, but [gold]Lubricant[/gold] can always come in handy."
 }

@@ -10,6 +10,7 @@
   * `Golden Compass` reworked from Cooldown 3 with "Give 1(2) Mushroom to ALL enemies" -> Cooldown 3 with "Deal 3 damage to a random enemy for each of your non-Slotted relics".
   * `Yummy Cookie` reworked from Cooldown 1(0) with "Upgrade ALL cards in your Hand" -> Cooldown 1 with "For the next 1(2) turn, your Upgraded cards cost 1 less energy". 
 * **Events:**
+  * Added `Glowing Blueprint`
   * `Relic Fence` now offers an upgraded relic when the Slotted relic you would trade for it is upgraded.
   * `Relic Fence` only shows up once you have 3 Slotted relics and past Act 1.
   * `Echoes of Temptation` only shows up once you are past Act 1.
