@@ -1,3 +1,4 @@
+using Discombobulator.DiscombobulatorCode.Relics.Event;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Models.Relics;
@@ -130,6 +131,8 @@ public class DarkstonePeriaptUpgrade() : VarChangeUpgrade<DarkstonePeriapt>((Max
 public class ExerciseMatUpgrade() : VarChangeUpgrade<ExerciseMat>(("StretchPower", 3));
 
 public class WhittlingKnifeUpgrade() : VarChangeUpgrade<WhittlingKnife>(("AimPower", 2));
+
+public class ToxicBreathUpgrade() : VarChangeUpgrade<ToxicBreath>(("PoisonPower", 2));
 
 // ---- Relics that start at 1, where the automatic +2/+3 would triple or quadruple them: +1 instead. ----
 

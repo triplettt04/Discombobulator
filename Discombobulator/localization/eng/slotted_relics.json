@@ -645,5 +645,7 @@
   "DISCOMBOBULATOR-REINFORCED_BARREL_SLOTTED.title": "Reinforced Barrel",
   "DISCOMBOBULATOR-REINFORCED_BARREL_SLOTTED.description": "[gold]Siphon:[/gold] Your cards with 0 base damage or [gold]Block[/gold] have {ReusePower} more.",
   "DISCOMBOBULATOR-SWORD_OF_STONE_SLOTTED.title": "Sword Of Stone",
-  "DISCOMBOBULATOR-SWORD_OF_STONE_SLOTTED.description": "[gold]Siphon:[/gold] Max [gold]Cooldown[/gold] increases by [blue]1[/blue]. If [blue]{Siphons:diff()}[/blue] or greater, gain [blue]{StrengthPower:diff()}[/blue] [gold]Strength[/gold]."
+  "DISCOMBOBULATOR-SWORD_OF_STONE_SLOTTED.description": "[gold]Siphon:[/gold] Max [gold]Cooldown[/gold] increases by [blue]1[/blue]. If [blue]{Siphons:diff()}[/blue] or greater, gain [blue]{StrengthPower:diff()}[/blue] [gold]Strength[/gold].",
+  "DISCOMBOBULATOR-TOXIC_BREATH_SLOTTED.title": "Toxic Breath",
+  "DISCOMBOBULATOR-TOXIC_BREATH_SLOTTED.description": "[gold]Siphon:[/gold] Eat [blue]{MushroomPower:diff()}[/blue] [gold]{MushroomPower:plural:Mushroom|Mushrooms}[/gold]. Apply [blue]{PoisonPower:diff()}[/blue] [gold]Poison[/gold] to ALL enemies."
 }
