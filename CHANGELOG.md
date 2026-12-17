@@ -1,5 +1,9 @@
 ﻿# Changelog
-## 0.3.1
+## 0.4.0
+### Changes
+* `Pull The Lever` buffed/reworked from a 1-cost Skill with "Siphon 1(2)" -> 1-cost Attack with "Deal 4 damage. Siphon 1(2)."
+
+## TBD
 ### Visual Changes
 * Upgraded relics and Slotted relics now show a green "+" on their icon.
 * The Merchant's relic upgrade screens has a new layout with improved usability and green preview text.
