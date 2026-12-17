@@ -15,6 +15,7 @@
   * `Relic Fence` only shows up once you have 3 Slotted relics and past Act 1.
   * `Echoes of Temptation` only shows up once you are past Act 1.
   * `The Mycologist` now shows up if you have `Overgrowth` as your only Mushroom card.
+  * `The Lever`'s relic/Clumsy lever now starts at 2:2 ratio, so chance goes from 50/50, 33/67, ... -> 50/50, 40/60, ...
 
 ## TBD
 ### Visual Changes
