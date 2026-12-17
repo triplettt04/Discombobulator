@@ -12,7 +12,7 @@ namespace Discombobulator.DiscombobulatorCode.Nodes;
 /// <summary>
 /// The player's character with their relic slots (orbs) around it, as shown outside combat.
 /// Used by <see cref="SlotRelicScreen"/> (rest site) and <see cref="SlottedRelicViewScreen"/> (top bar).
-/// Filled slots show the same tips as the Slot Relic grid (<see cref="SlottedRelicTips.ForSlot"/>).
+/// Filled slots show the relic's merged tip (<see cref="SlottedRelicTips.ForSlot"/>).
 /// </summary>
 public static class SlottedRelicLineup
 {
@@ -24,8 +24,9 @@ public static class SlottedRelicLineup
     /// <summary>
     /// Adds the character and its slots to <paramref name="parent"/>, with the character's feet at
     /// <paramref name="anchor"/> (fractions of the parent's size). Returns the slots in order.
+    /// <paramref name="dimNormal"/> greys out the normal (disabled) effect in the slots' tips.
     /// </summary>
-    public static List<Slot> Build(Control parent, Player player, Vector2 anchor)
+    public static List<Slot> Build(Control parent, Player player, Vector2 anchor, bool dimNormal)
     {
         // Anchor point for the character's feet
         var feet = new Control { Name = "CharacterAnchor", MouseFilter = Control.MouseFilterEnum.Ignore };
@@ -95,7 +96,7 @@ public static class SlottedRelicLineup
             if (current != null)
             {
                 ShowSlottedRelic(orb, current);
-                NodeHoverTips.Set(orb, SlottedRelicTips.ForSlot(player, current));
+                NodeHoverTips.Set(orb, [SlottedRelicTips.ForSlot(player, current, dimNormal)]);
             }
             else
                 HideOrbValues(orb);

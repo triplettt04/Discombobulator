@@ -61,7 +61,7 @@ public partial class SlottedRelicViewScreen : Control, ICapstoneScreen
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         MouseFilter = MouseFilterEnum.Stop;
 
-        _slots.AddRange(SlottedRelicLineup.Build(this, _player, new Vector2(0.5f, 0.74f)));
+        _slots.AddRange(SlottedRelicLineup.Build(this, _player, new Vector2(0.5f, 0.74f), dimNormal: true));
         foreach (var (orb, _) in _slots)
         {
             orb.FocusMode = FocusModeEnum.All;

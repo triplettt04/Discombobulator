@@ -120,16 +120,10 @@ public abstract class MerchantServiceEntry(Player player) : MerchantEntry(player
         return (await synchronizer.WaitForRemoteChoice(_player, choiceId)).AsIndexOrNull();
     }
 
-    protected List<IHoverTip> GridTips(RelicModel relic) =>
-        SlottedRelicCatalog.CanSlot(_player) ? SlottedRelicTips.SlottedList(relic) : [];
-
-    /// <summary> Preview tips: the relic's normal description, then its slotted description if the player can slot. </summary>
-    protected List<IHoverTip> PreviewTips(RelicModel relic) => [relic.HoverTip, .. GridTips(relic)];
-
     /// <summary>
     /// The pick screen's entry for upgrading <paramref name="current"/> into <paramref name="upgraded"/> (a display
     /// copy). The grid and the preview's right side show the upgraded tips, with the changes in green and the
-    /// upgrade's one-time effect as the relic tip's last line. A slotted relic's effect waits until it's unslotted.
+    /// upgrade's one-time effect as the normal description's last line. A slotted relic's effect waits until it's unslotted.
     /// </summary>
     protected RelicPickOption UpgradeOption(RelicModel current, RelicModel upgraded, bool slotted)
     {
@@ -147,8 +141,14 @@ public abstract class MerchantServiceEntry(Player player) : MerchantEntry(player
         }
 
         var relicTip = UpgradePreviewText.Highlight(current.HoverTip, upgraded.HoverTip, effectLine);
-        var slottedTips = GridTips(current).Zip(GridTips(upgraded), (b, a) => UpgradePreviewText.Highlight(b, a)).ToList();
-        return new RelicPickOption(current, [.. slottedTips, relicTip], PreviewTips(current), [relicTip, .. slottedTips]);
+        IHoverTip currentTip = current.HoverTip;
+        if (SlottedRelicCatalog.CanSlot(_player) &&
+            SlottedRelicTips.Section(current) is { } before && SlottedRelicTips.Section(upgraded) is { } after)
+        {
+            currentTip = SlottedRelicTips.Merge(currentTip, before);
+            relicTip = SlottedRelicTips.Merge(relicTip, UpgradePreviewText.Highlight(before, after));
+        }
+        return new RelicPickOption(current, [relicTip], [currentTip], [relicTip]);
     }
 
     /// <summary> A fresh copy of the relic at the given upgrade level, for display. </summary>

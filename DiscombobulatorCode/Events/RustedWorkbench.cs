@@ -157,8 +157,7 @@ public sealed class RustedWorkbench() : DiscombobulatorEvent("tinker_time")
     private RelicPickOption PickOption(ModelId relicId)
     {
         var relic = SlottedRelicCatalog.RelicFormForDisplay(Player, relicId);
-        List<IHoverTip> gridTips = SlottedRelicTips.SlottedList(relic);
-        List<IHoverTip> previewTips = [relic.HoverTip, .. gridTips];
-        return new RelicPickOption(relic, [.. gridTips, relic.HoverTip], previewTips, previewTips);
+        List<IHoverTip> tips = [SlottedRelicTips.Merged(relic)];
+        return new RelicPickOption(relic, tips, tips, tips);
     }
 }

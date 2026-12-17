@@ -15,8 +15,7 @@ public class ToolBelt() : DiscombobulatorRelic
     protected override IEnumerable<IHoverTip> ExtraHoverTips =>
     [
         HoverTipFactory.FromKeyword(DiscombobulatorKeywords.Siphon),
-        HoverTipFactory.FromKeyword(DiscombobulatorKeywords.Slotted),
-        SlottedRelicTips.Unslottable
+        HoverTipFactory.FromKeyword(DiscombobulatorKeywords.Slotted)
     ];
 
     public override async Task AfterPlayerTurnStart(PlayerChoiceContext choiceContext, Player player)

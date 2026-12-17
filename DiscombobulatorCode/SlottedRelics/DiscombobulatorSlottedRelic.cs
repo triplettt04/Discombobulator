@@ -75,29 +75,10 @@ public abstract class DiscombobulatorSlottedRelic(int maxCooldown, int currentCo
 
     public override string? CustomChannelSfx => "event:/sfx/characters/defect/defect_glass_channel";
 
-    private const string CooldownTipTable = "static_hover_tips";
-    private const string CooldownTipKey = "DISCOMBOBULATOR-SLOTTED_COOLDOWN";
     public const string LocTable = "slotted_relics";
-    
-    public List<IHoverTip> OrbHoverTips =>
-        [.. ExtraHoverTips, new HoverTip(this, DynamicDescription), CooldownHoverTip];
 
-    /// <summary> HoverTip that appends after OrbModel.HoverTips </summary>
-    public IHoverTip CooldownHoverTip
-    {
-        get
-        {
-            var description = new LocString(CooldownTipTable, CooldownTipKey + ".description");
-            // At 0 it's ready now, so the text drops "in N turns".
-            description.Add("OnCooldown", CurrentCooldown > 0);
-            description.Add("CurrentCooldown", CurrentCooldown);
-            description.Add("HasInfiniteCooldown", HasInfiniteCooldown);
-            description.Add("IsInfiniteCooldown", HasInfiniteCooldown && CurrentCooldown != 0);
-            description.Add("MaxCooldown", MaxCooldown);
-            return new HoverTip(new LocString(CooldownTipTable, CooldownTipKey + ".title"), description, null);
-        }
-    }
-    
+    public IEnumerable<IHoverTip> ExtraTips => ExtraHoverTips;
+
     public override decimal PassiveVal => MaxCooldown;
     public override decimal EvokeVal => CurrentCooldown;
 
@@ -225,6 +206,18 @@ public abstract class DiscombobulatorSlottedRelic(int maxCooldown, int currentCo
                     energyVar.ColorPrefix = prefix;
             }
 
+            if (DescribedPlayer is { } player)
+            {
+                var preview = new LocString(LocTable, Id.Entry + ".preview");
+                if (AddPreviewVars(preview, player))
+                {
+                    var withPreview = new LocString(LocTable, "DISCOMBOBULATOR-SLOTTED_PREVIEW");
+                    withPreview.Add("Description", description);
+                    withPreview.Add("Preview", preview);
+                    description = withPreview;
+                }
+            }
+
             // Repeat and triggers both show as one "Repeat this N times." line.
             var repeats = new DynamicVar(RepeatsKey, (DynamicVars.TryGetValue(RepeatKey, out var repeat) ? repeat.BaseValue : 1) - 1)
             {
@@ -233,16 +226,7 @@ public abstract class DiscombobulatorSlottedRelic(int maxCooldown, int currentCo
             var wrapped = new LocString(LocTable, TimesDescriptionKey);
             wrapped.Add("Description", description);
             wrapped.Add(repeats);
-
-            if (DescribedPlayer is not { } player)
-                return wrapped;
-            var preview = new LocString(LocTable, Id.Entry + ".preview");
-            if (!AddPreviewVars(preview, player))
-                return wrapped;
-            var withPreview = new LocString(LocTable, "DISCOMBOBULATOR-SLOTTED_PREVIEW");
-            withPreview.Add("Description", wrapped);
-            withPreview.Add("Preview", preview);
-            return withPreview;
+            return wrapped;
         }
     }
 

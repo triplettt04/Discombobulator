@@ -4,8 +4,12 @@
 * The Merchant's relic upgrade screens has a new layout with improved usability and green preview text.
 * Relic upgrade previews now show the upgrade's one-time effect, if applicable.
 * The card selection prompt for Transferring to/from a single card is now visually distinct from when you must choose two.
+* A relic's normal and Slotted descriptions are now combined into a single hovertip.
+* Relics in your inventory now show their Slotted description during combat.
+* "Repeat X times" on Slotted relics now appears below the calculated value it repeats.
 
 ### Bug Fixes
+* Relic hovertips now include permanent changes to their Slotted variant (ex. from `Relic Fence`).
 * Keyboard/Controller can no longer move around the relic grid behind the Merchant's relic upgrade preview.
 * Upgrading a Slotted relic no longer triggers the normal relic's upgrade instantly (it now only triggers once you unslot the relic).
 * Upgrading `Fur Coat` now properly marks additional combats ahead of you.

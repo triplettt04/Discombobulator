@@ -126,15 +126,24 @@ public static class SlottedRelicVisualPatch
 }
 
 [HarmonyPatch(typeof(OrbModel), nameof(OrbModel.HoverTips), MethodType.Getter)]
-public static class SlottedRelicCooldownTipPatch
+public static class SlottedRelicOrbTipPatch
 {
     [HarmonyPrefix]
     public static bool Prefix(OrbModel __instance, ref IEnumerable<IHoverTip> __result)
     {
-        if (__instance is not DiscombobulatorSlottedRelic slottedRelic)
+        if (__instance is not DiscombobulatorSlottedRelic)
             return true;
 
-        __result = slottedRelic.OrbHoverTips;
+        __result = [];
         return false;
+    }
+
+    // Set last: BaseLib adds its "from which mod" line to an orb's last tip, which here can be a keyword's.
+    [HarmonyPostfix]
+    [HarmonyPriority(Priority.Last)]
+    public static void Postfix(OrbModel __instance, ref IEnumerable<IHoverTip> __result)
+    {
+        if (__instance is DiscombobulatorSlottedRelic slottedRelic)
+            __result = SlottedRelicTips.ForOrb(slottedRelic);
     }
 }

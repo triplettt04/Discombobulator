@@ -1,6 +1,5 @@
 using Discombobulator.DiscombobulatorCode.SlottedRelics;
 using HarmonyLib;
-using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Context;
 using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.HoverTips;
@@ -12,26 +11,35 @@ namespace Discombobulator.DiscombobulatorCode.Patches;
 [HarmonyPatch(typeof(RelicModel))]
 public static class SlottedRelicHoverTipPatch
 {
+    // Last, so the slotted section can go above the "from which mod" line BaseLib adds to the relic's tip.
     [HarmonyPostfix]
+    [HarmonyPriority(Priority.Last)]
     [HarmonyPatch(nameof(RelicModel.HoverTips), MethodType.Getter)]
-    public static void HoverTips(RelicModel __instance, ref IEnumerable<IHoverTip> __result) =>
-        __result = AppendSlottedTip(__instance, __result);
+    public static void HoverTips(RelicModel __instance, ref IEnumerable<IHoverTip> __result)
+    {
+        if (!ShowsSlotted(__instance))
+            return;
+
+        var tips = __result.ToList();
+        int own = tips.FindIndex(t => t.CanonicalModel is RelicModel relic && relic.Id == __instance.Id);
+        if (own < 0)
+            return;
+
+        tips[own] = SlottedRelicTips.Merge(tips[own], __instance);
+        __result = tips;
+    }
 
     [HarmonyPostfix]
+    [HarmonyPriority(Priority.Last)]
     [HarmonyPatch(nameof(RelicModel.HoverTipsExcludingRelic), MethodType.Getter)]
-    public static void HoverTipsExcludingRelic(RelicModel __instance, ref IEnumerable<IHoverTip> __result) =>
-        __result = AppendSlottedTip(__instance, __result);
-
-    private static IEnumerable<IHoverTip> AppendSlottedTip(RelicModel relic, IEnumerable<IHoverTip> tips)
+    public static void HoverTipsExcludingRelic(RelicModel __instance, ref IEnumerable<IHoverTip> __result)
     {
-        if (CombatManager.Instance.IsInProgress)
-            return tips;
-
-        if (ViewingPlayer(relic) is not { } player || !SlottedRelicCatalog.CanSlot(player))
-            return tips;
-
-        return tips.Append(SlottedRelicTips.ForRelic(relic));
+        if (ShowsSlotted(__instance))
+            __result = __result.Prepend(SlottedRelicTips.Standalone(__instance));
     }
+
+    private static bool ShowsSlotted(RelicModel relic) =>
+        ViewingPlayer(relic) is { } player && SlottedRelicCatalog.CanSlot(player);
 
     private static Player? ViewingPlayer(RelicModel relic)
     {

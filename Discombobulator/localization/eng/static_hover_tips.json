@@ -1,10 +1,9 @@
 {
   "DISCOMBOBULATOR-SLOTTED.description": "Disables a relic's normal effects to be used in combat instead.",
   "DISCOMBOBULATOR-SLOTTED.title": "Slotted",
-  "DISCOMBOBULATOR-SLOTTED_COOLDOWN.description": "When [gold]Siphoned[/gold], goes to sleep for [blue]{HasInfiniteCooldown:∞|{MaxCooldown}}[/blue] {MaxCooldown:plural:turn|turns}.\nReady to be [gold]Siphoned[/gold]{OnCooldown: in [blue]{IsInfiniteCooldown:∞|{CurrentCooldown}}[/blue] {CurrentCooldown:plural:turn|turns}|}.",
-  "DISCOMBOBULATOR-SLOTTED_COOLDOWN.title": "Cooldown",
-  "DISCOMBOBULATOR-NOT_SLOTTABLE.title": "Not Slottable",
-  "DISCOMBOBULATOR-NOT_SLOTTABLE.description": "This relic can't be [gold]Slotted[/gold].",
+  "DISCOMBOBULATOR-SLOTTED_SECTION.header": "[b][font_size=22][gold]Slotted[/gold][/font_size][/b]",
+  "DISCOMBOBULATOR-SLOTTED_SECTION.cooldownLive": "[gold]Cooldown:[/gold] [blue]{HasInfiniteCooldown:∞|{MaxCooldown}}[/blue] {MaxCooldown:plural:turn|turns} (ready{OnCooldown: in [blue]{IsInfiniteCooldown:∞|{CurrentCooldown}}[/blue] {CurrentCooldown:plural:turn|turns}|}).",
+  "DISCOMBOBULATOR-SLOTTED_SECTION.unslottable": "Can't be Slotted.",
   "DISCOMBOBULATOR-SLOTTED_RELICS_BUTTON.title": "Slotted Relics{Hotkey:choose(None):| ({})}",
   "DISCOMBOBULATOR-SLOTTED_RELICS_BUTTON.description": "View your [gold]Slotted[/gold] relics.",
   "DISCOMBOBULATOR-UPGRADE_EFFECT.line": "Upon upgrade, {Effect}",

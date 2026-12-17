@@ -249,7 +249,7 @@ public partial class SlotRelicScreen : Control, IOverlayScreen
 
     private void BuildCharacterAndSlots()
     {
-        var lineup = SlottedRelicLineup.Build(this, _player, new Vector2(0.24f, 0.74f));
+        var lineup = SlottedRelicLineup.Build(this, _player, new Vector2(0.24f, 0.74f), dimNormal: false);
         for (int i = 0; i < lineup.Count; i++)
         {
             var (orb, current) = lineup[i];
@@ -335,7 +335,7 @@ public partial class SlotRelicScreen : Control, IOverlayScreen
 
             var entry = new RelicEntry(i, relic, holder);
             _relics.Add(entry);
-            NodeHoverTips.Set(holder, [SlottedRelicTips.ForRelic(relic), relic.HoverTip]);
+            NodeHoverTips.Set(holder, [SlottedRelicTips.Merged(relic)]);
             holder.Connect(NClickableControl.SignalName.Released,
                 Callable.From<NClickableControl>(_ => OnRelicPressed(entry)));
             holder.Connect(Control.SignalName.FocusEntered, Callable.From(() => OnHolderFocused(holder)));

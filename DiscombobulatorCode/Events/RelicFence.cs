@@ -147,19 +147,9 @@ public sealed class RelicFence() : DiscombobulatorEvent("relic_trader")
         SetEventFinished(description);
     }
 
-    private IEnumerable<IHoverTip> TradeHoverTips(int index)
-    {
-        List<IHoverTip> tips = [];
-        
-        var owned = SlottedRelicCatalog.Create(OwnedSlottedRelics[index], Player);
-        var ownedRelic = ModelDb.GetById<RelicModel>(owned.RelicId);
-        
-        tips.Add(ownedRelic.HoverTip);
-        tips.AddRange(SlottedRelicTips.SlottedList(ownedRelic));
-
-        var newRelic = NewRelics[index];
-        tips.Add(newRelic.HoverTip);
-        tips.AddRange(SlottedRelicTips.SlottedList(newRelic));
-        return tips;
-    }
+    private IEnumerable<IHoverTip> TradeHoverTips(int index) =>
+    [
+        SlottedRelicTips.Merged(SlottedRelicCatalog.RelicFormForDisplay(Player, OwnedSlottedRelics[index])),
+        SlottedRelicTips.Merged(NewRelics[index])
+    ];
 }
