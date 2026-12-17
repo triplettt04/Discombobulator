@@ -4,6 +4,10 @@
 * **Cards:**
   * `Pull The Lever` buffed/reworked from a 1-cost Skill with "Siphon 1(2)" -> 1-cost Attack with "Deal 4 damage. Siphon 1(2)".
   * `Jeer` buffed from "Draw 1 card. Apply 2(3) Vulnerable" -> "Draw 1(2) card. Apply 2 Vulnerable".
+* **Slotted Relics:**
+  * `Booming Conch` nerfed from "Draw 2(3) cards. Gain 1(2) energy" -> "Draw 2 cards. Gain 1(2) energy".
+  * `Diamond Diadem` buffed from Cooldown 2 with "Gain 10(12) Block. Gain 1(2) Blur" -> Cooldown 3 with "Gain 20 Block. Gain 1(2) Blur".
+  * `Golden Compass` reworked from Cooldown 3 with "Give 1(2) Mushroom to ALL enemies" -> Cooldown 3 with "Deal 3 damage to a random enemy for each of your non-Slotted relics".
 * **Events:**
   * `Relic Fence` now offers an upgraded relic when the Slotted relic you would trade for it is upgraded.
   * `Relic Fence` only shows up once you have 3 Slotted relics and past Act 1.

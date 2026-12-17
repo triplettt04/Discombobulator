@@ -10,12 +10,12 @@ using MegaCrit.Sts2.Core.ValueProps;
 namespace Discombobulator.DiscombobulatorCode.SlottedRelics.Ancient;
 
 public class DiamondDiademSlotted() : DiscombobulatorSlottedRelic(
-    maxCooldown: 2,
+    maxCooldown: 3,
     currentCooldown: 0,
     relicId: ModelDb.GetId<DiamondDiadem>()
 )
 {
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new BlockVar(10, ValueProp.Unpowered), new PowerVar<BlurPower>(1)];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new BlockVar(20, ValueProp.Unpowered), new PowerVar<BlurPower>(1)];
 
     public override async Task Passive(
         PlayerChoiceContext choiceContext,
@@ -24,4 +24,6 @@ public class DiamondDiademSlotted() : DiscombobulatorSlottedRelic(
         await CreatureCmd.GainBlock(Owner.Creature, Amount(DynamicVars.Block), ValueProp.Unpowered, null);
         await PowerCmd.Apply<BlurPower>(choiceContext, Owner.Creature, Amount(DynamicVars["BlurPower"]), Owner.Creature, null);
     }
+
+    protected override void OnUpgrade() => DynamicVars["BlurPower"].UpgradeValueBy(1);
 }

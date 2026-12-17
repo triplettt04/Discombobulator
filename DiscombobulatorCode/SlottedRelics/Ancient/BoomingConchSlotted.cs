@@ -22,4 +22,6 @@ public class BoomingConchSlotted() : DiscombobulatorSlottedRelic(
         await CardPileCmd.Draw(choiceContext, Amount(DynamicVars.Cards), Owner);
         await PlayerCmd.GainEnergy(Amount(DynamicVars.Energy), Owner);
     }
+
+    protected override void OnUpgrade() => DynamicVars.Energy.UpgradeValueBy(1);
 }
