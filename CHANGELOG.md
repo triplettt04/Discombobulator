@@ -9,6 +9,7 @@
 * Relics in your inventory now show their Slotted description during combat.
 * "Repeat X times" on Slotted relics now appears below the calculated value it repeats.
 * Added character dialogue with The Architect.
+* Slotted relics inside the contraption in combat now match the order of the orb slots.
 
 ### Bug Fixes
 * Relic hovertips now include permanent changes to their Slotted variant (ex. from `Relic Fence`).

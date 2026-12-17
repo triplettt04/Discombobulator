@@ -11,7 +11,8 @@ namespace Discombobulator.DiscombobulatorCode.Nodes;
 /// <summary>
 /// Drives the relic sockets on the Discombobulator's contraption (combat model). Lives on the drum node; its
 /// children Socket_1..Socket_10 each have Frame (open socket), Relic (icon) and Plate (locked cover) sprites.
-/// Sockets 1-3 are the inner triangle, 4-10 the outer ring clockwise from the top, matching orb slot order.
+/// Sockets 1-3 are the inner triangle (bottom right, top, bottom left: right to left like the orb slots), 4-10 the
+/// outer ring clockwise from the top.
 /// <list type="bullet">
 /// <item>Socket i is open while the player has at least i orb slots, otherwise it shows the bolted plate.</item>
 /// <item>An open socket shows the icon of the slotted relic in that slot, or stays empty.</item>

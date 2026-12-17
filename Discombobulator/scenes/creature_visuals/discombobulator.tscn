@@ -3156,7 +3156,7 @@ offset = Vector2(-148, -148)
 scale = Vector2(0.5, 0.5)
 
 [node name="Socket_1" type="Node2D" parent="Visuals/Gun/drum"]
-position = Vector2(0, -23)
+position = Vector2(19.92, 11.5)
 
 [node name="Frame" type="Sprite2D" parent="Visuals/Gun/drum/Socket_1"]
 texture = ExtResource("tex_socket_frame")
@@ -3175,7 +3175,7 @@ scale = Vector2(0.5, 0.5)
 visible = false
 
 [node name="Socket_2" type="Node2D" parent="Visuals/Gun/drum"]
-position = Vector2(19.92, 11.5)
+position = Vector2(0, -23)
 
 [node name="Frame" type="Sprite2D" parent="Visuals/Gun/drum/Socket_2"]
 texture = ExtResource("tex_socket_frame")
