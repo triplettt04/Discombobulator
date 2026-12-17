@@ -1,10 +1,10 @@
 using Discombobulator.DiscombobulatorCode.Nodes;
+using Discombobulator.DiscombobulatorCode.Relics;
 using Discombobulator.DiscombobulatorCode.SlottedRelics;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.Events;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
-using MegaCrit.Sts2.Core.HoverTips;
 using MegaCrit.Sts2.Core.Localization;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models;
@@ -118,7 +118,7 @@ public sealed class RustedWorkbench() : DiscombobulatorEvent("tinker_time")
         TallyPick("overclock", chosen);
         SlottedRelicsSpire.LostSlots[Player] += SlotsLost;
         UnslotOverflow(Player, keep: chosen);
-        await Relics.RelicUpgrades.RunUpgradeEffects(Player);
+        await RelicUpgrades.RunUpgradeEffects(Player);
 
         var description = Page("OVERCLOCK");
         description.Add("Relic", RelicTitle(chosen));
@@ -157,7 +157,11 @@ public sealed class RustedWorkbench() : DiscombobulatorEvent("tinker_time")
     private RelicPickOption PickOption(ModelId relicId)
     {
         var relic = SlottedRelicCatalog.RelicFormForDisplay(Player, relicId);
-        List<IHoverTip> tips = [SlottedRelicTips.Merged(relic)];
-        return new RelicPickOption(relic, tips, tips, tips);
+        var current = SlottedRelicTips.Merged(relic);
+        var overclocked = current;
+        if (SlottedRelicTips.Section(relic) is { } before &&
+            SlottedRelicTips.Section(relic, previewDoubled: true) is { } after)
+            overclocked = SlottedRelicTips.Merge(relic.HoverTip, UpgradePreviewText.Highlight(before, after));
+        return new RelicPickOption(relic, [overclocked], [current], [overclocked]);
     }
 }

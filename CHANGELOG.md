@@ -13,6 +13,7 @@
 
 ### Bug Fixes
 * Relic hovertips now include permanent changes to their Slotted variant (ex. from `Relic Fence`).
+* `Rusted Workbench` now shows the added "Repeat 1 time" to the Slotted relic in the Overclock option.
 * Keyboard/Controller can no longer move around the relic grid behind the Merchant's relic upgrade preview.
 * Upgrading a Slotted relic no longer triggers the normal relic's upgrade instantly (it now only triggers once you unslot the relic).
 * Upgrading `Fur Coat` now properly marks additional combats ahead of you.

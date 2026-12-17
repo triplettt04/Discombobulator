@@ -46,9 +46,18 @@ public static partial class SlottedRelicTips
     /// <summary> Adds an already-built <see cref="Section(RelicModel)"/> to a relic's own tip. </summary>
     public static IHoverTip Merge(IHoverTip relicTip, string section) => AddText(relicTip, "\n\n" + section);
 
-    /// <summary> The "Slotted" section's text, or null if the relic can't be slotted. </summary>
-    public static string? Section(RelicModel relic) =>
-        SlottedFor(relic) is { } slotted ? Section(slotted, liveCooldown: false) : null;
+    /// <summary>
+    /// The "Slotted" section's text, or null if the relic can't be slotted. <paramref name="previewDoubled"/> shows it
+    /// as if it were already doubled.
+    /// </summary>
+    public static string? Section(RelicModel relic, bool previewDoubled = false)
+    {
+        if (SlottedFor(relic) is not { } slotted)
+            return null;
+        if (previewDoubled)
+            slotted.IsDoubled = true;
+        return Section(slotted, liveCooldown: false);
+    }
 
     /// <summary>
     /// Main tip for a filled slot outside combat: the relic at its slotted upgrade level. Falls back to only the
