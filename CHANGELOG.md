@@ -1,7 +1,13 @@
 ﻿# Changelog
 ## 0.4.0
 ### Changes
-* `Pull The Lever` buffed/reworked from a 1-cost Skill with "Siphon 1(2)" -> 1-cost Attack with "Deal 4 damage. Siphon 1(2)."
+* **Cards:**
+  * `Pull The Lever` buffed/reworked from a 1-cost Skill with "Siphon 1(2)" -> 1-cost Attack with "Deal 4 damage. Siphon 1(2)."
+* **Events:**
+  * `Relic Fence` now offers an upgraded relic when the Slotted relic you would trade for it is upgraded.
+  * `Relic Fence` only shows up once you have 3 Slotted relics and past Act 1.
+  * `Echoes of Temptation` only shows up once you are past Act 1.
+  * `The Mycologist` now shows up if you have `Overgrowth` as your only Mushroom card.
 
 ## TBD
 ### Visual Changes

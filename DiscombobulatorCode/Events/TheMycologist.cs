@@ -21,7 +21,8 @@ public sealed class TheMycologist() : DiscombobulatorEvent("hungry_for_mushrooms
     {
         return base.IsAllowed(runState) && runState.Players.Any(
             p => p.Deck.Cards.Any(
-                c => c.DynamicVars.ContainsKey(MushroomPower.Name)));
+                c => c.DynamicVars.ContainsKey(MushroomPower.Name) || 
+                     c.DynamicVars.ContainsKey(OvergrowthPower.Name)));
     }
 
     private List<RollableEffect> Offered

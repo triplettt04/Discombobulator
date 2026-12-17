@@ -14,7 +14,7 @@ public class EchoesOfTemptation() : DiscombobulatorEvent("lost_wisp")
     public const int _goldVariance = 15;
     public const string _goldGain = "GoldGain";
     
-    public override bool IsAllowed(IRunState runState) => true;
+    public override bool IsAllowed(IRunState runState) => runState.CurrentActIndex > 0;
 
     protected override IEnumerable<DynamicVar> CanonicalVars => [
         new GoldVar(_baseGold),

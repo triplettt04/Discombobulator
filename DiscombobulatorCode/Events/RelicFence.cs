@@ -1,3 +1,4 @@
+using Discombobulator.DiscombobulatorCode.Patches;
 using Discombobulator.DiscombobulatorCode.SlottedRelics;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Relics;
@@ -8,6 +9,7 @@ using MegaCrit.Sts2.Core.HoverTips;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Models.CardPools;
+using MegaCrit.Sts2.Core.Runs;
 
 namespace Discombobulator.DiscombobulatorCode.Events;
 
@@ -23,6 +25,14 @@ public sealed class RelicFence() : DiscombobulatorEvent("relic_trader")
     private List<ModelId>? _owned;
     private List<RelicModel>? _new;
     private CardModel? _curse;
+    
+    public override bool IsAllowed(IRunState runState)
+    {
+        return base.IsAllowed(runState) && 
+               runState.CurrentActIndex != 0 && 
+               runState.Players.All(p => SlottedRelicCatalog.SlottedIds(p)
+                   .Count(id => NextRarity(Rarity(id)) != null) >= MaxTrades);
+    }
 
     protected override IEnumerable<DynamicVar> CanonicalVars =>
     [
@@ -57,6 +67,21 @@ public sealed class RelicFence() : DiscombobulatorEvent("relic_trader")
                 SlottedRelicCatalog.IsSlottable))
             .ToList();
 
+    private int NewLevel(int index) => Math.Min(
+        SlottedRelicUpgrades.Level(Player, OwnedSlottedRelics[index]),
+        SlottedRelicCatalog.ForRelic(NewRelics[index].Id).MaxUpgradeLevel);
+
+    private static string SlottedTitle(ModelId relicId, int level)
+    {
+        var title = ModelDb.GetById<RelicModel>(relicId).Title;
+        return (level > 0 ? RelicUpgradeTitlePatch.Upgraded(title) : title).GetFormattedText();
+    }
+
+    private string OwnedTitle(int index) =>
+        SlottedTitle(OwnedSlottedRelics[index], SlottedRelicUpgrades.Level(Player, OwnedSlottedRelics[index]));
+
+    private string NewTitle(int index) => SlottedTitle(NewRelics[index].Id, NewLevel(index));
+
     private CardModel Curse => _curse ??=
         Rng.NextItem(ModelDb.CardPool<CurseCardPool>()
             .GetUnlockedCards(Player.UnlockState, Player.RunState.CardMultiplayerConstraint)
@@ -71,8 +96,8 @@ public sealed class RelicFence() : DiscombobulatorEvent("relic_trader")
     {
         for (int i = 0; i < OwnedSlottedRelics.Count && i < NewRelics.Count; i++)
         {
-            ((StringVar)DynamicVars[OwnedKey(i)]).StringValue = RelicTitle(OwnedSlottedRelics[i]);
-            ((StringVar)DynamicVars[NewKey(i)]).StringValue = NewRelics[i].Title.GetFormattedText();
+            ((StringVar)DynamicVars[OwnedKey(i)]).StringValue = OwnedTitle(i);
+            ((StringVar)DynamicVars[NewKey(i)]).StringValue = NewTitle(i);
         }
         ((StringVar)DynamicVars[CurseKey]).StringValue = Curse.Title;
     }
@@ -88,8 +113,8 @@ public sealed class RelicFence() : DiscombobulatorEvent("relic_trader")
             if (title == null || description == null)
                 continue;
             
-            description.Add("Owned", RelicTitle(OwnedSlottedRelics[i]));
-            description.Add("New", NewRelics[i].Title.GetFormattedText());
+            description.Add("Owned", OwnedTitle(i));
+            description.Add("New", NewTitle(i));
             
             options.Add(new EventOption(
                 this, 
@@ -114,6 +139,11 @@ public sealed class RelicFence() : DiscombobulatorEvent("relic_trader")
     private async Task Trade(int index)
     {
         var oldId = OwnedSlottedRelics[index];
+        // Read these before the old relic's level is cleared.
+        int newLevel = NewLevel(index);
+        string oldTitle = OwnedTitle(index);
+        string newTitle = NewTitle(index);
+
         var newRelic = await RelicCmd.Obtain(NewRelics[index].ToMutable(), Player);
         
         var ids = SlottedRelicCatalog.SlottedIds(Player);
@@ -127,13 +157,16 @@ public sealed class RelicFence() : DiscombobulatorEvent("relic_trader")
             ids.Add(newRelic.Id);
         SlottedRelicsSpire.SlottedRelics[Player] = ids;
 
+        while (SlottedRelicUpgrades.Level(Player, newRelic.Id) < newLevel &&
+               SlottedRelicUpgrades.Upgrade(Player, newRelic.Id)) { }
+
         SlottedRelicModifications.IncreaseCooldown(Player, newRelic.Id, DynamicVars[CooldownKey].IntValue);
         TallyPick("trade_out", oldId);
         TallyPick("trade_in", newRelic.Id);
 
         var description = Page("TRADE");
-        description.Add("Owned", RelicTitle(oldId));
-        description.Add("New", newRelic.Title.GetFormattedText());
+        description.Add("Owned", oldTitle);
+        description.Add("New", newTitle);
         SetEventFinished(description);
     }
 
@@ -147,9 +180,14 @@ public sealed class RelicFence() : DiscombobulatorEvent("relic_trader")
         SetEventFinished(description);
     }
 
-    private IEnumerable<IHoverTip> TradeHoverTips(int index) =>
-    [
-        SlottedRelicTips.Merged(SlottedRelicCatalog.RelicFormForDisplay(Player, OwnedSlottedRelics[index])),
-        SlottedRelicTips.Merged(NewRelics[index])
-    ];
+    private IEnumerable<IHoverTip> TradeHoverTips(int index)
+    {
+        var newRelic = SlottedRelicCatalog.RelicForDisplay(Player, NewRelics[index].Id);
+        Relics.RelicUpgrades.SetLevel(newRelic, NewLevel(index));
+        return
+        [
+            SlottedRelicTips.Merged(SlottedRelicCatalog.RelicFormForDisplay(Player, OwnedSlottedRelics[index])),
+            SlottedRelicTips.Merged(newRelic)
+        ];
+    }
 }
