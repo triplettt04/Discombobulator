@@ -17,7 +17,7 @@ public class Tremor() : DiscombobulatorCard(1,
     protected override IEnumerable<DynamicVar> CanonicalVars => [
         new DamageVar(10, ValueProp.Move),
         new BlockVar(0, ValueProp.Move),
-        new CooldownVar(1)
+        new CooldownVar(1, increases: true)
     ];
 
     protected override IEnumerable<IHoverTip> ExtraHoverTips => [

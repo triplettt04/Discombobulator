@@ -8,7 +8,7 @@ using MegaCrit.Sts2.Core.Nodes.Orbs;
 namespace Discombobulator.DiscombobulatorCode.Nodes;
 
 /// <summary>
-/// While a card that Siphons and/or reduces Cooldown is held, gives every slotted relic it can affect a steady
+/// While a card that Siphons and/or changes Cooldown is held, gives every slotted relic it can affect a steady
 /// glow, the same way the base game previews which orbs a card will evoke.
 /// </summary>
 public static class SiphonReadyPreview
@@ -25,9 +25,12 @@ public static class SiphonReadyPreview
         if (card.DynamicVars.ContainsKey(SiphonVar.Key) && SiphonCmd.IsReady(relic))
             return true;
 
-        return card.DynamicVars.TryGetValue(CooldownVar.Key, out var var) &&
-               var is CooldownVar cooldown &&
-               SiphonCmd.CanReduceCooldown(relic, cooldown.Type);
+        if (!card.DynamicVars.TryGetValue(CooldownVar.Key, out var var) || var is not CooldownVar cooldown)
+            return false;
+
+        return cooldown.Increases
+            ? SiphonCmd.CanIncreaseCooldown(relic)
+            : SiphonCmd.CanReduceCooldown(relic, cooldown.Type);
     }
 
     public static void Show(CardModel card)

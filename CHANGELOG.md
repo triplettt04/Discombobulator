@@ -21,6 +21,7 @@
 * Upgrading `Dusty Tome` now properly upgrades one of your Ancient cards.
 * Upgrading `Silken Tress` now properly enchants your next card reward with Glam.
 * `Purging Blast` now properly highlights its upgrade text in previews.
+* `Tremor` now highlights the correct Slotted relics when held .
 * Cards with no base damage or Block value of their own (ex. `Fisticuffs`) no longer count as having 0 base damage or Block.
 * Fixed the hovertip of the `Art of War` Slotted relic.
 * `Yummy Cookie` shows the correct character's icon.
