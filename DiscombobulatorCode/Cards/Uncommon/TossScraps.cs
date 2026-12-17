@@ -11,7 +11,13 @@ public class TossScraps() : DiscombobulatorCard(0,
     CardType.Skill, CardRarity.Uncommon,
     TargetType.Self)
 {
-    protected override IEnumerable<DynamicVar> CanonicalVars => [];
+    public const string CalculatedString = "CalculatedCards";
+    
+    protected override IEnumerable<DynamicVar> CanonicalVars => [
+        new CalculationBaseVar(0),
+        new CalculationExtraVar(1),
+        new CalculatedVar(CalculatedString).WithMultiplier((card, _) => GetCardsToExhaust(card).Count)
+    ];
     
     public override IEnumerable<CardKeyword> CanonicalKeywords => [CardKeyword.Exhaust];
 
@@ -19,15 +25,16 @@ public class TossScraps() : DiscombobulatorCard(0,
         PlayerChoiceContext choiceContext,
         CardPlay play)
     {
-        List<CardModel> exhaustCards = TransferCmd.GetZeroAttackOrBlockCards(Owner).ToList();
-        
-        foreach (CardModel card in exhaustCards)
+        foreach (var card in GetCardsToExhaust(this))
         {
-            if (card == this) continue;
             await CardCmd.Exhaust(choiceContext, card);
             await CardPileCmd.Draw(choiceContext, 1, Owner);
         }
     }
+
+    private static List<CardModel> GetCardsToExhaust(CardModel source) => TransferCmd.GetZeroAttackOrBlockCards(source.Owner)
+        .Where(card => card != source)
+        .ToList();
 
     protected override void OnUpgrade()
     {

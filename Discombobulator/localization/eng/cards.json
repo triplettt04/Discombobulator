@@ -25,7 +25,7 @@
   "DISCOMBOBULATOR-SCRAP.title": "Scrap",
   "DISCOMBOBULATOR-SCROUNGE.description": "Eat {HerbPower:diff()} [gold]Herbs[/gold].",
   "DISCOMBOBULATOR-SCROUNGE.title": "Scrounge",
-  "DISCOMBOBULATOR-TOSS_SCRAPS.description": "[gold]Exhaust[/gold] ALL your cards with 0 base damage or [gold]Block[/gold]. Draw a card for each card [gold]Exhausted[/gold].",
+  "DISCOMBOBULATOR-TOSS_SCRAPS.description": "[gold]Exhaust[/gold] ALL your cards with 0 base damage or [gold]Block[/gold]. Draw a card for each card [gold]Exhausted[/gold].{InCombat:\n(Draws {CalculatedCards:diff()} {CalculatedCards:plural:card|cards})|}",
   "DISCOMBOBULATOR-TOSS_SCRAPS.title": "Toss Scraps",
   "DISCOMBOBULATOR-SCRAPPY_STRIKE.description": "Deal {Damage:diff()} damage. Add a [gold]Scrap[/gold] to your [gold]Draw Pile[/gold], [gold]Hand[/gold], and [gold]Discard Pile[/gold].",
   "DISCOMBOBULATOR-SCRAPPY_STRIKE.title": "Scrappy Strike",

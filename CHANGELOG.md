@@ -10,6 +10,7 @@
 * "Repeat X times" on Slotted relics now appears below the calculated value it repeats.
 * Added character dialogue with The Architect.
 * Slotted relics inside the contraption in combat now match the order of the orb slots.
+* `Toss Scraps` now shows the number of cards you'll draw.
 
 ### Bug Fixes
 * Relic hovertips now include permanent changes to their Slotted variant (ex. from `Relic Fence`).
