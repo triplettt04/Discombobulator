@@ -1,6 +1,7 @@
 ﻿# Changelog
 ## TBD
 ### Visual Changes
+* Upgraded relics and Slotted relics now show a green "+" on their icon.
 * The Merchant's relic upgrade screens has a new layout with improved usability and green preview text.
 * Relic upgrade previews now show the upgrade's one-time effect, if applicable.
 * The card selection prompt for Transferring to/from a single card is now visually distinct from when you must choose two.

@@ -26,12 +26,16 @@ public interface IUpgradableRelic
 /// </summary>
 public static class RelicUpgrades
 {
+    /// <summary> Upgrade badges on relics already on screen refresh on this. </summary>
+    public static event Action<RelicModel>? LevelChanged;
+
     public static int GetLevel(RelicModel relic) => SlottedRelicsSpire.RelicLevel[relic];
 
     public static void SetLevel(RelicModel relic, int level)
     {
         SlottedRelicsSpire.RelicLevel[relic] = Math.Max(level, 0);
         Sync(relic);
+        LevelChanged?.Invoke(relic);
     }
 
     /// <summary>
