@@ -40,6 +40,6 @@ public class Jeer() : DiscombobulatorCard(1,
 
     protected override void OnUpgrade()
     {
-        DynamicVars.Vulnerable.UpgradeValueBy(1);
+        DynamicVars.Cards.UpgradeValueBy(1);
     }
 }

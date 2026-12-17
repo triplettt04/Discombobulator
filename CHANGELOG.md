@@ -2,7 +2,8 @@
 ## 0.4.0
 ### Changes
 * **Cards:**
-  * `Pull The Lever` buffed/reworked from a 1-cost Skill with "Siphon 1(2)" -> 1-cost Attack with "Deal 4 damage. Siphon 1(2)."
+  * `Pull The Lever` buffed/reworked from a 1-cost Skill with "Siphon 1(2)" -> 1-cost Attack with "Deal 4 damage. Siphon 1(2)".
+  * `Jeer` buffed from "Draw 1 card. Apply 2(3) Vulnerable" -> "Draw 1(2) card. Apply 2 Vulnerable".
 * **Events:**
   * `Relic Fence` now offers an upgraded relic when the Slotted relic you would trade for it is upgraded.
   * `Relic Fence` only shows up once you have 3 Slotted relics and past Act 1.
