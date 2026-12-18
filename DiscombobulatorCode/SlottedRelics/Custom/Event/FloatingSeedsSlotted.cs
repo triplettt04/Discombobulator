@@ -1,0 +1,27 @@
+using Discombobulator.DiscombobulatorCode.Powers;
+using Discombobulator.DiscombobulatorCode.Relics.Event;
+using MegaCrit.Sts2.Core.Entities.Creatures;
+using MegaCrit.Sts2.Core.GameActions.Multiplayer;
+using MegaCrit.Sts2.Core.Localization.DynamicVars;
+using MegaCrit.Sts2.Core.Models;
+
+namespace Discombobulator.DiscombobulatorCode.SlottedRelics.Custom.Event;
+
+public class FloatingSeedsSlotted() : DiscombobulatorSlottedRelic(
+    maxCooldown: 1,
+    currentCooldown: 0,
+    relicId: ModelDb.GetId<FloatingSeeds>()
+)
+{
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new PowerVar<HerbPower>(2)];
+
+    public override async Task Passive(PlayerChoiceContext choiceContext, Creature? target)
+    {
+        await HerbPower.GiveToAll(
+            choiceContext,
+            CombatState.Players.Select(p => p.Creature).Where(c => c.IsAlive).ToList(),
+            Amount(DynamicVars[HerbPower.Name]),
+            Owner.Creature,
+            null);
+    }
+}

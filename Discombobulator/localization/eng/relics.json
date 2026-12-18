@@ -63,6 +63,9 @@
   "DISCOMBOBULATOR-TOXIC_BREATH.description": "At the start of each turn, eat [blue]{MushroomPower:diff()}[/blue] [gold]{MushroomPower:plural:Mushroom|Mushrooms}[/gold] and apply [blue]{PoisonPower:diff()}[/blue] [gold]Poison[/gold] to ALL enemies.",
   "DISCOMBOBULATOR-TOXIC_BREATH.flavor": "It's not garlic breath, is it? I don't know why they keep running away.",
   "DISCOMBOBULATOR-TOXIC_BREATH.title": "Toxic Breath",
+  "DISCOMBOBULATOR-FLOATING_SEEDS.description": "At the start of your next [blue]{Combats}[/blue] {Combats:plural:combat|combats}, EVERYONE eats [blue]{HerbPower:diff()}[/blue] [gold]{HerbPower:plural:Herb|Herbs}[/gold].",
+  "DISCOMBOBULATOR-FLOATING_SEEDS.flavor": "Are they really... floating? They seem to follow you.",
+  "DISCOMBOBULATOR-FLOATING_SEEDS.title": "Floating Seeds",
   "PEN_NIB.description": "Every [blue]{Attacks}th[/blue] Attack you play deals double damage.",
   "GIRYA.description": "You can now gain [gold]Strength[/gold] at [gold]Rest Sites[/gold]. ([blue]{Lifts}[/blue] times max)",
   "PAPER_KRANE.description": "Enemies with [gold]Weak[/gold] deal [blue]{WeakPercent}%[/blue] less damage to you rather than [blue]25%[/blue].",
@@ -132,5 +135,6 @@
   "BYRDINE.upgradeEffect": "[gold]Upgrade[/gold] your [gold]God Byrd[/gold].",
   "WUPPY.upgradeEffect": "[gold]Wuppy[/gold] gains [blue]{Hp}[/blue] Max HP and heals [blue]{Hp}[/blue] HP.",
   "BONE_TEA.upgradeEffect": "reset this relic to [blue]{Combats}[/blue] {Combats:plural:combat|combats} remaining.",
-  "EMBER_TEA.upgradeEffect": "reset this relic to [blue]{Combats}[/blue] {Combats:plural:combat|combats} remaining."
+  "EMBER_TEA.upgradeEffect": "reset this relic to [blue]{Combats}[/blue] {Combats:plural:combat|combats} remaining.",
+  "DISCOMBOBULATOR-FLOATING_SEEDS.upgradeEffect": "reset this relic to [blue]{Combats}[/blue] {Combats:plural:combat|combats} remaining."
 }

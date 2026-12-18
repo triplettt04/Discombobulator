@@ -12,7 +12,7 @@ namespace Discombobulator.DiscombobulatorCode.SlottedRelics.Custom.Event;
 public class ToxicBreathSlotted() : DiscombobulatorSlottedRelic(
     maxCooldown: 1,
     currentCooldown: 0,
-    relicId: ModelDb.GetId<ReinforcedBarrel>()
+    relicId: ModelDb.GetId<ToxicBreath>()
 )
 {
     protected override IEnumerable<DynamicVar> CanonicalVars => [

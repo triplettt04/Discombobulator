@@ -647,5 +647,7 @@
   "DISCOMBOBULATOR-SWORD_OF_STONE_SLOTTED.title": "Sword Of Stone",
   "DISCOMBOBULATOR-SWORD_OF_STONE_SLOTTED.description": "[gold]Siphon:[/gold] Max [gold]Cooldown[/gold] increases by [blue]1[/blue]. If [blue]{Siphons:diff()}[/blue] or greater, gain [blue]{StrengthPower:diff()}[/blue] [gold]Strength[/gold].",
   "DISCOMBOBULATOR-TOXIC_BREATH_SLOTTED.title": "Toxic Breath",
-  "DISCOMBOBULATOR-TOXIC_BREATH_SLOTTED.description": "[gold]Siphon:[/gold] Eat [blue]{MushroomPower:diff()}[/blue] [gold]{MushroomPower:plural:Mushroom|Mushrooms}[/gold]. Apply [blue]{PoisonPower:diff()}[/blue] [gold]Poison[/gold] to ALL enemies."
+  "DISCOMBOBULATOR-TOXIC_BREATH_SLOTTED.description": "[gold]Siphon:[/gold] Eat [blue]{MushroomPower:diff()}[/blue] [gold]{MushroomPower:plural:Mushroom|Mushrooms}[/gold]. Apply [blue]{PoisonPower:diff()}[/blue] [gold]Poison[/gold] to ALL enemies.",
+  "DISCOMBOBULATOR-FLOATING_SEEDS_SLOTTED.title": "Floating Seeds",
+  "DISCOMBOBULATOR-FLOATING_SEEDS_SLOTTED.description": "[gold]Siphon:[/gold] ALL players eat [blue]{HerbPower:diff()}[/blue] [gold]{HerbPower:plural:Herb|Herbs}[/gold]."
 }

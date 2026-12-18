@@ -12,6 +12,7 @@
 * **Events:**
   * Added `Glowing Blueprint` event
   * Added `Relic Shrine` event
+  * Added `High Vegetation` event
   * `Relic Fence` now offers an upgraded relic when the Slotted relic you would trade for it is upgraded.
   * `Relic Fence` only shows up once you have 3 Slotted relics and past Act 1.
   * `Echoes of Temptation` only shows up once you are past Act 1.
