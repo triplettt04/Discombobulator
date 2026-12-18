@@ -19,6 +19,9 @@
   * `The Mycologist` now shows up if you have `Overgrowth` as your only Mushroom card.
   * `The Lever`'s relic/Clumsy lever now starts at 2:2 ratio, so chance goes from 50/50, 33/67, ... -> 50/50, 40/60, ...
 
+### Bug Fixes
+* `Hit and Hide` now applies any attack powers (ex. `Vigor`) to every hit, not only the first hit.
+
 ## 0.3.1
 ### Visual Changes
 * Upgraded relics and Slotted relics now show a green "+" on their icon.

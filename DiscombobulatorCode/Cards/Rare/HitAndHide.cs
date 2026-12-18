@@ -23,16 +23,17 @@ public class HitAndHide() : DiscombobulatorCard(1,
     {
         if(play.Target == null)
             return;
+        
+        await DamageCmd
+            .Attack(DynamicVars.Damage.BaseValue)
+            .WithHitCount(DynamicVars[RepeatVar.defaultName].IntValue)
+            .FromCard(this, play)
+            .Targeting(play.Target)
+            .WithHitFx("vfx/vfx_attack_slash")
+            .Execute(choiceContext);
 
         for (int i = 0; i < DynamicVars[RepeatVar.defaultName].IntValue; i++)
         {
-            await DamageCmd
-                .Attack(DynamicVars.Damage.BaseValue)
-                .FromCard(this, play)
-                .Targeting(play.Target)
-                .WithHitFx("vfx/vfx_attack_slash")
-                .Execute(choiceContext);
-            
             await CreatureCmd.GainBlock(Owner.Creature, DynamicVars.Block, play, i < DynamicVars[RepeatVar.defaultName].IntValue - 1);
         }
     }
