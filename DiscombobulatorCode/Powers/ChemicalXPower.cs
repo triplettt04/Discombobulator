@@ -1,9 +1,10 @@
+using MegaCrit.Sts2.Core.Models.Relics;
 using MegaCrit.Sts2.Core.Entities.Powers;
 using MegaCrit.Sts2.Core.Models;
 
 namespace Discombobulator.DiscombobulatorCode.Powers;
 
-public class ChemicalXPower() : DiscombobulatorPower
+public class ChemicalXPower() : RelicIconPower<ChemicalX>
 {
     public override PowerType Type =>
         PowerType.Buff;

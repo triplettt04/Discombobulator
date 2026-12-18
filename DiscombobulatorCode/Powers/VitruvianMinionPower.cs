@@ -1,3 +1,4 @@
+using MegaCrit.Sts2.Core.Models.Relics;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.Creatures;
@@ -9,7 +10,7 @@ using MegaCrit.Sts2.Core.ValueProps;
 
 namespace Discombobulator.DiscombobulatorCode.Powers;
 
-public class VitruvianMinionPower() : DiscombobulatorPower
+public class VitruvianMinionPower() : RelicIconPower<VitruvianMinion>
 {
     public override PowerType Type =>
         PowerType.Buff;

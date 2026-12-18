@@ -1,4 +1,5 @@
 ﻿using MegaCrit.Sts2.Core.Combat;
+using MegaCrit.Sts2.Core.Models.Relics;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.Entities.Powers;
@@ -7,7 +8,7 @@ using MegaCrit.Sts2.Core.Models;
 
 namespace Discombobulator.DiscombobulatorCode.Powers;
 
-public class YummyCookiePower() : DiscombobulatorPower
+public class YummyCookiePower() : RelicIconPower<YummyCookie>
 {
     public override PowerType Type =>
         PowerType.Buff;

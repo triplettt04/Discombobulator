@@ -1,4 +1,5 @@
 ﻿using MegaCrit.Sts2.Core.Entities.Cards;
+using MegaCrit.Sts2.Core.Models.Relics;
 using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.Entities.Powers;
 using MegaCrit.Sts2.Core.Models;
@@ -6,7 +7,7 @@ using MegaCrit.Sts2.Core.ValueProps;
 
 namespace Discombobulator.DiscombobulatorCode.Powers;
 
-public class StrikeDummyPower() : DiscombobulatorPower
+public class StrikeDummyPower() : RelicIconPower<StrikeDummy>
 {
     public override PowerType Type =>
         PowerType.Buff;
