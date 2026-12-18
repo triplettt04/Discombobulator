@@ -11,7 +11,7 @@ using MegaCrit.Sts2.Core.ValueProps;
 
 namespace Discombobulator.DiscombobulatorCode.Events;
 
-public class GlowingBlueprint() : DiscombobulatorEvent("tablet_of_truth")
+public class TatteredSchematics() : DiscombobulatorEvent("tablet_of_truth")
 {
     private const int HpLossBase = 7;
     private const int HpLossVariance = 3;
@@ -20,9 +20,9 @@ public class GlowingBlueprint() : DiscombobulatorEvent("tablet_of_truth")
 
     protected override IReadOnlyList<EventOption> GenerateInitialOptions() =>
     [
-        new EventOption(this, TakeIt, $"{Key}.pages.INITIAL.options.TAKE_IT",
+        new EventOption(this, SiftTheRubble, $"{Key}.pages.INITIAL.options.SIFT_THE_RUBBLE",
             HoverTipFactory.FromRelic<GreaseCan>()).ThatDoesDamage(DynamicVars.HpLoss.BaseValue),
-        new (this, LookPastIt, $"{Key}.pages.INITIAL.options.LOOK_PAST_IT",
+        new (this, ScanSurroundings, $"{Key}.pages.INITIAL.options.SCAN_SURROUNDINGS",
             HoverTipFactory.FromPotion<LubricantPotion>())
     ];
 
@@ -32,7 +32,7 @@ public class GlowingBlueprint() : DiscombobulatorEvent("tablet_of_truth")
         hpLoss.BaseValue += Rng.NextInt(-HpLossVariance, HpLossVariance + 1);
     }
 
-    private async Task TakeIt()
+    private async Task SiftTheRubble()
     {
         if (Owner == null)
             return;
@@ -40,19 +40,19 @@ public class GlowingBlueprint() : DiscombobulatorEvent("tablet_of_truth")
         await CreatureCmd.Damage(new ThrowingPlayerChoiceContext(), Owner.Creature, DynamicVars.HpLoss.BaseValue,
             ValueProp.Unblockable | ValueProp.Unpowered, null, null);
         await RelicCmd.Obtain(ModelDb.Relic<GreaseCan>().ToMutable(), Owner);
-        
-        SetEventFinished(Page("TAKE_IT"));
+
+        SetEventFinished(Page("SIFT_THE_RUBBLE"));
     }
 
-    private async Task LookPastIt()
+    private async Task ScanSurroundings()
     {
         if (Owner == null)
             return;
-        
+
         await RewardsCmd.OfferCustom(Owner, [
             new PotionReward(ModelDb.Potion<LubricantPotion>().ToMutable(), Owner)
         ]);
-        
-        SetEventFinished(Page("LOOK_PAST_IT"));
+
+        SetEventFinished(Page("SCAN_SURROUNDINGS"));
     }
 }
