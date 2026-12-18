@@ -1,5 +1,5 @@
 ﻿# Changelog
-## TBD
+## 0.3.1
 ### Visual Changes
 * Upgraded relics and Slotted relics now show a green "+" on their icon.
 * The Merchant's relic upgrade screens has a new layout with improved usability and green preview text.
