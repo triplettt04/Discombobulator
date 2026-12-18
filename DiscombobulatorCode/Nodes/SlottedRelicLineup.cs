@@ -24,9 +24,8 @@ public static class SlottedRelicLineup
     /// <summary>
     /// Adds the character and its slots to <paramref name="parent"/>, with the character's feet at
     /// <paramref name="anchor"/> (fractions of the parent's size). Returns the slots in order.
-    /// <paramref name="dimNormal"/> greys out the normal (disabled) effect in the slots' tips.
     /// </summary>
-    public static List<Slot> Build(Control parent, Player player, Vector2 anchor, bool dimNormal)
+    public static List<Slot> Build(Control parent, Player player, Vector2 anchor)
     {
         // Anchor point for the character's feet
         var feet = new Control { Name = "CharacterAnchor", MouseFilter = Control.MouseFilterEnum.Ignore };
@@ -96,7 +95,7 @@ public static class SlottedRelicLineup
             if (current != null)
             {
                 ShowSlottedRelic(orb, current);
-                NodeHoverTips.Set(orb, [SlottedRelicTips.ForSlot(player, current, dimNormal)]);
+                NodeHoverTips.Set(orb, [SlottedRelicTips.ForSlot(player, current)]);
             }
             else
                 HideOrbValues(orb);

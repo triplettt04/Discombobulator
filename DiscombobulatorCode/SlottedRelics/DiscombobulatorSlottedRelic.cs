@@ -79,6 +79,8 @@ public abstract class DiscombobulatorSlottedRelic(int maxCooldown, int currentCo
 
     public IEnumerable<IHoverTip> ExtraTips => ExtraHoverTips;
 
+    public LocString? Note => LocString.GetIfExists(LocTable, Id.Entry + ".note");
+
     public override decimal PassiveVal => MaxCooldown;
     public override decimal EvokeVal => CurrentCooldown;
 

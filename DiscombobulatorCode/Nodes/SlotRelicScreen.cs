@@ -249,7 +249,7 @@ public partial class SlotRelicScreen : Control, IOverlayScreen
 
     private void BuildCharacterAndSlots()
     {
-        var lineup = SlottedRelicLineup.Build(this, _player, new Vector2(0.24f, 0.74f), dimNormal: false);
+        var lineup = SlottedRelicLineup.Build(this, _player, new Vector2(0.24f, 0.74f));
         for (int i = 0; i < lineup.Count; i++)
         {
             var (orb, current) = lineup[i];

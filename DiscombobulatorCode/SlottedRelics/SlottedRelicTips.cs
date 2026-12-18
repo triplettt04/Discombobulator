@@ -1,5 +1,5 @@
-using System.Text.RegularExpressions;
 using Discombobulator.DiscombobulatorCode.Relics;
+using Discombobulator.DiscombobulatorCode.Relics.Upgrades;
 using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.HoverTips;
 using MegaCrit.Sts2.Core.Localization;
@@ -13,35 +13,20 @@ namespace Discombobulator.DiscombobulatorCode.SlottedRelics;
 /// description, then a "Slotted" section (effect, live preview, Repeat, Cooldown). Keyword and card tips go after it.
 /// Which node shows which tips is handled separately by <see cref="Nodes.NodeHoverTips"/>.
 /// </summary>
-public static partial class SlottedRelicTips
+public static class SlottedRelicTips
 {
     private const string TipLocTable = "rest_site_ui";
     private const string SectionLocTable = "static_hover_tips";
     private const string SectionLocKey = "DISCOMBOBULATOR-SLOTTED_SECTION";
-    private const string GreyTag = "[color=#8a8a8a]";
-    private const string GreyCloseTag = "[/color]";
+    // BaseLib's "from which mod" line, which stays at the very end of a tip.
+    private const string ModSourceTag = "[color=#8a8a8a]";
 
-    // The game's colour tags paint over a colour set around them, so grey text can't contain any.
-    [GeneratedRegex(@"\[/?(?:aqua|blue|gold|green|orange|pink|purple|red|yellow|color(?:=[^\]]*)?)\]")]
-    private static partial Regex ColorTagRegex();
+    /// <summary> The relic's main tip: normal description plus its "Slotted" section (or "can't be slotted"). </summary>
+    public static IHoverTip Merged(RelicModel relic) => Merge(relic.HoverTip, relic);
 
-    /// <summary>
-    /// The relic's main tip: normal description plus its "Slotted" section (or a "can't be slotted" line).
-    /// <paramref name="dimNormal"/> greys out the normal description, for a relic whose normal effect is disabled.
-    /// </summary>
-    public static IHoverTip Merged(RelicModel relic, bool dimNormal = false)
-    {
-        var tip = relic.HoverTip;
-        if (dimNormal)
-            tip.Description = Grey(tip.Description);
-        return Merge(tip, relic);
-    }
-
-    /// <summary> Adds <paramref name="relic"/>'s "Slotted" section (or "can't be slotted" line) to its own tip. </summary>
+    /// <summary> Adds <paramref name="relic"/>'s "Slotted" section (or "can't be slotted") to its own tip. </summary>
     public static IHoverTip Merge(IHoverTip relicTip, RelicModel relic) =>
-        Section(relic) is { } section
-            ? Merge(relicTip, section)
-            : AddText(relicTip, "\n" + Grey(UnslottableText));
+        Merge(relicTip, Section(relic) ?? Header + "\n" + UnslottableText);
 
     /// <summary> Adds an already-built <see cref="Section(RelicModel)"/> to a relic's own tip. </summary>
     public static IHoverTip Merge(IHoverTip relicTip, string section) => AddText(relicTip, "\n\n" + section);
@@ -60,14 +45,19 @@ public static partial class SlottedRelicTips
     }
 
     /// <summary>
-    /// Main tip for a filled slot outside combat: the relic at its slotted upgrade level. Falls back to only the
-    /// slotted description if the relic's own tip can't be built.
+    /// Main tip for a filled slot outside combat: the relic at its slotted upgrade level, with the one-time effects of
+    /// upgrades bought while slotted (in green, as they're still to come). Falls back to only the slotted description
+    /// if the relic's own tip can't be built.
     /// </summary>
-    public static IHoverTip ForSlot(Player player, DiscombobulatorSlottedRelic slotted, bool dimNormal)
+    public static IHoverTip ForSlot(Player player, DiscombobulatorSlottedRelic slotted)
     {
         try
         {
-            return Merged(SlottedRelicCatalog.RelicFormForDisplay(player, slotted.RelicId), dimNormal);
+            var relic = SlottedRelicCatalog.RelicFormForDisplay(player, slotted.RelicId);
+            IHoverTip tip = relic.HoverTip;
+            if (PendingEffectLine(player, relic) is { } line)
+                tip = AddText(tip, "\n" + UpgradePreviewText.Highlight("", line));
+            return Merge(tip, relic);
         }
         catch (Exception e)
         {
@@ -120,14 +110,32 @@ public static partial class SlottedRelicTips
         return slotted;
     }
 
-    private static string Section(DiscombobulatorSlottedRelic slotted, bool liveCooldown) =>
-        new LocString(SectionLocTable, SectionLocKey + ".header").GetFormattedText() + "\n" + Body(slotted, liveCooldown);
+    /// <summary>
+    /// "Once unslotted, ..." for the one-time effects of upgrades bought while <paramref name="relic"/> was slotted,
+    /// or null if none are waiting. Unslotting runs them, so this never outlasts the next unslot.
+    /// </summary>
+    private static string? PendingEffectLine(Player player, RelicModel relic)
+    {
+        int count = SlottedRelicsSpire.PendingSlottedUpgradeEffects[player]?.Count(id => id == relic.Id) ?? 0;
+        if (count == 0 || RelicUpgradeRegistry.For(relic.Id)?.UpgradeEffectText(relic) is not { } effect)
+            return null;
 
-    /// <summary> Effect, live preview, Repeat, Cooldown, then the description's grey note if it has one. </summary>
+        var line = new LocString(SectionLocTable, "DISCOMBOBULATOR-UPGRADE_EFFECT.linePending");
+        line.Add("Effect", effect.GetFormattedText());
+        line.Add("Count", count);
+        return line.GetFormattedText();
+    }
+
+    private static string Header => new LocString(SectionLocTable, SectionLocKey + ".header").GetFormattedText();
+
+    private static string Section(DiscombobulatorSlottedRelic slotted, bool liveCooldown) =>
+        Header + "\n" + Body(slotted, liveCooldown);
+
+    /// <summary> Effect, live preview, Repeat, Cooldown, then the relic's note if it has one (More Pebbles). </summary>
     private static string Body(DiscombobulatorSlottedRelic slotted, bool liveCooldown)
     {
-        var (description, note) = SplitGreyNote(slotted.DynamicDescription.GetFormattedText());
-        return description + "\n" + CooldownText(slotted, liveCooldown) + note;
+        var body = slotted.DynamicDescription.GetFormattedText() + "\n" + CooldownText(slotted, liveCooldown);
+        return slotted.Note is { } note ? body + "\n" + note.GetFormattedText() : body;
     }
 
     private static string CooldownText(DiscombobulatorSlottedRelic slotted, bool live)
@@ -149,30 +157,16 @@ public static partial class SlottedRelicTips
     private static string UnslottableText =>
         new LocString(SectionLocTable, SectionLocKey + ".unslottable").GetFormattedText();
 
-    private static string Grey(string text) => GreyTag + ColorTagRegex().Replace(text, "") + GreyCloseTag;
-
-    /// <summary> Adds text at the end of a tip, but above a closing grey line (BaseLib's "from which mod" line). </summary>
+    /// <summary> Adds text at the end of a tip, but above BaseLib's "from which mod" line. </summary>
     private static IHoverTip AddText(IHoverTip tip, string text)
     {
         if (tip is not HoverTip hoverTip)
             return tip;
 
-        int noteStart = hoverTip.Description.LastIndexOf("\n" + GreyTag, StringComparison.Ordinal);
+        int noteStart = hoverTip.Description.LastIndexOf("\n" + ModSourceTag, StringComparison.Ordinal);
         hoverTip.Description = noteStart < 0
             ? hoverTip.Description + text
             : hoverTip.Description.Insert(noteStart, text);
         return hoverTip;
-    }
-
-    /// <summary> Takes the grey note (with its line break) out of a description. Repeat and preview lines can follow it. </summary>
-    private static (string Description, string Note) SplitGreyNote(string description)
-    {
-        int start = description.IndexOf("\n" + GreyTag, StringComparison.Ordinal);
-        int close = start < 0 ? -1 : description.IndexOf(GreyCloseTag, start, StringComparison.Ordinal);
-        if (close < 0)
-            return (description, "");
-
-        int end = close + GreyCloseTag.Length;
-        return (description.Remove(start, end - start), description[start..end]);
     }
 }
