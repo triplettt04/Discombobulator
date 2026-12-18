@@ -9,6 +9,9 @@
   * `Overuse` buffed to be able to target Eternal cards.
   * \[Multiplayer\] `Sap` buffed from "Give another player 2 Mushrooms. Gain 3(4) Strength" -> "Give another player 2 Mushrooms. Gain 4(6) Strength".
   * \[Multiplayer\] `Get You Hooked` buffed from 1(0)-cost Skill with "Choose a player to add Reroll: Rare Attack to a card in their Hand. Exhaust" -> 0-cost Skill with "Choose a player to add Reroll: Rare Attack to a playable card in their Hand. Exhaust" (upgrade performs the Reroll instead of just adding Reroll and can be applied to non-playable cards as well).
+* **Relics:**
+  * Upgrading `Happy Flower???`, `Pollinous Core`, and `Pendulum` nerfed to only reduce the turn count (aligned with `Happy Flower`).
+  * Upgrading relics with On Pickup effects (like `Yummy Cookie`) nerfed to only perform half of the effect, rounded up.
 * **Slotted Relics:**
   * `Booming Conch` nerfed from "Draw 2(3) cards. Gain 1(2) energy" -> "Draw 2 cards. Gain 1(2) energy".
   * `Diamond Diadem` buffed from Cooldown 2 with "Gain 10(12) Block. Gain 1(2) Blur" -> Cooldown 3 with "Gain 20 Block. Gain 1(2) Blur".

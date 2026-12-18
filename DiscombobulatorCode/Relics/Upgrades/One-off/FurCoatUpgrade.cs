@@ -8,7 +8,7 @@ using MegaCrit.Sts2.Core.Random;
 namespace Discombobulator.DiscombobulatorCode.Relics.Upgrades.One_off;
 
 /// <summary>
-/// Marks more combats in the current Act, on top of the ones already marked there. The base pickup effect only marks
+/// Marks half as many more combats (rounded up) in the current Act, on top of the ones already marked there. The base pickup effect only marks
 /// rooms once per Act and can pick rooms you've already passed, so this picks unmarked rooms ahead of you instead.
 /// </summary>
 public class FurCoatUpgrade : RepeatPickupUpgrade<FurCoat>
@@ -45,7 +45,7 @@ public class FurCoatUpgrade : RepeatPickupUpgrade<FurCoat>
         var rooms = UnmarkedCombats(relic);
         // The mixin gives each Act, and each further upgrade in it, a different shuffle.
         rooms.UnstableShuffle(new Rng(relic.Owner, relic.Id, (ulong)(1 + runState.CurrentActIndex * 1000 + marked.Count)));
-        foreach (var point in rooms.Take(Combats(relic)))
+        foreach (var point in rooms.Take(Half(Combats(relic))))
         {
             marked.Add(point.coord);
             point.AddQuest(relic);
@@ -61,9 +61,14 @@ public class FurCoatUpgrade : RepeatPickupUpgrade<FurCoat>
         if (UnmarkedCombats(relic).Count == 0)
             return null;
         var text = base.UpgradeEffectText(relic);
-        text?.Add("Combats", Combats(relic));
+        text?.Add("Combats", Half(Combats(relic)));
         return text;
     }
+
+    /// <summary> Halved by hand in <see cref="Repeat"/> and the text, which both read the relic's full number. </summary>
+    protected override IEnumerable<string> HalvedVars(FurCoat relic) => [];
+
+    protected override bool IsHalved(FurCoat relic) => true;
 
     private static int Combats(FurCoat relic) => relic.DynamicVars["Combats"].IntValue;
 

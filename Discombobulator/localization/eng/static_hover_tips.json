@@ -9,5 +9,6 @@
   "DISCOMBOBULATOR-UPGRADE_EFFECT.line": "Upon upgrade, {Effect}",
   "DISCOMBOBULATOR-UPGRADE_EFFECT.lineSlotted": "Once unslotted, {Effect}",
   "DISCOMBOBULATOR-UPGRADE_EFFECT.linePending": "Once unslotted{Count:choose(1):|, [blue]{Count}[/blue] times}: {Effect}",
-  "DISCOMBOBULATOR-UPGRADE_EFFECT.repeatPickup": "trigger this effect again."
+  "DISCOMBOBULATOR-UPGRADE_EFFECT.repeatPickup": "trigger this effect again.",
+  "DISCOMBOBULATOR-UPGRADE_EFFECT.repeatPickupHalf": "trigger half of this effect again (rounded up)."
 }

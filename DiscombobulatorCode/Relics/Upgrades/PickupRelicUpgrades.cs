@@ -3,8 +3,11 @@ using HarmonyLib;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Relics;
 using MegaCrit.Sts2.Core.Localization;
+using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models;
+using MegaCrit.Sts2.Core.Models.Cards;
 using MegaCrit.Sts2.Core.Models.Relics;
+using MegaCrit.Sts2.Core.Rewards;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.Map;
@@ -14,7 +17,11 @@ using MegaCrit.Sts2.Core.Runs;
 
 namespace Discombobulator.DiscombobulatorCode.Relics.Upgrades;
 
-/// <summary> Upon-pickup relics: every upgrade (any number of them) performs the pickup effect again. </summary>
+/// <summary>
+/// Upon-pickup relics: every upgrade (any number of them) performs half the pickup effect again, rounded up (Yummy
+/// Cookie+ upgrades 2 cards, not 4). The relic's numbers in <see cref="HalvedVars"/> are halved while
+/// <see cref="Repeat"/> runs, then put back. Relics with a hardcoded number override <see cref="Repeat"/> instead.
+/// </summary>
 public abstract class RepeatPickupUpgrade<TRelic> : CustomRelicUpgrade<TRelic> where TRelic : RelicModel
 {
     public override int MaxLevel => int.MaxValue;
@@ -22,29 +29,90 @@ public abstract class RepeatPickupUpgrade<TRelic> : CustomRelicUpgrade<TRelic> w
     protected override async Task OnUpgraded(TRelic relic, int newLevel)
     {
         relic.Flash();
-        await Repeat(relic);
+        var originals = new List<(DynamicVar Var, decimal Value)>();
+        try
+        {
+            foreach (var key in HalvedVars(relic))
+            {
+                if (!relic.DynamicVars.TryGetValue(key, out var dynamicVar))
+                    continue;
+                decimal half = HalfOf(key, dynamicVar.BaseValue);
+                if (half == dynamicVar.BaseValue)
+                    continue;
+                originals.Add((dynamicVar, dynamicVar.BaseValue));
+                dynamicVar.BaseValue = half;
+            }
+            await Repeat(relic);
+        }
+        finally
+        {
+            foreach (var (dynamicVar, value) in originals)
+                dynamicVar.BaseValue = value;
+        }
     }
 
     /// <summary> The pickup effect; the relic's own by default. </summary>
     protected virtual Task Repeat(TRelic relic) => relic.AfterObtained();
 
+    /// <summary> The vars halved for the repeat: all of them by default (text and 0/1 values don't change). </summary>
+    protected virtual IEnumerable<string> HalvedVars(TRelic relic) => relic.DynamicVars.Keys;
+
+    /// <summary> Half of <paramref name="value"/>, rounded up. </summary>
+    protected virtual decimal HalfOf(string key, decimal value) => Half(value);
+
+    protected static int Half(decimal value) => (int)Math.Ceiling(value / 2);
+
+    /// <summary> Whether the repeat does less than the pickup did, for the upgrade text. </summary>
+    protected virtual bool IsHalved(TRelic relic) =>
+        HalvedVars(relic).Any(key => relic.DynamicVars.TryGetValue(key, out var v) && HalfOf(key, v.BaseValue) != v.BaseValue);
+
     /// <summary> The relic's own "upgradeEffect" text if it has one. </summary>
     protected override LocString? UpgradeEffectText(TRelic relic) =>
         base.UpgradeEffectText(relic)
-        ?? new LocString("static_hover_tips", "DISCOMBOBULATOR-UPGRADE_EFFECT.repeatPickup");
+        ?? new LocString("static_hover_tips", IsHalved(relic)
+            ? "DISCOMBOBULATOR-UPGRADE_EFFECT.repeatPickupHalf"
+            : "DISCOMBOBULATOR-UPGRADE_EFFECT.repeatPickup");
 }
 
 public class DowsingRodUpgrade : RepeatPickupUpgrade<DowsingRod>;
 public class ElectricShrympUpgrade : RepeatPickupUpgrade<ElectricShrymp>;
-public class GlassEyeUpgrade : RepeatPickupUpgrade<GlassEye>;
+/// <summary> 3 card rewards (Common, Uncommon, Rare) instead of 5 (2 Common, 2 Uncommon, 1 Rare). </summary>
+public class GlassEyeUpgrade : RepeatPickupUpgrade<GlassEye>
+{
+    protected override async Task Repeat(GlassEye relic)
+    {
+        var owner = relic.Owner;
+        var rewards = new List<Reward>();
+        foreach (var rarity in new[] { CardRarity.Common, CardRarity.Uncommon, CardRarity.Rare })
+        {
+            var options = CardCreationOptions.ForNonCombatWithUniformOdds([owner.Character.CardPool], c => c.Rarity == rarity)
+                .WithFlags(CardCreationFlags.NoRarityModification);
+            rewards.Add(new CardReward(options, 3, owner));
+        }
+        await RewardsCmd.OfferCustom(owner, rewards);
+    }
+
+    protected override bool IsHalved(GlassEye relic) => true;
+}
 public class JewelryBoxUpgrade : RepeatPickupUpgrade<JewelryBox>;
 public class LeadPaperweightUpgrade : RepeatPickupUpgrade<LeadPaperweight>;
+/// <summary> The full effect: a card reward and a potion again. </summary>
 public class LostCofferUpgrade : RepeatPickupUpgrade<LostCoffer>;
 public class MassiveScrollUpgrade : RepeatPickupUpgrade<MassiveScroll>;
 public class NeowsSacrificeUpgrade : RepeatPickupUpgrade<NeowsSacrifice>;
 public class NeowsTormentUpgrade : RepeatPickupUpgrade<NeowsTorment>;
 public class NutritiousSoupUpgrade : RepeatPickupUpgrade<NutritiousSoup>;
-public class PaelsHornUpgrade : RepeatPickupUpgrade<PaelsHorn>;
+/// <summary> 1 Relax instead of 2. </summary>
+public class PaelsHornUpgrade : RepeatPickupUpgrade<PaelsHorn>
+{
+    protected override async Task Repeat(PaelsHorn relic)
+    {
+        var card = relic.Owner.RunState.CreateCard<Relax>(relic.Owner);
+        CardCmd.PreviewCardPileAdd([await CardPileCmd.Add(card, PileType.Deck)], 2f);
+    }
+
+    protected override bool IsHalved(PaelsHorn relic) => true;
+}
 public class PandorasBoxUpgrade : RepeatPickupUpgrade<PandorasBox>;
 public class ScrollBoxesUpgrade : RepeatPickupUpgrade<ScrollBoxes>;
 public class SmallCapsuleUpgrade : RepeatPickupUpgrade<SmallCapsule>;
@@ -52,21 +120,34 @@ public class StorybookUpgrade : RepeatPickupUpgrade<Storybook>;
 public class TanxsWhistleUpgrade : RepeatPickupUpgrade<TanxsWhistle>;
 public class DollysMirrorUpgrade : RepeatPickupUpgrade<DollysMirror>;
 
-// Pickup relics with a number: they repeat at their normal number (Sand Castle+ upgrades another 6 cards).
+// Pickup relics with a number: they repeat at half their number, rounded up (Sand Castle+ upgrades another 3 cards).
 public class ArcaneScrollUpgrade : RepeatPickupUpgrade<ArcaneScroll>;
 public class AstrolabeUpgrade : RepeatPickupUpgrade<Astrolabe>;
-public class BeautifulBraceletUpgrade : RepeatPickupUpgrade<BeautifulBracelet>;
+/// <summary> Half the cards, each still with the full Swift amount. </summary>
+public class BeautifulBraceletUpgrade : RepeatPickupUpgrade<BeautifulBracelet>
+{
+    protected override IEnumerable<string> HalvedVars(BeautifulBracelet relic) => [CardsVar.defaultName];
+}
 public class BiiigHugUpgrade : RepeatPickupUpgrade<BiiigHug>;
+/// <summary> The full effect: the Curse and all 3 Relics again. </summary>
 public class CallingBellUpgrade : RepeatPickupUpgrade<CallingBell>;
 public class ClawsUpgrade : RepeatPickupUpgrade<Claws>;
 public class EmptyCageUpgrade : RepeatPickupUpgrade<EmptyCage>;
 public class FakeLeesWaffleUpgrade : RepeatPickupUpgrade<FakeLeesWaffle>;
 public class FakeMangoUpgrade : RepeatPickupUpgrade<FakeMango>;
-public class GnarledHammerUpgrade : RepeatPickupUpgrade<GnarledHammer>;
+/// <summary> Half the cards, each still with the full Sharp amount. </summary>
+public class GnarledHammerUpgrade : RepeatPickupUpgrade<GnarledHammer>
+{
+    protected override IEnumerable<string> HalvedVars(GnarledHammer relic) => [CardsVar.defaultName];
+}
 public class GoldenPearlUpgrade : RepeatPickupUpgrade<GoldenPearl>;
 public class KaleidoscopeUpgrade : RepeatPickupUpgrade<Kaleidoscope>;
 public class KifudaUpgrade : RepeatPickupUpgrade<Kifuda>;
-public class LargeCapsuleUpgrade : RepeatPickupUpgrade<LargeCapsule>;
+/// <summary> The full effect: both Relics again, with the Strike and Defend. </summary>
+public class LargeCapsuleUpgrade : RepeatPickupUpgrade<LargeCapsule>
+{
+    protected override IEnumerable<string> HalvedVars(LargeCapsule relic) => [];
+}
 public class LeafyPoulticeUpgrade : RepeatPickupUpgrade<LeafyPoultice>;
 public class LeesWaffleUpgrade : RepeatPickupUpgrade<LeesWaffle>;
 public class LoomingFruitUpgrade : RepeatPickupUpgrade<LoomingFruit>;
@@ -81,7 +162,12 @@ public class PreciseScissorsUpgrade : RepeatPickupUpgrade<PreciseScissors>;
 public class PunchDaggerUpgrade : RepeatPickupUpgrade<PunchDagger>;
 public class RoyalStampUpgrade : RepeatPickupUpgrade<RoyalStamp>;
 public class SandCastleUpgrade : RepeatPickupUpgrade<SandCastle>;
-public class SeaGlassUpgrade : RepeatPickupUpgrade<SeaGlass>;
+/// <summary> Its Cards var is split evenly across 3 rarities, so half of each rarity: 15 (5 each) → 9 (3 each). </summary>
+public class SeaGlassUpgrade : RepeatPickupUpgrade<SeaGlass>
+{
+    protected override decimal HalfOf(string key, decimal value) =>
+        key == CardsVar.defaultName ? Half((int)value / 3) * 3 : base.HalfOf(key, value);
+}
 public class SignetRingUpgrade : RepeatPickupUpgrade<SignetRing>;
 public class StrawberryUpgrade : RepeatPickupUpgrade<Strawberry>;
 public class TriBoomerangUpgrade : RepeatPickupUpgrade<TriBoomerang>;
@@ -100,11 +186,15 @@ public class AlchemicalCofferUpgrade : OncePickupUpgrade<AlchemicalCoffer>;
 public class PhialHolsterUpgrade : OncePickupUpgrade<PhialHolster>;
 public class PotionBeltUpgrade : OncePickupUpgrade<PotionBelt>;
 
-// Pickups with a downside, repeated downside included.
+// Pickups with a downside, repeated downside included (halved too where it's a number).
 public class CursedPearlUpgrade : OncePickupUpgrade<CursedPearl>;
 public class DistinguishedCapeUpgrade : OncePickupUpgrade<DistinguishedCape>;
 public class NeowsBonesUpgrade : OncePickupUpgrade<NeowsBones>;
-public class HeftyTabletUpgrade : OncePickupUpgrade<HeftyTablet>;
+/// <summary> Its Cards var is the number of choices for 1 card, so nothing is halved. </summary>
+public class HeftyTabletUpgrade : OncePickupUpgrade<HeftyTablet>
+{
+    protected override IEnumerable<string> HalvedVars(HeftyTablet relic) => [];
+}
 public class PreservedFogUpgrade : OncePickupUpgrade<PreservedFog>;
 public class FragrantMushroomUpgrade : OncePickupUpgrade<FragrantMushroom>;
 public class PrecariousShearsUpgrade : OncePickupUpgrade<PrecariousShears>;

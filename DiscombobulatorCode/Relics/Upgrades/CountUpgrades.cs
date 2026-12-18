@@ -81,14 +81,41 @@ public class ParryingShieldUpgrade() : VarChangeUpgrade<ParryingShield>((DamageV
 /// <summary> Every 10 Stars spent → every 8. </summary>
 public class GalacticDustUpgrade() : VarChangeUpgrade<GalacticDust>((StarsVar.defaultName, -2));
 
-/// <summary> +1 card, and every 3 turns → every 2. </summary>
-public class PendulumUpgrade() : VarChangeUpgrade<Pendulum>((CardsVar.defaultName, 1), ("Turns", -1));
+/// <summary>
+/// "Every N turns" relics: N goes down by 1 and the effect stays the same. The relic's turn counter is capped so a
+/// counter already past the new N still triggers on the next turn instead of skipping a cycle.
+/// </summary>
+public abstract class TurnCountUpgrade<TRelic>(Func<TRelic, int> getTurnsSeen, Action<TRelic, int> setTurnsSeen)
+    : CustomRelicUpgrade<TRelic>
+    where TRelic : RelicModel
+{
+    private const string TurnsKey = "Turns";
 
-/// <summary> +1 card, and every 4 turns → every 3. </summary>
-public class PollinousCoreUpgrade() : VarChangeUpgrade<PollinousCore>((CardsVar.defaultName, 1), ("Turns", -1));
+    public override IEnumerable<string> RequiredVars => [TurnsKey];
 
-/// <summary> +1 Energy, and every 5 turns → every 4. </summary>
-public class FakeHappyFlowerUpgrade() : VarChangeUpgrade<FakeHappyFlower>((EnergyVar.defaultName, 1), ("Turns", -1));
+    protected override void Apply(TRelic relic, int newLevel)
+    {
+        if (!relic.DynamicVars.TryGetValue(TurnsKey, out var turns))
+            return;
+
+        turns.UpgradeValueBy(-1);
+        if (!relic.IsMutable)
+            return;
+        setTurnsSeen(relic, Math.Min(getTurnsSeen(relic), turns.IntValue - 1));
+    }
+}
+
+/// <summary> Every 3 turns → every 2. </summary>
+public class HappyFlowerUpgrade() : TurnCountUpgrade<HappyFlower>(r => r.TurnsSeen, (r, v) => r.TurnsSeen = v);
+
+/// <summary> Every 5 turns → every 4. </summary>
+public class FakeHappyFlowerUpgrade() : TurnCountUpgrade<FakeHappyFlower>(r => r.TurnsSeen, (r, v) => r.TurnsSeen = v);
+
+/// <summary> Every 3 turns → every 2. </summary>
+public class PendulumUpgrade() : TurnCountUpgrade<Pendulum>(r => r.TurnsSeen, (r, v) => r.TurnsSeen = v);
+
+/// <summary> Every 4 turns → every 3. </summary>
+public class PollinousCoreUpgrade() : TurnCountUpgrade<PollinousCore>(r => r.TurnsSeen, (r, v) => r.TurnsSeen = v);
 
 /// <summary> 4 Relics instead of 3. Its "5 combats" is fixed in code (and overwrites the var), so that stays. </summary>
 public class WongosMysteryTicketUpgrade() : VarChangeUpgrade<WongosMysteryTicket>((RepeatVar.defaultName, 1));
