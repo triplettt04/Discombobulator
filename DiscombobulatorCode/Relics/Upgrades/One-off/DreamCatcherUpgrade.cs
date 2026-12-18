@@ -9,13 +9,9 @@ using MegaCrit.Sts2.Core.Runs;
 namespace Discombobulator.DiscombobulatorCode.Relics.Upgrades.One_off;
 
 /// <summary> Resting offers 2 card rewards instead of 1. </summary>
-public class DreamCatcherUpgrade : CustomRelicUpgrade<DreamCatcher>
+public class DreamCatcherUpgrade() : ExtraVarUpgrade<DreamCatcher>(RewardsKey, 1, 1)
 {
     public const string RewardsKey = "Rewards";
-
-    public override IEnumerable<DynamicVar> ExtraVars => [new DynamicVar(RewardsKey, 1)];
-
-    protected override void Apply(DreamCatcher relic, int newLevel) => relic.DynamicVars[RewardsKey].UpgradeValueBy(1);
 
     [HarmonyPatch(typeof(DreamCatcher), nameof(DreamCatcher.TryModifyRestSiteHealRewards))]
     internal static class Patch

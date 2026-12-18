@@ -10,13 +10,9 @@ using MegaCrit.Sts2.Core.Rooms;
 namespace Discombobulator.DiscombobulatorCode.Relics.Upgrades.One_off;
 
 /// <summary> Combat rewards always have 2 Potions instead of 1. </summary>
-public class WhiteBeastStatueUpgrade : CustomRelicUpgrade<WhiteBeastStatue>
+public class WhiteBeastStatueUpgrade() : ExtraVarUpgrade<WhiteBeastStatue>(PotionsKey, 1, 1)
 {
     public const string PotionsKey = "Potions";
-
-    public override IEnumerable<DynamicVar> ExtraVars => [new DynamicVar(PotionsKey, 1)];
-
-    protected override void Apply(WhiteBeastStatue relic, int newLevel) => relic.DynamicVars[PotionsKey].UpgradeValueBy(1);
 
     /// <summary>
     /// The base relic only forces the usual potion drop; the extra ones are added here. White Beast Statue has no

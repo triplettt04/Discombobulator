@@ -45,27 +45,15 @@ public class StorytellerUpgrade() : VarChangeUpgrade<Storyteller>(("AimPower", 3
 // ---- Ancient ----
 
 /// <summary> One upgrade: Upgrades the Ancient card it Transformed your starter card into. </summary>
-public class ArchaicToothUpgrade : CustomRelicUpgrade<ArchaicTooth>
+public class ArchaicToothUpgrade : OwnedCardsUpgrade<ArchaicTooth>
 {
-    private static CardModel? UpgradableAncientCard(ArchaicTooth relic)
+    /// <summary> The first copy in your Deck of the Ancient card it gave you. </summary>
+    protected override IEnumerable<CardModel> Candidates(ArchaicTooth relic)
     {
         if (relic.AncientCard == null)
-            return null;
+            return [];
         var ancientId = CardModel.FromSerializable(relic.AncientCard).Id;
-        return PileType.Deck.GetPile(relic.Owner).Cards.FirstOrDefault(c => c.Id == ancientId && c.IsUpgradable);
-    }
-
-    protected override LocString? UpgradeEffectText(ArchaicTooth relic) =>
-        UpgradableAncientCard(relic) != null ? base.UpgradeEffectText(relic) : null;
-
-    protected override Task OnUpgraded(ArchaicTooth relic, int newLevel)
-    {
-        if (UpgradableAncientCard(relic) is { } card)
-        {
-            relic.Flash();
-            CardCmd.Upgrade([card], CardPreviewStyle.HorizontalLayout);
-        }
-        return Task.CompletedTask;
+        return PileType.Deck.GetPile(relic.Owner).Cards.Where(c => c.Id == ancientId && c.IsUpgradable).Take(1);
     }
 }
 
@@ -151,30 +139,10 @@ public class BeatingRemnantUpgrade() : VarChangeUpgrade<BeatingRemnant>(("MaxHpL
 public class LizardTailUpgrade() : VarChangeUpgrade<LizardTail>((HealVar.defaultName, 25));
 
 /// <summary> One upgrade: Upgrades your Byrd Swoop. </summary>
-public class ByrdpipUpgrade : CustomRelicUpgrade<Byrdpip>
+public class ByrdpipUpgrade : OwnedCardsUpgrade<Byrdpip>
 {
-    private static List<CardModel> UpgradableSwoops(Byrdpip relic)
-    {
-        var owner = relic.Owner;
-        IEnumerable<CardModel> cards = PileType.Deck.GetPile(owner).Cards;
-        if (CombatManager.Instance.IsInProgress)
-            cards = cards.Concat(owner.PlayerCombatState.AllCards);
-        return cards.Where(c => c is ByrdSwoop && c.IsUpgradable).ToList();
-    }
-
-    protected override LocString? UpgradeEffectText(Byrdpip relic) =>
-        UpgradableSwoops(relic).Count > 0 ? base.UpgradeEffectText(relic) : null;
-
-    protected override Task OnUpgraded(Byrdpip relic, int newLevel)
-    {
-        var swoops = UpgradableSwoops(relic);
-        if (swoops.Count > 0)
-        {
-            relic.Flash();
-            CardCmd.Upgrade(swoops, CardPreviewStyle.HorizontalLayout);
-        }
-        return Task.CompletedTask;
-    }
+    protected override IEnumerable<CardModel> Candidates(Byrdpip relic) =>
+        DeckAndCombatCards(relic.Owner).Where(c => c is ByrdSwoop);
 }
 
 /// <summary> Lose 3 HP at the start of each combat instead of 4. </summary>

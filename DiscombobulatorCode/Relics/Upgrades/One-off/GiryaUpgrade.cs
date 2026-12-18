@@ -7,14 +7,10 @@ using MegaCrit.Sts2.Core.Models.Relics;
 namespace Discombobulator.DiscombobulatorCode.Relics.Upgrades.One_off;
 
 /// <summary> Can Lift 4 times instead of 3. </summary>
-public class GiryaUpgrade : CustomRelicUpgrade<Girya>
+public class GiryaUpgrade() : ExtraVarUpgrade<Girya>(LiftsKey, BaseLifts, 1)
 {
     public const string LiftsKey = "Lifts";
     private const int BaseLifts = Girya.maxLifts;
-
-    public override IEnumerable<DynamicVar> ExtraVars => [new DynamicVar(LiftsKey, BaseLifts)];
-
-    protected override void Apply(Girya relic, int newLevel) => relic.DynamicVars[LiftsKey].UpgradeValueBy(1);
 
     public static int MaxLifts(Girya relic) => IntValue(relic, LiftsKey, BaseLifts);
 

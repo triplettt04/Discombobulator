@@ -7,13 +7,9 @@ using MegaCrit.Sts2.Core.Models.Relics;
 namespace Discombobulator.DiscombobulatorCode.Relics.Upgrades.One_off;
 
 /// <summary> Still upgrades card rewards if you took 5 or less damage in combat (instead of none). </summary>
-public class LavaLampUpgrade : CustomRelicUpgrade<LavaLamp>
+public class LavaLampUpgrade() : ExtraVarUpgrade<LavaLamp>(DamageKey, 0, 5)
 {
     public const string DamageKey = "Damage";
-
-    public override IEnumerable<DynamicVar> ExtraVars => [new DynamicVar(DamageKey, 0)];
-
-    protected override void Apply(LavaLamp relic, int newLevel) => relic.DynamicVars[DamageKey].UpgradeValueBy(5);
 
     /// <summary>
     /// Damage taken this combat. Not saved: after a mid-combat reload it counts from 0 again, but a combat that had

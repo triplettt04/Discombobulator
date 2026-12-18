@@ -9,13 +9,9 @@ using MegaCrit.Sts2.Core.Models.Relics;
 namespace Discombobulator.DiscombobulatorCode.Relics.Upgrades.One_off;
 
 /// <summary> Draws 2 cards when the Hand empties instead of 1. </summary>
-public class UnceasingTopUpgrade : CustomRelicUpgrade<UnceasingTop>
+public class UnceasingTopUpgrade() : ExtraVarUpgrade<UnceasingTop>(CardsKey, 1, 1, Cards)
 {
     public const string CardsKey = "Cards";
-
-    public override IEnumerable<DynamicVar> ExtraVars => [new CardsVar(1)];
-
-    protected override void Apply(UnceasingTop relic, int newLevel) => relic.DynamicVars[CardsKey].UpgradeValueBy(1);
 
     private static readonly Lazy<Func<PlayerTurnPhase, bool>?> IsValidPhase = UpgradePatching.Bind(
         "UnceasingTop.IsValidPhase", () => AccessTools.MethodDelegate<Func<PlayerTurnPhase, bool>>(

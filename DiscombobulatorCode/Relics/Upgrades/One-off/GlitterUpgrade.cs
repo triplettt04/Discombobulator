@@ -8,13 +8,9 @@ using MegaCrit.Sts2.Core.Models.Relics;
 namespace Discombobulator.DiscombobulatorCode.Relics.Upgrades.One_off;
 
 /// <summary> Card rewards get Glam 2 (Replay twice) instead of Glam 1. </summary>
-public class GlitterUpgrade : CustomRelicUpgrade<Glitter>
+public class GlitterUpgrade() : ExtraVarUpgrade<Glitter>(TimesKey, 1, 1)
 {
     public const string TimesKey = "Times";
-
-    public override IEnumerable<DynamicVar> ExtraVars => [new DynamicVar(TimesKey, 1)];
-
-    protected override void Apply(Glitter relic, int newLevel) => relic.DynamicVars[TimesKey].UpgradeValueBy(1);
 
     /// <summary> Raises the Glam this relic just applied to the upgraded amount. </summary>
     [HarmonyPatch(typeof(Glitter), nameof(Glitter.TryModifyCardRewardOptionsLate))]

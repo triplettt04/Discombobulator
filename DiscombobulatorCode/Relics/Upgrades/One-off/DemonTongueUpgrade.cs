@@ -7,13 +7,9 @@ using MegaCrit.Sts2.Core.Models.Relics;
 namespace Discombobulator.DiscombobulatorCode.Relics.Upgrades.One_off;
 
 /// <summary> Heals the first 2 times you lose HP on your turn instead of the first time. </summary>
-public class DemonTongueUpgrade : CustomRelicUpgrade<DemonTongue>
+public class DemonTongueUpgrade() : ExtraVarUpgrade<DemonTongue>(TimesKey, 1, 1)
 {
     public const string TimesKey = "Times";
-
-    public override IEnumerable<DynamicVar> ExtraVars => [new DynamicVar(TimesKey, 1)];
-
-    protected override void Apply(DemonTongue relic, int newLevel) => relic.DynamicVars[TimesKey].UpgradeValueBy(1);
 
     private static readonly Lazy<AccessTools.FieldRef<DemonTongue, bool>?> TriggeredThisTurn = UpgradePatching.Bind(
         "DemonTongue._triggeredThisTurn", () => AccessTools.FieldRefAccess<DemonTongue, bool>("_triggeredThisTurn"));

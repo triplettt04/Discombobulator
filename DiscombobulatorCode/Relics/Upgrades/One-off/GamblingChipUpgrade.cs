@@ -11,13 +11,9 @@ using MegaCrit.Sts2.Core.Models.Relics;
 namespace Discombobulator.DiscombobulatorCode.Relics.Upgrades.One_off;
 
 /// <summary> Draws 1 more card than it discarded. </summary>
-public class GamblingChipUpgrade : CustomRelicUpgrade<GamblingChip>
+public class GamblingChipUpgrade() : ExtraVarUpgrade<GamblingChip>(CardsKey, 0, 1, Cards)
 {
     public const string CardsKey = "Cards";
-
-    public override IEnumerable<DynamicVar> ExtraVars => [new CardsVar(0)];
-
-    protected override void Apply(GamblingChip relic, int newLevel) => relic.DynamicVars[CardsKey].UpgradeValueBy(1);
 
     private static readonly Lazy<Func<RelicModel, LocString>?> SelectionScreenPrompt = UpgradePatching.Bind(
         "RelicModel.SelectionScreenPrompt", () => AccessTools.MethodDelegate<Func<RelicModel, LocString>>(

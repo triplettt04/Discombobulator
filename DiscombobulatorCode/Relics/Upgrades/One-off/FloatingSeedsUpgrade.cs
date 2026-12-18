@@ -1,26 +1,13 @@
 using Discombobulator.DiscombobulatorCode.Relics.Event;
-using MegaCrit.Sts2.Core.Localization;
 
 namespace Discombobulator.DiscombobulatorCode.Relics.Upgrades.One_off;
 
 /// <summary> Resets its combat counter. A spent Floating Seeds comes back. </summary>
-public class FloatingSeedsUpgrade : CustomRelicUpgrade<FloatingSeeds>
+public class FloatingSeedsUpgrade : CounterResetUpgrade<FloatingSeeds>
 {
-    protected override Task OnUpgraded(FloatingSeeds relic, int newLevel)
-    {
-        relic.ResetCombats();
-        return Task.CompletedTask;
-    }
+    protected override int CombatsLeft(FloatingSeeds relic) => relic.RemainingCombats;
 
-    protected override void ApplyEffectToPreview(FloatingSeeds copy) => copy.ResetCombats();
+    protected override int FullCombats(FloatingSeeds relic) => FloatingSeeds.TotalCombats;
 
-    /// <summary> Null when the counter is already full, since resetting it would do nothing. </summary>
-    protected override LocString? UpgradeEffectText(FloatingSeeds relic)
-    {
-        if (relic.RemainingCombats >= FloatingSeeds.TotalCombats)
-            return null;
-        var text = base.UpgradeEffectText(relic);
-        text?.Add(FloatingSeeds.CombatsKey, FloatingSeeds.TotalCombats);
-        return text;
-    }
+    protected override void ResetCounter(FloatingSeeds relic) => relic.ResetCombats();
 }

@@ -5,15 +5,11 @@ using MegaCrit.Sts2.Core.Models.Relics;
 namespace Discombobulator.DiscombobulatorCode.Relics.Upgrades.One_off;
 
 /// <summary> Weak enemies deal 50% less damage to you instead of 40%. </summary>
-public class PaperKraneUpgrade : CustomRelicUpgrade<PaperKrane>
+public class PaperKraneUpgrade() : ExtraVarUpgrade<PaperKrane>(WeakPercentKey, BaseWeakPercent, 10)
 {
     public const string WeakPercentKey = "WeakPercent";
     private const int BaseWeakPercent = 40;
     private const decimal BaseEffect = 0.15m;
-
-    public override IEnumerable<DynamicVar> ExtraVars => [new DynamicVar(WeakPercentKey, BaseWeakPercent)];
-
-    protected override void Apply(PaperKrane relic, int newLevel) => relic.DynamicVars[WeakPercentKey].UpgradeValueBy(10);
 
     [HarmonyPatch(typeof(PaperKrane), nameof(PaperKrane.ModifyWeakMultiplier))]
     internal static class Patch

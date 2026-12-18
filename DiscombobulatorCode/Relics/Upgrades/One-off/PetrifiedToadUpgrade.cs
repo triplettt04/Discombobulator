@@ -7,13 +7,9 @@ using MegaCrit.Sts2.Core.Models.Relics;
 namespace Discombobulator.DiscombobulatorCode.Relics.Upgrades.One_off;
 
 /// <summary> Procures 2 Potion-Shaped Rocks at the start of each combat instead of 1. </summary>
-public class PetrifiedToadUpgrade : CustomRelicUpgrade<PetrifiedToad>
+public class PetrifiedToadUpgrade() : ExtraVarUpgrade<PetrifiedToad>(PotionsKey, 1, 1)
 {
     public const string PotionsKey = "Potions";
-
-    public override IEnumerable<DynamicVar> ExtraVars => [new DynamicVar(PotionsKey, 1)];
-
-    protected override void Apply(PetrifiedToad relic, int newLevel) => relic.DynamicVars[PotionsKey].UpgradeValueBy(1);
 
     [HarmonyPatch(typeof(PetrifiedToad), nameof(PetrifiedToad.BeforeCombatStartLate))]
     internal static class Patch

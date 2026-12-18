@@ -6,14 +6,10 @@ using MegaCrit.Sts2.Core.Models.Relics;
 namespace Discombobulator.DiscombobulatorCode.Relics.Upgrades.One_off;
 
 /// <summary> Lowers a Retained card's cost by 2 instead of 1. </summary>
-public class BookmarkUpgrade : CustomRelicUpgrade<Bookmark>
+public class BookmarkUpgrade() : ExtraVarUpgrade<Bookmark>(CostKey, BaseCost, 1)
 {
     public const string CostKey = "Cost";
     private const int BaseCost = 1;
-
-    public override IEnumerable<DynamicVar> ExtraVars => [new DynamicVar(CostKey, BaseCost)];
-
-    protected override void Apply(Bookmark relic, int newLevel) => relic.DynamicVars[CostKey].UpgradeValueBy(1);
 
     public static int CostChange(Bookmark relic) => -IntValue(relic, CostKey, BaseCost);
 

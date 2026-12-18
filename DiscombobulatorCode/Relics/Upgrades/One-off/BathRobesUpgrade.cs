@@ -10,13 +10,9 @@ namespace Discombobulator.DiscombobulatorCode.Relics.Upgrades.One_off;
 /// Heals at the start of the next 2 Boss combats instead of the next one. Heals used are counted in
 /// <see cref="SlottedRelicsSpire.RelicUses"/>; the relic's own WasUsed marks it spent once they're all used.
 /// </summary>
-public class BathRobesUpgrade : CustomRelicUpgrade<BathRobes>
+public class BathRobesUpgrade() : ExtraVarUpgrade<BathRobes>(UsesKey, 1, 1)
 {
     public const string UsesKey = "Uses";
-
-    public override IEnumerable<DynamicVar> ExtraVars => [new DynamicVar(UsesKey, 1)];
-
-    protected override void Apply(BathRobes relic, int newLevel) => relic.DynamicVars[UsesKey].UpgradeValueBy(1);
 
     /// <summary> Upgrading a spent Bath Robes counts its one heal and brings it back for the rest. </summary>
     protected override Task OnUpgraded(BathRobes relic, int newLevel)

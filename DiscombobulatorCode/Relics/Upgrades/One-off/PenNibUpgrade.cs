@@ -6,12 +6,10 @@ using MegaCrit.Sts2.Core.Models.Relics;
 namespace Discombobulator.DiscombobulatorCode.Relics.Upgrades.One_off;
 
 /// <summary> Every 8th Attack deals double damage, instead of every 10th. </summary>
-public class PenNibUpgrade : CustomRelicUpgrade<PenNib>
+public class PenNibUpgrade() : ExtraVarUpgrade<PenNib>(AttacksKey, BaseAttacks, -2)
 {
     public const string AttacksKey = "Attacks";
     private const int BaseAttacks = 10;
-
-    public override IEnumerable<DynamicVar> ExtraVars => [new DynamicVar(AttacksKey, BaseAttacks)];
 
     private static readonly Lazy<Action<PenNib, int>?> SetAttacksPlayed = UpgradePatching.Bind(
         "PenNib.AttacksPlayed setter", () => AccessTools.MethodDelegate<Action<PenNib, int>>(
@@ -19,7 +17,7 @@ public class PenNibUpgrade : CustomRelicUpgrade<PenNib>
 
     protected override void Apply(PenNib relic, int newLevel)
     {
-        relic.DynamicVars[AttacksKey].UpgradeValueBy(-2);
+        base.Apply(relic, newLevel);
         SetAttacksPlayed.Value?.Invoke(relic, Math.Min(relic.AttacksPlayed, LastBeforeThreshold(relic)));
     }
 

@@ -11,13 +11,9 @@ namespace Discombobulator.DiscombobulatorCode.Relics.Upgrades.One_off;
 /// <summary>
 /// After buying everything (which already includes the Merchant's card removal), remove one more card from your Deck.
 /// </summary>
-public class LordsParasolUpgrade : CustomRelicUpgrade<LordsParasol>
+public class LordsParasolUpgrade() : ExtraVarUpgrade<LordsParasol>(RemovalsKey, 0, 1)
 {
     public const string RemovalsKey = "Removals";
-
-    public override IEnumerable<DynamicVar> ExtraVars => [new DynamicVar(RemovalsKey, 0)];
-
-    protected override void Apply(LordsParasol relic, int newLevel) => relic.DynamicVars[RemovalsKey].UpgradeValueBy(1);
 
     private static async Task RemoveCards(LordsParasol relic, int count)
     {

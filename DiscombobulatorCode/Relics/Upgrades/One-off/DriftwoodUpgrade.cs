@@ -8,13 +8,9 @@ using MegaCrit.Sts2.Core.Rewards;
 namespace Discombobulator.DiscombobulatorCode.Relics.Upgrades.One_off;
 
 /// <summary> Each card reward can be rerolled twice instead of once. </summary>
-public class DriftwoodUpgrade : CustomRelicUpgrade<Driftwood>
+public class DriftwoodUpgrade() : ExtraVarUpgrade<Driftwood>(RerollsKey, 1, 1)
 {
     public const string RerollsKey = "Rerolls";
-
-    public override IEnumerable<DynamicVar> ExtraVars => [new DynamicVar(RerollsKey, 1)];
-
-    protected override void Apply(Driftwood relic, int newLevel) => relic.DynamicVars[RerollsKey].UpgradeValueBy(1);
 
     /// <summary> Rerolls left per card reward, for rewards that allow more than one. </summary>
     private static readonly ConditionalWeakTable<CardReward, StrongBox<int>> RerollsLeft = new();

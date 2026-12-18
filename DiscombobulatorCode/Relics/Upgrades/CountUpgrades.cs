@@ -1,3 +1,4 @@
+using Discombobulator.DiscombobulatorCode.Powers;
 using Discombobulator.DiscombobulatorCode.Relics.Event;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models;
@@ -21,6 +22,24 @@ public abstract class VarChangeUpgrade<TRelic>(params (string Key, int Change)[]
             if (relic.DynamicVars.TryGetValue(key, out var dynamicVar))
                 dynamicVar.UpgradeValueBy(change);
     }
+}
+
+/// <summary>
+/// For a relic whose number is hardcoded: adds a var at the base-game value (<paramref name="baseValue"/>) and changes
+/// it by <paramref name="change"/> per level. A patch in the subclass makes the relic read it. Pass
+/// <paramref name="create"/> for a var type other than a plain DynamicVar (e.g. a CardsVar).
+/// </summary>
+public abstract class ExtraVarUpgrade<TRelic>(string key, decimal baseValue, decimal change,
+    Func<string, decimal, DynamicVar>? create = null) : CustomRelicUpgrade<TRelic>
+    where TRelic : RelicModel
+{
+    public override IEnumerable<DynamicVar> ExtraVars =>
+        [create?.Invoke(key, baseValue) ?? new DynamicVar(key, baseValue)];
+
+    protected override void Apply(TRelic relic, int newLevel) => relic.DynamicVars[key].UpgradeValueBy(change);
+
+    /// <summary> For <paramref name="create"/>: a CardsVar named <paramref name="name"/>. </summary>
+    protected static DynamicVar Cards(string name, decimal value) => new CardsVar(name, (int)value);
 }
 
 // Every 3 Attacks/Skills in a single turn → every 2.
@@ -54,6 +73,9 @@ public class BrilliantScarfUpgrade() : VarChangeUpgrade<BrilliantScarf>((CardsVa
 
 /// <summary> Play up to 9 cards per turn instead of 6. Its Energy stays the same. </summary>
 public class VelvetChokerUpgrade() : VarChangeUpgrade<VelvetChoker>((CardsVar.defaultName, 3));
+
+/// <summary> Applies 1 fewer Mushroom. </summary>
+public class FairySporesUpgrade() : VarChangeUpgrade<FairySpores>((MushroomPower.Name, -1));
 
 // ---- Relics whose count, cost or wait goes down when upgraded (the automatic +1 would raise it). ----
 

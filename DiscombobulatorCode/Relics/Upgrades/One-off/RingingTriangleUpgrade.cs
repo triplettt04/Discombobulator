@@ -9,13 +9,9 @@ using MegaCrit.Sts2.Core.Rooms;
 namespace Discombobulator.DiscombobulatorCode.Relics.Upgrades.One_off;
 
 /// <summary> Retains the Hand on the first 2 turns of combat instead of 1. </summary>
-public class RingingTriangleUpgrade : CustomRelicUpgrade<RingingTriangle>
+public class RingingTriangleUpgrade() : ExtraVarUpgrade<RingingTriangle>(TurnsKey, 1, 1)
 {
     public const string TurnsKey = "Turns";
-
-    public override IEnumerable<DynamicVar> ExtraVars => [new DynamicVar(TurnsKey, 1)];
-
-    protected override void Apply(RingingTriangle relic, int newLevel) => relic.DynamicVars[TurnsKey].UpgradeValueBy(1);
 
     /// <summary> Retain Hand counts down one stack per turn, so extra stacks are extra turns. </summary>
     [HarmonyPatch(typeof(RingingTriangle), nameof(RingingTriangle.AfterRoomEntered))]
