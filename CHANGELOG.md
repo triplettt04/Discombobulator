@@ -12,6 +12,9 @@
 * **Relics:**
   * Upgrading `Happy Flower???`, `Pollinous Core`, and `Pendulum` nerfed to only reduce the turn count (aligned with `Happy Flower`).
   * Upgrading relics with On Pickup effects (like `Yummy Cookie`) nerfed to only perform half of the effect, rounded up.
+  * Upgrading relics that gain energy every turn (like `Prismatic Gem`) now only give additional energy every other turn. Exceptions:
+    * `Velvet Choker` goes from 6 -> 9 cards.
+    * `Blessed Antler` goes from 3 -> 1 Dazed.
 * **Slotted Relics:**
   * `Booming Conch` nerfed from "Draw 2(3) cards. Gain 1(2) energy" -> "Draw 2 cards. Gain 1(2) energy".
   * `Diamond Diadem` buffed from Cooldown 2 with "Gain 10(12) Block. Gain 1(2) Blur" -> Cooldown 3 with "Gain 20 Block. Gain 1(2) Blur".

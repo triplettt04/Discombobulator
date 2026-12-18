@@ -46,11 +46,14 @@ public class EternalFeatherUpgrade() : VarChangeUpgrade<EternalFeather>((CardsVa
 /// <summary> Draw 2 fewer cards → 1 fewer. </summary>
 public class BigMushroomUpgrade() : VarChangeUpgrade<BigMushroom>((CardsVar.defaultName, -1));
 
-/// <summary> Shuffle 3 Dazed → 2. </summary>
-public class BlessedAntlerUpgrade() : VarChangeUpgrade<BlessedAntler>((CardsVar.defaultName, -1));
+/// <summary> Shuffle 3 Dazed → 1. </summary>
+public class BlessedAntlerUpgrade() : VarChangeUpgrade<BlessedAntler>((CardsVar.defaultName, -2));
 
 /// <summary> The 6th card each turn is free → the 5th (text overridden to read the var). </summary>
 public class BrilliantScarfUpgrade() : VarChangeUpgrade<BrilliantScarf>((CardsVar.defaultName, -1));
+
+/// <summary> Play up to 9 cards per turn instead of 6. Its Energy stays the same. </summary>
+public class VelvetChokerUpgrade() : VarChangeUpgrade<VelvetChoker>((CardsVar.defaultName, 3));
 
 // ---- Relics whose count, cost or wait goes down when upgraded (the automatic +1 would raise it). ----
 

@@ -69,6 +69,13 @@ public abstract class CustomRelicUpgrade
     /// </summary>
     public virtual void ApplyEffectToPreview(RelicModel copy) { }
 
+    /// <summary>
+    /// A line added under the relic's own description while upgraded, for upgrades that add an effect rather than
+    /// change one. It can use the relic's vars, extra vars included. Prefer this to a whole "upgradedDescription",
+    /// which has to copy the base text.
+    /// </summary>
+    public virtual LocString? UpgradedLine(RelicModel relic) => null;
+
     /// <summary> Whether "&lt;RELIC_ID&gt;.upgradedDescription" replaces the description while upgraded (if the key exists). </summary>
     public virtual bool UseUpgradedDescription => true;
 

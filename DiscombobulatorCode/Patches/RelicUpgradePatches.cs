@@ -1,6 +1,7 @@
 using Discombobulator.DiscombobulatorCode.Relics;
 using Discombobulator.DiscombobulatorCode.Relics.Upgrades;
 using Discombobulator.DiscombobulatorCode.SlottedRelics;
+using System.Reflection;
 using HarmonyLib;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Localization;
@@ -96,5 +97,33 @@ public static class RelicUpgradeDescriptionPatch
 
         if (LocString.GetIfExists("relics", __instance.Id.Entry + CustomRelicUpgrade.UpgradedDescriptionSuffix) is { } upgraded)
             __result = upgraded;
+    }
+}
+
+/// <summary>
+/// While upgraded, adds <see cref="CustomRelicUpgrade.UpgradedLine"/> on a new line under the relic's description,
+/// formatted with the same values, so the base text itself never needs copying.
+/// </summary>
+[HarmonyPatch]
+public static class RelicUpgradedLinePatch
+{
+    private static IEnumerable<MethodBase> TargetMethods() =>
+    [
+        AccessTools.PropertyGetter(typeof(RelicModel), nameof(RelicModel.DynamicDescription)),
+        AccessTools.PropertyGetter(typeof(RelicModel), nameof(RelicModel.DynamicEventDescription)),
+    ];
+
+    [HarmonyPostfix]
+    public static void Postfix(RelicModel __instance, ref LocString __result)
+    {
+        if (!__instance.IsMutable || RelicUpgrades.GetLevel(__instance) <= 0 ||
+            RelicUpgradeRegistry.For(__instance.Id)?.UpgradedLine(__instance) is not { } line)
+            return;
+
+        line.AddVariablesFrom(__result);
+        var combined = new LocString("static_hover_tips", "DISCOMBOBULATOR-UPGRADE_EFFECT.descriptionWithLine");
+        combined.Add("Description", __result);
+        combined.Add("Line", line);
+        __result = combined;
     }
 }
