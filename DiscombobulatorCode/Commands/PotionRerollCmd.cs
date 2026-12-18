@@ -176,10 +176,7 @@ public static class PotionRerollCmd
         List<PotionModel> candidates = player.Potions.ToList();
 
         if (candidates.Count == 0)
-        {
-            ThinkCmd.Play(new LocString("combat_messages", "NO_POTIONS_TO_REROLL"), player.Creature, SiphonTiming.NothingToChooseThinkSeconds);
             return null;
-        }
 
         if (candidates.Count == 1)
         {

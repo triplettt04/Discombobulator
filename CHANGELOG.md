@@ -30,6 +30,9 @@
   * `The Mycologist` now shows up if you have `Overgrowth` as your only Mushroom card.
   * `The Lever`'s relic/Clumsy lever now starts at 2:2 ratio, so chance goes from 50/50, 33/67, ... -> 50/50, 40/60, ...
 
+### Visual Changes
+* Removed the "No potions to Reroll" thinking bubble when `Shake And Stir` is played with no potions.
+
 ### Bug Fixes
 * `Hit and Hide` now applies any attack powers (ex. `Vigor`) to every hit, not only the first hit.
 
