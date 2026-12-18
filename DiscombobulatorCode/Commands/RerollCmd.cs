@@ -280,7 +280,7 @@ public class RerollCmd
     public static bool Playable(CardModel card) =>
         !card.Keywords.Any(k => k is CardKeyword.Unplayable or CardKeyword.Eternal);
     
-    public static bool StatusOrCurse(CardModel card) => (card.Type == CardType.Status || card.Type == CardType.Curse) && !card.Keywords.Contains(CardKeyword.Eternal);
+    public static bool StatusOrCurse(CardModel card) => card.Type == CardType.Status || card.Type == CardType.Curse;
     
     public static async Task RemoveRerollFromDeck(CardModel card)
     {

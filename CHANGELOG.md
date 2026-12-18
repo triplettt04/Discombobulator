@@ -5,6 +5,8 @@
   * `Pull The Lever` buffed/reworked from a 1-cost Skill with "Siphon 1(2)" -> 1-cost Attack with "Deal 4 damage. Siphon 1(2)".
   * `Jeer` buffed from "Draw 1 card. Apply 2(3) Vulnerable" -> "Draw 1(2) card. Apply 2 Vulnerable".
   * `Discombobulate` reworked from "Transfer damage from ALL Attacks in your Hand to this and deal damage multiplied by your number of Rerolls this combat. Exhaust." -> "Transfer damage from ALL Attacks in your Hand to this. Deal 0 damage for each of your Slotted relics".
+  * `Infused Shot` reduced rarity from Rare -> Uncommon.
+  * `Overuse` buffed to be able to target Eternal cards.
   * \[Multiplayer\] `Sap` buffed from "Give another player 2 Mushrooms. Gain 3(4) Strength" -> "Give another player 2 Mushrooms. Gain 4(6) Strength".
   * \[Multiplayer\] `Get You Hooked` buffed from 1(0)-cost Skill with "Choose a player to add Reroll: Rare Attack to a card in their Hand. Exhaust" -> 0-cost Skill with "Choose a player to add Reroll: Rare Attack to a playable card in their Hand. Exhaust" (upgrade performs the Reroll instead of just adding Reroll and can be applied to non-playable cards as well).
 * **Slotted Relics:**
