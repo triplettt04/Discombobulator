@@ -1,9 +1,11 @@
 ﻿using Discombobulator.DiscombobulatorCode.Commands;
 using Discombobulator.DiscombobulatorCode.Extensions;
 using Discombobulator.DiscombobulatorCode.History;
+using Discombobulator.DiscombobulatorCode.SlottedRelics;
 using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
+using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.HoverTips;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
@@ -19,25 +21,22 @@ public class Discombobulate() : DiscombobulatorCard(3,
     protected override IEnumerable<DynamicVar> CanonicalVars => [
         new CalculationBaseVar(0),
         new ExtraDamageVar(1),
-        new CalculatedDamageVar(ValueProp.Move).WithMultiplier((card, _) =>
-        {
-            decimal baseDamage = card.DynamicVars.CalculationBase.BaseValue;
-            return (baseDamage + PendingTransfer(card)) * RerollCount(card) - baseDamage;
-        })
+        new CalculatedDamageVar(ValueProp.Move).WithMultiplier((card, _) => PendingTransfer(card)),
+        new CalculationExtraVar(1),
+        new CalculatedHitCountVar("CalculatedHits").WithMultiplier((c, _) => 
+            SlottedRelicCatalog.SlottedIds(c.Owner).Count - c.DynamicVars.CalculationBase.BaseValue)
     ];
-
-    public override IEnumerable<CardKeyword> CanonicalKeywords => [CardKeyword.Exhaust];
 
     protected override IEnumerable<IHoverTip> ExtraHoverTips => [
         HoverTipFactory.FromKeyword(DiscombobulatorKeywords.Transfer),
-        HoverTipFactory.FromKeyword(DiscombobulatorKeywords.Reroll)
+        HoverTipFactory.FromKeyword(DiscombobulatorKeywords.Slotted)
     ];
 
     protected override async Task OnPlay(
         PlayerChoiceContext choiceContext,
         CardPlay play)
     {
-        if (play.Target == null)
+        if (play.Target == null || play.Player != Owner)
             return;
 
         await TransferCmd.TransferAllFromAll(
@@ -50,6 +49,7 @@ public class Discombobulate() : DiscombobulatorCard(3,
 
         await DamageCmd
             .Attack(DynamicVars.CalculatedDamage)
+            .WithHitCount((int)((CalculatedHitCountVar)DynamicVars["CalculatedHits"]).Calculate(play.Target))
             .FromCard(this, play)
             .Targeting(play.Target)
             .WithHitFx("vfx/vfx_attack_slash")
@@ -60,16 +60,10 @@ public class Discombobulate() : DiscombobulatorCard(3,
     {
         EnergyCost.UpgradeBy(-1);
     }
-
-    private static bool InCombat(CardModel card) =>
-        CombatManager.Instance.IsInProgress && card.CombatState != null;
-    
-    private static int RerollCount(CardModel card) =>
-        InCombat(card) ? ModCombatHistory.Rerolls(card.Owner).Count() : 0;
     
     private static decimal PendingTransfer(CardModel card)
     {
-        if (!InCombat(card) || card.Pile?.Type != PileType.Hand)
+        if (!CombatManager.Instance.IsInProgress || card.Owner.PlayerCombatState == null || card.Pile?.Type != PileType.Hand)
             return 0;
 
         return PileType.Hand.GetPile(card.Owner).Cards
