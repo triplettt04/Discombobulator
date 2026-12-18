@@ -148,7 +148,7 @@
   "DISCOMBOBULATOR-ALL_MINE.title": "All Mine!",
   "DISCOMBOBULATOR-TIME_TO_SHARE.description": "Another player chooses an Attack in their [gold]Hand[/gold]. [gold]Transfer[/gold] its base damage to ALL other Attacks in ALL players' [gold]Hands[/gold].",
   "DISCOMBOBULATOR-TIME_TO_SHARE.title": "Time To Share",
-  "DISCOMBOBULATOR-GET_YOU_HOOKED.description": "Choose a player to add [gold]Reroll:[/gold] [blue]Rare Attack[/blue] to a card in their [gold]Hand[/gold].",
+  "DISCOMBOBULATOR-GET_YOU_HOOKED.description": "Choose a player to {IfUpgraded:show:[gold]Reroll[/gold] a|add [gold]Reroll:[/gold] [blue]Rare Attack[/blue] to a playable} card in their [gold]Hand[/gold]{IfUpgraded:show: into a [blue]Rare Attack[/blue]|}.",
   "DISCOMBOBULATOR-GET_YOU_HOOKED.title": "Get You Hooked",
   "DISCOMBOBULATOR-WARNING_SHOT.description": "Deal {Damage:diff()} damage.\nApply {WeakPower:diff()} [gold]Weak[/gold].",
   "DISCOMBOBULATOR-WARNING_SHOT.title": "Warning Shot",

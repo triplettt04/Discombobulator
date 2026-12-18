@@ -16,7 +16,7 @@ public class Sap() : DiscombobulatorCard(1,
 
     protected override IEnumerable<DynamicVar> CanonicalVars => [
         new PowerVar<MushroomPower>(2),
-        new PowerVar<StrengthPower>(3)
+        new PowerVar<StrengthPower>(4)
     ];
     
     protected override IEnumerable<IHoverTip> ExtraHoverTips => [
@@ -48,6 +48,6 @@ public class Sap() : DiscombobulatorCard(1,
 
     protected override void OnUpgrade()
     {
-        DynamicVars.Strength.UpgradeValueBy(1);
+        DynamicVars.Strength.UpgradeValueBy(2);
     }
 }

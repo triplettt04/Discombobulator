@@ -10,7 +10,7 @@ using MegaCrit.Sts2.Core.Models;
 
 namespace Discombobulator.DiscombobulatorCode.Cards.Multiplayer;
 
-public class GetYouHooked() : DiscombobulatorCard(1,
+public class GetYouHooked() : DiscombobulatorCard(0,
     CardType.Skill, CardRarity.Rare,
     TargetType.AnyAlly)
 {
@@ -30,22 +30,32 @@ public class GetYouHooked() : DiscombobulatorCard(1,
         if (play.Target?.Player == null)
             return;
 
-        CardModel? card = (await CardSelectCmd.FromHand(
-            choiceContext,
-            play.Target.Player,
-            new CardSelectorPrefs(CardSelectorPrefsExtension.RerollSelectionPrompt, 1),
-            RerollCmd.Playable,
-            this)).FirstOrDefault();
+        if (IsUpgraded)
+        {
+            await RerollCmd.SelectAddRerollAndReroll(
+                choiceContext,
+                new CardSelectorPrefs(CardSelectorPrefsExtension.RerollAsPrompt(CardType.Attack, CardRarity.Rare), 1),
+                c => true,
+                play.Target.Player,
+                this,
+                withoutSelection: true,
+                cardType:CardType.Attack, 
+                cardRarity:CardRarity.Rare);
+        }
+        else
+        {
+            CardModel? card = (await CardSelectCmd.FromHand(
+                choiceContext,
+                play.Target.Player,
+                new CardSelectorPrefs(CardSelectorPrefsExtension.RerollSelectionPrompt, 1),
+                RerollCmd.Playable,
+                this)).FirstOrDefault();
 
-        if (card == null)
-            return;
-        
-        RerollCmd.AddReroll(card, cardType:CardType.Attack, cardRarity:CardRarity.Rare);
-        TransferCmd.FlashInHand([card]);
-    }
-
-    protected override void OnUpgrade()
-    {
-        EnergyCost.UpgradeBy(-1);
+            if (card == null)
+                return;
+            
+            RerollCmd.AddReroll(card, cardType:CardType.Attack, cardRarity:CardRarity.Rare);
+            TransferCmd.FlashInHand([card]);
+        }
     }
 }
