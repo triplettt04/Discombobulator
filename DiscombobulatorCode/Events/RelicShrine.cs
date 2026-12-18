@@ -107,14 +107,21 @@ public sealed class RelicShrine() : DiscombobulatorEvent("shrine_of_the_warlord"
         return Task.CompletedTask;
     }
 
-    /// <summary> Choose what to offer. Offerings the player can't afford are locked. </summary>
+    /// <summary> Only this many offerings fit on screen alongside the Back option. </summary>
+    private const int MaxOfferingsShown = 3;
+
+    /// <summary>
+    /// Choose what to offer. Shows up to <see cref="MaxOfferingsShown"/> offerings: the ones the player can make come
+    /// first, and locked ones only fill the remaining spots. Shown offerings keep their usual order.
+    /// </summary>
     private Task ShowOffer(OfferingSize size, Boon boon)
     {
         int blood = BloodCost(size);
         int maxHp = MaxHpCost(size);
         int gold = GoldLoss[(int)size];
 
-        var options = new List<EventOption>
+        // In display order. Each one is either available or locked.
+        var offerings = new List<EventOption>
         {
             Player.Creature.CurrentHp > blood
                 ? OfferOption("BLOOD", () => Offer(size, boon, Offering.Blood), blood: blood).ThatDoesDamage(blood)
@@ -126,14 +133,21 @@ public sealed class RelicShrine() : DiscombobulatorEvent("shrine_of_the_warlord"
                 : OfferOption("POSSESSIONS_LOCKED", null, size: size),
             Player.Gold >= gold
                 ? OfferOption("RICHES", () => Offer(size, boon, Offering.Riches), gold: gold)
-                : OfferOption("RICHES_LOCKED", null, gold: gold),
-            new(this, size switch
-            {
-                OfferingSize.Medium => ShowMedium,
-                OfferingSize.Large => ShowLarge,
-                _ => ShowInitial
-            }, OfferOptions + "BACK")
+                : OfferOption("RICHES_LOCKED", null, gold: gold)
         };
+
+        var shown = offerings.Where(o => !o.IsLocked)
+            .Concat(offerings.Where(o => o.IsLocked))
+            .Take(MaxOfferingsShown)
+            .ToHashSet();
+        var options = offerings.Where(shown.Contains).ToList();
+
+        options.Add(new EventOption(this, size switch
+        {
+            OfferingSize.Medium => ShowMedium,
+            OfferingSize.Large => ShowLarge,
+            _ => ShowInitial
+        }, OfferOptions + "BACK"));
 
         SetEventState(Page("OFFER_" + size.ToString().ToUpperInvariant()), options);
         return Task.CompletedTask;
@@ -183,7 +197,8 @@ public sealed class RelicShrine() : DiscombobulatorEvent("shrine_of_the_warlord"
         var candidates = Possessions(size);
         int? index = await ChooseIndex(Player, () => RelicPickScreen.Show(
             candidates.Select(PickOption).ToList(),
-            PossessionsPrompt(size)));
+            PossessionsPrompt(size),
+            preview: false));
 
         if (index is not { } i || i < 0 || i >= candidates.Count)
         {
@@ -205,7 +220,7 @@ public sealed class RelicShrine() : DiscombobulatorEvent("shrine_of_the_warlord"
     private string SlottedRequirement(OfferingSize size) =>
         L10NLookup($"{Key}.slottedRequirement.{size.ToString().ToUpperInvariant()}").GetFormattedText();
 
-    /// <summary> Shows the relic as it is now; there's nothing to show on the other side of the arrows. </summary>
+    /// <summary> The relic as it is now. The picker runs without its upgrade preview, so only the grid tip shows. </summary>
     private RelicPickOption PickOption(ModelId relicId)
     {
         var relic = SlottedRelicCatalog.RelicFormForDisplay(Player, relicId);

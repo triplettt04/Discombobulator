@@ -25,14 +25,16 @@ public sealed record RelicPickOption(
     List<IHoverTip> AfterTips);
 
 /// <summary>
-/// Overlay that shows a grid of relics. Picking one opens a before/after preview like the card upgrade screen
-/// (Smith, Armaments); confirming returns the relic's index, backing out of the grid returns null.
+/// Overlay that shows a grid of relics. With <c>preview</c> on, picking one opens a before/after preview like the
+/// card upgrade screen (Smith, Armaments). With it off, picking one highlights it in gold (like the Slot Relic screen)
+/// and a Confirm button finishes the choice. Confirming returns the relic's index, backing out returns null.
 /// The prompt, preview background, arrows and buttons are taken from the game's card upgrade screen.
 /// </summary>
 public partial class RelicPickScreen : Control, IOverlayScreen
 {
     private const string UpgradeScreenScene = "screens/card_selection/deck_upgrade_select_screen";
     private const string BackButtonScenePath = "res://scenes/ui/back_button.tscn";
+    private const string ConfirmButtonScenePath = "res://scenes/ui/confirm_button.tscn";
 
     private const int GridColumns = 6;
     private const float CellSize = 130f;
@@ -46,6 +48,7 @@ public partial class RelicPickScreen : Control, IOverlayScreen
 
     private IReadOnlyList<RelicPickOption> _options = [];
     private LocString _prompt = null!;
+    private bool _usePreview = true;
 
     private readonly TaskCompletionSource<int?> _completion = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private readonly List<NRelicBasicHolder> _holders = [];
@@ -62,6 +65,11 @@ public partial class RelicPickScreen : Control, IOverlayScreen
     private int? _previewIndex;
     private NRelicBasicHolder? _previewedHolder;
 
+    // Select mode (no preview).
+    private NConfirmButton? _confirmButton;
+    private int? _selectedIndex;
+    private OutlineGlow? _selectedGlow;
+
     public NetScreenType ScreenType => NetScreenType.CardSelection;
 
     public bool UseSharedBackstop => true;
@@ -74,13 +82,18 @@ public partial class RelicPickScreen : Control, IOverlayScreen
 
     public void AfterOverlayHidden() => Visible = false;
 
-    public static async Task<int?> Show(IReadOnlyList<RelicPickOption> options, LocString prompt)
+    /// <param name="preview">
+    /// True to confirm through a before/after preview (upgrades). False to highlight the picked relic and confirm with
+    /// a Confirm button, for when there's no "after" to show.
+    /// </param>
+    public static async Task<int?> Show(IReadOnlyList<RelicPickOption> options, LocString prompt, bool preview = true)
     {
         var stack = NOverlayStack.Instance;
         if (stack == null || options.Count == 0)
             return null;
 
-        var screen = new RelicPickScreen { _options = options, _prompt = prompt, Name = "RelicPickScreen" };
+        var screen = new RelicPickScreen
+            { _options = options, _prompt = prompt, _usePreview = preview, Name = "RelicPickScreen" };
         stack.Push(screen);
         try
         {
@@ -100,6 +113,8 @@ public partial class RelicPickScreen : Control, IOverlayScreen
 
         BuildRelicGrid();
         BuildBackButton();
+        if (!_usePreview)
+            BuildConfirmButton();
         BuildFromUpgradeScreen();
     }
 
@@ -174,7 +189,7 @@ public partial class RelicPickScreen : Control, IOverlayScreen
             NodeHoverTips.Set(holder, option.GridTips);
             int index = i;
             holder.Connect(NClickableControl.SignalName.Released,
-                Callable.From<NClickableControl>(_ => ShowPreview(index, holder)));
+                Callable.From<NClickableControl>(_ => OnRelicPressed(index, holder)));
         }
     }
 
@@ -200,6 +215,73 @@ public partial class RelicPickScreen : Control, IOverlayScreen
             Log.Warn("Relic pick: couldn't create back button: " + e.Message);
             _backButton = null;
         }
+    }
+
+    private void BuildConfirmButton()
+    {
+        try
+        {
+            _confirmButton = GD.Load<PackedScene>(ConfirmButtonScenePath).Instantiate<NConfirmButton>();
+            AddChild(_confirmButton);
+            _confirmButton.Connect(NClickableControl.SignalName.Released,
+                Callable.From<NButton>(_ => ConfirmSelection()));
+            _confirmButton.Disable();
+        }
+        catch (Exception e)
+        {
+            Log.Warn("Relic pick: couldn't create confirm button: " + e.Message);
+            _confirmButton = null;
+        }
+    }
+
+    // --- Select mode ---
+
+    private void OnRelicPressed(int index, NRelicBasicHolder holder)
+    {
+        if (_usePreview)
+            ShowPreview(index, holder);
+        else
+            ToggleSelection(index, holder);
+    }
+
+    /// <summary> Highlights the relic in gold, or clears it if it was already highlighted. </summary>
+    private void ToggleSelection(int index, NRelicBasicHolder holder)
+    {
+        if (_completion.Task.IsCompleted)
+            return;
+
+        // Without a confirm button (scene changed), picking confirms straight away.
+        if (_confirmButton == null)
+        {
+            Complete(index);
+            return;
+        }
+
+        bool wasSelected = _selectedIndex == index;
+        ClearSelection();
+        if (wasSelected)
+            return;
+
+        _selectedIndex = index;
+        var relicNode = holder.Relic;
+        var source = relicNode.Outline?.Texture != null ? relicNode.Outline : relicNode.Icon;
+        _selectedGlow = new OutlineGlow(this, source, tintSource: false);
+        _selectedGlow.Start(OutlineGlow.HoverColor);
+        _confirmButton.Enable();
+    }
+
+    private void ClearSelection()
+    {
+        _selectedGlow?.Stop();
+        _selectedGlow = null;
+        _selectedIndex = null;
+        _confirmButton?.Disable();
+    }
+
+    private void ConfirmSelection()
+    {
+        if (_selectedIndex is { } index)
+            Complete(index);
     }
 
     // --- Pieces of the card upgrade screen: bottom prompt and single upgrade preview ---
@@ -395,6 +477,9 @@ public partial class RelicPickScreen : Control, IOverlayScreen
             return;
 
         ClearPreview();
+        _selectedGlow?.Stop();
+        _selectedGlow = null;
+        _confirmButton?.Disable();
         _backButton?.Disable();
         _completion.TrySetResult(index);
     }

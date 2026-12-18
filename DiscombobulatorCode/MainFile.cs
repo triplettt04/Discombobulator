@@ -49,6 +49,7 @@ public partial class MainFile : Node
         Analytics.AnalyticsConsent.Initialize(config);
 
         RuntimeHelpers.RunClassConstructor(typeof(FairyRingSpire).TypeHandle);
+        RuntimeHelpers.RunClassConstructor(typeof(FloatingSeedsSpire).TypeHandle);
         RuntimeHelpers.RunClassConstructor(typeof(MushroomPower).TypeHandle);
         RuntimeHelpers.RunClassConstructor(typeof(HerbPower).TypeHandle);
         
