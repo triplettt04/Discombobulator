@@ -70,7 +70,7 @@ public static class SlottedRelicTips
     public static List<IHoverTip> ForOrb(DiscombobulatorSlottedRelic slotted)
     {
         var tip = new HoverTip(slotted, slotted.DynamicDescription);
-        tip.Description = Section(slotted, liveCooldown: true);
+        tip.Description = Body(slotted, liveCooldown: true);
         return [tip, .. slotted.ExtraTips];
     }
 
