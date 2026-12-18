@@ -18,7 +18,7 @@
   * `The Mycologist` now shows up if you have `Overgrowth` as your only Mushroom card.
   * `The Lever`'s relic/Clumsy lever now starts at 2:2 ratio, so chance goes from 50/50, 33/67, ... -> 50/50, 40/60, ...
 
-## TBD
+## 0.3.1
 ### Visual Changes
 * Upgraded relics and Slotted relics now show a green "+" on their icon.
 * The Merchant's relic upgrade screens has a new layout with improved usability and green preview text.
