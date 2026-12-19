@@ -273,6 +273,18 @@ public abstract class DiscombobulatorSlottedRelic(int maxCooldown, int currentCo
             CardCmd.Preview(offScreen, style: offScreen.Count > 5 ? CardPreviewStyle.MessyLayout : CardPreviewStyle.HorizontalLayout);
     }
 
+    protected void UpgradeRandomInHandPermanently(Func<CardModel, bool> filter)
+    {
+        var cards = PileType.Hand.GetPile(Owner).Cards.Where(c => c.IsUpgradable && filter(c)).ToList();
+        if (cards.Count == 0)
+            return;
+
+        var card = Owner.RunState.Rng.CombatCardSelection.NextItem(cards)!;
+        CardCmd.Upgrade(card);
+        if (card.DeckVersion is { IsUpgradable: true } deckCard)
+            CardCmd.Upgrade(deckCard, CardPreviewStyle.None);
+    }
+
     /// <summary>
     /// Applies one upgrade level. Default: reduce max cooldown by 1 (relics without a cooldown do nothing).
     /// Override to upgrade the relic's own vars, e.g. <c>DynamicVars.Gold.UpgradeValueBy(5)</c>.

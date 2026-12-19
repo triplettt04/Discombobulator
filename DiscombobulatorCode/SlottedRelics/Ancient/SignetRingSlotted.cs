@@ -21,4 +21,6 @@ public class SignetRingSlotted() : DiscombobulatorSlottedRelic(
     {
         await PlayerCmd.GainGold(Amount(DynamicVars.Gold), Owner);
     }
+
+    protected override void OnUpgrade() => DynamicVars.Gold.UpgradeValueBy(12);
 }

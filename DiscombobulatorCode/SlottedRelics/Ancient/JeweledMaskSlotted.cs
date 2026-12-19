@@ -25,10 +25,12 @@ public class JeweledMaskSlotted() : DiscombobulatorSlottedRelic(
             .ToList();
         if (cards.Count == 0)
             return;
-        var card = Owner.RunState.Rng.CombatCardSelection.NextItem(cards)!;
+        var card = UpgradeIfRelicUpgraded(Owner.RunState.Rng.CombatCardSelection.NextItem(cards)!);
         var enemy = card.TargetType == TargetType.AnyEnemy
             ? Owner.RunState.Rng.CombatTargets.NextItem(CombatState.HittableEnemies)
             : null;
         await CardCmd.AutoPlay(choiceContext, card, enemy, AutoPlayType.Default, false, false);
     }
+
+    protected override void OnUpgrade() { }
 }

@@ -22,4 +22,6 @@ public class ScreamingFlagonSlotted() : DiscombobulatorSlottedRelic(
     {
         await CreatureCmd.Damage(choiceContext, CombatState.HittableEnemies, Amount(DynamicVars.Damage), ValueProp.Unpowered, Owner.Creature);
     }
+
+    protected override void OnUpgrade() => DynamicVars.Damage.UpgradeValueBy(10);
 }

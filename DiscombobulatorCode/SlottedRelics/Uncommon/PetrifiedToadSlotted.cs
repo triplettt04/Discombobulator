@@ -25,4 +25,6 @@ public class PetrifiedToadSlotted() : DiscombobulatorSlottedRelic(
             return;
         await CreatureCmd.Damage(choiceContext, enemy, Amount(DynamicVars.Damage), ValueProp.Unpowered, Owner.Creature);
     }
+
+    protected override void OnUpgrade() => DynamicVars.Damage.UpgradeValueBy(5);
 }

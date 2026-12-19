@@ -24,7 +24,10 @@ public class CrossbowSlotted() : DiscombobulatorSlottedRelic(
         var card = CardFactory.GetDistinctForCombat(Owner, Owner.Character.CardPool.GetUnlockedCards(Owner.UnlockState, Owner.RunState.CardMultiplayerConstraint).Where(c => c.Type == CardType.Attack), 1, Owner.RunState.Rng.CombatCardGeneration).FirstOrDefault();
         if (card == null)
             return;
+        UpgradeIfRelicUpgraded(card);
         card.SetToFreeThisTurn();
         await CardPileCmd.AddGeneratedCardToCombat(card, PileType.Hand, Owner);
     }
+
+    protected override void OnUpgrade() { }
 }

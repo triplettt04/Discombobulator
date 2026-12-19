@@ -22,6 +22,23 @@
   * `Yummy Cookie` reworked from Cooldown 1(0) with "Upgrade ALL cards in your Hand" -> Cooldown 1 with "For the next 1(2) turn, your Upgraded cards cost 1 less energy". 
   * `Precise Scissors` nerfed from Cooldown 1 with "Deal 3(4) damage to a random enemy for each card in your Draw Pile" -> Cooldown 2 with "Deal 2(3) damage to a random enemy for each card in your Draw Pile".
     * It now hits multiple times instead of one large hit.
+  * `Horn Cleat` buffed from "Gain 14(16) Block" -> "Gain 14(20) Block".
+  * `Captain's Wheel` buffed from "Gain 18(20) Block" -> "Gain 18(27) Block".
+  * `Screaming Flagon` buffed from "Deal 20(23) damage to ALL enemies" -> "Deal 20(30) damage to ALL enemies".
+  * `Petrified Toad` buffed from "Deal 15(18) damage to a random enemy" -> "Deal 15(20) damage to a random enemy".
+  * `Tanx's Whistle` buffed from "Deal 33(36) damage to a random enemy" -> "Deal 33(44) damage to a random enemy".
+  * `Signet Ring` buffed from "Gain 88(93) Gold" -> "Gain 88(100) Gold".
+  * `Orrery` buffed from Cooldown 8(7) -> Cooldown 8(6).
+  * `Frozen Egg` upgrade added: Cooldown 0(Infinite) with "Upgrade ALL cards in your Hand (Upgrade a random Power in your Hand permanently)".
+  * `Molten Egg` upgrade added: Cooldown 0(Infinite) with "Upgrade ALL cards in your Hand (Upgrade a random Attack in your Hand permanently)".
+  * `Toxic Egg` upgrade added: Cooldown 0(Infinite) with "Upgrade ALL cards in your Hand (Upgrade a random Skill in your Hand permanently)".
+  * `Razor Tooth` upgrade added: Cooldown 0(Infinite) with "Upgrade ALL cards in your Hand (Upgrade a random Attack or Skill in your Hand permanently)".
+  * `Ringing Triangle` upgrade added: "Retain your Hand for the next 1(2) turn(s)".
+  * `Crossbow` nerfed from "Add a random Attack into your Hand. It is free to play this turn. Repeat this 0(1) times" -> "Add a random (Upgraded) Attack into your Hand. It is free to play this turn".
+  * `Jeweled Mask` nerfed from "Play a random Power from your Draw Pile. Repeat this 0(1) times" -> "(Upgrade and) play a random Power from your Draw Pile".
+  * `Lasting Candy` nerfed from "Add a random Power into your Hand. It is free to play this turn. Repeat this 0(1) times" -> "Add a random (Upgraded) Power into your Hand. It is free to play this turn".
+  * `Big Mushroom` buffed from "Raise your Max HP by 2(3). Eat 1(2) Mushroom(s)" -> "Raise your Max HP by 2(3). Eat 1 Mushroom".
+  * `Intimidating Helmet` buffed from "Gain 16(18) Block" -> "Gain 16(20) Block".
 * **Events:**
   * Added `Tattered Schematics` event
   * Added `Relic Shrine` event

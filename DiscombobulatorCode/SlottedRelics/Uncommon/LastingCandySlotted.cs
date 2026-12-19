@@ -27,7 +27,10 @@ public class LastingCandySlotted() : DiscombobulatorSlottedRelic(
         var card = CardFactory.GetDistinctForCombat(Owner, powers, 1, Owner.RunState.Rng.CombatCardGeneration).FirstOrDefault();
         if (card == null)
             return;
+        UpgradeIfRelicUpgraded(card);
         card.SetToFreeThisTurn();
         await CardPileCmd.AddGeneratedCardToCombat(card, PileType.Hand, Owner);
     }
+
+    protected override void OnUpgrade() { }
 }

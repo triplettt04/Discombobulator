@@ -32,4 +32,6 @@ public class BigMushroomSlotted() : DiscombobulatorSlottedRelic(
             Owner.Creature,
             null);
     }
+
+    protected override void OnUpgrade() => DynamicVars.MaxHp.UpgradeValueBy(1);
 }

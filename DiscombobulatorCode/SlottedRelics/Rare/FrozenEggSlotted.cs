@@ -17,9 +17,17 @@ public class FrozenEggSlotted() : DiscombobulatorSlottedRelic(
         PlayerChoiceContext choiceContext,
         Creature? target)
     {
+        if (IsUpgraded)
+        {
+            UpgradeRandomInHandPermanently(c => c.Type == CardType.Power);
+            return Task.CompletedTask;
+        }
+
         foreach (var card in PileType.Hand.GetPile(Owner).Cards.Where(c => c.IsUpgradable))
             CardCmd.Upgrade(card);
         
         return Task.CompletedTask;
     }
+
+    protected override void OnUpgrade() => DynamicVars[MaxCooldownKey].UpgradeValueBy(int.MaxValue);
 }

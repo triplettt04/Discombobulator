@@ -22,4 +22,6 @@ public class CaptainsWheelSlotted() : DiscombobulatorSlottedRelic(
     {
         await CreatureCmd.GainBlock(Owner.Creature, Amount(DynamicVars.Block), ValueProp.Unpowered, null);
     }
+
+    protected override void OnUpgrade() => DynamicVars.Block.UpgradeValueBy(9);
 }
