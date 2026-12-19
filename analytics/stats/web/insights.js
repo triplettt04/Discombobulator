@@ -877,16 +877,42 @@ const HERBS_MUSHROOMS = {
 
 // ---------- Sources ----------
 
-/** "cut_current:POTION_BELT" -> { change: 'Reduce', which: 'Current', source: 'POTION_BELT' } */
+/**
+ * "cut_current:POTION_BELT" -> { change: 'Reduce', which: 'Current', source: 'POTION_BELT' }. "cut_siphon" is a power or
+ * relic changing the Cooldown a Siphon resets to (Grease Can, Relic Circle).
+ */
 const splitCooldown = (item) => {
   const at = String(item).indexOf(':');
   const label = at < 0 ? String(item) : item.slice(0, at);
   return {
     change: label.startsWith('raise') ? 'Increase' : 'Reduce',
-    which: label.endsWith('max') ? 'Max' : 'Current',
+    which: label.endsWith('max') ? 'Max' : label.endsWith('siphon') ? 'On Siphon' : 'Current',
     source: at < 0 ? '' : item.slice(at + 1),
   };
 };
+
+/** Siphons and Cooldown reductions done and wasted (no slotted relic could take them), per source */
+function wastedRows(ds) {
+  const out = new Map();
+  const add = (mechanic, item, field, n, runs) => {
+    const key = `${mechanic}:${item}`;
+    const row = out.get(key) ?? { key, name: sourceName(item), mechanic, what: sourceKind(item), done: 0, wasted: 0, runs: 0 };
+    row[field] += Number(n);
+    if (field === 'wasted') row.runs = Math.max(row.runs, Number(runs));
+    out.set(key, row);
+  };
+  for (const r of ds.s.mechanics ?? []) {
+    if (r.prefix === 'siphon_src') add('Siphon', r.item, 'done', r.total, r.runs);
+    else if (r.prefix === 'siphon_fizzle') add('Siphon', r.item, 'wasted', r.total, r.runs);
+    // A Cooldown source's reductions: one count per relic changed, against the times it found nothing to reduce
+    else if (r.prefix === 'cooldown_src' && String(r.item).startsWith('cut_') && !String(r.item).startsWith('cut_siphon:'))
+      add('Cooldown', splitCooldown(r.item).source, 'done', r.total, r.runs);
+    else if (r.prefix === 'cooldown_fizzle') add('Cooldown', r.item, 'wasted', r.total, r.runs);
+  }
+  return [...out.values()].filter((r) => r.wasted > 0)
+    .map((r) => ({ ...r, n: r.done + r.wasted, value: ratio(r.wasted, r.done + r.wasted) }))
+    .sort((a, b) => b.wasted - a.wasted);
+}
 
 const SOURCES = {
   id: 'sources',
@@ -908,10 +934,43 @@ const SOURCES = {
         return { key: r.item, name: name(c.source), change: c.change, which: c.which, runs: r.runs, value: r.total, n: r.total };
       }).sort((a, b) => b.value - a.value),
       chart: () => ({ type: 'bars', horizontal: true, value: { label: 'Cooldown changes →', format: intTick }, colorBy: { field: 'change', values: ['Reduce', 'Increase'], label: 'Change' } }),
-      columns: () => [nameCol('Source'), col('change', 'Change', 'text'), col('which', 'Cooldown', 'text', { title: 'The current Cooldown, or the Cooldown it resets to' }),
+      columns: () => [nameCol('Source'), col('change', 'Change', 'text'), col('which', 'Cooldown', 'text', { title: 'Current: the Cooldown now. Max: the Cooldown it resets to. On Siphon: the Cooldown one Siphon reset to' }),
         col('runs', 'Runs'), col('value', 'Times', 'int', { compare: true })],
-      callout: (r) => `${r.name}: ${r.change === 'Reduce' ? 'reduced' : 'increased'} a ${r.which.toLowerCase()} Cooldown ${fmt.int(r.value)} times over ${fmt.int(r.runs)} runs.`,
+      callout: (r) => r.which === 'On Siphon'
+        ? `${r.name}: ${r.change === 'Reduce' ? 'lowered' : 'raised'} the Cooldown a Siphon reset to ${fmt.int(r.value)} times over ${fmt.int(r.runs)} runs.`
+        : `${r.name}: ${r.change === 'Reduce' ? 'reduced' : 'increased'} a ${r.which.toLowerCase()} Cooldown ${fmt.int(r.value)} times over ${fmt.int(r.runs)} runs.`,
       note: () => 'Each change counts once per relic it touched.',
+    },
+    {
+      id: 'wasted', label: 'Wasted', attrs: ['mechanic', 'what'],
+      rows: wastedRows,
+      chart: () => ({ type: 'bars', horizontal: true, value: { label: 'Share wasted →', format: pctTick } }),
+      columns: () => [nameCol('Source'), col('mechanic', 'Mechanic', 'text'), col('what', 'Kind', 'text'),
+        col('done', 'Done', 'int', { title: 'Siphons done, or slotted relics whose Cooldown it reduced' }),
+        col('wasted', 'Wasted', 'int', { compare: true, title: 'Siphons, or Cooldown reductions, that found no slotted relic to act on' }),
+        col('value', 'Share wasted', 'pct', { compare: true }), col('runs', 'Runs wasted in')],
+      callout: (r) => `${r.name}: ${fmt.pct(r.value)} of its ${r.mechanic === 'Siphon' ? 'Siphons' : 'Cooldown reductions'} found no slotted relic to act on (${fmt.int(r.wasted)} of ${fmt.int(r.n)}).`,
+      note: () => 'Wasted: a Siphon with no ready slotted relic, or a Cooldown reduction with no slotted relic it could reduce. Only sources that wasted at least once are listed. Cooldown "Done" counts each relic a reduction touched.',
+    },
+    {
+      id: 'triggers', label: 'Extra Siphon triggers', attrs: ['what'],
+      rows(ds) {
+        const out = [];
+        for (const r of ds.s.mechanics ?? []) {
+          if (r.prefix === 'siphon_extra')
+            out.push({ key: `src:${r.item}`, name: r.item === 'doubled' ? 'Doubled (Overclock)' : sourceName(r.item), what: r.item === 'doubled' ? 'Other' : sourceKind(r.item), by: 'Source', runs: r.runs, value: Number(r.total), n: Number(r.total) });
+          else if (r.prefix === 'siphon_extra_relic')
+            out.push({ key: `relic:${r.item}`, name: name(r.item, 'relics'), what: 'Slotted relic', by: 'Relic Siphoned', runs: r.runs, value: Number(r.total), n: Number(r.total) });
+        }
+        return out.sort((a, b) => b.value - a.value);
+      },
+      chart: () => ({ type: 'bars', horizontal: true, value: { label: 'Extra triggers →', format: intTick } }),
+      columns: () => [nameCol('Source or relic'), col('by', 'Row', 'text', { title: 'Source: what added the triggers. Relic Siphoned: the slotted relic that fired them' }),
+        col('runs', 'Runs'), col('value', 'Extra triggers', 'int', { compare: true })],
+      callout: (r) => r.by === 'Source'
+        ? `${r.name} made Siphons fire ${fmt.int(r.value)} extra times over ${fmt.int(r.runs)} runs.`
+        : `${r.name} fired ${fmt.int(r.value)} extra times from extra Siphon triggers over ${fmt.int(r.runs)} runs.`,
+      note: () => 'Extra times a Siphon fired its relic\'s effect beyond once: a doubled relic (Rusted Workbench\'s Overclock), Déjà Vu, and the like. Filter Kind to Slotted relic for the relics that fired them.',
     },
     {
       id: 'rerolls', label: 'Rerolls', attrs: ['what'],
@@ -987,6 +1046,7 @@ export const ATTRS = {
   source: { label: 'Source', order: [] },
   what: { label: 'Kind', order: ['Card', 'Potion', 'Relic', 'Slotted relic', 'Power', 'Turn start', 'Other'] },
   change: { label: 'Change', order: ['Reduce', 'Increase'] },
+  mechanic: { label: 'Mechanic', order: ['Siphon', 'Cooldown'] },
   room: { label: 'Room', order: ['Monster', 'Elite', 'Boss'] },
   target: { label: 'Target', order: ['Enemy', 'Self', 'Ally'] },
   action: { label: 'Choice', order: ['Prune', 'Cultivate'] },

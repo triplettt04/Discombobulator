@@ -99,10 +99,13 @@ public static class DiscombobulatorHooks
         return Math.Max(options, 1);
     }
 
+    /// <summary> A listener that changed a Siphon's trigger count or cooldown, and by how much (its own step only). </summary>
+    public readonly record struct SiphonModifier(AbstractModel Model, int Change);
+
     public static int ModifySiphonTriggerCount(
         DiscombobulatorSlottedRelic slottedRelic,
         int triggerCount,
-        out List<AbstractModel> modifiers)
+        out List<SiphonModifier> modifiers)
     {
         modifiers = [];
         if (slottedRelic.Owner.Creature.CombatState is not { } combatState)
@@ -115,7 +118,7 @@ public static class DiscombobulatorHooks
 
             int modified = Math.Max(listener.ModifySiphonTriggerCount(slottedRelic, triggerCount), 0);
             if (modified != triggerCount)
-                modifiers.Add(model);
+                modifiers.Add(new SiphonModifier(model, modified - triggerCount));
             triggerCount = modified;
         }
 
@@ -125,14 +128,14 @@ public static class DiscombobulatorHooks
     public static Task AfterModifyingSiphonTriggerCount(
         PlayerChoiceContext choiceContext,
         DiscombobulatorSlottedRelic slottedRelic,
-        IReadOnlyCollection<AbstractModel> modifiers) =>
+        IReadOnlyCollection<SiphonModifier> modifiers) =>
         modifiers.Count == 0
             ? Task.CompletedTask
             : Dispatch<IModifySiphonTriggerCount>(choiceContext, slottedRelic.Owner.Creature.CombatState,
                 l => l.AfterModifyingSiphonTriggerCount(choiceContext, slottedRelic),
-                modifiers.Contains);
+                m => modifiers.Any(x => x.Model == m));
 
-    public static int ModifySiphonCooldown(SiphonedEntry siphon, int cooldown, out List<AbstractModel> modifiers)
+    public static int ModifySiphonCooldown(SiphonedEntry siphon, int cooldown, out List<SiphonModifier> modifiers)
     {
         modifiers = [];
         if (siphon.Player.Creature.CombatState is not { } combatState)
@@ -145,7 +148,7 @@ public static class DiscombobulatorHooks
 
             int modified = Math.Max(listener.ModifySiphonCooldown(siphon, cooldown), 0);
             if (modified != cooldown)
-                modifiers.Add(model);
+                modifiers.Add(new SiphonModifier(model, modified - cooldown));
             cooldown = modified;
         }
 
@@ -155,12 +158,12 @@ public static class DiscombobulatorHooks
     public static Task AfterModifyingSiphonCooldown(
         PlayerChoiceContext choiceContext,
         SiphonedEntry siphon,
-        IReadOnlyCollection<AbstractModel> modifiers) =>
+        IReadOnlyCollection<SiphonModifier> modifiers) =>
         modifiers.Count == 0
             ? Task.CompletedTask
             : Dispatch<IModifySiphonCooldown>(choiceContext, siphon.Player.Creature.CombatState,
                 l => l.AfterModifyingSiphonCooldown(choiceContext, siphon),
-                modifiers.Contains);
+                m => modifiers.Any(x => x.Model == m));
 
     public static Task AfterSiphoned(PlayerChoiceContext choiceContext, SiphonedEntry siphon) =>
         Dispatch<IAfterSiphoned>(choiceContext, siphon.Player.Creature.CombatState,

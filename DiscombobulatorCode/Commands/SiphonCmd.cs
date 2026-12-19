@@ -71,7 +71,12 @@ public class SiphonCmd
                 "NO_SIPHONABLE_RELICS",
                 random);
             if (chosen == null)
+            {
+                // Every Siphon still to come is lost too: none of them would find a ready relic either
+                if (IsInLiveCombat(player))
+                    Analytics.ModAnalytics.SiphonFizzled(player, source, (int)Math.Ceiling(amount - i));
                 return;
+            }
 
             await chosen.Siphon(choiceContext, source);
         }
@@ -91,6 +96,7 @@ public class SiphonCmd
 
         if (readyRelics.Count == 0)
         {
+            Analytics.ModAnalytics.SiphonFizzled(player, source, 1);
             ThinkCmd.Play(new LocString("combat_messages", "NO_SIPHONABLE_RELICS"), player.Creature, SiphonTiming.NothingToChooseThinkSeconds);
             return;
         }
@@ -124,7 +130,11 @@ public class SiphonCmd
             null,
             random);
         if (chosen == null)
+        {
+            if (IsInLiveCombat(player))
+                Analytics.ModAnalytics.CooldownFizzled(player, source);
             return;
+        }
 
         ReduceCooldown(chosen, type, (int)amount, source);
     }
@@ -203,10 +213,13 @@ public class SiphonCmd
     {
         // ignoreCooldown: true — every slotted relic, not just the ones already at 0.
         var slottedRelics = GetSlottedRelics(player, true);
+        bool changedAny = false;
         foreach (var slottedRelic in slottedRelics)
         {
-            ReduceCooldown(slottedRelic, type, (int)amount, source);
+            changedAny |= ReduceCooldown(slottedRelic, type, (int)amount, source);
         }
+        if (!changedAny && amount > 0 && IsInLiveCombat(player))
+            Analytics.ModAnalytics.CooldownFizzled(player, source);
 
         return Task.CompletedTask;
     }
@@ -243,18 +256,22 @@ public class SiphonCmd
     public static bool CanIncreaseCooldown(DiscombobulatorSlottedRelic relic) =>
         !relic.HasInfiniteCooldown && relic.CurrentCooldown < relic.MaxCooldown;
 
-    private static void ReduceCooldown(DiscombobulatorSlottedRelic relic, CooldownType type, int amount, AbstractModel source) =>
+    private static bool ReduceCooldown(DiscombobulatorSlottedRelic relic, CooldownType type, int amount, AbstractModel source) =>
         ChangeCooldown(relic, type, -amount, source);
+
+    /// <summary> Combat is on and not ending, so a Siphon or Cooldown that found nothing really was wasted. </summary>
+    private static bool IsInLiveCombat(Player player) =>
+        !CombatManager.Instance.IsOverOrEnding && player.PlayerCombatState != null;
 
     /// <summary>
     /// Changes a relic's cooldown by <paramref name="delta"/> (negative reduces). The current cooldown never drops
     /// below 0, and an increase never takes it above the max cooldown. An increase also never lowers a current
-    /// cooldown that a Siphon modifier already pushed above the max.
+    /// cooldown that a Siphon modifier already pushed above the max. Returns whether the cooldown changed.
     /// </summary>
-    private static void ChangeCooldown(DiscombobulatorSlottedRelic relic, CooldownType type, int delta, AbstractModel source)
+    private static bool ChangeCooldown(DiscombobulatorSlottedRelic relic, CooldownType type, int delta, AbstractModel source)
     {
         if (delta == 0 || (delta > 0 && relic.HasInfiniteCooldown))
-            return;
+            return false;
 
         int before = GetCooldown(relic, type);
         if (type == CooldownType.Max)
@@ -272,10 +289,12 @@ public class SiphonCmd
                 Math.Min(relic.CurrentCooldown + delta, relic.MaxCooldown));
         }
 
-        Analytics.ModAnalytics.CooldownChanged(relic.Owner, relic.RelicId, type, GetCooldown(relic, type) - before, source);
+        int change = GetCooldown(relic, type) - before;
+        Analytics.ModAnalytics.CooldownChanged(relic.Owner, relic.RelicId, type, change, source);
 
         // Refresh the orb's max/current cooldown labels.
         SlottedRelicNodes.FindOrb(relic)?.UpdateVisuals(isEvoking: false);
+        return change != 0;
     }
     
     private static async Task<DiscombobulatorSlottedRelic?> SelectSlottedRelic(

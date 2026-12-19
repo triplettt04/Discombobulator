@@ -25,6 +25,12 @@ public static class ModAnalytics
         public const string Siphon = "siphon:";
         public const string SiphonSource = "siphon_src:";
         public const string SiphonsPerFight = "siphon_fight:";
+        /// <summary> Siphons lost because no slotted relic was ready, per source (labelled as for <see cref="SiphonSource"/>). </summary>
+        public const string SiphonFizzled = "siphon_fizzle:";
+        /// <summary> Extra times a Siphon fired its relic's effect, per source: "doubled" (Rusted Workbench) or the power or relic adding them. </summary>
+        public const string SiphonExtra = "siphon_extra:";
+        /// <summary> Extra times a Siphon fired, per slotted relic. </summary>
+        public const string SiphonExtraRelic = "siphon_extra_relic:";
         public const string RerollRandom = "reroll:random";
         public const string RerollChosen = "reroll:chosen";
         public const string RerollFrom = "reroll_from:";
@@ -39,6 +45,8 @@ public static class ModAnalytics
         public const string CooldownAmount = "cooldown_amt:";
         public const string CooldownRelic = "cooldown_relic:";
         public const string CooldownSource = "cooldown_src:";
+        /// <summary> Cooldown reductions that found no slotted relic to reduce, per source. </summary>
+        public const string CooldownFizzled = "cooldown_fizzle:";
         public const string Slot = "slot:";
         public const string SlotOffered = "slot_offer:";
         public const string SlotScreen = "slot_screen:";
@@ -120,16 +128,45 @@ public static class ModAnalytics
     }
 
     /// <summary> A slotted relic's cooldown changed. <paramref name="change"/> is what was actually applied: negative is a reduction. </summary>
-    public static void CooldownChanged(Player? player, ModelId relicId, CooldownType type, int change, AbstractModel? source)
+    public static void CooldownChanged(Player? player, ModelId relicId, CooldownType type, int change, AbstractModel? source) =>
+        RecordCooldown(player, relicId, CooldownLabel(type), change, source, countAmount: true);
+
+    /// <summary>
+    /// A power or relic changed the cooldown a Siphon resets to (Grease Can, Relic Circle), as item "cut_siphon" or
+    /// "raise_siphon". <paramref name="change"/> is that modifier's own step, against the relic's max cooldown. A relic
+    /// with an infinite cooldown counts the change but not its amount, which would only be the stand-in max.
+    /// </summary>
+    public static void SiphonCooldownModified(Player? player, ModelId relicId, AbstractModel source, int change, bool infiniteCooldown) =>
+        RecordCooldown(player, relicId, "siphon", change, source, countAmount: !infiniteCooldown);
+
+    private static void RecordCooldown(Player? player, ModelId relicId, string which, int change, AbstractModel? source, bool countAmount)
     {
         if (change == 0)
             return;
-        var label = $"{(change < 0 ? "cut" : "raise")}_{CooldownLabel(type)}";
+        var label = $"{(change < 0 ? "cut" : "raise")}_{which}";
         RunTally.AddOnFloor(player, Keys.Cooldown + label);
-        RunTally.AddOnFloor(player, Keys.CooldownAmount + label, Math.Abs(change));
+        if (countAmount)
+            RunTally.AddOnFloor(player, Keys.CooldownAmount + label, Math.Abs(change));
         RunTally.AddOnFloor(player, $"{Keys.CooldownRelic}{label}:{RunTally.Label(relicId)}");
         // The card, power or relic behind it: one count per relic it changed
         RunTally.AddOnFloor(player, $"{Keys.CooldownSource}{label}:{RunTally.Label(source)}");
+    }
+
+    /// <summary> A Cooldown reduction found no slotted relic it could reduce. </summary>
+    public static void CooldownFizzled(Player player, AbstractModel? source) =>
+        RunTally.AddOnFloor(player, Keys.CooldownFizzled, source);
+
+    /// <summary> <paramref name="lost"/> Siphons found no ready slotted relic, so did nothing. </summary>
+    public static void SiphonFizzled(Player player, AbstractModel? source, int lost) =>
+        RunTally.AddOnFloor(player, Keys.SiphonFizzled, source, lost);
+
+    /// <summary> A Siphon fired its relic's effect <paramref name="extra"/> more times because of <paramref name="sourceLabel"/>. </summary>
+    public static void SiphonExtraTriggers(Player? player, ModelId relicId, string sourceLabel, int extra)
+    {
+        if (extra <= 0)
+            return;
+        RunTally.AddOnFloor(player, Keys.SiphonExtra + sourceLabel, extra);
+        RunTally.AddOnFloor(player, Keys.SiphonExtraRelic + RunTally.Label(relicId), extra);
     }
 
     public static void PotionRerolled(Player player, PotionModel from, PotionModel into)

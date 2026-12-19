@@ -127,7 +127,7 @@ public abstract class DiscombobulatorSlottedRelic(int maxCooldown, int currentCo
     /// <summary> Times a siphon fires its effect (Déjà Vu etc.); outside combat only the relic's own count. </summary>
     public int TriggerCount => TriggerCountWithModifiers(out _);
 
-    private int TriggerCountWithModifiers(out List<AbstractModel> modifiers)
+    private int TriggerCountWithModifiers(out List<DiscombobulatorHooks.SiphonModifier> modifiers)
     {
         if (!IsMutable || Owner?.Creature.CombatState == null)
         {
@@ -425,6 +425,10 @@ public abstract class DiscombobulatorSlottedRelic(int maxCooldown, int currentCo
                 ContraptionSockets.For(creature)?.Flash(this);
 
             int triggers = TriggerCountWithModifiers(out var triggerModifiers);
+            if (IsDoubled)
+                Analytics.ModAnalytics.SiphonExtraTriggers(Owner, RelicId, "doubled", 1);
+            foreach (var (model, change) in triggerModifiers)
+                Analytics.ModAnalytics.SiphonExtraTriggers(Owner, RelicId, Analytics.ModAnalytics.SourceLabel(model), change);
             await DiscombobulatorHooks.AfterModifyingSiphonTriggerCount(choiceContext, this, triggerModifiers);
 
             using (SlottedRelicCardSource.Begin(this))
@@ -453,6 +457,8 @@ public abstract class DiscombobulatorSlottedRelic(int maxCooldown, int currentCo
 
         CurrentCooldown = DiscombobulatorHooks.ModifySiphonCooldown(entry, MaxCooldown, out var cooldownModifiers);
         entry.CooldownApplied = CurrentCooldown;
+        foreach (var (model, change) in cooldownModifiers)
+            Analytics.ModAnalytics.SiphonCooldownModified(Owner, RelicId, model, change, HasInfiniteCooldown);
         
         SlottedRelicNodes.FindOrb(this)?.UpdateVisuals(isEvoking: false);
 
