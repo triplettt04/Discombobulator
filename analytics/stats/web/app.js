@@ -4,7 +4,7 @@
 // Built into ../public/build/app.js by `npm run stats:build`.
 
 import { loadCatalog } from './catalog.js';
-import { bars, dumbbell, lines, quadScatter } from './charts.js';
+import { bars, dumbbell, groupedBars, lines, quadScatter } from './charts.js';
 import { generatedAt, loadSnapshot, loadVersions, merge } from './data.js';
 import { ATTRS, INSIGHTS, scatterCallouts } from './insights.js';
 import { table } from './table.js';
@@ -90,10 +90,18 @@ function summaryTags(el) {
   };
 }
 
-function select({ label, value, items, multiple, summary, onChange, hint, placeholder }) {
+/** When every version is chosen, the Versions select says "All versions" in place of a tag per version */
+function allVersionsTag(el, all) {
+  if (!all) return;
+  el.maxOptionsVisible = 0;
+  el.getTag = (option, index) => (index === 0 ? Object.assign(document.createElement('span'), { textContent: 'All versions' }) : '');
+}
+
+function select({ label, value, items, multiple, summary, onChange, hint, placeholder, allChosen }) {
   const el = h('wa-select', { label, size: 's', multiple: multiple || null, 'max-options-visible': multiple ? 1 : null, hint: hint ?? null, placeholder: placeholder ?? null },
     items.map(([v, text]) => h('wa-option', { value: encodeURIComponent(v) }, text)));
   if (summary) summaryTags(el);
+  allVersionsTag(el, allChosen);
   customElements.whenDefined('wa-select').then(() => {
     el.value = multiple ? value.map(encodeURIComponent) : encodeURIComponent(value);
   });
@@ -126,6 +134,7 @@ function drawFilters(rows) {
   const main = [
     select({
       label: 'Versions', value: state.versions, multiple: true,
+      allChosen: versionList.versions.length > 1 && state.versions.length === versionList.versions.length,
       items: [...versionList.versions.map((v) => [v.version, v.version]), ['*', 'All versions']],
       onChange: (v) => {
         const known = versionList.versions.map((x) => x.version);
@@ -193,8 +202,33 @@ const matches = (r) => !state.q || String(r.name).toLowerCase().includes(state.q
 function chartRows(spec, rows) {
   const enough = rows.filter((r) => r.n >= state.minN);
   if (spec.type === 'quad') return enough.filter((r) => r.x != null && r.y != null);
-  if (spec.type === 'dumbbell') return enough.filter((r) => r.na > 0 && r.nb > 0).sort((a, b) => b.n - a.n).slice(0, 20);
+  // Upgrades: the 20 largest gaps either way, ordered from upgraded doing best to upgraded doing worst
+  if (spec.type === 'dumbbell') {
+    return enough.filter((r) => r.na > 0 && r.nb > 0 && r.diff != null)
+      .sort((a, b) => Math.abs(b.diff) - Math.abs(a.diff)).slice(0, 20)
+      .sort((a, b) => b.diff - a.diff);
+  }
   if (spec.type === 'lines') return enough;
+  // Grouped bars: one bar per series in each group. Rows with the same name (one per mode, or one per series) add up
+  if (spec.type === 'grouped') {
+    const byName = new Map();
+    for (const r of enough) {
+      for (const s of spec.series) {
+        if (r[s.id] == null) continue;
+        const key = `${r.name}|${s.id}`;
+        const p = byName.get(key) ?? { name: r.name, series: s.label, value: 0, n: 0, order: r.order ?? 0 };
+        p.value += r[s.id];
+        p.n += r[`${s.id}_n`] ?? r.n;
+        byName.set(key, p);
+      }
+    }
+    const points = [...byName.values()];
+    if (!spec.horizontal) return points;
+    const totals = new Map();
+    for (const p of points) totals.set(p.name, (totals.get(p.name) ?? 0) + p.value);
+    const top = new Set([...totals].sort((a, b) => b[1] - a[1]).slice(0, 25).map(([n]) => n));
+    return points.filter((p) => top.has(p.name)).sort((a, b) => totals.get(b.name) - totals.get(a.name));
+  }
   const valued = enough.filter((r) => r.value != null);
   return spec.horizontal ? [...valued].sort((a, b) => b.value - a.value).slice(0, 25) : valued;
 }
@@ -243,6 +277,7 @@ function drawChart(spec, rows, highlight) {
   const withHighlight = { ...spec, highlight };
   if (spec.type === 'quad') return quadScatter(rows, withHighlight, width);
   if (spec.type === 'dumbbell') return dumbbell(rows, withHighlight, width);
+  if (spec.type === 'grouped') return groupedBars(rows, spec, width);
   if (spec.type === 'lines') return lines(rows.flatMap((r) => r.curve.map((p) => ({ ...p, group: r.name }))), spec, width);
   return bars(rows, withHighlight, width);
 }
@@ -280,7 +315,8 @@ async function update(filtersToo = false) {
   // Chart and callouts
   $('chart-title').textContent = title();
   $('chart').replaceChildren(drawChart(spec, drawn, highlight));
-  const notes = callouts(spec, drawn, ds);
+  // Grouped bars draw one bar per series; their callouts read the table's rows, which carry every series and field
+  const notes = callouts(spec, spec.type === 'grouped' ? rows.filter((r) => r.n >= state.minN) : drawn, ds);
   const note = k.note?.(state.option);
   $('callouts').replaceChildren(...[
     baseline(spec, rows, drawn, ds),

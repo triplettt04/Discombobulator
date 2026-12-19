@@ -1,5 +1,5 @@
 -- Slotted relics: offered on the Slot Relic screen and slotted, kept when already slotted, fights spent slotted,
--- Siphons, upgrades, runs it was slotted in (and won), and runs that ended with it slotted (and won, and upgraded).
+-- Siphons, upgrades, runs it was slotted in (won, and the floors they reached), and runs that ended with it slotted (and won, and upgraded).
 -- held: Slot Relic screens it was already slotted on; kept: of those, the ones where it wasn't swapped out.
 WITH t AS (
   SELECT t.item AS relic,
@@ -13,7 +13,9 @@ WITH t AS (
          coalesce(sum(CASE WHEN t.prefix = 'siphon' THEN t.n END), 0) AS siphons,
          coalesce(sum(CASE WHEN t.prefix = 'slot_upgrade' THEN t.n END), 0) AS upgrades,
          count(DISTINCT CASE WHEN t.prefix = 'slotted_floors' THEN t.run_id END) AS runs_slotted,
-         count(DISTINCT CASE WHEN t.prefix = 'slotted_floors' AND r.victory = 1 THEN t.run_id END) AS wins_slotted
+         count(DISTINCT CASE WHEN t.prefix = 'slotted_floors' AND r.victory = 1 THEN t.run_id END) AS wins_slotted,
+         -- One slotted_floors tally per run and relic, so this adds each run's floor once
+         coalesce(sum(CASE WHEN t.prefix = 'slotted_floors' THEN r.floor END), 0) AS floor_slotted
   FROM v_tally t JOIN standard_runs r ON r.id = t.run_id
   WHERE t.prefix IN ('slot', 'slot_offer', 'slot_held', 'slot_kept', 'unslot', 'slotted_floors', 'slotted_fights', 'siphon', 'slot_upgrade')
   GROUP BY t.item

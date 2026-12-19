@@ -174,3 +174,17 @@ footer a { color: var(--wa-color-text-link); }
 .clear-filters { align-self: flex-end; }
 .table-tools { display: flex; align-items: center; gap: var(--wa-space-m); }
 .table-tools:not(:has(> :not([hidden]))) { display: none; }
+
+/* Chart tooltip: the hovered mark's name as a heading, then label / value lines */
+.chart-area { position: relative; }
+.chart-tip {
+  position: absolute; z-index: 5; pointer-events: none; min-width: 12rem; max-width: 20rem;
+  padding: var(--wa-space-s) var(--wa-space-m); border-radius: var(--wa-border-radius-m);
+  background: var(--wa-color-surface-raised); color: var(--wa-color-text-normal);
+  border: 1px solid var(--wa-color-surface-border); box-shadow: var(--wa-shadow-m);
+  font-size: var(--wa-font-size-s); line-height: 1.4;
+}
+.chart-tip .tip-title { font-weight: 600; font-size: var(--wa-font-size-m); margin-block-end: var(--wa-space-2xs); }
+.chart-tip dl { display: grid; grid-template-columns: auto auto; gap: 0.15rem var(--wa-space-m); margin: 0; }
+.chart-tip dt { color: var(--wa-color-text-quiet); }
+.chart-tip dd { margin: 0; text-align: end; font-variant-numeric: tabular-nums; }

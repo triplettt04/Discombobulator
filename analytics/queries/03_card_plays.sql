@@ -1,5 +1,5 @@
--- Card plays: among runs that played the card at least once, plays, fights and wins.
-SELECT t.item AS card, count(*) AS runs_played, coalesce(sum(r.victory), 0) AS wins_played,
+-- Card plays: among runs that played the card at least once, plays, fights, wins and floors reached.
+SELECT t.item AS card, count(*) AS runs_played, coalesce(sum(r.victory), 0) AS wins_played, coalesce(sum(r.floor), 0) AS floor_played,
        sum(t.n) AS plays, sum(f.n) AS fights
 FROM v_tally t
 JOIN standard_runs r ON r.id = t.run_id

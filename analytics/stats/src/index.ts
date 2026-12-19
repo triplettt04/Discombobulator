@@ -29,6 +29,7 @@ import usageFights from '../../queries/17_usage_fights.sql';
 import upgrades from '../../queries/18_upgrades.sql';
 import runFloors from '../../queries/19_run_floors.sql';
 import deckFights from '../../queries/20_deck_fights.sql';
+import fightCounts from '../../queries/21_fight_counts.sql';
 
 interface Env {
   DB: D1Database;
@@ -39,6 +40,7 @@ const SUMMARY = `
 SELECT count(*) AS runs, coalesce(sum(victory), 0) AS wins, count(DISTINCT player_hash) AS players,
        (SELECT count(*) FROM standard_runs) AS standard_runs,
        (SELECT coalesce(sum(victory), 0) FROM standard_runs) AS standard_wins,
+       (SELECT coalesce(sum(floor), 0) FROM standard_runs) AS standard_floor,
        (SELECT count(*) FROM v_floors f JOIN clean_runs r ON r.id = f.run_id WHERE f.turns IS NOT NULL) AS fights,
        (SELECT count(*) FROM v_floors f JOIN standard_runs r ON r.id = f.run_id WHERE f.turns IS NOT NULL) AS standard_fights,
        (SELECT coalesce(sum(f.dmg), 0) FROM v_floors f JOIN standard_runs r ON r.id = f.run_id WHERE f.turns IS NOT NULL) AS standard_dmg,
@@ -69,11 +71,12 @@ const QUERIES: Record<string, string> = {
   upgrades,
   run_floors: runFloors,
   deck_fights: deckFights,
+  fight_counts: fightCounts,
 };
 
 /** Bumped when the snapshot's shape changes; a saved snapshot with another number is rebuilt before it is served.
  *  Bump SNAPSHOT_SCHEMA in web/data.js with it, so browsers don't keep a cached copy of the old shape. */
-const SNAPSHOT_SCHEMA = 3;
+const SNAPSHOT_SCHEMA = 5;
 
 const VERSIONS = '_versions';
 /** Snapshots kept for this many of the newest minor versions */

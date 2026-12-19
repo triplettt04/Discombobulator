@@ -27,6 +27,7 @@ const KEYS = {
   upgrades: ['kind', 'item', 'upgraded'],
   run_floors: ['game_mode', 'ascension', 'floor', 'victory', 'abandoned'],
   deck_fights: ['kind', 'item'],
+  fight_counts: ['measure', 'value'],
 };
 
 const getJson = async (url) => {
@@ -44,7 +45,7 @@ export async function loadVersions() {
 
 /** The snapshot shape this page reads: SNAPSHOT_SCHEMA in src/index.ts. It goes in the address, so a browser holding a
  *  cached snapshot of an older shape fetches the new one (the Worker ignores it) */
-const SNAPSHOT_SCHEMA = 3;
+const SNAPSHOT_SCHEMA = 5;
 
 const snapshots = new Map();
 /** One minor version's snapshot, fetched once */

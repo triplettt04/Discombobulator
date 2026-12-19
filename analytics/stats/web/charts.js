@@ -55,10 +55,49 @@ const base = (t, width, height, more = {}) => ({
   ...more,
 });
 
-const frame = (el, legend) => {
-  // --plot-background is the tooltip's fill (Plot's default is white); its text and border use the quiet ink
-  el.style.setProperty('--plot-background', css('--wa-color-surface-raised'));
-  return h('figure', { class: 'chart' }, legend ?? null, el);
+/** A value as a tooltip shows it: a format may carry a .tip variant with fixed rounding (whole %, one decimal), so
+ *  numbers keep the same shape as the pointer moves from mark to mark */
+const tipFmt = (format) => format?.tip ?? format ?? ((v) => v);
+
+/** An axis label as plain words for a tooltip: no arrows */
+const plain = (label) => String(label ?? '').replace(/[↑↓→←]/g, '').trim();
+
+/**
+ * The chart in a figure, with an HTML tooltip in place of Plot's: the hovered mark's name as a heading, then one
+ * line per measure. tip(d) -> { title, rows: [[label, value], …] } for the datum the pointer mark picked.
+ */
+const frame = (plot, legend, tip) => {
+  const area = h('div', { class: 'chart-area' }, plot);
+  if (tip) {
+    const box = h('div', { class: 'chart-tip', role: 'status', hidden: true });
+    area.append(box);
+    let at = [0, 0];
+    plot.addEventListener('pointermove', (e) => {
+      const r = area.getBoundingClientRect();
+      at = [e.clientX - r.left, e.clientY - r.top];
+      place();
+    });
+    const place = () => {
+      if (box.hidden) return;
+      const w = box.offsetWidth, hgt = box.offsetHeight, max = area.clientWidth;
+      const x = at[0] + 16 + w > max ? at[0] - 16 - w : at[0] + 16;
+      box.style.left = `${Math.max(0, x)}px`;
+      box.style.top = `${Math.max(0, at[1] - hgt - 12)}px`;
+    };
+    plot.addEventListener('input', () => {
+      const d = plot.value;
+      if (d == null) { box.hidden = true; return; }
+      const { title, rows } = tip(d);
+      box.replaceChildren(
+        h('div', { class: 'tip-title' }, title),
+        h('dl', {}, rows.filter(([, v]) => v != null && v !== '').flatMap(([k, v]) => [h('dt', {}, k), h('dd', {}, v)])),
+      );
+      box.hidden = false;
+      place();
+    });
+    plot.addEventListener('pointerleave', () => { box.hidden = true; });
+  }
+  return h('figure', { class: 'chart' }, legend ?? null, area);
 };
 
 /** A legend row of swatches, in text ink (identity is never colour alone: the tooltip and table name each mark) */
@@ -111,16 +150,16 @@ export function quadScatter(rows, spec, width) {
       Plot.text([tr], { frameAnchor: 'top-right', dx: -6, dy: 8, ...corner }),
       Plot.text([bl], { frameAnchor: 'bottom-left', dx: 6, dy: -8, ...corner }),
       Plot.text([br], { frameAnchor: 'bottom-right', dx: -6, dy: -8, ...corner }),
-      Plot.dot(rows, {
-        x: 'x', y: 'y', r: 6, fill: 'group', fillOpacity: 0.9, stroke: ground, strokeWidth: 1.5,
-        channels: { Name: 'name', Rarity: 'group', n: 'n' },
-        tip: { format: { x: spec.x.format, y: spec.y.format, fill: false, n: true, Name: true, Rarity: true } },
-      }),
+      Plot.dot(rows, { x: 'x', y: 'y', r: 6, fill: 'group', fillOpacity: 0.9, stroke: ground, strokeWidth: 1.5 }),
+      Plot.dot(rows, Plot.pointer({ x: 'x', y: 'y', r: 9, stroke: t.ink, strokeWidth: 2, fill: 'none' })),
       Plot.dot(rows.filter((r) => spec.highlight?.has(r.key)), { x: 'x', y: 'y', r: 9, stroke: t.ink, strokeWidth: 2, fill: 'none' }),
       Plot.text(labelled, { x: 'x', y: 'y', text: 'name', dy: -13, fill: t.ink, stroke: ground, strokeWidth: 3, fontWeight: 600 }),
     ].filter(Boolean),
   }));
-  return frame(plot, legendRow(groups.map((g) => [g, colorOf(g)])));
+  return frame(plot, legendRow(groups.map((g) => [g, colorOf(g)])), (d) => ({
+    title: d.name,
+    rows: [[plain(spec.x.label), tipFmt(spec.x.format)(d.x)], [plain(spec.y.label), tipFmt(spec.y.format)(d.y)], ['Rarity', d.rarity], ['n', d.n]],
+  }));
 }
 
 /**
@@ -130,11 +169,18 @@ export function quadScatter(rows, spec, width) {
  */
 export function bars(rows, spec, width) {
   const t = theme();
+  // spec.colorBy: { field, values }: each value gets a categorical slot in order (the legend names them)
+  const by = spec.colorBy;
+  const colorOf = (v) => t.slots[Math.max(0, by.values.indexOf(v))];
+  const fill = (r) => (spec.highlight?.has(r.key) ? t.ink : by ? colorOf(r[by.field]) : t.bar);
   const marks = (horizontal) => [
     horizontal ? Plot.gridX({ stroke: t.grid, strokeOpacity: 1 }) : Plot.gridY({ stroke: t.grid, strokeOpacity: 1 }),
     horizontal
-      ? Plot.barX(rows, { y: 'name', x: 'value', fill: (r) => (spec.highlight?.has(r.key) ? t.ink : t.bar), rx: 2, inset: 1, channels: { n: 'n' }, tip: { format: { x: spec.value.format, n: true } } })
-      : Plot.barY(rows, { x: 'name', y: 'value', fill: (r) => (spec.highlight?.has(r.key) ? t.ink : t.bar), rx: 2, inset: 2, channels: { n: 'n' }, tip: { format: { y: spec.value.format, n: true } } }),
+      ? Plot.barX(rows, { y: 'name', x: 'value', fill, rx: 2, inset: 1 })
+      : Plot.barY(rows, { x: 'name', y: 'value', fill, rx: 2, inset: 2 }),
+    horizontal
+      ? Plot.barX(rows, Plot.pointerY({ y: 'name', x: 'value', fill: 'none', stroke: t.ink, strokeWidth: 2, rx: 2, inset: 1 }))
+      : Plot.barY(rows, Plot.pointerX({ x: 'name', y: 'value', fill: 'none', stroke: t.ink, strokeWidth: 2, rx: 2, inset: 2 })),
     spec.base != null ? (horizontal ? Plot.ruleX([spec.base], { stroke: t.axis, strokeDasharray: '4 3' }) : Plot.ruleY([spec.base], { stroke: t.axis, strokeDasharray: '4 3' })) : null,
     horizontal ? Plot.ruleX([0], { stroke: t.axis }) : Plot.ruleY([0], { stroke: t.axis }),
   ].filter(Boolean);
@@ -150,7 +196,50 @@ export function bars(rows, spec, width) {
         y: { label: spec.value.label, tickFormat: spec.value.format, nice: true },
         marks: marks(false),
       }));
-  return frame(plot);
+  const shown = by ? by.values.filter((v) => rows.some((r) => r[by.field] === v)) : [];
+  return frame(plot, shown.length ? legendRow(shown.map((v) => [v, colorOf(v)])) : null, (d) => ({
+    title: d.name, rows: [[plain(spec.value.label), tipFmt(spec.value.format)(d.value)], ...(by ? [[by.label, d[by.field]]] : []), ['n', d.n]],
+  }));
+}
+
+/**
+ * Bars side by side, one per series in each group: losses and abandons by act, Cooldown reductions and increases.
+ * spec: { value: {label, format}, category: {label}, series: [{ id, label }], horizontal }
+ * points: { name, series (label), value, n }, in group order
+ */
+export function groupedBars(points, spec, width) {
+  const t = theme();
+  const series = spec.series.map((s) => s.label).filter((s) => points.some((p) => p.series === s));
+  const colorOf = (s) => t.slots[spec.series.findIndex((x) => x.label === s)];
+  const names = [...new Set(points.map((p) => p.name))];
+  const color = { domain: series, range: series.map(colorOf) };
+  const plot = spec.horizontal
+    ? Plot.plot(base(t, width, Math.max(180, names.length * (series.length * 12 + 10) + 64), {
+        marginLeft: Math.min(220, 12 + 7 * Math.max(...names.map((n) => String(n).length), 4)),
+        x: { label: spec.value.label, tickFormat: spec.value.format, nice: true, grid: true },
+        y: { axis: null, domain: series },
+        fy: { label: null, domain: names, padding: 0.15 },
+        color,
+        marks: [
+          Plot.barX(points, { fy: 'name', y: 'series', x: 'value', fill: 'series', rx: 2 }),
+          Plot.barX(points, Plot.pointer({ fy: 'name', y: 'series', x: 'value', fill: 'none', stroke: t.ink, strokeWidth: 2, rx: 2 })),
+          Plot.ruleX([0], { stroke: t.axis }),
+        ],
+      }))
+    : Plot.plot(base(t, width, 300, {
+        x: { axis: null, domain: series, padding: 0.1 },
+        fx: { label: spec.category?.label ?? null, domain: names, padding: 0.2 },
+        y: { label: spec.value.label, tickFormat: spec.value.format, nice: true, grid: true },
+        color,
+        marks: [
+          Plot.barY(points, { fx: 'name', x: 'series', y: 'value', fill: 'series', rx: 2 }),
+          Plot.barY(points, Plot.pointer({ fx: 'name', x: 'series', y: 'value', fill: 'none', stroke: t.ink, strokeWidth: 2, rx: 2 })),
+          Plot.ruleY([0], { stroke: t.axis }),
+        ],
+      }));
+  return frame(plot, legendRow(series.map((s) => [s, colorOf(s)])), (d) => ({
+    title: d.name, rows: [[d.series, tipFmt(spec.value.format)(d.value)], ['n', d.n]],
+  }));
 }
 
 /**
@@ -170,11 +259,14 @@ export function lines(points, spec, width) {
     marks: [
       Plot.gridY({ stroke: t.grid, strokeOpacity: 1 }),
       Plot.ruleY([0], { stroke: t.axis }),
-      Plot.line(points, { x: 'x', y: 'y', stroke: 'group', strokeWidth: 2, curve: 'step-after', tip: { format: { y: spec.y.format, stroke: true } } }),
+      Plot.line(points, { x: 'x', y: 'y', stroke: 'group', strokeWidth: 2, curve: 'step-after' }),
+      Plot.dot(points, Plot.pointer({ x: 'x', y: 'y', r: 5, fill: 'group', stroke: t.surface, strokeWidth: 2 })),
       groups.length > 1 ? Plot.text(ends, { x: 'x', y: 'y', text: 'group', dx: 8, textAnchor: 'start', fill: t.ink }) : null,
     ].filter(Boolean),
   }));
-  return frame(plot, groups.length > 1 ? legendRow(groups.map((g) => [g, colorOf(g), 'line'])) : null);
+  return frame(plot, groups.length > 1 ? legendRow(groups.map((g) => [g, colorOf(g), 'line'])) : null, (d) => ({
+    title: d.group, rows: [[plain(spec.x.label), d.x], [plain(spec.y.label), tipFmt(spec.y.format)(d.y)]],
+  }));
 }
 
 /**
@@ -185,20 +277,28 @@ export function dumbbell(rows, spec, width) {
   const t = theme();
   const [la, lb] = spec.labels;
   const points = rows.flatMap((r) => [
-    { name: r.name, x: r.a, which: la, n: r.na },
-    { name: r.name, x: r.b, which: lb, n: r.nb },
+    { name: r.name, x: r.a, which: la, n: r.na, row: r },
+    { name: r.name, x: r.b, which: lb, n: r.nb, row: r },
   ]);
   const plot = Plot.plot(base(t, width, Math.max(160, rows.length * 24 + 64), {
     marginLeft: Math.min(220, 12 + 7 * Math.max(...rows.map((r) => String(r.name).length), 4)),
-    x: { label: spec.x.label, tickFormat: spec.x.format, domain: [0, 1] },
+    x: { label: spec.x.label, tickFormat: spec.x.format, domain: spec.x.domain, nice: true },
     y: { label: null, domain: rows.map((r) => r.name) },
     color: { domain: [la, lb], range: [t.slots[0], t.slots[1]] },
     marks: [
       Plot.gridX({ stroke: t.grid, strokeOpacity: 1 }),
       spec.x.base != null ? Plot.ruleX([spec.x.base], { stroke: t.axis, strokeDasharray: '4 3' }) : null,
       Plot.link(rows, { y1: 'name', y2: 'name', x1: 'a', x2: 'b', stroke: t.axis, strokeWidth: 2 }),
-      Plot.dot(points, { y: 'name', x: 'x', fill: 'which', r: 6, stroke: t.surface, strokeWidth: 2, channels: { n: 'n' }, tip: { format: { x: spec.x.format, n: true } } }),
+      Plot.dot(points, { y: 'name', x: 'x', fill: 'which', r: 6, stroke: t.surface, strokeWidth: 2 }),
+      Plot.dot(points, Plot.pointer({ y: 'name', x: 'x', r: 9, stroke: t.ink, strokeWidth: 2, fill: 'none' })),
     ].filter(Boolean),
   }));
-  return frame(plot, legendRow([[la, t.slots[0]], [lb, t.slots[1]]]));
+  return frame(plot, legendRow([[la, t.slots[0]], [lb, t.slots[1]]]), (d) => ({
+    title: d.name,
+    rows: [
+      [la, d.row.a == null ? null : `${tipFmt(spec.x.format)(d.row.a)} (n=${d.row.na})`],
+      [lb, d.row.b == null ? null : `${tipFmt(spec.x.format)(d.row.b)} (n=${d.row.nb})`],
+      [spec.gapLabel, d.row.diff == null ? null : spec.gapFormat(d.row.diff)],
+    ],
+  }));
 }

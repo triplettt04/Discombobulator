@@ -26,6 +26,7 @@ export const fmt = {
   dec1: (v) => (none(v) ? '–' : Number(v).toLocaleString('en', { minimumFractionDigits: 1, maximumFractionDigits: 1 })),
   pct: (v) => (none(v) ? '–' : `${(100 * Number(v)).toLocaleString('en', { maximumFractionDigits: 0 })}%`),
   delta: (v) => fmtChange('dec', v),
+  delta1: (v) => fmtChange('dec1', v),
   pts: (v) => (none(v) ? '–' : `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(Math.round(v))}`),
 };
 
@@ -39,7 +40,7 @@ export const fmtChange = (type, v) => {
   if (none(v)) return '–';
   if (type === 'pct' || type === 'pts') return fmt.pts(v);
   const sign = v > 0 ? '+' : v < 0 ? '−' : '';
-  const digits = type === 'int' ? 0 : 2;
+  const digits = type === 'int' ? 0 : type === 'dec1' || type === 'delta1' ? 1 : 2;
   return sign + Math.abs(v).toLocaleString('en', { minimumFractionDigits: digits, maximumFractionDigits: digits });
 };
 
