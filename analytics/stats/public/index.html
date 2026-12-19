@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en" class="wa-theme-default wa-palette-default wa-light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Discombobulator run stats</title>
+  <meta name="description" content="Anonymous stats from Discombobulator runs in Slay the Spire 2: card and relic picks, slotted relics, mechanics, events and fights, by mod version.">
+  <link rel="icon" href="portrait.png">
+  <!-- Follow the system's light or dark setting (Web Awesome switches on a class, not on the media query) -->
+  <script>
+    {
+      const dark = matchMedia('(prefers-color-scheme: dark)');
+      const apply = () => document.documentElement.classList.replace(dark.matches ? 'wa-light' : 'wa-dark', dark.matches ? 'wa-dark' : 'wa-light');
+      apply();
+      dark.addEventListener('change', apply);
+    }
+  </script>
+  <link rel="stylesheet" href="/vendor/webawesome/styles/webawesome.css">
+  <link rel="stylesheet" href="theme.css">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="/vendor/webawesome/webawesome.loader.js"></script>
+</head>
+<body>
+  <header class="band hero wa-cluster wa-gap-l">
+    <img class="portrait" src="portrait.png" alt="The Discombobulator" width="96" height="134">
+    <div class="wa-stack wa-gap-xs">
+      <h1>Discombobulator run stats</h1>
+      <p id="subtitle" role="status">Loading…</p>
+    </div>
+  </header>
+
+  <main class="band wa-stack wa-gap-l">
+    <wa-select id="version" class="version" label="Mod version" size="s"></wa-select>
+    <wa-tab-group id="tabs"></wa-tab-group>
+  </main>
+
+  <footer class="band">
+    <p class="wa-caption-m">Counts come from players who opted in to Share Anonymous Run Analytics in the mod's settings.
+      A row holds no name, Steam ID or IP address. Only runs played as the Discombobulator, with no console commands and
+      no other gameplay mods, are counted. Win rates use Standard and Daily runs only, and count abandoned runs as
+      losses.</p>
+  </footer>
+
+  <script src="app.js" type="module"></script>
+</body>
+</html>

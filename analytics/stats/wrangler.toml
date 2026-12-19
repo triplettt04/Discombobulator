@@ -1,0 +1,24 @@
+# The stats site: static pages in public/, plus /data/*.json, which this Worker serves from snapshots of
+# every query in ../queries. See ../README.md. Run the npm scripts from the analytics folder.
+name = "stats"
+main = "src/index.ts"
+compatibility_date = "2026-11-01"
+
+[assets]
+directory = "./public"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "discombobulator-analytics"
+database_id = "e1258a59-aaf7-4d66-90ac-05e3a76d7d9e"
+migrations_dir = "../migrations"
+
+# Every hour: refresh the version list and the two stalest snapshots (see src/index.ts)
+[triggers]
+crons = ["0 * * * *"]
+
+# The queries are bundled as text, so the site and `npm run report` read the same files
+[[rules]]
+type = "Text"
+globs = ["**/*.sql"]
+fallthrough = false

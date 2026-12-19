@@ -1,0 +1,129 @@
+/* The stats site's theme: the only place --wa-* tokens are overridden, so a colour or font changes here once.
+   Colours come from the mod: the teal behind the character portrait, its brass goggles (#e1a41b,
+   Discombobulator.DarkColor), its brown (#73481d, Discombobulator.Color) and the cream label text (#fff6e2).
+   Light is parchment with brown ink; dark is the same idea at night, teal with cream ink. Text pairs were checked
+   against WCAG AA (4.5:1) and bars against 3:1 in both schemes. Brand tokens and these surfaces are the only
+   hex values on the site. */
+
+@font-face {
+  font-family: 'Kreon Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 300 700;
+  src: url('vendor/fonts/kreon-latin-wght-normal.woff2') format('woff2-variations');
+}
+@font-face {
+  font-family: 'IBM Plex Sans';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url('vendor/fonts/ibm-plex-sans-latin-400-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'IBM Plex Sans';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 600;
+  src: url('vendor/fonts/ibm-plex-sans-latin-600-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'IBM Plex Sans';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url('vendor/fonts/ibm-plex-sans-latin-700-normal.woff2') format('woff2');
+}
+
+/* Both schemes */
+:where(:root),
+.wa-light,
+.wa-dark,
+.wa-invert {
+  --wa-font-family-heading: 'Kreon Variable', Georgia, serif;
+  --wa-font-family-body: 'IBM Plex Sans', 'Segoe UI', system-ui, sans-serif;
+  --wa-font-family-longform: var(--wa-font-family-body);
+  --wa-font-weight-heading: 700;
+
+  /* Project tokens, for what Web Awesome has no word for: the header band and the in-table data bars */
+  --app-band: #1d5d61;
+  --app-on-band: #fff6e2;
+  --app-on-band-quiet: #cfe3df;
+  --app-frame: #e1a41b;
+  --app-content-width: 1240px;
+}
+
+/* Light */
+:where(:root),
+.wa-light,
+.wa-dark .wa-invert {
+  --wa-color-surface-default: #f8efdc;
+  --wa-color-surface-raised: #fffaf0;
+  --wa-color-surface-lowered: #f1e2c2;
+  --wa-color-surface-border: #e0cba3;
+  --wa-color-text-normal: #2b1a0a;
+  --wa-color-text-quiet: #6a4722;
+  --wa-color-text-link: #73481d;
+  --wa-color-focus: #1d5d61;
+
+  --wa-color-brand-fill-loud: #73481d;
+  --wa-color-brand-fill-normal: #e5cc9b;
+  --wa-color-brand-fill-quiet: #f3e5c6;
+  --wa-color-brand-border-loud: #73481d;
+  --wa-color-brand-border-normal: #c9a86a;
+  --wa-color-brand-border-quiet: #e0cba3;
+  --wa-color-brand-on-loud: #fff6e2;
+  --wa-color-brand-on-normal: #2b1a0a;
+  --wa-color-brand-on-quiet: #73481d;
+
+  --wa-color-neutral-fill-loud: #6a4722;
+  --wa-color-neutral-fill-normal: #e8d4ab;
+  --wa-color-neutral-fill-quiet: #f1e2c2;
+  --wa-color-neutral-border-loud: #6a4722;
+  --wa-color-neutral-border-normal: #d2b886;
+  --wa-color-neutral-border-quiet: #e0cba3;
+  --wa-color-neutral-on-loud: #fff6e2;
+  --wa-color-neutral-on-normal: #2b1a0a;
+  --wa-color-neutral-on-quiet: #2b1a0a;
+
+  --app-bar: #a87609;
+  --app-bar-down: #b5482e;
+  --app-bar-track: #eadbb9;
+}
+
+/* Dark */
+.wa-dark,
+.wa-invert {
+  --wa-color-surface-default: #0f2226;
+  --wa-color-surface-raised: #16302f;
+  --wa-color-surface-lowered: #1d3d3e;
+  --wa-color-surface-border: #2b4f50;
+  --wa-color-text-normal: #fff6e2;
+  --wa-color-text-quiet: #c9bb9c;
+  --wa-color-text-link: #e1a41b;
+  --wa-color-focus: #7fd0cc;
+
+  --wa-color-brand-fill-loud: #e1a41b;
+  --wa-color-brand-fill-normal: #5a4413;
+  --wa-color-brand-fill-quiet: #2c3421;
+  --wa-color-brand-border-loud: #e1a41b;
+  --wa-color-brand-border-normal: #8a6a1f;
+  --wa-color-brand-border-quiet: #3d4a2c;
+  --wa-color-brand-on-loud: #1a1206;
+  --wa-color-brand-on-normal: #fff6e2;
+  --wa-color-brand-on-quiet: #e1a41b;
+
+  --wa-color-neutral-fill-loud: #c9bb9c;
+  --wa-color-neutral-fill-normal: #24433f;
+  --wa-color-neutral-fill-quiet: #1d3d3e;
+  --wa-color-neutral-border-loud: #c9bb9c;
+  --wa-color-neutral-border-normal: #3a6163;
+  --wa-color-neutral-border-quiet: #2b4f50;
+  --wa-color-neutral-on-loud: #0f2226;
+  --wa-color-neutral-on-normal: #fff6e2;
+  --wa-color-neutral-on-quiet: #fff6e2;
+
+  --app-band: #0a1719;
+  --app-bar: #e1a41b;
+  --app-bar-down: #e0704f;
+  --app-bar-track: #24433f;
+}

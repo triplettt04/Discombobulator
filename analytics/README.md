@@ -68,14 +68,17 @@ To set it up on another Cloudflare account: `npx wrangler d1 create discombobula
 
 `stats/` is a second Worker that shows the queries as web pages, so you don't have to read the CSVs. It reads the same D1 database.
 
-- `stats/public/` holds the pages: `index.html`, `style.css` and `app.js`, which draws one tab per section with sortable tables. No build step.
-- `stats/src/index.ts` answers `/data/stats.json`: the results of every query in `queries/` plus a few headline counts, kept as one row in the `stats_snapshot` table (`migrations/0002_stats_snapshot.sql`). A cron rebuilds it daily at 06:00 UTC, and a request rebuilds it if it is older than 26 hours, so visitors never run the queries themselves. Nothing in it identifies a player: no `player_hash`, run id or timestamp.
+- `stats/public/` holds the pages: `index.html` and `app.js`, which draws one tab per section with sortable tables and a mod version picker (the newest version by default). No build step.
+- The pages are built with [Web Awesome](https://webawesome.com) (MIT), a library of web components: tabs, the version select, cards, switches, tooltips. Its files and the two fonts (Kreon for headings, IBM Plex Sans for text and numbers, both SIL Open Font License) come from `node_modules` and are copied into `stats/public/vendor/` by `npm run stats:vendor`, which `stats:dev` and `stats:deploy` run first; that folder is gitignored. The site loads nothing from other hosts.
+- `theme.css` is the only place Web Awesome's `--wa-*` tokens are overridden: the fonts, and the mod's colours (portrait teal, brass, brown, cream) for light and dark mode, which follow the system setting. `style.css` holds the site's own pieces (header band, sortable table, in-cell bars), built only from those tokens. To restyle, change `theme.css`; to use another Web Awesome component, add its tag and the loader fetches it.
+- `stats/src/index.ts` answers `/data/versions.json` (each version with clean runs, newest first, with its run count) and `/data/stats/<version>.json` (every query in `queries/` plus a few headline counts, run over that version's runs, or `all`). They are rows of the `stats_snapshot` table (`migrations/0002_stats_snapshot.sql`), so visitors never run the queries. An hourly cron refreshes the version list and the two stalest snapshots, because the free plan allows 50 D1 queries per run and a snapshot takes 17; a snapshot that doesn't exist yet is built on its first request. The newest 12 versions get their own snapshot. Nothing in them identifies a player: no `player_hash`, run id or timestamp.
 - `stats/public/names.json` maps ids to English names. `npm run stats:names` rewrites it from the mod's and the base game's `localization/eng` (the game is read from `../../_114`, or pass its folder). Run it after adding or renaming content. Ids it doesn't know are shown tidied up.
 - To change what a page shows, edit its query in `queries/` (the CSV reports change too) and its columns in `SECTIONS` in `app.js`.
+- [stats/ROADMAP.md](stats/ROADMAP.md) is the plan for the site: insight views, item metadata, several versions at once, charts.
 
 | Command | Does |
 |---|---|
-| `npm run stats:dev` | Serves the site at http://127.0.0.1:8788 from the local database. Run `npm run migrate:local` and `npm run import:local` first. To rebuild the snapshot after importing, open http://127.0.0.1:8788/__scheduled |
+| `npm run stats:dev` | Serves the site at http://127.0.0.1:8788 from the local database. Run `npm run migrate:local` and `npm run import:local` first. After importing, open http://127.0.0.1:8788/__scheduled to refresh the version list and two snapshots, or delete the `stats_snapshot` rows to rebuild them all on the next visit |
 | `npm run stats:deploy` (remote) | Deploys it as `stats.discombobulator-analytics.workers.dev`. Run `npm run migrate` first, so the remote database has `stats_snapshot` |
 
 ## Releasing a new version

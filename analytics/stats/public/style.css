@@ -1,0 +1,97 @@
+/* The site's own recipes, built on Web Awesome's tokens (theme.css sets their values). Only what Web Awesome
+   doesn't cover lives here: the header band, the page column, the sortable table and its in-cell bars. */
+
+body { margin: 0; }
+
+/* Full-width bands; content lines up in one centred column */
+.band { padding-inline: max(var(--wa-space-l), calc((100% - var(--app-content-width)) / 2)); }
+
+/* Header: the portrait's teal, cream text */
+.hero {
+  padding-block: var(--wa-space-2xl);
+  background: var(--app-band);
+  color: var(--app-on-band);
+  flex-wrap: nowrap;
+}
+.hero h1 { margin: 0; color: var(--app-on-band); font-size: var(--wa-font-size-3xl); line-height: var(--wa-line-height-condensed); }
+.hero p { margin: 0; color: var(--app-on-band-quiet); }
+.portrait {
+  flex: none;
+  width: calc(var(--wa-space-4xl) * 1.5);
+  height: auto;
+  border-radius: var(--wa-border-radius-m);
+  box-shadow: 0 0 0 var(--wa-border-width-l) var(--app-frame);
+}
+
+main { padding-block: var(--wa-space-xl) var(--wa-space-3xl); }
+.version { max-width: 18rem; }
+wa-tab-panel::part(tab-panel) { padding-inline: 0; }
+
+/* One block per table: heading, optional switch, note, table */
+.block h2 { margin: 0; font-size: var(--wa-font-size-xl); }
+.block p { margin: 0; max-width: 70ch; }
+
+/* Headline figures */
+.figure .value { font-family: var(--wa-font-family-heading); font-size: var(--wa-font-size-3xl); font-weight: var(--wa-font-weight-bold); line-height: var(--wa-line-height-condensed); }
+
+/* Tables: as wide as their content, never wider than the page */
+.table-frame {
+  width: fit-content;
+  max-width: 100%;
+  background: var(--wa-color-surface-raised);
+  border: var(--wa-border-width-s) var(--wa-border-style) var(--wa-color-surface-border);
+  border-radius: var(--wa-panel-border-radius);
+}
+.data { width: auto; font-size: var(--wa-font-size-s); font-variant-numeric: tabular-nums; margin: 0; }
+.data th, .data td { padding: var(--wa-space-xs) var(--wa-space-s); text-align: end; white-space: nowrap; vertical-align: middle; }
+.data .text { text-align: start; white-space: normal; max-width: 26ch; }
+.data thead th { padding: 0; background: var(--wa-color-surface-lowered); vertical-align: bottom; }
+
+/* Column headers are sort buttons */
+.sort {
+  all: unset;
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  max-width: 12ch;
+  margin-inline-start: auto;
+  min-height: var(--wa-form-control-height);
+  padding: var(--wa-space-xs) var(--wa-space-s);
+  font-size: var(--wa-font-size-xs);
+  font-weight: var(--wa-font-weight-bold);
+  line-height: var(--wa-line-height-condensed);
+  text-align: inherit;
+  white-space: normal;
+  color: var(--wa-color-text-quiet);
+  cursor: pointer;
+}
+.data th.text .sort { max-width: none; margin-inline-start: 0; }
+.sort:hover, th[aria-sort] .sort { color: var(--wa-color-text-normal); }
+.sort:focus-visible { outline: var(--wa-focus-ring); outline-offset: calc(-1 * var(--wa-focus-ring-width)); }
+th[aria-sort='ascending'] .sort::after { content: ' ▲'; }
+th[aria-sort='descending'] .sort::after { content: ' ▼'; }
+
+/* In-cell bars: the number, with a thin bar under it */
+.data td.bar { min-width: 6rem; }
+.data .num { display: block; }
+.data .track { display: block; position: relative; height: var(--wa-space-2xs); margin-top: var(--wa-space-3xs); border-radius: var(--wa-border-radius-pill); }
+.data td.delta .track { background: var(--app-bar-track); }
+.data .fill { position: absolute; inset-block: 0; left: var(--from, 0); width: var(--size); border-radius: var(--wa-border-radius-pill); background: var(--app-bar); }
+.data .fill.down { background: var(--app-bar-down); }
+
+footer { padding-block: var(--wa-space-xl) var(--wa-space-3xl); border-top: var(--wa-border-width-s) var(--wa-border-style) var(--wa-color-surface-border); color: var(--wa-color-text-quiet); }
+footer p { margin: 0; max-width: 80ch; }
+
+/* Phones: a smaller header, and each table row as a labelled list */
+@media (max-width: 600px) {
+  .hero { padding-block: var(--wa-space-xl); }
+  .hero h1 { font-size: var(--wa-font-size-2xl); }
+  .portrait { width: var(--wa-space-4xl); }
+  .table-frame { width: auto; }
+  .data, .data tbody { display: block; }
+  .data thead { display: none; }
+  .data tr { display: grid; padding-block: var(--wa-space-xs); }
+  .data td { display: flow-root; padding: var(--wa-space-3xs) var(--wa-space-s); padding-inline-start: 9.5em; text-align: start; max-width: none; }
+  .data td::before { content: attr(data-l); float: inline-start; width: 9em; margin-inline-start: -9em; color: var(--wa-color-text-quiet); white-space: normal; }
+  .data .track { max-width: 10rem; }
+}
