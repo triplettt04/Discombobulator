@@ -11,16 +11,19 @@
     "report": "node scripts/report.mjs --remote",
     "report:local": "node scripts/report.mjs --local",
     "check": "tsc --noEmit",
-    "stats:names": "node scripts/names.mjs",
-    "stats:dev": "node scripts/vendor.mjs && wrangler dev -c stats/wrangler.toml --persist-to .wrangler/state --test-scheduled --port 8788",
-    "stats:deploy": "node scripts/vendor.mjs && wrangler deploy -c stats/wrangler.toml",
-    "stats:vendor": "node scripts/vendor.mjs"
+    "stats:dev": "node scripts/vendor.mjs && node scripts/stats-dev.mjs",
+    "stats:deploy": "node scripts/vendor.mjs && node scripts/stats-build.mjs && wrangler deploy -c stats/wrangler.toml",
+    "stats:vendor": "node scripts/vendor.mjs",
+    "stats:catalog": "node scripts/catalog.mjs",
+    "stats:build": "node scripts/stats-build.mjs"
   },
   "devDependencies": {
     "@awesome.me/webawesome": "3.16.0",
     "@cloudflare/workers-types": "^4.20260702.1",
     "@fontsource-variable/kreon": "^5.3.1",
     "@fontsource/ibm-plex-sans": "^5.3.1",
+    "@observablehq/plot": "^0.6.19",
+    "esbuild": "^0.28.2",
     "typescript": "^5.6.0",
     "wrangler": "^4.0.0"
   },

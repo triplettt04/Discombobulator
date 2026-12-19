@@ -1,11 +1,11 @@
--- Per fight: how many Siphons, Rerolls, Transfers and Cooldowns each fight had, how much was transferred, and card
--- plays, by act. Every fight is counted, including ones with none of these (they count as 0).
+-- Per fight, by act: totals of Siphons, Rerolls, Transfers, amount transferred, Cooldown cuts and card plays over every
+-- fight in Standard and Daily runs (fights with none count as 0), and the most in one fight.
 WITH fights AS (
-  SELECT f.run_id, f.floor_no, f.act, f.room
+  SELECT f.run_id, f.floor_no, f.act
   FROM v_floors f JOIN standard_runs r ON r.id = f.run_id
   WHERE f.turns IS NOT NULL
 ), per_fight AS (
-  SELECT x.run_id, x.floor_no, x.act, x.room,
+  SELECT x.act,
          coalesce(sum(CASE WHEN t.prefix = 'siphon' THEN t.n END), 0) AS siphons,
          coalesce(sum(CASE WHEN t.prefix = 'reroll' AND t.item IN ('random', 'chosen', 'forced') THEN t.n END), 0) AS rerolls,
          coalesce(sum(CASE WHEN t.prefix = 'transfer' THEN t.n END), 0) AS transfers,
@@ -16,14 +16,9 @@ WITH fights AS (
   FROM fights x LEFT JOIN v_floor_tally t ON t.run_id = x.run_id AND t.floor_no = x.floor_no
   GROUP BY x.run_id, x.floor_no
 )
-SELECT act, count(*) AS fights,
-       round(avg(siphons), 2) AS avg_siphons, max(siphons) AS max_siphons,
-       round(avg(rerolls), 2) AS avg_rerolls, max(rerolls) AS max_rerolls,
-       round(avg(transfers), 2) AS avg_transfers,
-       round(avg(transferred), 1) AS avg_transferred,
-       round(avg(cooldown_cuts), 2) AS avg_cooldown_cuts,
-       round(avg(mod_card_plays), 2) AS avg_mod_card_plays,
-       round(avg(card_plays), 2) AS avg_card_plays
+SELECT act, count(*) AS fights, sum(siphons) AS siphons, max(siphons) AS max_siphons, sum(rerolls) AS rerolls,
+       max(rerolls) AS max_rerolls, sum(transfers) AS transfers, sum(transferred) AS transferred,
+       sum(cooldown_cuts) AS cooldown_cuts, sum(mod_card_plays) AS mod_card_plays, sum(card_plays) AS card_plays
 FROM per_fight
 GROUP BY act
 ORDER BY act;

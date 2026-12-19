@@ -1,5 +1,6 @@
 /* The site's own recipes, built on Web Awesome's tokens (theme.css sets their values). Only what Web Awesome
-   doesn't cover lives here: the header band, the page column, the sortable table and its in-cell bars. */
+   doesn't cover lives here: the header band, the page column, the filter bar, the chart and callouts panels, and the
+   sortable table. */
 
 body { margin: 0; }
 
@@ -8,31 +9,98 @@ body { margin: 0; }
 
 /* Header: the portrait's teal, cream text */
 .hero {
-  padding-block: var(--wa-space-2xl);
+  padding-block: var(--wa-space-xl);
   background: var(--app-band);
   color: var(--app-on-band);
   flex-wrap: nowrap;
 }
 .hero h1 { margin: 0; color: var(--app-on-band); font-size: var(--wa-font-size-3xl); line-height: var(--wa-line-height-condensed); }
 .hero p { margin: 0; color: var(--app-on-band-quiet); }
+
+/* Light/dark toggle, top right of the header: shows the mode it switches to */
+.theme-toggle {
+  all: unset;
+  margin-inline-start: auto;
+  align-self: flex-start;
+  display: grid;
+  place-items: center;
+  width: var(--wa-form-control-height);
+  height: var(--wa-form-control-height);
+  border-radius: 50%;
+  color: var(--app-on-band);
+  cursor: pointer;
+}
+.theme-toggle:hover { background: color-mix(in oklab, var(--app-on-band) 15%, transparent); }
+.theme-toggle:focus-visible { outline: var(--wa-focus-ring); }
+.theme-toggle svg { width: 1.25rem; height: 1.25rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.wa-light .theme-toggle .sun, .wa-dark .theme-toggle .moon { display: none; }
 .portrait {
   flex: none;
-  width: calc(var(--wa-space-4xl) * 1.5);
+  width: var(--wa-space-4xl);
   height: auto;
   border-radius: var(--wa-border-radius-m);
   box-shadow: 0 0 0 var(--wa-border-width-l) var(--app-frame);
 }
 
 main { padding-block: var(--wa-space-xl) var(--wa-space-3xl); }
-.version { max-width: 18rem; }
-wa-tab-panel::part(tab-panel) { padding-inline: 0; }
+main h2 { margin: 0; font-size: var(--wa-font-size-l); }
+.quiet { color: var(--wa-color-text-quiet); }
 
-/* One block per table: heading, optional switch, note, table */
-.block h2 { margin: 0; font-size: var(--wa-font-size-xl); }
-.block p { margin: 0; max-width: 70ch; }
+/* Filter bar: two rows. The first holds the main choices, then search and the compare switch; the second the kind's
+   attribute filters and the minimum n */
+.filters, .insight {
+  background: var(--wa-color-surface-raised);
+  border: var(--wa-border-width-s) var(--wa-border-style) var(--wa-color-surface-border);
+  border-radius: var(--wa-panel-border-radius);
+}
+.filters { padding: var(--wa-space-s) var(--wa-space-m); }
+#filters { display: flex; flex-direction: column; gap: var(--wa-space-xs); }
+.filter-row { display: flex; flex-wrap: wrap; gap: var(--wa-space-xs) var(--wa-space-s); align-items: flex-end; }
+.field wa-select { width: 8.5rem; }
+.field wa-select::part(form-control-label), .field wa-input::part(form-control-label) { font-size: var(--wa-font-size-xs); color: var(--wa-color-text-quiet); margin-block-end: var(--wa-space-3xs); }
+.field wa-select::part(tags) { flex-wrap: nowrap; min-width: 0; overflow: hidden; }
+/* Tags shrink rather than push the chevron out of the box */
+.field wa-select::part(tag) { min-width: 0; }
+/* The option list is as wide as its longest option (within reason), not the select's width */
+.field wa-select::part(listbox) { min-width: max-content; max-width: min(22rem, 90vw); overflow-x: hidden; }
+.field wa-select wa-option { white-space: nowrap; }
+.filter-row:first-child .field:first-child wa-select { width: 10.5rem; }
+.filter-row:first-child .field:nth-child(4) wa-select { width: 11rem; }
+.filter-row.secondary .field wa-select { width: 8.25rem; }
+.filter-row.secondary .field.min-n wa-select { width: 4.75rem; }
+.search-field wa-input { width: 9rem; }
+/* Multi-selects show their first choice as a tag, left-aligned like a single choice */
+.field wa-select::part(tags) { justify-content: flex-start; }
+.field wa-select::part(display-input) { text-align: start; }
 
-/* Headline figures */
-.figure .value { font-family: var(--wa-font-family-heading); font-size: var(--wa-font-size-3xl); font-weight: var(--wa-font-weight-bold); line-height: var(--wa-line-height-condensed); }
+/* Chart and callouts share one panel, split by a rule. The callouts take the chart's height and scroll inside it
+   (contain: size keeps their length from stretching the row); on narrow screens they go under the chart. */
+.insight { display: grid; grid-template-columns: minmax(0, 2.4fr) minmax(14rem, 1fr); }
+.chart-panel, .callouts { padding: var(--wa-space-m); }
+.chart-panel { display: flex; flex-direction: column; gap: var(--wa-space-s); min-width: 0; }
+.callouts { position: relative; contain: size; border-inline-start: var(--wa-border-width-s) var(--wa-border-style) var(--wa-color-surface-border); }
+.callouts-scroll { position: absolute; inset: 0; overflow-y: auto; padding: var(--wa-space-m); display: flex; flex-direction: column; gap: var(--wa-space-s); }
+#chart { min-height: 12rem; }
+.chart { margin: 0; display: flex; flex-direction: column; gap: var(--wa-space-xs); }
+.chart svg { max-width: 100%; height: auto; }
+.legend { display: flex; flex-wrap: wrap; gap: var(--wa-space-m); font-size: var(--wa-font-size-xs); color: var(--wa-color-text-quiet); }
+.legend .key { display: inline-flex; align-items: center; gap: var(--wa-space-2xs); }
+.legend .swatch { width: 0.7rem; height: 0.7rem; border-radius: 50%; }
+.legend .swatch.line { width: 1rem; height: 2px; border-radius: 0; }
+.callout-list { margin: 0; padding-inline-start: 1.1em; display: flex; flex-direction: column; gap: var(--wa-space-s); font-size: var(--wa-font-size-s); line-height: var(--wa-line-height-normal); }
+.callouts p { margin: 0; font-size: var(--wa-font-size-s); }
+.callouts .note { font-size: var(--wa-font-size-xs); }
+
+/* Baseline: what the callouts are measured against */
+.baseline { display: grid; grid-template-columns: 1fr auto; gap: var(--wa-space-2xs) var(--wa-space-m); margin: 0 0 var(--wa-space-xs); padding-bottom: var(--wa-space-s); border-bottom: var(--wa-border-width-s) var(--wa-border-style) var(--wa-color-surface-border); font-size: var(--wa-font-size-s); font-variant-numeric: tabular-nums; }
+.baseline dt { color: var(--wa-color-text-quiet); }
+.baseline dd { margin: 0; text-align: end; white-space: nowrap; font-weight: var(--wa-font-weight-semibold); }
+
+@media (max-width: 900px) {
+  .insight { grid-template-columns: minmax(0, 1fr); }
+  .callouts { contain: none; border-inline-start: 0; border-top: var(--wa-border-width-s) var(--wa-border-style) var(--wa-color-surface-border); }
+  .callouts-scroll { position: static; }
+}
 
 /* Tables: as wide as their content, never wider than the page */
 .table-frame {
@@ -45,6 +113,7 @@ wa-tab-panel::part(tab-panel) { padding-inline: 0; }
 .data { width: auto; font-size: var(--wa-font-size-s); font-variant-numeric: tabular-nums; margin: 0; }
 .data th, .data td { padding: var(--wa-space-xs) var(--wa-space-s); text-align: end; white-space: nowrap; vertical-align: middle; }
 .data .text { text-align: start; white-space: normal; max-width: 26ch; }
+.data tbody td:first-child { white-space: nowrap; max-width: none; }
 .data thead th { padding: 0; background: var(--wa-color-surface-lowered); vertical-align: bottom; }
 
 /* Column headers are sort buttons */
@@ -71,16 +140,22 @@ wa-tab-panel::part(tab-panel) { padding-inline: 0; }
 th[aria-sort='ascending'] .sort::after { content: ' ▲'; }
 th[aria-sort='descending'] .sort::after { content: ' ▼'; }
 
-/* In-cell bars: the number, with a thin bar under it */
-.data td.bar { min-width: 6rem; }
-.data .num { display: block; }
-.data .track { display: block; position: relative; height: var(--wa-space-2xs); margin-top: var(--wa-space-3xs); border-radius: var(--wa-border-radius-pill); }
-.data td.delta .track { background: var(--app-bar-track); }
-.data .fill { position: absolute; inset-block: 0; left: var(--from, 0); width: var(--size); border-radius: var(--wa-border-radius-pill); background: var(--app-bar); }
-.data .fill.down { background: var(--app-bar-down); }
+/* Compare mode: a heading over each measure's versions and Δ, with a rule before each group */
+.data th.group { padding: var(--wa-space-xs) var(--wa-space-s); text-align: center; font-size: var(--wa-font-size-xs); color: var(--wa-color-text-normal); border-bottom: var(--wa-border-width-s) var(--wa-border-style) var(--wa-color-surface-border); }
+.data.compare .first, .data.compare th.group { border-inline-start: var(--wa-border-width-s) var(--wa-border-style) var(--wa-color-surface-border); }
+.data td.delta { font-weight: var(--wa-font-weight-semibold); }
+
+/* Rarity: its chart colour as a dot, the name in text ink */
+.badge { display: inline-flex; align-items: center; gap: var(--wa-space-2xs); white-space: nowrap; }
+.badge .dot { width: 0.6rem; height: 0.6rem; border-radius: 50%; flex: none; }
+
+/* Rows under the minimum n */
+.data tr.low td { color: var(--wa-color-text-quiet); }
+.low-tag { font-size: var(--wa-font-size-2xs); padding: 0 var(--wa-space-2xs); border-radius: var(--wa-border-radius-s); background: var(--wa-color-neutral-fill-normal); color: var(--wa-color-neutral-on-normal); white-space: nowrap; }
 
 footer { padding-block: var(--wa-space-xl) var(--wa-space-3xl); border-top: var(--wa-border-width-s) var(--wa-border-style) var(--wa-color-surface-border); color: var(--wa-color-text-quiet); }
-footer p { margin: 0; max-width: 80ch; }
+footer p { margin: 0; }
+footer a { color: var(--wa-color-text-link); }
 
 /* Phones: a smaller header, and each table row as a labelled list */
 @media (max-width: 600px) {
@@ -93,5 +168,9 @@ footer p { margin: 0; max-width: 80ch; }
   .data tr { display: grid; padding-block: var(--wa-space-xs); }
   .data td { display: flow-root; padding: var(--wa-space-3xs) var(--wa-space-s); padding-inline-start: 9.5em; text-align: start; max-width: none; }
   .data td::before { content: attr(data-l); float: inline-start; width: 9em; margin-inline-start: -9em; color: var(--wa-color-text-quiet); white-space: normal; }
-  .data .track { max-width: 10rem; }
 }
+
+/* Quiet text buttons: Clear filters ends the filter bar's second row, Reset sort sits beside Compare versions */
+.clear-filters { align-self: flex-end; }
+.table-tools { display: flex; align-items: center; gap: var(--wa-space-m); }
+.table-tools:not(:has(> :not([hidden]))) { display: none; }

@@ -1,8 +1,6 @@
--- Ancient options: how often each is offered and picked, and the win rate of runs that picked it
-SELECT a.ancient, a.option, count(*) AS offered, sum(a.picked) AS picked,
-       round(100.0 * sum(a.picked) / count(*), 1) AS pick_pct,
-       round(100.0 * avg(CASE WHEN a.picked THEN r.victory END), 1) AS win_pct_picked,
-       round(avg(a.act), 1) AS avg_act
+-- Ancient options: how often each is offered and picked, and how many runs that picked it won.
+SELECT a.ancient, a.option, count(*) AS offered, coalesce(sum(a.picked), 0) AS picked,
+       coalesce(sum(CASE WHEN a.picked THEN r.victory END), 0) AS wins_picked, sum(a.act) AS sum_act
 FROM v_ancient_choices a JOIN standard_runs r ON r.id = a.run_id
 GROUP BY a.ancient, a.option
-ORDER BY a.ancient, pick_pct DESC;
+ORDER BY a.ancient, picked DESC;

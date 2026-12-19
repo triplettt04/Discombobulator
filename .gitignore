@@ -18,4 +18,5 @@ analytics/node_modules/
 analytics/**/.wrangler/
 analytics/reports/
 analytics/stats/public/vendor/
+analytics/stats/public/build/
 analytics/stats/ROADMAP.md

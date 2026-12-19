@@ -1,7 +1,6 @@
--- Mechanic volumes per run: Siphons, Rerolls, Transfers, Cooldowns, potion Rerolls, and Slot Relic screens.
--- siphon_fight and reroll_fight items are the exact count in one fight, n is how many fights had it.
-SELECT t.prefix, coalesce(t.item, '') AS item, count(DISTINCT t.run_id) AS runs, sum(t.n) AS total,
-       round(1.0 * sum(t.n) / nullif((SELECT count(*) FROM clean_runs), 0), 2) AS per_run
+-- Mechanic counters: Siphons, Rerolls, Transfers, Cooldowns, potion Rerolls, Slot Relic screens and where they came
+-- from. siphon_fight and reroll_fight items are the exact count in one fight, and total is how many fights had it.
+SELECT t.prefix, coalesce(t.item, '') AS item, count(DISTINCT t.run_id) AS runs, sum(t.n) AS total
 FROM v_tally t JOIN clean_runs r ON r.id = t.run_id
 WHERE t.prefix IN ('reroll', 'transfer', 'transfer_amt', 'siphon_fight', 'reroll_fight', 'fights',
                    'cooldown', 'cooldown_amt', 'cooldown_relic', 'cooldown_src', 'slot_screen', 'slot_empty',

@@ -1,7 +1,7 @@
 /* The stats site's theme: the only place --wa-* tokens are overridden, so a colour or font changes here once.
    Colours come from the mod: the teal behind the character portrait, its brass goggles (#e1a41b,
    Discombobulator.DarkColor), its brown (#73481d, Discombobulator.Color) and the cream label text (#fff6e2).
-   Light is parchment with brown ink; dark is the same idea at night, teal with cream ink. Text pairs were checked
+   Light is parchment with brown ink under a teal header; dark is the mod's brown at night with brass accents and cream ink. Text pairs were checked
    against WCAG AA (4.5:1) and bars against 3:1 in both schemes. Brand tokens and these surfaces are the only
    hex values on the site. */
 
@@ -88,42 +88,93 @@
   --app-bar: #a87609;
   --app-bar-down: #b5482e;
   --app-bar-track: #eadbb9;
+
+  /* Chart series, in fixed order (the dataviz skill's reference palette; slots 1-3 validated all-pairs on
+     #fffaf0, with the table view as relief for slots 2-3's sub-3:1 contrast). Other: a neutral for folded groups. */
+  --viz-1: #257de0;
+  --viz-2: #f47230;
+  --viz-3: #00b894;
+  --viz-4: #f2a600;
+  --viz-5: #ee7fac;
+  --viz-6: #008a17;
+  --viz-7: #6a4ce2;
+  --viz-8: #ec4647;
+  --viz-other: #9b8f7a;
+  --viz-grid: #efe3c8;
+
+  /* Rarity: seven hues that pass every pair on a scatter (normal vision and each kind of colour blindness) on #fffaf0.
+     Their lightness varies too much for any one background to give all seven 3:1, so Common, Ancient and Rare sit
+     under it; the tooltip, legend and table name every mark. --rarity-plot is the scatter's plot area. */
+  --rarity-plot: #fffaf0;
+  --rarity-common: #46c8b4;
+  --rarity-uncommon: #505ab4;
+  --rarity-rare: #e69614;
+  --rarity-basic: #1e8c0a;
+  --rarity-ancient: #aa96f0;
+  --rarity-token: #f03200;
+  --rarity-event: #a01e6e;
+  --viz-axis: #c9a86a;
 }
 
-/* Dark */
+/* Dark: the mod's brown at night, with brass accents and cream ink */
 .wa-dark,
 .wa-invert {
-  --wa-color-surface-default: #0f2226;
-  --wa-color-surface-raised: #16302f;
-  --wa-color-surface-lowered: #1d3d3e;
-  --wa-color-surface-border: #2b4f50;
+  --wa-color-surface-default: #1a120a;
+  --wa-color-surface-raised: #24190e;
+  --wa-color-surface-lowered: #2e2113;
+  --wa-color-surface-border: #4a3621;
   --wa-color-text-normal: #fff6e2;
-  --wa-color-text-quiet: #c9bb9c;
+  --wa-color-text-quiet: #cdb48e;
   --wa-color-text-link: #e1a41b;
-  --wa-color-focus: #7fd0cc;
+  --wa-color-focus: #e1a41b;
 
   --wa-color-brand-fill-loud: #e1a41b;
   --wa-color-brand-fill-normal: #5a4413;
-  --wa-color-brand-fill-quiet: #2c3421;
+  --wa-color-brand-fill-quiet: #33250f;
   --wa-color-brand-border-loud: #e1a41b;
   --wa-color-brand-border-normal: #8a6a1f;
-  --wa-color-brand-border-quiet: #3d4a2c;
+  --wa-color-brand-border-quiet: #4a3621;
   --wa-color-brand-on-loud: #1a1206;
   --wa-color-brand-on-normal: #fff6e2;
   --wa-color-brand-on-quiet: #e1a41b;
 
-  --wa-color-neutral-fill-loud: #c9bb9c;
-  --wa-color-neutral-fill-normal: #24433f;
-  --wa-color-neutral-fill-quiet: #1d3d3e;
-  --wa-color-neutral-border-loud: #c9bb9c;
-  --wa-color-neutral-border-normal: #3a6163;
-  --wa-color-neutral-border-quiet: #2b4f50;
-  --wa-color-neutral-on-loud: #0f2226;
+  --wa-color-neutral-fill-loud: #cdb48e;
+  --wa-color-neutral-fill-normal: #3a2a18;
+  --wa-color-neutral-fill-quiet: #2e2113;
+  --wa-color-neutral-border-loud: #cdb48e;
+  --wa-color-neutral-border-normal: #6a4c2a;
+  --wa-color-neutral-border-quiet: #4a3621;
+  --wa-color-neutral-on-loud: #1a120a;
   --wa-color-neutral-on-normal: #fff6e2;
   --wa-color-neutral-on-quiet: #fff6e2;
 
-  --app-band: #0a1719;
+  --app-band: #2b1a0b;
+  --app-on-band-quiet: #dcc8a4;
   --app-bar: #e1a41b;
   --app-bar-down: #e0704f;
-  --app-bar-track: #24433f;
+  --app-bar-track: #3a2a18;
+
+  /* The same hues stepped for the dark surface; slots 1-3 validated all-pairs on #24190e */
+  --viz-1: #338ced;
+  --viz-2: #e76624;
+  --viz-3: #00a888;
+  --viz-4: #d28e05;
+  --viz-5: #e24d8b;
+  --viz-6: #0aac23;
+  --viz-7: #9887ef;
+  --viz-8: #eb6263;
+  --viz-other: #9a8c78;
+  --viz-grid: #3a2a18;
+
+  /* Rarity: the same hue families stepped for dark. On the scatter's near-black plot area every check passes,
+     contrast included */
+  --rarity-plot: #120c07;
+  --rarity-common: #0aaa96;
+  --rarity-uncommon: #6e3ce6;
+  --rarity-rare: #d2820a;
+  --rarity-basic: #28780a;
+  --rarity-ancient: #9682dc;
+  --rarity-token: #dc465a;
+  --rarity-event: #b4148f;
+  --viz-axis: #6a4c2a;
 }

@@ -1,7 +1,7 @@
--- Fights: average damage taken and turns, by encounter
-SELECT f.act, f.room AS encounter, f.room_type, count(*) AS fights,
-       round(avg(f.dmg), 1) AS avg_dmg, round(avg(f.turns), 1) AS avg_turns
+-- Fights by encounter: how many, damage taken and turns in total, and how many ended a lost run.
+SELECT f.act, f.room AS encounter, f.room_type, count(*) AS fights, sum(f.dmg) AS sum_dmg, sum(f.turns) AS sum_turns,
+       sum(f.floor_no = r.floor AND r.victory = 0 AND r.abandoned = 0) AS losses
 FROM v_floors f JOIN clean_runs r ON r.id = f.run_id
 WHERE f.turns IS NOT NULL
 GROUP BY f.act, f.room, f.room_type
-ORDER BY f.act, avg_dmg DESC;
+ORDER BY f.act, fights DESC;

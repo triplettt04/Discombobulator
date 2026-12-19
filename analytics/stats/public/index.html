@@ -4,15 +4,26 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Discombobulator run stats</title>
-  <meta name="description" content="Anonymous stats from Discombobulator runs in Slay the Spire 2: card and relic picks, slotted relics, mechanics, events and fights, by mod version.">
+  <meta name="description" content="Anonymous stats from Discombobulator runs in Slay the Spire 2: pick rates, usage, upgrades, survival, encounters and mechanics, by mod version.">
   <link rel="icon" href="portrait.png">
-  <!-- Follow the system's light or dark setting (Web Awesome switches on a class, not on the media query) -->
+  <!-- Light or dark: the visitor's choice from the header toggle if they made one, else the system setting.
+       Web Awesome switches on a class, not on the media query. -->
   <script>
     {
       const dark = matchMedia('(prefers-color-scheme: dark)');
-      const apply = () => document.documentElement.classList.replace(dark.matches ? 'wa-light' : 'wa-dark', dark.matches ? 'wa-dark' : 'wa-light');
+      const chosen = () => { try { return localStorage.getItem('theme'); } catch { return null; } };
+      const apply = () => {
+        const isDark = (chosen() ?? (dark.matches ? 'dark' : 'light')) === 'dark';
+        document.documentElement.classList.replace(isDark ? 'wa-light' : 'wa-dark', isDark ? 'wa-dark' : 'wa-light');
+      };
       apply();
       dark.addEventListener('change', apply);
+      window.toggleTheme = () => {
+        const next = document.documentElement.classList.contains('wa-dark') ? 'light' : 'dark';
+        try { localStorage.setItem('theme', next); } catch {}
+        apply();
+        document.dispatchEvent(new Event('themechange'));
+      };
     }
   </script>
   <link rel="stylesheet" href="/vendor/webawesome/styles/webawesome.css">
@@ -27,20 +38,49 @@
       <h1>Discombobulator run stats</h1>
       <p id="subtitle" role="status">Loading…</p>
     </div>
+    <button class="theme-toggle" type="button" onclick="toggleTheme()" aria-label="Switch between light and dark mode" title="Switch between light and dark mode">
+      <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1"/></svg>
+      <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a7 7 0 0 0 11 11z"/></svg>
+    </button>
   </header>
 
   <main class="band wa-stack wa-gap-l">
-    <wa-select id="version" class="version" label="Mod version" size="s"></wa-select>
-    <wa-tab-group id="tabs"></wa-tab-group>
+    <section class="filters" aria-label="Filters">
+      <div id="filters"></div>
+      <!-- Moved to the end of the filter bar's second row when it is drawn -->
+      <div id="search-field" class="field search-field">
+        <wa-input id="search" size="s" label="Search" placeholder="Name" with-clear></wa-input>
+      </div>
+    </section>
+
+    <section class="insight" aria-labelledby="chart-title">
+      <div class="chart-panel">
+        <h2 id="chart-title"></h2>
+        <div id="chart"></div>
+      </div>
+      <aside class="callouts" aria-label="Callouts">
+        <div class="callouts-scroll">
+          <h2>Callouts</h2>
+          <div id="callouts"></div>
+        </div>
+      </aside>
+    </section>
+
+    <section class="wa-stack wa-gap-s" aria-labelledby="table-title">
+      <h2 id="table-title"></h2>
+      <div class="table-tools">
+        <wa-switch id="compare" size="s" hidden>Compare versions</wa-switch>
+        <wa-button id="reset-sort" appearance="plain" size="s" hidden>Reset sort</wa-button>
+      </div>
+      <div id="table"></div>
+    </section>
   </main>
 
-  <footer class="band">
-    <p class="wa-caption-m">Counts come from players who opted in to Share Anonymous Run Analytics in the mod's settings.
-      A row holds no name, Steam ID or IP address. Only runs played as the Discombobulator, with no console commands and
-      no other gameplay mods, are counted. Win rates use Standard and Daily runs only, and count abandoned runs as
-      losses.</p>
+  <footer class="band wa-cluster wa-gap-l">
+    <p>The Discombobulator, a Slay the Spire 2 mod</p>
+    <nav aria-label="Links"><a href="https://github.com/triplettt04/Discombobulator">GitHub</a></nav>
   </footer>
 
-  <script src="app.js" type="module"></script>
+  <script src="build/app.js" type="module"></script>
 </body>
 </html>
