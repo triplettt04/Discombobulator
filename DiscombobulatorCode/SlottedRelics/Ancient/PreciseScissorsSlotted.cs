@@ -13,12 +13,12 @@ using MegaCrit.Sts2.Core.ValueProps;
 namespace Discombobulator.DiscombobulatorCode.SlottedRelics.Ancient;
 
 public class PreciseScissorsSlotted() : DiscombobulatorSlottedRelic(
-    maxCooldown: 1,
+    maxCooldown: 2,
     currentCooldown: 0,
     relicId: ModelDb.GetId<PreciseScissors>()
 )
 {
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new ExtraDamageVar(3)];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new ExtraDamageVar(2)];
 
     public override async Task Passive(
         PlayerChoiceContext choiceContext,
@@ -27,7 +27,8 @@ public class PreciseScissorsSlotted() : DiscombobulatorSlottedRelic(
         var enemy = Owner.RunState.Rng.CombatTargets.NextItem(CombatState.HittableEnemies);
         if (enemy == null)
             return;
-        await CreatureCmd.Damage(choiceContext, enemy, Amount(DynamicVars.ExtraDamage) * DamageFor(Owner), ValueProp.Unpowered, Owner.Creature);
+        for(int i = 0; i < DamageFor(Owner); i++)
+            await CreatureCmd.Damage(choiceContext, enemy, Amount(DynamicVars.ExtraDamage), ValueProp.Unpowered, Owner.Creature);
     }
 
     private static int DamageFor(Player player) => PileType.Draw.GetPile(player).Cards.Count;
@@ -36,7 +37,7 @@ public class PreciseScissorsSlotted() : DiscombobulatorSlottedRelic(
     {
         if (player.Creature.CombatState == null)
             return false;
-        preview.Add("Damage", Amount(DynamicVars.ExtraDamage) * DamageFor(player));
+        preview.Add("Hits", DamageFor(player));
         return true;
     }
 
