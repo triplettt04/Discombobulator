@@ -49,30 +49,34 @@ Install [Node.js](https://nodejs.org) 20 or later, then run this in this folder:
 npm install
 ```
 
-## Phase 1: your own runs, no server
+## Commands
 
-1. Turn on Upload Data in the game, and play and finish Discombobulator runs.
-2. Run `npm run migrate:local`. It creates a local SQLite copy of the D1 schema and needs no Cloudflare account. Run it again after pulling a new migration.
-3. Run `npm run import:local`, which loads `runs.jsonl` into that local database. Rows that don't pass the checks in `src/row.mjs` are skipped and counted. Re-running it skips rows already imported.
-4. Run `npm run report:local`. It writes one CSV per query to `reports/`.
+The Worker is deployed as `runs` at `https://runs.discombobulator-analytics.workers.dev/runs`, which is `DeployedRunsUrl` in `AnalyticsEndpoint.cs`. Commands marked remote need `npx wrangler login` first.
 
-For ad-hoc SQL: `npx wrangler d1 execute discombobulator-analytics --local --command "SELECT count(*) FROM clean_runs"`.
+| Command | Does |
+|---|---|
+| `npm run migrate` (remote), `npm run migrate:local` | Applies new files in `migrations/` |
+| `npm run deploy` (remote) | Deploys the Worker in `src/` |
+| `npm run report` (remote), `npm run report:local` | Writes one CSV per query in `queries/` to `reports/` |
+| `npm run import:local` | Loads your own `runs.jsonl` into the local database, which needs no Cloudflare account. Add `-- --remote --url <DeployedRunsUrl>` to post it to the Worker instead. Rows are tagged `source = 'local'`, rows that fail `src/row.mjs` are skipped and counted, and rows already present are skipped |
+| `npx wrangler d1 execute discombobulator-analytics --remote --command "…"` | Ad-hoc SQL. Use `--local` for the local database |
+| `npm run dev` | Runs the Worker locally. Start the game with `DISCOMBOBULATOR_ANALYTICS_URL=http://localhost:8787/runs` to send runs to it |
 
-## Phase 2: deploy the Worker (still just you)
+To set it up on another Cloudflare account: `npx wrangler d1 create discombobulator-analytics`, paste the printed id into `database_id` in `wrangler.toml`, then `npm run migrate`, `npm run deploy`, and put the printed URL plus `/runs` in `DeployedRunsUrl`.
 
-1. `npx wrangler login`
-2. `npx wrangler d1 create discombobulator-analytics`, then paste the printed `database_id` into `wrangler.toml`.
-3. `npm run migrate`, which creates the tables and views in the remote D1 database.
-4. `npm run deploy`. Note the printed `https://discombobulator-analytics.<you>.workers.dev` URL.
-5. Put `https://…workers.dev/runs` in `DeployedRunsUrl` (`AnalyticsEndpoint.cs`), rebuild the mod, pick the Discombobulator, and answer **yes** to the prompt.
-6. Optional: `node scripts/import-jsonl.mjs --remote --url https://…workers.dev/runs` posts your Phase 1 runs to the Worker, tagged `source = 'local'`.
-7. `npm run report` writes the CSVs from the deployed database.
+## Stats site
 
-To test the mod against a local Worker instead, run `npm run dev` and start the game with the environment variable `DISCOMBOBULATOR_ANALYTICS_URL=http://localhost:8787/runs`.
+`stats/` is a second Worker that shows the queries as web pages, so you don't have to read the CSVs. It reads the same D1 database.
 
-## Phase 3: public release
+- `stats/public/` holds the pages: `index.html`, `style.css` and `app.js`, which draws one tab per section with sortable tables. No build step.
+- `stats/src/index.ts` answers `/data/stats.json`: the results of every query in `queries/` plus a few headline counts, kept as one row in the `stats_snapshot` table (`migrations/0002_stats_snapshot.sql`). A cron rebuilds it daily at 06:00 UTC, and a request rebuilds it if it is older than 26 hours, so visitors never run the queries themselves. Nothing in it identifies a player: no `player_hash`, run id or timestamp.
+- `stats/public/names.json` maps ids to English names. `npm run stats:names` rewrites it from the mod's and the base game's `localization/eng` (the game is read from `../../_114`, or pass its folder). Run it after adding or renaming content. Ids it doesn't know are shown tidied up.
+- To change what a page shows, edit its query in `queries/` (the CSV reports change too) and its columns in `SECTIONS` in `app.js`.
 
-Release with `DeployedRunsUrl` set and bump the mod version. Every player then gets the one-time opt-in prompt the first time they pick the Discombobulator. To tell your test rows apart from players' rows, filter on `source`, `mod_version` or `mod_source` (`ModsDirectory` is a manual or dev install, `SteamWorkshop` is a subscriber).
+| Command | Does |
+|---|---|
+| `npm run stats:dev` | Serves the site at http://127.0.0.1:8788 from the local database. Run `npm run migrate:local` and `npm run import:local` first. To rebuild the snapshot after importing, open http://127.0.0.1:8788/__scheduled |
+| `npm run stats:deploy` (remote) | Deploys it as `stats.discombobulator-analytics.workers.dev`. Run `npm run migrate` first, so the remote database has `stats_snapshot` |
 
 ## Releasing a new version
 
@@ -88,6 +92,8 @@ Most releases need nothing: every row carries `mod_version`, so group or filter 
 ## The data
 
 `migrations/0001_init.sql` defines the `runs` table: one row per player per run, keyed by the row's `run_id`, with the full row in `payload`. In multiplayer each player whose game uploads sends their own row about themselves; `shared_run_id` is the same in every row from one run, so `GROUP BY shared_run_id` puts a party back together. It only repeats if the same party replays the same seed in the same mode and ascension. The filter columns (`ascension`, `victory`, `game_mode` and so on) are generated from the payload, so the Worker and the importer only insert the payload. To filter on another field later, add a migration with `ALTER TABLE runs ADD COLUMN … GENERATED ALWAYS AS (json_extract(payload, '$.field')) VIRTUAL`.
+
+To tell your own rows apart from players' rows, filter on `source` (`upload` from the game, `local` from the importer), `mod_version` or `mod_source` (`ModsDirectory` is a manual or dev install, `SteamWorkshop` is a subscriber).
 
 Views:
 

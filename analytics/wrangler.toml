@@ -1,12 +1,11 @@
-name = "discombobulator-analytics"
+name = "runs"
 main = "src/index.ts"
 compatibility_date = "2026-11-01"
 
 [[d1_databases]]
 binding = "DB"
 database_name = "discombobulator-analytics"
-# Paste the id that `npx wrangler d1 create discombobulator-analytics` prints. Local commands (--local) work without it.
-database_id = "00000000-0000-0000-0000-000000000000"
+database_id = "e1258a59-aaf7-4d66-90ac-05e3a76d7d9e"
 migrations_dir = "migrations"
 
 # At most 10 uploads per IP per minute. The IP is only used for this check and is never stored.
