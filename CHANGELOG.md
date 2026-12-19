@@ -37,6 +37,11 @@
 
 ### Bug Fixes
 * `Hit and Hide` now applies any attack powers (ex. `Vigor`) to every hit, not only the first hit.
+* `Scrappy Strike` and `Fluid Movement` are now properly Common rarity (from Uncommon).
+* `Rigged System` now properly upgrades to reduce cost by 1.
+* `Mushroom Strike` upgraded value properly shows in card text.
+* `Layered Defense` now counts Block cards correctly.
+* Various localization fixes.
 
 ## 0.3.1
 ### Visual Changes
