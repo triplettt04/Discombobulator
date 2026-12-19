@@ -7,7 +7,8 @@
 // running the queries. The hourly cron refreshes the version list and the two stalest snapshots; a snapshot nobody has
 // built yet is built on its first request.
 //
-// Why so few at a time: the free plan allows 50 D1 queries per invocation, and one snapshot is 20 of them.
+// Why so few at a time: the free plan allows 50 D1 queries per invocation, and one snapshot is 23 of them (two
+// snapshots plus the cron's own 3 make 49).
 
 import overview from '../../queries/01_overview.sql';
 import cardPicks from '../../queries/02_card_picks.sql';
@@ -30,6 +31,7 @@ import upgrades from '../../queries/18_upgrades.sql';
 import runFloors from '../../queries/19_run_floors.sql';
 import deckFights from '../../queries/20_deck_fights.sql';
 import fightCounts from '../../queries/21_fight_counts.sql';
+import herbsMushrooms from '../../queries/22_herbs_mushrooms.sql';
 
 interface Env {
   DB: D1Database;
@@ -72,16 +74,17 @@ const QUERIES: Record<string, string> = {
   run_floors: runFloors,
   deck_fights: deckFights,
   fight_counts: fightCounts,
+  herbs_mushrooms: herbsMushrooms,
 };
 
 /** Bumped when the snapshot's shape changes; a saved snapshot with another number is rebuilt before it is served.
  *  Bump SNAPSHOT_SCHEMA in web/data.js with it, so browsers don't keep a cached copy of the old shape. */
-const SNAPSHOT_SCHEMA = 5;
+const SNAPSHOT_SCHEMA = 6;
 
 const VERSIONS = '_versions';
 /** Snapshots kept for this many of the newest minor versions */
 const MAX_VERSIONS = 12;
-/** Snapshots refreshed per cron run (20 queries each, under the 50-query limit) */
+/** Snapshots refreshed per cron run (23 queries each, under the 50-query limit) */
 const PER_CRON = 2;
 
 /** "v0.3.1" -> "v0.3"; a version without a patch number is its own minor version */

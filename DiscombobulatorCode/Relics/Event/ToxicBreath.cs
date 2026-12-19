@@ -30,12 +30,12 @@ public class ToxicBreath : DiscombobulatorRelic
         
         Flash();
         
-        await PowerCmd.Apply<MushroomPower>(
+        await MushroomPower.Give(
             choiceContext, 
             Owner.Creature, 
             DynamicVars[MushroomPower.Name].BaseValue, 
             Owner.Creature, 
-            null);
+            null, this);
         
         await PowerCmd.Apply<PoisonPower>(
             choiceContext, 

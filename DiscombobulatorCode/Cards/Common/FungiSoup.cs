@@ -24,12 +24,12 @@ public class FungiSoup() : DiscombobulatorCard(1,
         if(play.Target == null)
             return;
 
-        await PowerCmd.Apply<MushroomPower>(
+        await MushroomPower.Give(
             choiceContext, 
             play.Target, 
             DynamicVars[MushroomPower.Name].BaseValue, 
             Owner.Creature, 
-            this);
+            this, this);
     }
 
     protected override void OnUpgrade()

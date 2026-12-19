@@ -25,11 +25,11 @@ public class FragrantMushroomSlotted() : DiscombobulatorSlottedRelic(
         if (randomTarget == null)
             return;
         
-        await PowerCmd.Apply<MushroomPower>(
+        await MushroomPower.Give(
             choiceContext,
             randomTarget,
             Amount(DynamicVars[MushroomPower.Name]),
             Owner.Creature,
-            null);
+            null, this);
     }
 }

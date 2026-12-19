@@ -37,12 +37,12 @@ public class OvergrowthPower() : DiscombobulatorPower
             if (target == null)
                 return;
 
-            await PowerCmd.Apply<MushroomPower>(
+            await MushroomPower.Give(
                 choiceContext,
                 target,
                 1,
                 Owner,
-                null);
+                null, this);
         }
     }
 }

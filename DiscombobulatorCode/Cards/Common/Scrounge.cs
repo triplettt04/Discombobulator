@@ -20,12 +20,12 @@ public class Scrounge() : DiscombobulatorCard(1,
         PlayerChoiceContext choiceContext,
         CardPlay play)
     {
-        await PowerCmd.Apply<HerbPower>(
+        await HerbPower.Give(
             choiceContext,
             Owner.Creature,
             DynamicVars[HerbPower.Name].BaseValue,
             Owner.Creature,
-            null);
+            null, this);
     }
 
     protected override void OnUpgrade()

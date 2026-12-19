@@ -23,12 +23,12 @@ public class VeggiesFirst() : DiscombobulatorCard(1,
     {
         var target = play.Target ?? throw new ArgumentNullException(nameof(play.Target));
 
-        await PowerCmd.Apply<MushroomPower>(
+        await MushroomPower.Give(
             choiceContext, 
             target, 
             DynamicVars[MushroomPower.Name].BaseValue, 
             Owner.Creature, 
-            this);
+            this, this);
         
         var mushroom = target.GetPower<MushroomPower>();
         if (mushroom == null)

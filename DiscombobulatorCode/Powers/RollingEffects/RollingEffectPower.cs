@@ -1,4 +1,5 @@
 using System.Reflection;
+using Discombobulator.DiscombobulatorCode.Analytics;
 using Discombobulator.DiscombobulatorCode.Commands;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Creatures;
@@ -27,6 +28,9 @@ public abstract class RollingEffectPower<TSelf> : DiscombobulatorPower where TSe
 
     protected abstract RollableEffectPool EffectPool { get; }
 
+    /// <summary> Fixed prefix for this power's analytics keys (e.g. "mushroom"). Never a class name, so renames don't split the data. </summary>
+    public abstract string AnalyticsKey { get; }
+
     /// <summary>
     /// Groups applications made together (see <see cref="GiveToAll"/>), so per-application effects
     /// can tell one batch from the next. One batch per power type.
@@ -34,10 +38,32 @@ public abstract class RollingEffectPower<TSelf> : DiscombobulatorPower where TSe
     public static readonly EffectBatch GiveBatch = new();
 
     /// <summary> Applies this power to every target as one batch. </summary>
+    /// <param name="source">The card, relic, power, potion or enchantment applying it, for analytics.</param>
     public static async Task GiveToAll(PlayerChoiceContext choiceContext, IEnumerable<Creature>? targets, decimal amount,
-        Creature? applier, CardModel? cardSource)
+        Creature? applier, CardModel? cardSource, AbstractModel? source)
     {
         using (GiveBatch.Begin())
+        using (ModAnalytics.ApplyingFrom(source))
+            await PowerCmd.Apply<TSelf>(choiceContext, targets, amount, applier, cardSource);
+    }
+
+    /// <summary>
+    /// <see cref="PowerCmd.Apply{T}(PlayerChoiceContext, Creature, decimal, Creature, CardModel, bool)"/>, recording
+    /// <paramref name="source"/> (the card, relic, power, potion or enchantment applying it) for analytics.
+    /// Apply this power through here or <see cref="GiveToAll"/>, never PowerCmd directly, so every application has a source.
+    /// </summary>
+    public static async Task Give(PlayerChoiceContext choiceContext, Creature target, decimal amount, Creature? applier,
+        CardModel? cardSource, AbstractModel? source)
+    {
+        using (ModAnalytics.ApplyingFrom(source))
+            await PowerCmd.Apply<TSelf>(choiceContext, target, amount, applier, cardSource);
+    }
+
+    /// <inheritdoc cref="Give(PlayerChoiceContext, Creature, decimal, Creature?, CardModel?, AbstractModel?)"/>
+    public static async Task Give(PlayerChoiceContext choiceContext, IEnumerable<Creature>? targets, decimal amount,
+        Creature? applier, CardModel? cardSource, AbstractModel? source)
+    {
+        using (ModAnalytics.ApplyingFrom(source))
             await PowerCmd.Apply<TSelf>(choiceContext, targets, amount, applier, cardSource);
     }
 
@@ -48,7 +74,7 @@ public abstract class RollingEffectPower<TSelf> : DiscombobulatorPower where TSe
     public override async Task AfterAutoPrePlayPhaseEnteredEarly(PlayerChoiceContext choiceContext, Player player)
     {
         if (player == TriggeringPlayer)
-            await Trigger(choiceContext);
+            await Trigger(choiceContext, turnStartOf: player);
     }
     
     protected Player? TriggeringPlayer =>
@@ -56,10 +82,14 @@ public abstract class RollingEffectPower<TSelf> : DiscombobulatorPower where TSe
         ?? (Applier?.Player is { Creature.IsAlive: true } applierPlayer ? applierPlayer : null)
         ?? CombatState.Players.FirstOrDefault(p => p.Creature.IsAlive);
     
+    /// <param name="source">What made it trigger outside turn start (a card or potion), for analytics. Defaults to <paramref name="cardSource"/>.</param>
+    /// <param name="turnStartOf">The player whose turn start triggered it; null for any other trigger.</param>
     public async Task<IReadOnlyList<RollableEffect>> Trigger(
         PlayerChoiceContext choiceContext,
         IEnumerable<Creature>? spreadTo = null,
-        CardModel? cardSource = null)
+        CardModel? cardSource = null,
+        AbstractModel? source = null,
+        Player? turnStartOf = null)
     {
         int count = EffectsPerTrigger(Amount);
         var rolled = new List<RollableEffect>();
@@ -79,6 +109,11 @@ public abstract class RollingEffectPower<TSelf> : DiscombobulatorPower where TSe
                 await ApplyEffect(effect, other, cardSource);
         }
 
+        if (turnStartOf != null)
+            ModAnalytics.RollingTriggeredAtTurnStart(turnStartOf, AnalyticsKey, rolled.Count);
+        else
+            ModAnalytics.RollingTriggered(CreditedPlayer, AnalyticsKey, source ?? cardSource, rolled.Count);
+
         if (Owner.IsAlive)
             await PowerCmd.ModifyAmount(choiceContext, this, -count, null, null);
         else
@@ -86,6 +121,9 @@ public abstract class RollingEffectPower<TSelf> : DiscombobulatorPower where TSe
 
         return rolled;
     }
+
+    /// <summary> The player analytics credits: whoever applied it (whose pool it rolls from), else whoever it triggers for. </summary>
+    private Player? CreditedPlayer => Applier?.Player ?? Applier?.PetOwner ?? TriggeringPlayer;
 
     /// <summary> Rolls an effect that can go on the owner, or <c>null</c> if there isn't one. </summary>
     protected virtual RollableEffect? RollEffect() =>
@@ -104,6 +142,9 @@ public abstract class RollingEffectPower<TSelf> : DiscombobulatorPower where TSe
             [new ThrowingPlayerChoiceContext(), target, amount, Applier, cardSource, false])!;
 
         await task;
+
+        if (CreditedPlayer is { } credited)
+            ModAnalytics.RollingEffectApplied(credited, AnalyticsKey, effect.Id, target, amount);
     }
 
     private static readonly Lazy<MethodInfo> ApplyDefinition = new(() =>

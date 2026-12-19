@@ -38,11 +38,11 @@ public class Overconfident() : DiscombobulatorCard(1,
         if(IsUpgraded)
             await SiphonCmd.SiphonAll(choiceContext, Owner, this);
 
-        await PowerCmd.Apply<HerbPower>(
+        await HerbPower.Give(
             choiceContext,
             CombatState?.HittableEnemies,
             DynamicVars[HerbPower.Name].BaseValue,
             Owner.Creature,
-            this);
+            this, this);
     }
 }

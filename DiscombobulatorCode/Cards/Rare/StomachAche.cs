@@ -19,19 +19,19 @@ public class StomachAche() : DiscombobulatorCard(0,
         PlayerChoiceContext choiceContext,
         CardPlay play)
     {
-        await PowerCmd.Apply<MushroomPower>(
+        await MushroomPower.Give(
             choiceContext, 
             Owner.Creature, 
             1, 
             Owner.Creature, 
-            this);
+            this, this);
         
         await MushroomPower.GiveToAll(
             choiceContext, 
             CombatState?.HittableEnemies, 
             DynamicVars[MushroomPower.Name].BaseValue, 
             Owner.Creature, 
-            this);
+            this, this);
     }
 
     protected override void OnUpgrade()

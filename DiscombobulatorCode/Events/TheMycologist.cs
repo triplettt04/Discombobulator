@@ -76,6 +76,11 @@ public sealed class TheMycologist() : DiscombobulatorEvent("hungry_for_mushrooms
     {
         var power = Offered[index];
         bool prune = IsPrune[index];
+        // Every option shown, as GenerateInitialOptions showed them (the pool hasn't changed yet), so picks can be read against offers
+        bool canPrune = MushroomPower.Pool.Available(Player).Count > 1;
+        for (int i = 0; i < Offered.Count; i++)
+            if (!IsPrune[i] || canPrune)
+                Analytics.ModAnalytics.MycologistOffered(Owner, IsPrune[i], Offered[i].Id);
         TallyPick(prune ? "prune" : "cultivate", power.Id);
         if (prune)
             MushroomPower.Pool.Remove(Player, power);

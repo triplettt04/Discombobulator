@@ -22,6 +22,6 @@ public class FloatingSeedsSlotted() : DiscombobulatorSlottedRelic(
             CombatState.Players.Select(p => p.Creature).Where(c => c.IsAlive).ToList(),
             Amount(DynamicVars[HerbPower.Name]),
             Owner.Creature,
-            null);
+            null, this);
     }
 }

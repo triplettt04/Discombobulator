@@ -22,6 +22,6 @@ public class NibblePower() : DiscombobulatorPower
         if (power is not MushroomPower || applier != Owner)
             return;
 
-        await PowerCmd.Apply<HerbPower>(choiceContext, Owner, Amount, Owner, null);
+        await HerbPower.Give(choiceContext, Owner, Amount, Owner, null, this);
     }
 }

@@ -30,4 +30,6 @@ public class MushroomPower() : RollingEffectPower<MushroomPower>
     public static readonly RollableEffectPool Pool = new("DISCOMBOBULATOR-MUSHROOM", SupportedPowers);
 
     protected override RollableEffectPool EffectPool => Pool;
+
+    public override string AnalyticsKey => "mushroom";
 }

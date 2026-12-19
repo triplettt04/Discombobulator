@@ -631,6 +631,250 @@ const MECHANICS = {
   ],
 };
 
+// ---------- Herbs & Mushrooms ----------
+
+/** Rows of 22_herbs_mushrooms.sql for one counter: whole runs (act 0), or each act's fights */
+const hmRows = (ds, prefix, byAct = false) => (ds.s.herbs_mushrooms ?? [])
+  .filter((r) => r.prefix === prefix && (byAct ? Number(r.act) > 0 : Number(r.act) === 0));
+const hmFightsByAct = (ds) => new Map(hmRows(ds, 'fights', true).map((r) => [Number(r.act), Number(r.total)]));
+const TARGETS = { self: 'Self', ally: 'Ally', enemy: 'Enemy' };
+/** "enemy:POISON_POWER" -> ['Enemy', 'POISON_POWER'] */
+const splitTarget = (item) => {
+  const at = String(item).indexOf(':');
+  return [TARGETS[item.slice(0, at)] ?? tidy(item.slice(0, at)), item.slice(at + 1)];
+};
+/** A source id as the mod writes it: a slotted relic is "<relic>:slotted" */
+const sourceName = (id) => (id === 'turn_start' ? 'Turn start'
+  : String(id).endsWith(':slotted') ? `${name(id.slice(0, -8), 'relics')} (slotted)` : name(id));
+const SOURCE_KINDS = [['cards', 'Card'], ['relics', 'Relic'], ['potions', 'Potion'], ['powers', 'Power']];
+const sourceKind = (id) => (String(id).endsWith(':slotted') ? 'Slotted relic'
+  : SOURCE_KINDS.find(([k]) => meta(k, id).name)?.[1] ?? 'Other');
+const ACT_SERIES = [1, 2, 3, 4].map((a) => ({ id: `a${a}`, label: `Act ${a}` }));
+const HM_SERIES = [{ id: 'applied', label: 'Stacks applied' }, { id: 'triggered', label: 'Stacks triggered' }];
+const MYCO_SERIES = [{ id: 'prune', label: 'Pruned (removed)' }, { id: 'cultivate', label: 'Cultivated (doubled)' }];
+
+/** Effects rolled (count and amount) for each "target:POWER", from rows of one scope */
+function effectRows(countRows, amountRows) {
+  const amounts = new Map(amountRows.map((r) => [`${r.act}|${r.item}`, Number(r.total)]));
+  return countRows.map((r) => {
+    const [target, power] = splitTarget(r.item);
+    const times = Number(r.total);
+    const amount = amounts.get(`${r.act}|${r.item}`) ?? 0;
+    return { item: r.item, act: Number(r.act), name: `${name(power, 'powers')} (${target.toLowerCase()})`, power: name(power, 'powers'), target, times, amount, avg: ratio(amount, times), runs: Number(r.runs), wins: Number(r.wins), fights_with: Number(r.fights) };
+  });
+}
+
+/**
+ * A kind for Herbs or Mushrooms. key: the tally prefix ("mushroom"); noun: "Mushroom"; effect: "debuff".
+ * Options: effects (each power rolled), effects_act (the same per fight in each act), targets (stacks applied),
+ * fight (histogram of one fight), act, turn (histogram of one turn start), turn_no, sources (what triggered them).
+ */
+const rollingKind = ({ id, label, key, noun, effect }) => ({
+  id, label, attrs: [], options: ['effects', 'effects_act', 'targets', 'apply_src', 'fight', 'act', 'turn', 'turn_no', 'sources'],
+  attrsFor: { effects: ['target'], effects_act: ['target', 'act'], targets: [], apply_src: ['target', 'what'], sources: ['what'] },
+  rows(ds, opt) {
+    const fights = ds.summary.standard_fights, runs = ds.summary.standard_runs;
+    if (opt === 'effects') {
+      const list = effectRows(hmRows(ds, `${key}_effect`), hmRows(ds, `${key}_effect_amt`));
+      const total = sum(list, 'times');
+      return list.map((r) => ({
+        ...r, key: r.item, n: r.times, value: ratio(r.times, total), per_fight: ratio(r.times, fights), per_run: ratio(r.times, runs),
+        y: ratio(r.wins, r.runs),
+      }));
+    }
+    if (opt === 'effects_act') {
+      const actFights = hmFightsByAct(ds);
+      return effectRows(hmRows(ds, `${key}_effect`, true), hmRows(ds, `${key}_effect_amt`, true)).map((r) => {
+        const value = ratio(r.times, actFights.get(r.act));
+        return {
+          ...r, key: `${r.item}@${r.act}`, act: String(r.act), order: r.act, n: r.times, fights: actFights.get(r.act) ?? 0,
+          value, [`a${r.act}`]: value, [`a${r.act}_n`]: r.times, amount_per_fight: ratio(r.amount, actFights.get(r.act)),
+        };
+      }).sort((a, b) => a.order - b.order || b.times - a.times);
+    }
+    if (opt === 'targets') {
+      const stacks = new Map(hmRows(ds, `${key}_apply_amt`).map((r) => [r.item, Number(r.total)]));
+      return hmRows(ds, `${key}_apply`).map((r) => {
+        const times = Number(r.total), amount = stacks.get(r.item) ?? 0;
+        return {
+          key: r.item, name: TARGETS[r.item] ?? tidy(r.item), times, amount, n: times, runs: Number(r.runs), avg: ratio(amount, times),
+          value: ratio(amount, fights), per_run: ratio(amount, runs), y: ratio(r.wins, r.runs),
+        };
+      }).sort((a, b) => b.amount - a.amount);
+    }
+    if (opt === 'apply_src') {
+      const stacks = new Map(hmRows(ds, `${key}_apply_src_amt`).map((r) => [r.item, Number(r.total)]));
+      const list = hmRows(ds, `${key}_apply_src`).map((r) => {
+        const [target, source] = splitTarget(r.item);
+        const times = Number(r.total), amount = stacks.get(r.item) ?? 0;
+        return {
+          key: r.item, name: `${sourceName(source)} (${target.toLowerCase()})`, source: sourceName(source), what: sourceKind(source), target,
+          times, amount, n: times, avg: ratio(amount, times), runs: Number(r.runs), per_fight: ratio(amount, fights), y: ratio(r.wins, r.runs),
+        };
+      });
+      const total = sum(list, 'amount');
+      return list.map((r) => ({ ...r, value: ratio(r.amount, total) })).sort((a, b) => b.amount - a.amount);
+    }
+    if (opt === 'fight') {
+      return histogramRows(ds, [['applied', `${key}_stacks`, 'Applied'], ['triggered', `${key}_triggered`, 'Triggered']]);
+    }
+    if (opt === 'act') {
+      const actFights = hmFightsByAct(ds);
+      const byAct = (prefix) => new Map([...groupBy(hmRows(ds, prefix, true), (r) => Number(r.act))].map(([a, list]) => [a, sum(list, 'total')]));
+      const apps = byAct(`${key}_apply`), stacks = byAct(`${key}_apply_amt`), triggered = byAct(`${key}_trigger`), effects = byAct(`${key}_effect`);
+      return [...actFights].map(([act, n]) => ({
+        key: String(act), name: `Act ${act}`, order: act, fights: n, n,
+        apps: apps.get(act) ?? 0, stacks: stacks.get(act) ?? 0, triggered_total: triggered.get(act) ?? 0, effects: effects.get(act) ?? 0,
+        applied: ratio(stacks.get(act) ?? 0, n), triggered: ratio(triggered.get(act) ?? 0, n), value: ratio(stacks.get(act) ?? 0, n),
+      })).sort((a, b) => a.order - b.order);
+    }
+    if (opt === 'turn') {
+      const list = hmRows(ds, `${key}_turn`).map((r) => ({ value: Number(r.item), fights: Number(r.total) }));
+      const bucket = bucketer(list);
+      const total = sum(list, 'fights');
+      const out = new Map();
+      for (const r of list) {
+        const b = bucket(r.value);
+        const row = out.get(b.name) ?? { key: b.name, name: b.name, order: b.order, turns: 0, stacks: 0 };
+        row.turns += r.fights;
+        row.stacks += r.value * r.fights;
+        out.set(b.name, row);
+      }
+      return [...out.values()].map((r) => ({ ...r, n: r.turns, value: ratio(r.turns, total) })).sort((a, b) => a.order - b.order);
+    }
+    if (opt === 'turn_no') {
+      return hmRows(ds, `${key}_turn_no`).map((r) => {
+        const turn = Number(r.item);
+        return { key: String(turn), name: turn >= 10 ? '10+' : String(turn), order: turn, stacks: Number(r.total), n: Number(r.total), value: ratio(r.total, fights) };
+      }).sort((a, b) => a.order - b.order);
+    }
+    // sources
+    const list = hmRows(ds, `${key}_trigger`);
+    const total = sum(list, 'total');
+    return list.map((r) => ({
+      key: r.item, name: sourceName(r.item), what: r.item === 'turn_start' ? 'Turn start' : sourceKind(r.item), runs: Number(r.runs), stacks: Number(r.total), n: Number(r.total),
+      value: ratio(r.total, total),
+    })).sort((a, b) => b.value - a.value);
+  },
+  chart(rows, ds, opt) {
+    const share = { format: pctTick };
+    return {
+      effects: { type: 'bars', horizontal: true, value: { label: `Share of ${noun} ${effect}s rolled →`, ...share }, colorBy: { field: 'target', values: ['Enemy', 'Self', 'Ally'], label: 'Target' } },
+      effects_act: { type: 'grouped', horizontal: true, series: ACT_SERIES, value: { label: 'Times per fight in the act →', format: decTick } },
+      targets: { type: 'bars', value: { label: '↑ Stacks applied per fight', format: decTick }, category: { label: 'Target' } },
+      apply_src: { type: 'bars', horizontal: true, value: { label: `Share of ${noun} stacks applied →`, ...share }, colorBy: { field: 'target', values: ['Enemy', 'Self', 'Ally'], label: 'Target' } },
+      fight: { type: 'grouped', series: HM_SERIES, value: { label: '↑ Share of fights', ...share }, category: { label: `${noun} stacks in one fight` } },
+      act: { type: 'grouped', series: HM_SERIES, value: { label: '↑ Stacks per fight', format: decTick }, category: { label: 'Act' } },
+      turn: { type: 'bars', value: { label: '↑ Share of turn starts', ...share }, category: { label: `${noun} stacks triggered on one turn start` } },
+      turn_no: { type: 'bars', value: { label: '↑ Stacks triggered per fight', format: decTick }, category: { label: 'Turn of the fight' } },
+      sources: { type: 'bars', horizontal: true, value: { label: 'Share of stacks triggered →', ...share } },
+    }[opt];
+  },
+  columns(opt) {
+    const effectNoun = effect.charAt(0).toUpperCase() + effect.slice(1);
+    return {
+      effects: [nameCol(effectNoun), col('target', 'Target', 'text'), col('times', 'Times', 'int', { compare: true }),
+        col('amount', 'Amount', 'int', { title: 'The amount rolled, before Artifact or other modifiers' }), col('avg', 'Avg amount', 'dec1'),
+        col('value', `Share of ${effect}s`, 'pct', { compare: true }), col('per_fight', 'Per fight', 'dec'), col('per_run', 'Per run', 'dec'),
+        col('runs', 'Runs with it'), col('y', 'Win %', 'pct', { title: 'Win rate of the runs it was rolled in' })],
+      effects_act: [nameCol(effectNoun), col('target', 'Target', 'text'), col('act', 'Act', 'text'), col('fights', 'Fights in act'),
+        col('fights_with', 'Fights with it'), col('times', 'Times'), col('amount', 'Amount'),
+        col('value', 'Times per fight', 'dec', { compare: true }), col('amount_per_fight', 'Amount per fight', 'dec')],
+      targets: [nameCol('Target'), col('times', 'Applications', 'int', { compare: true }), col('amount', 'Stacks applied', 'int', { compare: true }),
+        col('avg', 'Stacks per application', 'dec1'), col('value', 'Stacks per fight', 'dec', { compare: true }), col('per_run', 'Stacks per run', 'dec'),
+        col('runs', 'Runs with it'), col('y', 'Win %', 'pct')],
+      apply_src: [nameCol('Source'), col('what', 'Kind', 'text'), col('target', 'Target', 'text'), col('times', 'Applications', 'int', { compare: true }),
+        col('amount', 'Stacks applied', 'int', { compare: true }), col('avg', 'Stacks per application', 'dec1'),
+        col('value', 'Share of stacks', 'pct', { compare: true }), col('per_fight', 'Stacks per fight', 'dec'),
+        col('runs', 'Runs with it'), col('y', 'Win %', 'pct', { title: 'Win rate of the runs it applied them in' })],
+      fight: [nameCol(`${noun} stacks in one fight`), col('change', 'Measure', 'text'), col('fights', 'Fights'), col('value', 'Share of fights', 'pct', { compare: true })],
+      act: [nameCol('Act'), col('fights', 'Fights'), col('apps', 'Applications'), col('stacks', 'Stacks applied'),
+        col('triggered_total', 'Stacks triggered'), col('applied', 'Applied per fight', 'dec', { compare: true }),
+        col('triggered', 'Triggered per fight', 'dec', { compare: true })],
+      turn: [nameCol('Stacks triggered'), col('turns', 'Turn starts', 'int', { compare: true }), col('value', 'Share of turn starts', 'pct', { compare: true })],
+      turn_no: [nameCol('Turn'), col('stacks', 'Stacks triggered', 'int', { compare: true }), col('value', 'Per fight', 'dec', { compare: true })],
+      sources: [nameCol('Source'), col('what', 'Kind', 'text'), col('runs', 'Runs'), col('stacks', 'Stacks triggered', 'int', { compare: true }), col('value', 'Share', 'pct', { compare: true })],
+    }[opt];
+  },
+  callout(r, ds, opt) {
+    const stacks = (v) => `${v} ${noun} ${Number(v) === 1 || v === '1' ? 'stack' : 'stacks'}`;
+    return {
+      effects: () => `${r.power} on ${r.target === 'Self' ? 'the player' : r.target === 'Ally' ? 'an ally' : 'an enemy'} is ${fmt.pct(r.value)} of ${noun} ${effect}s: ${fmt.int(r.times)} ${r.times === 1 ? 'time' : 'times'}, ${fmt.dec1(r.avg)} each on average (n=${r.n}).`,
+      effects_act: () => `${r.name} in act ${r.act}: ${fmt.dec1(r.value)} times per fight (n=${r.n}).`,
+      targets: () => `${r.name}: ${fmt.dec1(r.value)} ${noun} stacks applied per fight, ${fmt.dec1(r.avg)} per application (n=${r.n}).`,
+      apply_src: () => `${r.source} gave ${fmt.pct(r.value)} of ${noun} stacks, to ${r.target === 'Self' ? 'the player' : r.target === 'Ally' ? 'an ally' : 'enemies'}: ${fmt.dec1(r.avg)} per application (n=${r.n}).`,
+      fight: () => `${fmt.pct(r.value)} of fights had ${stacks(r.name)} ${r.change === 'Applied' ? 'applied' : 'triggered'} (n=${r.n}).`,
+      act: () => `${r.name}: ${fmt.dec1(r.applied)} ${noun} stacks applied and ${fmt.dec1(r.triggered)} triggered per fight (n=${r.n}).`,
+      turn: () => `${fmt.pct(r.value)} of turn starts with ${noun} triggered ${stacks(r.name)} (n=${r.n}).`,
+      turn_no: () => `Turn ${r.name}: ${fmt.dec1(r.value)} ${noun} stacks triggered per fight (n=${r.n}).`,
+      sources: () => `${r.name} triggered ${fmt.pct(r.value)} of ${noun} stacks (${fmt.int(r.stacks)}).`,
+    }[opt]();
+  },
+  note: (opt) => ({
+    effects: `Each ${noun} stack that triggers rolls one ${effect}. Target is seen from whoever applied the ${noun}. Per fight and per run are over every Standard and Daily fight and run.`,
+    effects_act: 'Times per fight is over every fight in that act, with or without it.',
+    targets: 'Stacks per fight and per run are over every Standard and Daily fight and run.',
+    apply_src: `The card, relic, power, potion or enchantment that applied the ${noun}.`,
+    fight: 'Fights with none count as 0.',
+    turn: `Counts only turn starts on which at least one ${noun} stack triggered, adding up every ${noun} the player's turn start triggered.`,
+    turn_no: 'Over every fight, so later turns also reflect how few fights last that long. 10+ is turn 10 or later.',
+    sources: 'Turn start, or the card or potion that made them trigger early.',
+  }[opt] ?? null),
+});
+
+const mycologistKind = {
+  id: 'mycologist', label: 'Mycologist', attrs: ['action'], options: ['myco'],
+  rows(ds) {
+    const out = new Map();
+    const row = (action, power) => {
+      const key = `${action}:${power}`;
+      if (!out.has(key)) out.set(key, { key, name: name(power, 'powers'), action: action === 'prune' ? 'Prune' : 'Cultivate', which: action, offered: 0, picked: 0, runs: 0, wins: 0 });
+      return out.get(key);
+    };
+    for (const r of hmRows(ds, 'myco_offer')) {
+      const [action, power] = String(r.item).split(':');
+      row(action, power).offered += Number(r.total);
+    }
+    for (const r of hmRows(ds, 'event_pick')) {
+      const [, action, power] = String(r.item).split(':');
+      if (action !== 'prune' && action !== 'cultivate') continue;
+      const x = row(action, power);
+      x.picked += Number(r.total);
+      x.runs += Number(r.runs);
+      x.wins += Number(r.wins);
+    }
+    return [...out.values()].map((r) => ({
+      // n is the offers, the sample behind the pick rate (older versions recorded picks without offers)
+      ...r, n: Math.max(r.offered, r.picked), x: ratio(r.picked, r.offered), y: ratio(r.wins, r.runs), [r.which]: r.picked, [`${r.which}_n`]: r.picked,
+    }));
+  },
+  chart: () => ({ type: 'grouped', horizontal: true, series: MYCO_SERIES, value: { label: 'Times picked →', format: intTick } }),
+  columns: () => [nameCol('Debuff'), col('action', 'Choice', 'text'), col('offered', 'Offered'), col('picked', 'Picked', 'int', { compare: true }),
+    col('x', 'Pick %', 'pct', { compare: true }), col('runs', 'Runs that picked it'), col('y', 'Win %', 'pct')],
+  callout: (r) => `${r.name} was ${r.which === 'prune' ? 'pruned' : 'cultivated'} ${fmt.int(r.picked)} ${r.picked === 1 ? 'time' : 'times'}${r.x == null ? '' : `, ${fmt.pct(r.x)} of the times it was offered`} (n=${r.n}).`,
+  note: () => 'Prune removes the debuff from the Mushroom pool; Cultivate adds one more copy of it (the first doubles its odds). Offers are counted from this version on; earlier picks have none.',
+};
+
+const HERBS_MUSHROOMS = {
+  id: 'rolling',
+  label: 'Herbs & Mushrooms',
+  title: (k, opt) => (k.id === 'mycologist' ? 'The Mycologist: debuffs pruned and cultivated' : `${k.label}: ${opt.label.toLowerCase()}`),
+  second: {
+    label: 'By',
+    options: [
+      { id: 'effects', label: 'Effects rolled' }, { id: 'effects_act', label: 'Effects by act' }, { id: 'targets', label: 'Stacks applied, by target' },
+      { id: 'apply_src', label: 'Apply sources' },
+      { id: 'fight', label: 'Count per fight' }, { id: 'act', label: 'Act' }, { id: 'turn', label: 'Turn start' },
+      { id: 'turn_no', label: 'Turn of the fight' }, { id: 'sources', label: 'Trigger sources' }, { id: 'myco', label: 'Mycologist picks' },
+    ],
+  },
+  kinds: [
+    rollingKind({ id: 'mushrooms', label: 'Mushrooms', key: 'mushroom', noun: 'Mushroom', effect: 'debuff' }),
+    rollingKind({ id: 'herbs', label: 'Herbs', key: 'herb', noun: 'Herb', effect: 'buff' }),
+    mycologistKind,
+  ],
+};
+
 // ---------- Sources ----------
 
 /** "cut_current:POTION_BELT" -> { change: 'Reduce', which: 'Current', source: 'POTION_BELT' } */
@@ -730,7 +974,7 @@ const MERCHANT = {
   ],
 };
 
-export const INSIGHTS = [PICK, USAGE, UPGRADES, WIN_RATE, SURVIVAL, RUN_ENDS, ENCOUNTERS, MECHANICS, SOURCES, MERCHANT];
+export const INSIGHTS = [PICK, USAGE, UPGRADES, WIN_RATE, SURVIVAL, RUN_ENDS, ENCOUNTERS, MECHANICS, HERBS_MUSHROOMS, SOURCES, MERCHANT];
 
 /** Labels and value order of the attribute filters */
 export const ATTRS = {
@@ -741,9 +985,11 @@ export const ATTRS = {
   act: { label: 'Act', order: ['1', '2', '3', '4'] },
   mode: { label: 'Mode', order: ['Standard', 'Daily'] },
   source: { label: 'Source', order: [] },
-  what: { label: 'Kind', order: ['Card', 'Potion', 'Relic'] },
+  what: { label: 'Kind', order: ['Card', 'Potion', 'Relic', 'Slotted relic', 'Power', 'Turn start', 'Other'] },
   change: { label: 'Change', order: ['Reduce', 'Increase'] },
   room: { label: 'Room', order: ['Monster', 'Elite', 'Boss'] },
+  target: { label: 'Target', order: ['Enemy', 'Self', 'Ally'] },
+  action: { label: 'Choice', order: ['Prune', 'Cultivate'] },
 };
 
 export { scatterCallouts };

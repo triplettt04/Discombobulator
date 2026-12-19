@@ -27,6 +27,6 @@ public class MyceliumNetwork() : DiscombobulatorRelic
             return;
 
         Flash();
-        await PowerCmd.Apply<MushroomPower>(choiceContext, target, mushrooms.Amount, Owner.Creature, null);
+        await MushroomPower.Give(choiceContext, target, mushrooms.Amount, Owner.Creature, null, this);
     }
 }

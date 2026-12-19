@@ -49,4 +49,6 @@ public class HerbPower() : RollingEffectPower<HerbPower>
     public static readonly RollableEffectPool Pool = new("DISCOMBOBULATOR-HERB", SupportedPowers);
 
     protected override RollableEffectPool EffectPool => Pool;
+
+    public override string AnalyticsKey => "herb";
 }

@@ -30,12 +30,12 @@ public class NoxiousAura() : DiscombobulatorCard(2,
     {
         await CreatureCmd.GainBlock(Owner.Creature, DynamicVars.Block, play);
 
-        await PowerCmd.Apply<MushroomPower>(
+        await MushroomPower.Give(
             choiceContext,
             Owner.Creature,
             DynamicVars[MushroomPower.Name].BaseValue,
             Owner.Creature,
-            this);
+            this, this);
         
         await PowerCmd.Apply<NoxiousAuraPower>(
             choiceContext,

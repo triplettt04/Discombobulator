@@ -30,12 +30,12 @@ public class HandfulOfHerbsPower() : DiscombobulatorPower
             return;
         
         Flash();
-        await PowerCmd.Apply<HerbPower>(
+        await HerbPower.Give(
             choiceContext,
             Owner,
             Amount,
             Owner,
-            null);
+            null, this);
     }
 
     public override bool TryModifyPowerAmountReceived(PowerModel canonicalPower, Creature target, decimal amount, Creature? applier,

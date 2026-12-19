@@ -55,6 +55,8 @@ function writeUrl() {
 
 const insight = () => INSIGHTS.find((i) => i.id === state.insight);
 const kind = () => insight().kinds.find((k) => k.id === state.kind);
+/** The attribute filters of the chosen kind, or of its chosen option when they differ by option (attrsFor) */
+const kindAttrs = () => kind().attrsFor?.[state.option] ?? kind().attrs;
 /** The second select's options this kind supports */
 const options = () => (insight().second?.options ?? []).filter((o) => !kind().options || kind().options.includes(o.id));
 
@@ -64,7 +66,7 @@ function fixChoices() {
   if (!ins.kinds.some((k) => k.id === state.kind)) state.kind = ins.kinds[0].id;
   const opts = options();
   if (!opts.some((o) => o.id === state.option)) state.option = opts[0]?.id ?? null;
-  for (const k of Object.keys(state.attrs)) if (!kind().attrs.includes(k)) delete state.attrs[k];
+  for (const k of Object.keys(state.attrs)) if (!kindAttrs().includes(k)) delete state.attrs[k];
 }
 
 /** Oldest first, for compare columns */
@@ -159,7 +161,7 @@ function drawFilters(rows) {
       : null,
   ];
   const attrs = [
-    ...kind().attrs.map((a) => select({
+    ...kindAttrs().map((a) => select({
       label: ATTRS[a].label, value: state.attrs[a] ?? [], multiple: true, summary: true, placeholder: 'Any',
       items: attrValues(rows, a).map((v) => [v, v]),
       onChange: (v) => { state.attrs[a] = v; update(); syncClear(); },

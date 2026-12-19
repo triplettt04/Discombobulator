@@ -31,12 +31,12 @@ public class MushroomStrike() : DiscombobulatorCard(2,
             .WithHitFx("vfx/vfx_attack_slash")
             .Execute(choiceContext);
         
-        await PowerCmd.Apply<MushroomPower>(
+        await MushroomPower.Give(
             choiceContext, 
             play.Target, 
             DynamicVars[MushroomPower.Name].BaseValue, 
             Owner.Creature, 
-            this);
+            this, this);
     }
 
     protected override void OnUpgrade()

@@ -23,11 +23,11 @@ public class Sprout : CustomEnchantmentModel
         if (cardPlay?.Target == null)
             return;
 
-        await PowerCmd.Apply<HerbPower>(
+        await HerbPower.Give(
             choiceContext,
             cardPlay.Target,
             DynamicVars[HerbPower.Name].BaseValue,
             Card.Owner.Creature,
-            Card);
+            Card, this);
     }
 }

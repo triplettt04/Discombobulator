@@ -76,7 +76,7 @@ public sealed class FloatingSeeds : DiscombobulatorRelic
             combatState.Creatures.Where(c => c.IsAlive && !c.IsPet).ToList(),
             DynamicVars[HerbPower.Name].BaseValue,
             Owner.Creature,
-            null);
+            null, this);
 
         CombatsUsed[this]++;
         RefreshCounter();

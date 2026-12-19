@@ -41,14 +41,14 @@ public class Fling() : DiscombobulatorCard(2,
             CombatState?.HittableEnemies, 
             DynamicVars[MushroomPower.Name].BaseValue, 
             Owner.Creature, 
-            this);
+            this, this);
         
-        await PowerCmd.Apply<HerbPower>(
+        await HerbPower.Give(
             choiceContext, 
             Owner.Creature, 
             DynamicVars[HerbPower.Name].BaseValue, 
             Owner.Creature, 
-            this);
+            this, this);
     }
 
     protected override void OnUpgrade()

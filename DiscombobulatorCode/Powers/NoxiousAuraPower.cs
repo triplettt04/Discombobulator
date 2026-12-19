@@ -29,7 +29,7 @@ public class NoxiousAuraPower : DiscombobulatorPower
         if (target != Owner || dealer == null || !props.IsPoweredAttack())
             return;
 
-        await PowerCmd.Apply<MushroomPower>(choiceContext, dealer, Amount, Owner, null);
+        await MushroomPower.Give(choiceContext, dealer, Amount, Owner, null, this);
     }
 
     public override async Task AfterSideTurnEnd(

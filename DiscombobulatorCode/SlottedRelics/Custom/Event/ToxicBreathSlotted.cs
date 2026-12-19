@@ -24,12 +24,12 @@ public class ToxicBreathSlotted() : DiscombobulatorSlottedRelic(
         PlayerChoiceContext choiceContext,
         Creature? target)
     {
-        await PowerCmd.Apply<MushroomPower>(
+        await MushroomPower.Give(
             choiceContext, 
             Owner.Creature, 
             Amount(DynamicVars[MushroomPower.Name]), 
             Owner.Creature, 
-            null);
+            null, this);
         
         await PowerCmd.Apply<PoisonPower>(
             choiceContext, 

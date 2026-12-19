@@ -22,12 +22,12 @@ public class Stash() : DiscombobulatorCard(1,
         await CreatureCmd.TriggerAnim(Owner.Creature, "Cast", Owner.Character.CastAnimDelay);
         await CardPileCmd.Draw(choiceContext, DynamicVars.Cards.BaseValue, Owner);
         
-        await PowerCmd.Apply<HerbPower>(
+        await HerbPower.Give(
             choiceContext,
             Owner.Creature,
             DynamicVars[HerbPower.Name].BaseValue,
             Owner.Creature,
-            null);
+            null, this);
     }
 
     protected override void OnUpgrade()

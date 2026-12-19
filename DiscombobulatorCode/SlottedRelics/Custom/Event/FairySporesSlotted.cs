@@ -21,6 +21,6 @@ public class FairySporesSlotted() : DiscombobulatorSlottedRelic(
     {
         var enemy = Owner.RunState.Rng.CombatTargets.NextItem(CombatState.HittableEnemies);
         if (enemy != null)
-            await PowerCmd.Apply<MushroomPower>(choiceContext, enemy, Amount(DynamicVars[MushroomPower.Name]), Owner.Creature, null);
+            await MushroomPower.Give(choiceContext, enemy, Amount(DynamicVars[MushroomPower.Name]), Owner.Creature, null, this);
     }
 }

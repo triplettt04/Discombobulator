@@ -1,6 +1,7 @@
 using Discombobulator.DiscombobulatorCode.Commands;
 using Discombobulator.DiscombobulatorCode.History;
 using Discombobulator.DiscombobulatorCode.SlottedRelics;
+using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Rooms;
@@ -56,6 +57,28 @@ public static class ModAnalytics
         public const string EventPick = "event_pick:";
         public const string PotionRerollFrom = "potion_reroll_from:";
         public const string PotionRerollInto = "potion_reroll_into:";
+        public const string MycologistOffered = "myco_offer:";
+
+        // Herb and Mushroom: each key starts with the power's AnalyticsKey ("herb" or "mushroom"), e.g. "mushroom_apply:enemy".
+        // Targets are "self", "ally" or "enemy", seen from the player credited (whoever applied the Herb or Mushroom).
+        /// <summary> Times stacks were applied to a target. </summary>
+        public const string RollingApplied = "_apply:";
+        /// <summary> Stacks applied to a target. </summary>
+        public const string RollingAppliedAmount = "_apply_amt:";
+        /// <summary> Times stacks were applied, per "target:SOURCE": the card, relic, power, potion or enchantment (see <see cref="SourceLabel"/>). </summary>
+        public const string RollingAppliedSource = "_apply_src:";
+        /// <summary> Stacks applied, per "target:SOURCE". </summary>
+        public const string RollingAppliedSourceAmount = "_apply_src_amt:";
+        /// <summary> Effects rolled, per "target:POWER". </summary>
+        public const string RollingEffect = "_effect:";
+        /// <summary> The amount of each effect rolled (its absolute value, before Artifact or other modifiers), per "target:POWER". </summary>
+        public const string RollingEffectAmount = "_effect_amt:";
+        /// <summary> Stacks triggered (each one rolls an effect), per source: "turn_start", or the card or potion that triggered them. </summary>
+        public const string RollingTrigger = "_trigger:";
+        /// <summary> Turn starts on which exactly n stacks triggered, n ≥ 1. </summary>
+        public const string RollingTurn = "_turn:";
+        /// <summary> Stacks triggered at the start of turn t of a fight (t capped at <see cref="MaxTurnNumber"/>). </summary>
+        public const string RollingTurnNumber = "_turn_no:";
 
         /// <summary> Bookkeeping: the last floor counted by <see cref="FloorEntered"/>. Not uploaded. </summary>
         public const string LastFloor = "_last_floor";
@@ -120,6 +143,8 @@ public static class ModAnalytics
     {
         foreach (var player in players)
         {
+            // A fight that ended during turn start still counts that turn start
+            TurnStartEnded(player);
             RunTally.Add(player, Keys.Fights);
             // Every fight gets a count key, "0" included, so they add up to "fights"
             RunTally.Add(player, Keys.SiphonsPerFight + ModCombatHistory.Siphons(player).Count());
@@ -129,6 +154,89 @@ public static class ModAnalytics
                 RunTally.Add(player, Keys.SlottedFights + RunTally.Label(relicId));
         }
     }
+
+    // --- Herb and Mushroom ---
+
+    /// <summary> Turn numbers above this are counted as this one, so the key count stays bounded. </summary>
+    public const int MaxTurnNumber = 10;
+
+    // What is applying Herb or Mushroom right now (RollingEffectPower.Give sets it). AsyncLocal, so it follows the apply
+    // through its awaits into the AfterPowerAmountChanged hook, and two players' applications can't see each other's
+    private static readonly AsyncLocal<AbstractModel?> ApplySource = new();
+
+    /// <summary> Marks <paramref name="source"/> as what is applying Herb or Mushroom until disposed. </summary>
+    public static IDisposable ApplyingFrom(AbstractModel? source)
+    {
+        var previous = ApplySource.Value;
+        ApplySource.Value = source;
+        return new RestoreSource(previous);
+    }
+
+    private sealed class RestoreSource(AbstractModel? previous) : IDisposable
+    {
+        public void Dispose() => ApplySource.Value = previous;
+    }
+
+    /// <summary>
+    /// Stacks of Herb or Mushroom applied, credited to <paramref name="player"/>. The source is what
+    /// <see cref="ApplyingFrom"/> marked; else <paramref name="fallback"/> (the card, or the model whose hook is running).
+    /// </summary>
+    public static void RollingApplied(Player player, string powerKey, Creature target, int amount, AbstractModel? fallback)
+    {
+        var label = TargetLabel(player, target);
+        RunTally.AddOnFloor(player, $"{powerKey}{Keys.RollingApplied}{label}");
+        RunTally.AddOnFloor(player, $"{powerKey}{Keys.RollingAppliedAmount}{label}", amount);
+        var source = $"{label}:{SourceLabel(ApplySource.Value ?? fallback)}";
+        RunTally.AddOnFloor(player, $"{powerKey}{Keys.RollingAppliedSource}{source}");
+        RunTally.AddOnFloor(player, $"{powerKey}{Keys.RollingAppliedSourceAmount}{source}", amount);
+    }
+
+    /// <summary>
+    /// A source's id. A slotted relic is its relic's id plus ":slotted", so it joins with the relic's name and stays
+    /// apart from the relic held.
+    /// </summary>
+    public static string SourceLabel(AbstractModel? source) => source is DiscombobulatorSlottedRelic slotted
+        ? $"{RunTally.Label(slotted.RelicId)}:slotted"
+        : RunTally.Label(source);
+
+    /// <summary> One effect a Herb or Mushroom rolled and applied. </summary>
+    public static void RollingEffectApplied(Player player, string powerKey, ModelId effectId, Creature target, decimal amount)
+    {
+        var item = $"{TargetLabel(player, target)}:{RunTally.Label(effectId)}";
+        RunTally.AddOnFloor(player, $"{powerKey}{Keys.RollingEffect}{item}");
+        RunTally.AddOnFloor(player, $"{powerKey}{Keys.RollingEffectAmount}{item}", (int)Math.Abs(amount));
+    }
+
+    /// <summary> Stacks triggered by a card or potion (not turn start). </summary>
+    public static void RollingTriggered(Player? player, string powerKey, AbstractModel? source, int stacks) =>
+        RunTally.AddOnFloor(player, $"{powerKey}{Keys.RollingTrigger}{SourceLabel(source)}", stacks);
+
+    // Turn-start triggers of every Herb and Mushroom the player has are added up here, and counted as one turn start
+    // once the player's turn-start hooks are done (TurnStartEnded)
+    private static readonly Dictionary<(Player Player, string PowerKey), int> TurnStartStacks = new();
+
+    public static void RollingTriggeredAtTurnStart(Player player, string powerKey, int stacks)
+    {
+        if (stacks <= 0)
+            return;
+        RunTally.AddOnFloor(player, $"{powerKey}{Keys.RollingTrigger}turn_start", stacks);
+        TurnStartStacks[(player, powerKey)] = TurnStartStacks.GetValueOrDefault((player, powerKey)) + stacks;
+        int turn = Math.Min(player.PlayerCombatState?.TurnNumber ?? 1, MaxTurnNumber);
+        RunTally.AddOnFloor(player, $"{powerKey}{Keys.RollingTurnNumber}{turn}", stacks);
+    }
+
+    /// <summary> The player's turn-start hooks are done: counts this turn start's Herb and Mushroom triggers. </summary>
+    public static void TurnStartEnded(Player player)
+    {
+        foreach (var key in TurnStartStacks.Keys.Where(k => k.Player == player).ToList())
+        {
+            RunTally.AddOnFloor(player, $"{key.PowerKey}{Keys.RollingTurn}{TurnStartStacks[key]}");
+            TurnStartStacks.Remove(key);
+        }
+    }
+
+    private static string TargetLabel(Player player, Creature target) =>
+        target.IsEnemy ? "enemy" : target == player.Creature ? "self" : "ally";
 
     // --- Map ---
 
@@ -197,6 +305,10 @@ public static class ModAnalytics
 
     public static void EventPick(Player? player, ModelId eventId, string choice, ModelId? target) =>
         EventPick(player, eventId, choice, RunTally.Label(target));
+
+    /// <summary> A Mushroom debuff The Mycologist offered to prune (remove) or cultivate (boost). Its pick is an <see cref="EventPick(Player?, ModelId, string, ModelId?)"/>. </summary>
+    public static void MycologistOffered(Player? player, bool prune, ModelId effectId) =>
+        RunTally.Add(player, $"{Keys.MycologistOffered}{(prune ? "prune" : "cultivate")}:{RunTally.Label(effectId)}");
 
     // --- Labels: fixed strings, so renaming an enum value doesn't split the data ---
 

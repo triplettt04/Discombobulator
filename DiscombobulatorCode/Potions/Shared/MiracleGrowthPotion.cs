@@ -28,17 +28,17 @@ public class MiracleGrowthPotion : DiscombobulatorPotionBase
     protected override async Task OnUse(PlayerChoiceContext choiceContext, Creature? target)
     {
         AssertValidForTargetedPotion(target);
-        await PowerCmd.Apply<HerbPower>(
+        await HerbPower.Give(
             choiceContext, 
             target, 
             DynamicVars[HerbPower.Name].BaseValue, 
             Owner.Creature, 
-            null);
+            null, this);
         
         var mushroom = target.GetPower<HerbPower>();
         if (mushroom == null)
             return;
 
-        await mushroom.Trigger(choiceContext);
+        await mushroom.Trigger(choiceContext, source: this);
     }
 }

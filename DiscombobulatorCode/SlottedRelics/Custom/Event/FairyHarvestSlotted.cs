@@ -19,6 +19,6 @@ public class FairyHarvestSlotted() : DiscombobulatorSlottedRelic(
 
     public override async Task Passive(PlayerChoiceContext choiceContext, Creature? target)
     {
-        await MushroomPower.GiveToAll(choiceContext, CombatState.HittableEnemies, Amount(DynamicVars[MushroomPower.Name]), Owner.Creature, null);
+        await MushroomPower.GiveToAll(choiceContext, CombatState.HittableEnemies, Amount(DynamicVars[MushroomPower.Name]), Owner.Creature, null, this);
     }
 }

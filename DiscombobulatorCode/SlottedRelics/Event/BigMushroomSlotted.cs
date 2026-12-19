@@ -25,12 +25,12 @@ public class BigMushroomSlotted() : DiscombobulatorSlottedRelic(
     {
         await CreatureCmd.GainMaxHp(Owner.Creature, Amount(DynamicVars.MaxHp));
 
-        await PowerCmd.Apply<MushroomPower>(
+        await MushroomPower.Give(
             choiceContext,
             Owner.Creature,
             Amount(DynamicVars[MushroomPower.Name]),
             Owner.Creature,
-            null);
+            null, this);
     }
 
     protected override void OnUpgrade() => DynamicVars.MaxHp.UpgradeValueBy(1);

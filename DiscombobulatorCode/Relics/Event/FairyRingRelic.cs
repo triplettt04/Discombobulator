@@ -88,7 +88,7 @@ public sealed class FairySpores : FairyRingRelic
     public override int MushroomAmount => 2;
 
     protected override Task GiveMushrooms(PlayerChoiceContext choiceContext, ICombatState combatState, decimal amount) =>
-        PowerCmd.Apply<MushroomPower>(choiceContext, Owner.Creature, amount, Owner.Creature, null);
+        MushroomPower.Give(choiceContext, Owner.Creature, amount, Owner.Creature, null, this);
 }
 
 /// <summary> Fairy Ring's "Harvest": enemies start your next combats with Mushrooms. </summary>
@@ -97,5 +97,5 @@ public sealed class FairyHarvest : FairyRingRelic
     public override int MushroomAmount => 3;
 
     protected override Task GiveMushrooms(PlayerChoiceContext choiceContext, ICombatState combatState, decimal amount) =>
-        MushroomPower.GiveToAll(choiceContext, combatState.HittableEnemies, amount, Owner.Creature, null);
+        MushroomPower.GiveToAll(choiceContext, combatState.HittableEnemies, amount, Owner.Creature, null, this);
 }

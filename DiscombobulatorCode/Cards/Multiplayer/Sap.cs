@@ -31,12 +31,12 @@ public class Sap() : DiscombobulatorCard(1,
         if (play.Target == null)
             return;
 
-        await PowerCmd.Apply<MushroomPower>(
+        await MushroomPower.Give(
             choiceContext, 
             play.Target, 
             DynamicVars[MushroomPower.Name].BaseValue, 
             Owner.Creature, 
-            this);
+            this, this);
         
         await PowerCmd.Apply<StrengthPower>(
             choiceContext, 
