@@ -26,13 +26,9 @@ public class TingshaSlotted() : DiscombobulatorSlottedRelic(
     {
         var numDiscards = DiscardCount(Owner);
 
-        var combatState = Owner.Creature.CombatState;
-        if (combatState == null)
-            return;
-
         for (int i = 0; i < numDiscards; i++)
         {
-            var randomTarget = Owner.RunState.Rng.CombatTargets.NextItem(combatState.HittableEnemies);
+            var randomTarget = Owner.RunState.Rng.CombatTargets.NextItem(CombatState.HittableEnemies);
             if (randomTarget == null)
                 return;
             VfxCmd.PlayOnCreatureCenter(randomTarget, "vfx/vfx_attack_blunt");

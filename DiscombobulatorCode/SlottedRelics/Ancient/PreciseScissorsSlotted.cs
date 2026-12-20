@@ -18,17 +18,21 @@ public class PreciseScissorsSlotted() : DiscombobulatorSlottedRelic(
     relicId: ModelDb.GetId<PreciseScissors>()
 )
 {
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new ExtraDamageVar(1)];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new DamageVar(1, ValueProp.Unpowered)];
 
     public override async Task Passive(
         PlayerChoiceContext choiceContext,
         Creature? target)
     {
-        var enemy = Owner.RunState.Rng.CombatTargets.NextItem(CombatState.HittableEnemies);
-        if (enemy == null)
-            return;
-        for(int i = 0; i < DamageFor(Owner); i++)
-            await CreatureCmd.Damage(choiceContext, enemy, Amount(DynamicVars.ExtraDamage), ValueProp.Unpowered, Owner.Creature);
+        var attacks = DamageFor(Owner);
+        for (int i = 0; i < attacks; i++)
+        {
+            var enemy = Owner.RunState.Rng.CombatTargets.NextItem(CombatState.HittableEnemies);
+            if (enemy == null)
+                return;
+            await CreatureCmd.Damage(choiceContext, enemy, Amount(DynamicVars.Damage), ValueProp.Unpowered,
+                Owner.Creature);
+        }
     }
 
     private static int DamageFor(Player player) => PileType.Draw.GetPile(player).Cards.Count;
@@ -41,5 +45,5 @@ public class PreciseScissorsSlotted() : DiscombobulatorSlottedRelic(
         return true;
     }
 
-    protected override void OnUpgrade() => DynamicVars.ExtraDamage.UpgradeValueBy(1);
+    protected override void OnUpgrade() => DynamicVars.Damage.UpgradeValueBy(1);
 }
