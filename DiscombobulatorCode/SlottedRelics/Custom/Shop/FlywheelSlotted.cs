@@ -24,6 +24,6 @@ public class FlywheelSlotted() : DiscombobulatorSlottedRelic(
         if (receiver == null)
             return;
 
-        await TransferCmd.TransferAllFromAll(receiver, PileType.Hand, TransferKind.Damage, choiceContext, Owner, this);
+        await TransferCmd.TransferFromAll(receiver, PileType.Hand, TransferKind.Damage, choiceContext, Owner, this);
     }
 }

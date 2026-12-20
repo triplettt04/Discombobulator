@@ -159,13 +159,12 @@ public static class ModAnalytics
     /// <summary> Transfers that reached more cards than this are counted as this many. </summary>
     public const int MaxFanOut = 10;
 
-    /// <param name="added">What each receiver got.</param>
-    public static void Transferred(Player player, TransferKind kind, decimal added, CardModel giver,
+    public static void Transferred(Player player, TransferKind kind, Func<CardModel, decimal> addedTo, CardModel giver,
         IReadOnlyList<CardModel> receivers, AbstractModel? source)
     {
         var label = TransferLabel(kind);
         // The total added across every receiver, truncated like the game's own totals
-        int amount = (int)(added * receivers.Count);
+        int amount = (int)receivers.Sum(addedTo);
         RunTally.AddOnFloor(player, Keys.Transfer + label);
         RunTally.AddOnFloor(player, Keys.TransferAmount + label, amount);
         var src = $"{label}:{SourceLabel(source)}";
@@ -176,11 +175,12 @@ public static class ModAnalytics
             RunTally.AddOnFloor(player, $"{Keys.TransferReceiver}{label}:{RunTally.Label(receiver)}");
         RunTally.AddOnFloor(player, Keys.TransferFanOut + Math.Min(receivers.Count, MaxFanOut));
 
-        int allies = receivers.Count(r => r.Owner != null && r.Owner != player);
+        var allyReceivers = receivers.Where(r => r.Owner != null && r.Owner != player).ToList();
+        int allies = allyReceivers.Count;
         if (allies > 0)
         {
             RunTally.AddOnFloor(player, Keys.TransferAlly + src, allies);
-            RunTally.AddOnFloor(player, Keys.TransferAllyAmount + src, (int)(added * allies));
+            RunTally.AddOnFloor(player, Keys.TransferAllyAmount + src, (int)allyReceivers.Sum(addedTo));
         }
     }
 

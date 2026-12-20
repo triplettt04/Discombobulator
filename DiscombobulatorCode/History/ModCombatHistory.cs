@@ -33,15 +33,17 @@ public static class ModCombatHistory
         decimal removed,
         decimal added,
         Player player,
-        AbstractModel source)
+        AbstractModel source,
+        IReadOnlyList<CardModel>? spreadReceivers = null,
+        decimal spreadAdded = 0)
     {
         if (player.Creature.CombatState is not { } state)
             return null;
 
         var entry = new TransferredEntry(kind, giver, receivers, removed, added, player, source,
-            state.RoundNumber, state.CurrentSide, History, state.Players);
+            state.RoundNumber, state.CurrentSide, History, state.Players, spreadReceivers, spreadAdded);
         History.Add(state, entry);
-        ModAnalytics.Transferred(player, kind, added, giver, receivers, source);
+        ModAnalytics.Transferred(player, kind, entry.AddedTo, giver, entry.Receivers, source);
         return entry;
     }
 

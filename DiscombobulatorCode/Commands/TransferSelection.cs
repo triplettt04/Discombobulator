@@ -90,6 +90,41 @@ public sealed class TransferSelection(
         TransferCmd.SyncCalculated(preview, TransferKind, highlight: true);
     }
 
+    /// <summary>
+    /// What Distribution would give each other eligible card in Hand, given the cards picked so far; null when nothing.
+    /// It needs a known giver: <see cref="Giver"/>, or the first card picked for a from/to Transfer. A "From" pick
+    /// gives the full amount to every other card, so there is nothing extra to show.
+    /// </summary>
+    public decimal? SpreadAdded(IReadOnlyList<CardModel> selected)
+    {
+        if (Kind == TransferSelectionKind.From || TransferKind == TransferKind.Energy)
+            return null;
+        var distribution = TransferCmd.DistributionAmount(Player);
+        if (distribution <= 0)
+            return null;
+
+        var giver = Kind == TransferSelectionKind.FromTo ? selected.FirstOrDefault() : Giver;
+        if (giver == null || TransferCmd.ComputeTransfer(giver, Amount, TransferKind, Player, Source, TransferAll) is not { } transfer)
+            return null;
+
+        var added = TransferCmd.DistributionAdded(transfer, distribution);
+        return added == 0 ? null : added;
+    }
+
+    /// <summary> The giver the spread comes from, which never gets a share of it. </summary>
+    public CardModel? SpreadGiver(IReadOnlyList<CardModel> selected) =>
+        Kind == TransferSelectionKind.FromTo ? selected.FirstOrDefault() : Giver;
+
+    /// <summary> Applies Distribution's share to a preview copy of a card left in Hand. </summary>
+    public void ApplySpreadPreview(CardModel preview, decimal added)
+    {
+        if (!TransferCmd.CanTransfer(preview, TransferKind) || TransferCmd.ReceivingVarName(preview, TransferKind) is not { } varName)
+            return;
+
+        preview.DynamicVars[varName].UpgradeValueBy(added);
+        TransferCmd.SyncCalculated(preview, TransferKind, highlight: true);
+    }
+
     private sealed class Scope(TransferSelection? previous) : IDisposable
     {
         private bool _disposed;

@@ -1,6 +1,6 @@
 {
-  "DISCOMBOBULATOR-DISTRIBUTION_POWER.description": "[gold]Transferring[/gold] gives it to ALL eligible cards in your [gold]Hand[/gold].",
-  "DISCOMBOBULATOR-DISTRIBUTION_POWER.smartDescription": "[gold]Transferring[/gold] gives it to ALL eligible cards in your [gold]Hand[/gold].",
+  "DISCOMBOBULATOR-DISTRIBUTION_POWER.description": "Up to [blue]1[/blue] [gold]Transferred[/gold] damage or [gold]Block[/gold] is also given to ALL eligible cards in your [gold]Hand[/gold].",
+  "DISCOMBOBULATOR-DISTRIBUTION_POWER.smartDescription": "Up to [blue]{Amount}[/blue] [gold]Transferred[/gold] damage or [gold]Block[/gold] is also given to ALL eligible cards in your [gold]Hand[/gold].",
   "DISCOMBOBULATOR-DISTRIBUTION_POWER.title": "Distribution",
   "DISCOMBOBULATOR-SWING_POWER.description": "At the start of your turn, [gold]Transfer[/gold] damage.",
   "DISCOMBOBULATOR-SWING_POWER.smartDescription": "At the start of your turn, [gold]Transfer[/gold] [blue]{Amount}[/blue] damage.",

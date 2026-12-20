@@ -13,7 +13,7 @@ public class DistributionModule() : DiscombobulatorCard(2,
     CardType.Power, CardRarity.Uncommon,
     TargetType.Self)
 {
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new PowerVar<DistributionPower>(1)];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new PowerVar<DistributionPower>(6)];
     
     protected override IEnumerable<IHoverTip> ExtraHoverTips => [HoverTipFactory.FromKeyword(DiscombobulatorKeywords.Transfer)];
 

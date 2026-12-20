@@ -46,7 +46,29 @@ public class TransferCmd
 
     public static Func<CardModel, bool> CanTransferFilter(TransferKind kind) => card => CanTransfer(card, kind);
 
-    public static bool TransfersToAll(Player player) => player.Creature.HasPower<DistributionPower>();
+    /// <summary> The most a Transfer also gives to ALL eligible cards in Hand (Distribution); 0 without it. </summary>
+    public static decimal DistributionAmount(Player player) => player.Creature.GetPower<DistributionPower>()?.Amount ?? 0;
+
+    /// <summary>
+    /// The cards Distribution also gives to: every eligible card in the player's Hand other than the giver and the
+    /// Transfer's own targets (those already get the full amount).
+    /// </summary>
+    public static List<CardModel> DistributionTargets(CardModel giver, IEnumerable<CardModel> targets, TransferKind kind, Player player)
+    {
+        var excluded = targets.ToHashSet();
+        List<CardModel> cards = [];
+        if (player.PlayerCombatState == null)
+            return cards;
+        foreach (var card in PileType.Hand.GetPile(player).Cards)
+        {
+            if (card != giver && !excluded.Contains(card) && CanTransfer(card, kind) && ReceivingVarName(card, kind) != null)
+                cards.Add(card);
+        }
+        return cards;
+    }
+
+    public static decimal DistributionAdded(TransferAmounts transfer, decimal distribution) =>
+        Math.Min(transfer.Removed, distribution) + (transfer.Added - transfer.Removed);
 
     public static bool HasZeroAttackOrBlock(CardModel card) => HasZeroAttack(card) || HasZeroBlock(card);
     public static bool HasZeroAttack(CardModel card) => card.Type == CardType.Attack && HasZeroValue(card, TransferKind.Damage);
@@ -165,7 +187,6 @@ public class TransferCmd
         bool transferAll = false
     )
     {
-        allTargets = allTargets || TransfersToAll(player);
         var cards = await GetTargets(giver, transferAmount, kind, choiceContext, player, source, allTargets, targetCard, transferAll);
         IEnumerable<CardModel> targets;
         
@@ -192,29 +213,22 @@ public class TransferCmd
 
     private static int? _animatedBatch;
 
-    public static async Task TransferAllFromAll(
+    public static async Task TransferFromAll(
         CardModel receiver,
         PileType pileType,
         TransferKind kind,
         PlayerChoiceContext choiceContext,
         Player player,
-        AbstractModel source)
+        AbstractModel source,
+        decimal? amount = null)
     {
-        if (player.PlayerCombatState == null)
-            return;
-        
-        var targets = player.PlayerCombatState.AllCards
-            .Where(c => c != receiver && c.Pile?.Type == pileType &&
-                        (kind == TransferKind.Block ? c.GainsBlock : c.Type == CardType.Attack))
-            .ToList();
-        
         using var batch = FromAllBatch.Begin();
-        foreach (var giver in targets)
+        foreach (var giver in FromAllGivers(receiver, pileType, kind, player))
         {
             await TransferToTargets(
                 giver,
                 [receiver],
-                kind == TransferKind.Block ? CardBlock(giver) : CardDamage(giver),
+                amount ?? StoredValue(giver, kind),
                 kind,
                 choiceContext,
                 player,
@@ -222,6 +236,50 @@ public class TransferCmd
         }
     }
     
+    private static List<CardModel> FromAllGivers(CardModel receiver, PileType pileType, TransferKind kind, Player player) =>
+        player.PlayerCombatState == null ? [] : player.PlayerCombatState.AllCards
+            .Where(c => c != receiver && c.Pile?.Type == pileType &&
+                        (kind == TransferKind.Block ? c.GainsBlock : c.Type == CardType.Attack))
+            .ToList();
+
+    /// <summary>
+    /// What <see cref="TransferFromAll"/> would add to <paramref name="receiver"/> right now. The givers are run in order,
+    /// since Distribution gives each giver a share of the others' Transfers and can raise what a later giver has to give.
+    /// </summary>
+    public static decimal PreviewFromAll(CardModel receiver, PileType pileType, TransferKind kind, Player player,
+        AbstractModel source, decimal? amount = null)
+    {
+        var givers = FromAllGivers(receiver, pileType, kind, player);
+        var values = givers.ToDictionary(g => g, g => StoredValue(g, kind));
+        bool loneShark = player.Creature.HasPower<LoneSharkPower>();
+        decimal distribution = DistributionAmount(player);
+        decimal bonus = TransferBonus(player, kind);
+        decimal total = 0;
+
+        foreach (var giver in givers)
+        {
+            if (ReceivingVarName(giver, kind) == null)
+                continue;
+
+            var toGive = amount ?? values[giver];
+            var removed = loneShark ? toGive : Math.Min(values[giver], toGive);
+            values[giver] = Math.Max(0, values[giver] - removed);
+            total += removed + bonus;
+
+            if (distribution <= 0)
+                continue;
+            var spread = Math.Min(removed, distribution) + bonus;
+            foreach (var other in givers)
+            {
+                if (other != giver && other.Pile?.Type == PileType.Hand && CanTransfer(other, kind)
+                    && ReceivingVarName(other, kind) != null)
+                    values[other] += spread;
+            }
+        }
+
+        return total;
+    }
+
     public static async Task TransferAllInto(
         CardModel receiver,
         IEnumerable<CardModel> givers,
@@ -271,28 +329,51 @@ public class TransferCmd
         giverValue.BaseValue = Math.Max(0, giverValue.BaseValue - transfer.Removed);
         SyncCalculated(giver, kind);
 
-        List<CardModel> receivers = [];
-        foreach (CardModel target in targets)
+        var targetList = targets.ToList();
+        var receivers = GiveTo(targetList, transfer.Added, kind);
+
+        // Distribution: every other eligible card in Hand (not the giver) also gets the amount, capped at Distribution's
+        List<CardModel> spreadReceivers = [];
+        decimal spreadAdded = 0;
+        if (DistributionAmount(player) is > 0 and var distribution)
         {
-            var targetName = ReceivingVarName(target, kind);
-            if (targetName == null)
-                continue;
-            target.DynamicVars[targetName].BaseValue += transfer.Added;
-            SyncCalculated(target, kind);
-            receivers.Add(target);
+            spreadAdded = DistributionAdded(transfer, distribution);
+            spreadReceivers = GiveTo(DistributionTargets(giver, targetList, kind, player), spreadAdded, kind);
         }
 
-        if (transfer.Added != 0)
+        if (transfer.Bonuses.Count > 0)
+        {
+            int bonusReceivers = (transfer.Added != 0 ? receivers.Count : 0) + (spreadAdded != 0 ? spreadReceivers.Count : 0);
+            if (bonusReceivers > 0)
+                foreach (var (model, change) in transfer.Bonuses)
+                    Analytics.ModAnalytics.TransferBonus(player, kind, model, change * bonusReceivers);
+        }
+
+        await RecordTransfer(kind, giver, receivers, transfer.Removed, transfer.Added, choiceContext, player, source,
+            spreadReceivers, spreadAdded);
+    }
+
+    /// <summary> Adds <paramref name="added"/> to each card that can receive it, and returns those cards. </summary>
+    private static List<CardModel> GiveTo(IEnumerable<CardModel> cards, decimal added, TransferKind kind)
+    {
+        List<CardModel> receivers = [];
+        foreach (CardModel card in cards)
+        {
+            var name = ReceivingVarName(card, kind);
+            if (name == null)
+                continue;
+            card.DynamicVars[name].BaseValue += added;
+            SyncCalculated(card, kind);
+            receivers.Add(card);
+        }
+
+        if (added != 0)
         {
             RefreshOnTable(receivers);
             FlashInHand(receivers);
         }
 
-        if (receivers.Count > 0 && transfer.Added != 0)
-            foreach (var (model, change) in transfer.Bonuses)
-                Analytics.ModAnalytics.TransferBonus(player, kind, model, change * receivers.Count);
-
-        await RecordTransfer(kind, giver, receivers, transfer.Removed, transfer.Added, choiceContext, player, source);
+        return receivers;
     }
     
     /// <summary>
@@ -325,12 +406,16 @@ public class TransferCmd
         decimal added,
         PlayerChoiceContext choiceContext,
         Player player,
-        AbstractModel source)
+        AbstractModel source,
+        IReadOnlyList<CardModel>? spreadReceivers = null,
+        decimal spreadAdded = 0)
     {
-        if (receivers.Count == 0 || added == 0)
+        bool gaveAny = (receivers.Count > 0 && added != 0) || (spreadReceivers is { Count: > 0 } && spreadAdded != 0);
+        if (!gaveAny)
             return;
 
-        if (ModCombatHistory.Transferred(kind, giver, receivers, removed, added, player, source) is { } entry)
+        if (ModCombatHistory.Transferred(kind, giver, receivers, removed, added, player, source,
+                spreadAdded != 0 ? spreadReceivers : null, spreadAdded) is { } entry)
             await DiscombobulatorHooks.AfterTransferred(choiceContext, entry);
     }
 
@@ -454,7 +539,7 @@ public class TransferCmd
     }
     
     public static decimal TotalTransfers(CardModel cardModel, Creature? creature, TransferKind? kind = null) => 
-        ModCombatHistory.Transfers(cardModel.Owner, kind).Sum(e => e.Added * e.Receivers.Count);
+        ModCombatHistory.Transfers(cardModel.Owner, kind).Sum(e => e.TotalAdded);
 
     public static async Task TransferEnergy(
         CardModel giver,

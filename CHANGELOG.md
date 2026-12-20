@@ -3,8 +3,9 @@
 ### Changes
 * **Cards:**
   * `Pull The Lever` buffed/reworked from a 1-cost Skill with "Siphon 1(2)" -> 1-cost Attack with "Deal 4 damage. Siphon 1(2)".
-  * `Jeer` buffed from "Draw 1 card. Apply 2(3) Vulnerable" -> "Draw 1(2) card. Apply 2 Vulnerable".
+  * `Distribution Module` reworked from "Transfers give to ALL eligible cards in your Hand" -> "Up to 6 Transferred damage and Block is also given to ALL eligible cards in your Hand".
   * `Discombobulate` reworked from 3(2)-cost Attack with "Transfer damage from ALL Attacks in your Hand to this and deal damage multiplied by your number of Rerolls this combat. Exhaust." -> 3-cost Attack with "Transfer 4(6) damage from ALL Attacks in your Hand to this. Deal 0 damage for each of your Slotted relics".
+  * `Jeer` buffed from "Draw 1 card. Apply 2(3) Vulnerable" -> "Draw 1(2) card. Apply 2 Vulnerable".
   * `Infused Shot` reduced rarity from Rare -> Uncommon.
   * `Overuse` buffed to be able to target Eternal cards.
   * \[Multiplayer\] `Sap` buffed from "Give another player 2 Mushrooms. Gain 3(4) Strength" -> "Give another player 2 Mushrooms. Gain 4(6) Strength".
@@ -63,6 +64,7 @@
 
 ### Bug Fixes
 * `Hit and Hide` now applies any attack powers (ex. `Vigor`) to every hit, not only the first hit.
+* `Distribution Module` now properly distributes Transfers from `Discombobulate`, Slotted `Flywheel`, and `Purging Strike`.
 * `Scrappy Strike` and `Fluid Movement` are now properly Common rarity (from Uncommon).
 * `Rigged System` now properly upgrades to reduce cost by 1.
 * `Mushroom Strike` upgraded value properly shows in card text.

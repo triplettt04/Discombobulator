@@ -10,7 +10,7 @@ public class DistributionPower() : DiscombobulatorPower
         PowerType.Buff;
 
     public override PowerStackType StackType =>
-        PowerStackType.Single;
+        PowerStackType.Counter;
 
     public static string Name => "DistributionPower";
 
@@ -18,4 +18,6 @@ public class DistributionPower() : DiscombobulatorPower
         HoverTipFactory.FromKeyword(DiscombobulatorKeywords.Transfer),
         HoverTipFactory.Static(StaticHoverTip.Block)
     ];
+    
+    //Logic in TransferCmd
 }

@@ -51,14 +51,37 @@ public static class TransferSelectionPatch
     public static void UpdateVisualsPrefix(NCard __instance, out CardModel? __state)
     {
         __state = null;
-        if (TransferSelection.Current == null || __instance.GetParent() is not NSelectedHandCardHolder ||
-            __instance._model is not { } card || Hand is not { } hand ||
-            ActiveFor(hand) is not { } selection || !hand._selectedCards.Contains(card))
+        if (TransferSelection.Current == null || __instance._model is not { } card || Hand is not { } hand ||
+            ActiveFor(hand) is not { } selection)
             return;
 
-        var preview = Preview(card, selection.ApplySinglePreview);
+        CardModel preview;
+        switch (__instance.GetParent())
+        {
+            case NSelectedHandCardHolder when hand._selectedCards.Contains(card):
+                preview = Preview(card, selection.ApplySinglePreview);
+                break;
+            // Distribution: a card left in Hand shows the share it would get
+            case NHandCardHolder when !hand._selectedCards.Contains(card) &&
+                                      card != selection.SpreadGiver(hand._selectedCards) &&
+                                      selection.SpreadAdded(hand._selectedCards) is { } added:
+                preview = Preview(card, p => selection.ApplySpreadPreview(p, added));
+                break;
+            default:
+                return;
+        }
+
         __state = card;
         __instance._model = preview;
+    }
+
+    /// <summary> Redraws the cards left in Hand, so Distribution's share follows the giver being picked or put back. </summary>
+    private static void RefreshHandSpread(NPlayerHand hand)
+    {
+        if (TransferSelection.Current == null || TransferCmd.DistributionAmount(TransferSelection.Current.Player) <= 0)
+            return;
+        foreach (var holder in hand.ActiveHolders)
+            holder.UpdateCard();
     }
 
     // A finalizer, so the real model is restored after the postfixes (which draw the card's markers) and on errors.
@@ -87,6 +110,7 @@ public static class TransferSelectionPatch
         RefreshPreview(__instance);
         __instance.RemoveCardHolder(__0);
         __instance.RefreshSelectModeConfirmButton();
+        RefreshHandSpread(__instance);
         return false;
     }
 
@@ -94,8 +118,10 @@ public static class TransferSelectionPatch
     [HarmonyPatch(typeof(NPlayerHand), nameof(NPlayerHand.DeselectCard))]
     public static void DeselectCard(NPlayerHand __instance)
     {
-        if (IsFromTo(__instance))
-            RefreshPreview(__instance);
+        if (!IsFromTo(__instance))
+            return;
+        RefreshPreview(__instance);
+        RefreshHandSpread(__instance);
     }
     
     [HarmonyPrefix]

@@ -40,13 +40,14 @@ public class Discombobulate() : DiscombobulatorCard(3,
         if (play.Target == null || play.Player != Owner)
             return;
 
-        await TransferCmd.TransferAllFromAll(
+        await TransferCmd.TransferFromAll(
             this,
             PileType.Hand,
             TransferKind.Damage,
             choiceContext,
             play.Player,
-            this);
+            this,
+            DynamicVars[TransferVar.Key].BaseValue);
 
         await DamageCmd
             .Attack(DynamicVars.CalculatedDamage)
@@ -67,9 +68,7 @@ public class Discombobulate() : DiscombobulatorCard(3,
         if (!CombatManager.Instance.IsInProgress || card.Owner.PlayerCombatState == null || card.Pile?.Type != PileType.Hand)
             return 0;
 
-        return PileType.Hand.GetPile(card.Owner).Cards
-            .Where(c => c != card && c.Type == CardType.Attack)
-            .Sum(c => TransferCmd.ComputeTransfer(
-                c, card.DynamicVars[TransferVar.Key].BaseValue, TransferKind.Damage, card.Owner, card)?.Added ?? 0);
+        return TransferCmd.PreviewFromAll(card, PileType.Hand, TransferKind.Damage, card.Owner, card,
+            card.DynamicVars[TransferVar.Key].BaseValue);
     }
 }
