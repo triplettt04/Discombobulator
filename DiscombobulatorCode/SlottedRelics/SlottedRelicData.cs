@@ -33,6 +33,15 @@ public class SlottedRelicsSpire
     /// <summary> Upgrade effects queued by upgrades bought while the relic is slotted, one entry per upgrade. They run once it's unslotted. </summary>
     public static readonly SavedSpireField<Player, List<ModelId>> PendingSlottedUpgradeEffects = ModelIdListField.Create("DISCOMBOBULATOR-PENDING_SLOTTED_UPGRADE_EFFECTS");
 
+    /// <summary>
+    /// Relic upgrade effects that have run and did something, so the relic's description keeps a line for them.
+    /// A count rather than the text: relic fields are part of the multiplayer checksum, and text depends on language.
+    /// </summary>
+    public static readonly SavedSpireField<RelicModel, int> AppliedUpgradeEffects = new(() => 0, "DISCOMBOBULATOR-APPLIED_UPGRADE_EFFECTS");
+
+    /// <summary> <see cref="AppliedUpgradeEffects"/> of slotted relics, one entry per effect, until they're unslotted. </summary>
+    public static readonly SavedSpireField<Player, List<ModelId>> SlottedAppliedUpgradeEffects = ModelIdListField.Create("DISCOMBOBULATOR-SLOTTED_APPLIED_UPGRADE_EFFECTS");
+
     /// <summary> Relic slots bought from the merchant, on top of the character's base slots. </summary>
     public static readonly SavedSpireField<Player, int> ExtraSlots = new(() => 0, "DISCOMBOBULATOR-EXTRA_SLOTS");
 
@@ -57,6 +66,7 @@ public class SlottedRelicsSpire
         AppliedRelicLevel.CopyOnClone((_, dst, level) => AppliedRelicLevel[dst] = level);
         RelicUses.CopyOnClone((_, dst, uses) => RelicUses[dst] = uses);
         ExtraGoldenPathAct.CopyOnClone((_, dst, act) => ExtraGoldenPathAct[dst] = act);
+        AppliedUpgradeEffects.CopyOnClone((_, dst, count) => AppliedUpgradeEffects[dst] = count);
     }
 }
 
@@ -75,6 +85,18 @@ public static class SlottedRelicUpgrades
 
     public static bool CanUpgrade(Player player, ModelId relicId) =>
         Level(player, relicId) < SlottedRelicCatalog.ForRelic(relicId).MaxUpgradeLevel;
+
+    /// <summary> How many of a slotted relic's upgrade effects ran before it was slotted (<see cref="SlottedRelicsSpire.AppliedUpgradeEffects"/>). </summary>
+    public static int AppliedEffects(Player player, ModelId relicId) =>
+        SlottedRelicsSpire.SlottedAppliedUpgradeEffects[player]?.Count(id => id == relicId) ?? 0;
+
+    public static void SetAppliedEffects(Player player, ModelId relicId, int count)
+    {
+        var applied = SlottedRelicsSpire.SlottedAppliedUpgradeEffects[player] ?? [];
+        applied.RemoveAll(id => id == relicId);
+        applied.AddRange(Enumerable.Repeat(relicId, Math.Max(count, 0)));
+        SlottedRelicsSpire.SlottedAppliedUpgradeEffects[player] = applied;
+    }
 
     /// <param name="source">What gave the upgrade, for analytics (<see cref="Analytics.ModAnalytics.SlottedRelicUpgraded"/>).</param>
     public static bool Upgrade(Player player, ModelId relicId, string? source = null)

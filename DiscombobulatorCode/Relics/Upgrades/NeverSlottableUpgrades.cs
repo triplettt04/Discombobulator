@@ -68,6 +68,8 @@ public class TouchOfOrobasUpgrade : CustomRelicUpgrade<TouchOfOrobas>
     protected override LocString? UpgradeEffectText(TouchOfOrobas relic) =>
         UpgradableGivenRelic(relic) != null ? base.UpgradeEffectText(relic) : null;
 
+    protected override LocString? AppliedEffectText(TouchOfOrobas relic) => base.UpgradeEffectText(relic);
+
     protected override async Task OnUpgraded(TouchOfOrobas relic, int newLevel)
     {
         if (UpgradableGivenRelic(relic) is not { } given || !RelicUpgrades.Upgrade(given, source: relic.Id.Entry))
@@ -155,10 +157,11 @@ public class WuppyUpgrade : CustomRelicUpgrade<Wuppy>
 {
     private const int ExtraHp = 10;
 
-    protected override LocString? UpgradeEffectText(Wuppy relic)
+    protected override LocString? UpgradeEffectText(Wuppy relic) =>
+        relic.MaxHp == 0 ? null : AppliedEffectText(relic);
+
+    protected override LocString? AppliedEffectText(Wuppy relic)
     {
-        if (relic.MaxHp == 0)
-            return null;
         var text = base.UpgradeEffectText(relic);
         text?.Add("Hp", ExtraHp);
         return text;

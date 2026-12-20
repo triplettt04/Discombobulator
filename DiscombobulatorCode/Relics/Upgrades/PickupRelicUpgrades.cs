@@ -136,6 +136,8 @@ public class NutritiousSoupUpgrade : CustomRelicUpgrade<NutritiousSoup>
     /// <summary> Nothing when no Attack can be Enchanted. </summary>
     protected override LocString? UpgradeEffectText(NutritiousSoup relic) =>
         Candidates(relic.Owner).Count == 0 ? null : base.UpgradeEffectText(relic);
+
+    protected override LocString? AppliedEffectText(NutritiousSoup relic) => base.UpgradeEffectText(relic);
 }
 /// <summary> 1 Relax instead of 2. </summary>
 public class PaelsHornUpgrade : RepeatPickupUpgrade<PaelsHorn>
@@ -301,6 +303,8 @@ public class GoldenCompassUpgrade : RepeatPickupUpgrade<GoldenCompass>
         relic.Owner.RunState.CurrentActIndex + 1 >= relic.Owner.RunState.Acts.Count
             ? null
             : base.UpgradeEffectText(relic);
+
+    protected override LocString? AppliedEffectText(GoldenCompass relic) => base.UpgradeEffectText(relic);
 
     [HarmonyPatch(typeof(GoldenCompass), nameof(GoldenCompass.ModifyGeneratedMap))]
     internal static class MapPatch

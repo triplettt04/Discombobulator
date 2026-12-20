@@ -2,6 +2,7 @@ using Discombobulator.DiscombobulatorCode.Relics.Upgrades;
 using Discombobulator.DiscombobulatorCode.SlottedRelics;
 using Discombobulator.DiscombobulatorCode.SlottedRelics.Custom.Basic;
 using MegaCrit.Sts2.Core.Entities.Players;
+using MegaCrit.Sts2.Core.Localization;
 using MegaCrit.Sts2.Core.Models;
 
 namespace Discombobulator.DiscombobulatorCode.Relics;
@@ -114,10 +115,30 @@ public static class RelicUpgrades
         while (SlottedRelicsSpire.PendingUpgradeEffects[relic] is var pending and > 0)
         {
             SlottedRelicsSpire.PendingUpgradeEffects[relic] = pending - 1;
+            if (upgrade == null)
+                continue;
+            // An effect with no text right now would do nothing, so the description gets no line for it.
+            bool hasEffect = upgrade.UpgradeEffectText(relic) != null;
             // Each queued effect gets the level its own upgrade reached.
-            if (upgrade != null)
-                await upgrade.OnUpgraded(relic, GetLevel(relic) - pending + 1);
+            await upgrade.OnUpgraded(relic, GetLevel(relic) - pending + 1);
+            if (hasEffect)
+                SlottedRelicsSpire.AppliedUpgradeEffects[relic]++;
         }
+    }
+
+    /// <summary>
+    /// The line an upgraded relic keeps under its description for the upgrade effects that have run, in normal
+    /// colours: "Upon upgrade, …", with the count if it ran more than once. Null if none have run.
+    /// </summary>
+    public static LocString? AppliedEffectLine(RelicModel relic)
+    {
+        int count = SlottedRelicsSpire.AppliedUpgradeEffects[relic];
+        if (count <= 0 || RelicUpgradeRegistry.For(relic.Id)?.AppliedEffectText(relic) is not { } effect)
+            return null;
+        var line = new LocString("static_hover_tips", "DISCOMBOBULATOR-UPGRADE_EFFECT.lineApplied");
+        line.Add("Count", count);
+        line.Add("Effect", effect.GetFormattedText());
+        return line;
     }
 
     /// <summary> Runs the queued effects of every relic in the inventory. Slotted relics' effects keep waiting. </summary>

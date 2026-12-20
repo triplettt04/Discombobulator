@@ -23,13 +23,15 @@ namespace Discombobulator.DiscombobulatorCode.Relics.Upgrades;
 /// <c>"&lt;RELIC_ID&gt;.upgradedDescription"</c> instead. It replaces the description only while upgraded.</item>
 /// <item><b>One-time effect when upgraded</b>: override <c>OnUpgraded</c>, and describe it in
 /// <c>"&lt;RELIC_ID&gt;.upgradeEffect"</c>, which the upgrade preview
-/// shows after "Upon upgrade, " as the last line of the relic's tip (so start it in lower case).</item>
+/// shows after "Upon upgrade, " as the last line of the relic's tip (so start it in lower case). Once the effect has
+/// run, the relic's description keeps that line in normal colours (see <see cref="AppliedEffectText"/>).</item>
 /// </list>
 /// </summary>
 public abstract class CustomRelicUpgrade
 {
     public const string UpgradedDescriptionSuffix = ".upgradedDescription";
     public const string UpgradeEffectSuffix = ".upgradeEffect";
+    public const string UpgradeEffectAppliedSuffix = ".upgradeEffectApplied";
 
     public abstract ModelId RelicId { get; }
 
@@ -62,6 +64,16 @@ public abstract class CustomRelicUpgrade
     /// </summary>
     public virtual LocString? UpgradeEffectText(RelicModel relic) =>
         LocString.GetIfExists("relics", RelicId.Entry + UpgradeEffectSuffix);
+
+    /// <summary>
+    /// What <see cref="OnUpgraded"/> did, for the line an upgraded relic keeps under its description once the effect
+    /// has run (only effects that had <see cref="UpgradeEffectText"/> when they ran). Must not depend on whether the
+    /// effect could still do something now. "&lt;RELIC_ID&gt;.upgradeEffectApplied" if it exists (for text that
+    /// names something only known at the time), else <see cref="UpgradeEffectText"/>; override that check away
+    /// where <see cref="UpgradeEffectText"/> returns null once the effect is used up.
+    /// </summary>
+    public virtual LocString? AppliedEffectText(RelicModel relic) =>
+        LocString.GetIfExists("relics", RelicId.Entry + UpgradeEffectAppliedSuffix) ?? UpgradeEffectText(relic);
 
     /// <summary>
     /// Makes the preview's display copy read as it will after <see cref="OnUpgraded"/>, for effects that change the
@@ -114,4 +126,9 @@ public abstract class CustomRelicUpgrade<TRelic> : CustomRelicUpgrade where TRel
 
     /// <inheritdoc cref="CustomRelicUpgrade.UpgradeEffectText(RelicModel)"/>
     protected virtual LocString? UpgradeEffectText(TRelic relic) => base.UpgradeEffectText(relic);
+
+    public sealed override LocString? AppliedEffectText(RelicModel relic) => AppliedEffectText((TRelic)relic);
+
+    /// <inheritdoc cref="CustomRelicUpgrade.AppliedEffectText(RelicModel)"/>
+    protected virtual LocString? AppliedEffectText(TRelic relic) => base.AppliedEffectText(relic);
 }

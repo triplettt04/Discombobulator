@@ -102,7 +102,8 @@ public static class RelicUpgradeDescriptionPatch
 
 /// <summary>
 /// While upgraded, adds <see cref="CustomRelicUpgrade.UpgradedLine"/> on a new line under the relic's description,
-/// formatted with the same values, so the base text itself never needs copying.
+/// formatted with the same values, so the base text itself never needs copying. Then a line for the one-time upgrade
+/// effects that have run (<see cref="RelicUpgrades.AppliedEffectLine"/>).
 /// </summary>
 [HarmonyPatch]
 public static class RelicUpgradedLinePatch
@@ -117,13 +118,25 @@ public static class RelicUpgradedLinePatch
     public static void Postfix(RelicModel __instance, ref LocString __result)
     {
         if (!__instance.IsMutable || RelicUpgrades.GetLevel(__instance) <= 0 ||
-            RelicUpgradeRegistry.For(__instance.Id)?.UpgradedLine(__instance) is not { } line)
+            RelicUpgradeRegistry.For(__instance.Id) is not { } upgrade)
             return;
 
-        line.AddVariablesFrom(__result);
+        if (upgrade.UpgradedLine(__instance) is { } line)
+        {
+            line.AddVariablesFrom(__result);
+            __result = WithLine(__result, line);
+        }
+
+        // The one-time effects it has had, so the relic still says what its upgrades did.
+        if (RelicUpgrades.AppliedEffectLine(__instance) is { } applied)
+            __result = WithLine(__result, applied);
+    }
+
+    private static LocString WithLine(LocString description, LocString line)
+    {
         var combined = new LocString("static_hover_tips", "DISCOMBOBULATOR-UPGRADE_EFFECT.descriptionWithLine");
-        combined.Add("Description", __result);
+        combined.Add("Description", description);
         combined.Add("Line", line);
-        __result = combined;
+        return combined;
     }
 }

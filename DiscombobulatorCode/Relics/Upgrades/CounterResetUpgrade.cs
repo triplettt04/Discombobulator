@@ -35,10 +35,13 @@ public abstract class CounterResetUpgrade<TRelic> : CustomRelicUpgrade<TRelic> w
 
     protected override void ApplyEffectToPreview(TRelic copy) => Reset(copy);
 
-    protected override LocString? UpgradeEffectText(TRelic relic)
+    protected override LocString? UpgradeEffectText(TRelic relic) =>
+        CombatsLeft(relic) >= FullCombats(relic) ? null : EffectText(relic);
+
+    protected override LocString? AppliedEffectText(TRelic relic) => EffectText(relic);
+
+    private LocString? EffectText(TRelic relic)
     {
-        if (CombatsLeft(relic) >= FullCombats(relic))
-            return null;
         var text = base.UpgradeEffectText(relic);
         text?.Add("Combats", FullCombats(relic));
         return text;

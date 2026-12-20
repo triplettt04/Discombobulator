@@ -56,10 +56,11 @@ public class FurCoatUpgrade : RepeatPickupUpgrade<FurCoat>
         return Task.CompletedTask;
     }
 
-    protected override LocString? UpgradeEffectText(FurCoat relic)
+    protected override LocString? UpgradeEffectText(FurCoat relic) =>
+        UnmarkedCombats(relic).Count == 0 ? null : AppliedEffectText(relic);
+
+    protected override LocString? AppliedEffectText(FurCoat relic)
     {
-        if (UnmarkedCombats(relic).Count == 0)
-            return null;
         var text = base.UpgradeEffectText(relic);
         text?.Add("Combats", Half(Combats(relic)));
         return text;

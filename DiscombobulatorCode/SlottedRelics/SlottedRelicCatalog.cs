@@ -181,6 +181,7 @@ public static class SlottedRelicCatalog
             return;
 
         SlottedRelicUpgrades.SetLevel(player, relic.Id, RelicUpgrades.GetLevel(relic));
+        SlottedRelicUpgrades.SetAppliedEffects(player, relic.Id, SlottedRelicsSpire.AppliedUpgradeEffects[relic]);
         RelicUpgrades.QueueSlottedEffect(player, relic.Id, SlottedRelicsSpire.PendingUpgradeEffects[relic]);
         player.RemoveRelicInternal(relic);
     }
@@ -204,6 +205,7 @@ public static class SlottedRelicCatalog
     {
         var relic = RelicForDisplay(player, relicId);
         RelicUpgrades.SetLevel(relic, SlottedRelicUpgrades.Level(player, relicId));
+        SlottedRelicsSpire.AppliedUpgradeEffects[relic] = SlottedRelicUpgrades.AppliedEffects(player, relicId);
         return relic;
     }
 
@@ -218,6 +220,8 @@ public static class SlottedRelicCatalog
         relic.FloorAddedToDeck = player.RunState.TotalFloor;
         RelicUpgrades.SetLevel(relic, SlottedRelicUpgrades.Level(player, relicId));
         SlottedRelicUpgrades.SetLevel(player, relicId, 0);
+        SlottedRelicsSpire.AppliedUpgradeEffects[relic] = SlottedRelicUpgrades.AppliedEffects(player, relicId);
+        SlottedRelicUpgrades.SetAppliedEffects(player, relicId, 0);
         RelicUpgrades.MoveSlottedEffects(player, relic);
         player.AddRelicInternal(relic);
 

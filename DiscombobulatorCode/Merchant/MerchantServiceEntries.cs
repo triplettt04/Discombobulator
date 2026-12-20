@@ -156,6 +156,7 @@ public abstract class MerchantServiceEntry(Player player) : MerchantEntry(player
     {
         var relic = SlottedRelicCatalog.RelicForDisplay(_player, relicId);
         RelicUpgrades.SetLevel(relic, level);
+        SlottedRelicsSpire.AppliedUpgradeEffects[relic] = SlottedRelicUpgrades.AppliedEffects(_player, relicId);
         return relic;
     }
 }

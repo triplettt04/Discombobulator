@@ -22,6 +22,8 @@ public abstract class OwnedCardsUpgrade<TRelic> : CustomRelicUpgrade<TRelic> whe
     protected override LocString? UpgradeEffectText(TRelic relic) =>
         Upgradable(relic).Count > 0 ? base.UpgradeEffectText(relic) : null;
 
+    protected override LocString? AppliedEffectText(TRelic relic) => base.UpgradeEffectText(relic);
+
     protected override Task OnUpgraded(TRelic relic, int newLevel)
     {
         var cards = Upgradable(relic);
