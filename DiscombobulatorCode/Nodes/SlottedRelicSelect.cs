@@ -20,6 +20,12 @@ public partial class SlottedRelicSelect : Control
 
     public event Action<Node>? Selected;
 
+    /// <summary> Raised with true when the target is hovered or focused, false when that ends. </summary>
+    public event Action<bool>? Highlighted;
+
+    /// <summary> Glow colour while hovered or focused: what this pick is for (Siphon or Cooldown). </summary>
+    public Color HoverColor { get; set; } = OutlineGlow.HoverColor;
+
     /// <summary> Instantiates the target scene, attaches it to <paramref name="orb"/> and returns it (inactive). </summary>
     public static SlottedRelicSelect AttachTo(NOrb orb)
     {
@@ -66,12 +72,12 @@ public partial class SlottedRelicSelect : Control
         hitTarget.Pressed += OnHitTargetPressed;
         hitTarget.MouseEntered += () =>
         {
-            _glow?.FadeTo(OutlineGlow.HoverColor);
+            SetHighlighted(true);
             ShowOrbTips();
         };
         hitTarget.MouseExited += () =>
         {
-            _glow?.FadeTo(OutlineGlow.IdleColor);
+            SetHighlighted(false);
             HideOrbTips();
         };
     }
@@ -108,13 +114,19 @@ public partial class SlottedRelicSelect : Control
     private void OnOrbFocused()
     {
         if (Visible)
-            _glow?.FadeTo(OutlineGlow.HoverColor);
+            SetHighlighted(true);
     }
 
     private void OnOrbUnfocused()
     {
         if (Visible)
-            _glow?.FadeTo(OutlineGlow.IdleColor);
+            SetHighlighted(false);
+    }
+
+    private void SetHighlighted(bool highlighted)
+    {
+        _glow?.FadeTo(highlighted ? HoverColor : OutlineGlow.IdleColor);
+        Highlighted?.Invoke(highlighted);
     }
 
     private void OnOrbReleased(NClickableControl _) => OnHitTargetPressed();

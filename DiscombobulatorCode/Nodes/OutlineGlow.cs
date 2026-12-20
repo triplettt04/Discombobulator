@@ -6,6 +6,7 @@ public sealed class OutlineGlow(Node host, TextureRect source, bool tintSource)
 {
     public static readonly Color IdleColor = new("3fd5ff");
     public static readonly Color HoverColor = new("ffcf40");
+    public static readonly Color CooldownColor = new("ff4fd8");
 
     private const float PulseSeconds = 0.7f;
     private const float GlowMinAlpha = 0.35f;

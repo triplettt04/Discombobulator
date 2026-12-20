@@ -94,9 +94,11 @@ public static class SlottedRelicPassivePatch
 [HarmonyPatch(typeof(NOrb), nameof(NOrb.UpdateVisuals))]
 public static class SlottedRelicVisualPatch
 {
-    private static readonly AccessTools.FieldRef<NOrb, MegaLabel> PassiveLabel =
+    /// <summary> The orb's top label: a slotted relic's max cooldown. </summary>
+    internal static readonly AccessTools.FieldRef<NOrb, MegaLabel> PassiveLabel =
         AccessTools.FieldRefAccess<NOrb, MegaLabel>("_passiveLabel");
-    private static readonly AccessTools.FieldRef<NOrb, MegaLabel> EvokeLabel =
+    /// <summary> The orb's bottom label: a slotted relic's current cooldown. </summary>
+    internal static readonly AccessTools.FieldRef<NOrb, MegaLabel> EvokeLabel =
         AccessTools.FieldRefAccess<NOrb, MegaLabel>("_evokeLabel");
 
     private const string InfinitySymbol = "∞";
@@ -121,6 +123,7 @@ public static class SlottedRelicVisualPatch
 
             SlottedRelicSelect.OnOrbVisualsUpdated(__instance);
             SiphonReadyPreview.OnOrbVisualsUpdated(__instance);
+            SlottedRelicHighlight.OnOrbVisualsUpdated(__instance);
         }
     }
 }

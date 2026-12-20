@@ -249,7 +249,7 @@ public static class PotionRerollCmd
 
         var glow = new OutlineGlow(holder, nPotion.Outline, tintSource: true);
         glow.Start(OutlineGlow.HoverColor);
-        holder.GetTree().CreateTimer(SiphonTiming.AutoPickGlowSeconds).Timeout += glow.Stop;
+        holder.GetTree().CreateTimer(SiphonTiming.FlashGlowSeconds).Timeout += glow.Stop;
     }
 
     /// <summary> Candidate holders while a local potion pick is open (holder → candidate index). </summary>

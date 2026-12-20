@@ -4,8 +4,8 @@ namespace Discombobulator.DiscombobulatorCode.Commands;
 
 public static class SiphonTiming
 {
-    /// <summary> How long an auto-chosen relic glows: one full pulse of OutlineGlow. </summary>
-    public const float AutoPickGlowSeconds = 1.4f;
+    /// <summary> How long a brief glow lasts (an auto-chosen potion, a Cooldown change): one full pulse of OutlineGlow. </summary>
+    public const float FlashGlowSeconds = 1.4f;
 
     /// <summary> How long a "nothing to choose" thought bubble shows, like the base game's HAND_FULL/NO_DRAW. </summary>
     public const double NothingToChooseThinkSeconds = 2.0;

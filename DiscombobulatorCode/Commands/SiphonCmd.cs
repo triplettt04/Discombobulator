@@ -69,7 +69,8 @@ public class SiphonCmd
                 IsReady,
                 CardSelectorPrefsExtension.SiphonSelectionPrompt(amount - i),
                 "NO_SIPHONABLE_RELICS",
-                random);
+                OutlineGlow.HoverColor,
+                random: random);
             if (chosen == null)
             {
                 // Every Siphon still to come is lost too: none of them would find a ready relic either
@@ -122,13 +123,31 @@ public class SiphonCmd
     )
     {
         using var chain = BeginChain(player);
-        var (chosen, _) = await SelectSlottedRelic(
-            choiceContext,
-            player,
-            r => CanReduceCooldown(r, type),
-            CardSelectorPrefsExtension.CooldownSelectionPrompt(amount, type),
-            null,
-            random);
+        DiscombobulatorSlottedRelic? chosen;
+        try
+        {
+            (chosen, _) = await SelectSlottedRelic(
+                choiceContext,
+                player,
+                r => CanReduceCooldown(r, type),
+                CardSelectorPrefsExtension.CooldownSelectionPrompt(amount, type),
+                null,
+                OutlineGlow.CooldownColor,
+                // Hovering a relic previews its new cooldown numbers.
+                (orb, relic, on) =>
+                {
+                    if (on)
+                        CooldownPreview.Show(orb, relic, type, (int)amount);
+                    else
+                        CooldownPreview.Hide(orb);
+                },
+                random);
+        }
+        finally
+        {
+            CooldownPreview.HideAll();
+        }
+
         if (chosen == null)
         {
             if (IsInLiveCombat(player))
@@ -294,6 +313,8 @@ public class SiphonCmd
 
         // Refresh the orb's max/current cooldown labels.
         SlottedRelicNodes.FindOrb(relic)?.UpdateVisuals(isEvoking: false);
+        if (change != 0)
+            SlottedRelicHighlight.FlashCooldown(relic);
         return change != 0;
     }
     
@@ -304,6 +325,8 @@ public class SiphonCmd
         Func<DiscombobulatorSlottedRelic, bool> filter,
         LocString prompt,
         string? noneMessageKey,
+        Color hoverColor,
+        Action<NOrb, DiscombobulatorSlottedRelic, bool>? onHighlight = null,
         bool random = false)
     {
         if (CombatManager.Instance.IsOverOrEnding || player.PlayerCombatState == null)
@@ -327,8 +350,6 @@ public class SiphonCmd
             var picked = candidates.Count == 1
                 ? candidates[0]
                 : player.RunState.Rng.CombatTargets.NextItem(candidates)!;
-            FlashAutoChosen(picked);
-            // TODO: Delete? await SiphonTiming.WaitAfterAutoPick();
             return (picked, candidates.Count == 1 ? Analytics.ModAnalytics.SiphonPick.Auto : Analytics.ModAnalytics.SiphonPick.Random);
         }
 
@@ -356,7 +377,7 @@ public class SiphonCmd
         {
             if (isLocalChooser)
             {
-                int picked = await WaitForLocalClick(player, candidates, prompt);
+                int picked = await WaitForLocalClick(player, candidates, prompt, hoverColor, onHighlight);
                 choice = [picked, .. TakeDeferredDiscardSlots(player)];
                 synchronizer.SyncLocalChoice(player, choiceId, PlayerChoiceResult.FromIndexes(choice));
             }
@@ -457,21 +478,12 @@ public class SiphonCmd
         UnlockHandInput();
     }
     
-    private static void FlashAutoChosen(DiscombobulatorSlottedRelic relic)
-    {
-        NOrb? nOrb = SlottedRelicNodes.FindOrb(relic);
-        if (nOrb?._outline is not { } outline || !GodotObject.IsInstanceValid(outline) || !nOrb.IsInsideTree())
-            return;
-
-        var glow = new OutlineGlow(nOrb, outline, tintSource: true);
-        glow.Start(OutlineGlow.HoverColor);
-        nOrb.GetTree().CreateTimer(SiphonTiming.AutoPickGlowSeconds).Timeout += glow.Stop;
-    }
-    
     private static async Task<int> WaitForLocalClick(
         Player player,
         List<DiscombobulatorSlottedRelic> candidates,
-        LocString prompt)
+        LocString prompt,
+        Color hoverColor,
+        Action<NOrb, DiscombobulatorSlottedRelic, bool>? onHighlight)
     {
         var orbManager = NCombatRoom.Instance?.GetCreatureNode(player.Creature)?.OrbManager;
         if (orbManager == null)
@@ -521,6 +533,9 @@ public class SiphonCmd
                 int relicIndex = i;
                 var target = targetScene.Instantiate<SlottedRelicSelect>();
                 target.Initialize(nOrb);
+                target.HoverColor = hoverColor;
+                if (onHighlight != null)
+                    target.Highlighted += on => onHighlight(nOrb, relic, on);
                 target.Selected += _ =>
                 {
                     if (!closed)
@@ -648,8 +663,8 @@ public class SiphonCmd
 
         Marker2D marker = peek.CurrentCardMarker;
         Vector2 markerPosition = marker.Position;
-        if (TuckPositionClearOfOrbs(ui, marker.GlobalPosition) is { } clear)
-            marker.GlobalPosition = clear;
+        if (TuckPosition() is { } tuck)
+            marker.GlobalPosition = tuck;
 
         peek.IsPeeking = true;
         try
@@ -662,6 +677,24 @@ public class SiphonCmd
             marker.Position = markerPosition;
         }
         _playedCardsTucked = true;
+    }
+
+    /// <summary> Whether a Siphon pick has tucked the played cards away (see <see cref="TuckPlayedCardsAway"/>). </summary>
+    internal static bool PlayedCardsTucked => _playedCardsTucked;
+
+    /// <summary>
+    /// Where <see cref="TuckPlayedCardsAway"/> puts the played cards: the hand's peek marker, moved clear of the local
+    /// player's slotted relics. Peeking from a card-choice screen uses the same spot (see PeekButtonPlacementPatch).
+    /// </summary>
+    internal static Vector2? TuckPosition()
+    {
+        var ui = NCombatRoom.Instance?.Ui;
+        var peek = NPlayerHand.Instance?.PeekButton;
+        if (ui == null || peek == null || !GodotObject.IsInstanceValid(peek))
+            return null;
+
+        Vector2 marker = peek.CurrentCardMarker.GlobalPosition;
+        return TuckPositionClearOfOrbs(ui, marker) ?? marker;
     }
 
     private const float TuckOrbMargin = 16f;
@@ -822,6 +855,8 @@ public class SiphonCmd
         Chains.Clear();
 
         ClearLocalLock(restoreUi);
+        CooldownPreview.HideAll();
+        SlottedRelicHighlight.Clear();
     }
 
     /// <summary> Closes a hanging local relic pick and releases the input lock. Leaves the chains alone. </summary>

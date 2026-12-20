@@ -420,35 +420,38 @@ public abstract class DiscombobulatorSlottedRelic(int maxCooldown, int currentCo
         var entry = ModCombatHistory.Siphoned(this, Owner, source, pick);
 
         IsSiphoning = true;
-        try
+        using (SlottedRelicHighlight.HoldSiphon(this))
         {
-            await ContraptionAnim.Play(Owner, ContraptionAnim.Siphon, 0.4f);
-            if (Owner?.Creature is { } creature)
-                ContraptionSockets.For(creature)?.Flash(this);
-
-            int triggers = TriggerCountWithModifiers(out var triggerModifiers);
-            if (IsDoubled)
-                Analytics.ModAnalytics.SiphonExtraTriggers(Owner, RelicId, "doubled", 1);
-            foreach (var (model, change) in triggerModifiers)
-                Analytics.ModAnalytics.SiphonExtraTriggers(Owner, RelicId, Analytics.ModAnalytics.SourceLabel(model), change);
-            await DiscombobulatorHooks.AfterModifyingSiphonTriggerCount(choiceContext, this, triggerModifiers);
-
-            using (SlottedRelicCardSource.Begin(this))
+            try
             {
-                for (int trigger = 0; trigger < triggers; trigger++)
+                await ContraptionAnim.Play(Owner, ContraptionAnim.Siphon, 0.4f);
+                if (Owner?.Creature is { } creature)
+                    ContraptionSockets.For(creature)?.Flash(this);
+
+                int triggers = TriggerCountWithModifiers(out var triggerModifiers);
+                if (IsDoubled)
+                    Analytics.ModAnalytics.SiphonExtraTriggers(Owner, RelicId, "doubled", 1);
+                foreach (var (model, change) in triggerModifiers)
+                    Analytics.ModAnalytics.SiphonExtraTriggers(Owner, RelicId, Analytics.ModAnalytics.SourceLabel(model), change);
+                await DiscombobulatorHooks.AfterModifyingSiphonTriggerCount(choiceContext, this, triggerModifiers);
+
+                using (SlottedRelicCardSource.Begin(this))
                 {
-                    int repeats = RepeatCount;
-                    for (int i = 0; i < repeats; i++)
+                    for (int trigger = 0; trigger < triggers; trigger++)
                     {
-                        await Passive(choiceContext, null);
-                        InvokeExecutionFinished();
+                        int repeats = RepeatCount;
+                        for (int i = 0; i < repeats; i++)
+                        {
+                            await Passive(choiceContext, null);
+                            InvokeExecutionFinished();
+                        }
                     }
                 }
             }
-        }
-        finally
-        {
-            IsSiphoning = false;
+            finally
+            {
+                IsSiphoning = false;
+            }
         }
 
         if (entry == null)
