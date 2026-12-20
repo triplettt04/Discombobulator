@@ -29,6 +29,9 @@ public static class SlottedRelicHighlight
 
     private static long _shownCount;
 
+    /// <summary> Open <see cref="Suspend"/> scopes: while any is open, held relics keep their place but show no glow. </summary>
+    private static int _suspended;
+
     private static readonly Dictionary<DiscombobulatorSlottedRelic, Entry> Entries = new();
 
     /// <summary> Glows <paramref name="relic"/> as being Siphoned until the returned scope is disposed. </summary>
@@ -77,6 +80,37 @@ public static class SlottedRelicHighlight
         }
     }
 
+    /// <summary>
+    /// Hides every highlight until the returned scope is disposed, then shows the ones still held again. Used while a
+    /// slotted-relic pick is open on the orbs, so the relic being Siphoned doesn't look like one of the targets.
+    /// </summary>
+    public static IDisposable Suspend()
+    {
+        if (_suspended++ == 0)
+        {
+            foreach (var entry in Entries.Values)
+                Hide(entry);
+        }
+        return new SuspendScope();
+    }
+
+    private sealed class SuspendScope : IDisposable
+    {
+        private bool _disposed;
+
+        public void Dispose()
+        {
+            if (_disposed)
+                return;
+            _disposed = true;
+
+            if (--_suspended > 0)
+                return;
+            foreach (var entry in Entries.Values.ToList())
+                Show(entry, entry.Color);
+        }
+    }
+
     private static void Show(Entry entry, Color color)
     {
         NOrb? orb = SlottedRelicNodes.FindOrb(entry.Relic);
@@ -87,6 +121,8 @@ public static class SlottedRelicHighlight
         entry.Glow = null;
         entry.Orb = orb;
         entry.Color = color;
+        if (_suspended > 0)
+            return;
         if (orb?._outline is not { } outline || !GodotObject.IsInstanceValid(outline) || !orb.IsInsideTree())
             return;
 

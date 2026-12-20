@@ -31,18 +31,22 @@ public class SiphonCmd
     private static bool _playedCardsTucked;
     private static NPlayerHand.Mode? _modeBeforeSiphon;
 
-    public static List<DiscombobulatorSlottedRelic> GetSlottedRelics(Player player, bool ignoreCooldown)
+    public static List<DiscombobulatorSlottedRelic> GetSlottedRelics(Player player, bool ignoreCooldown, AbstractModel? source = null)
     {
         return player.PlayerCombatState == null ? [] : ignoreCooldown ? 
             player.PlayerCombatState.OrbQueue.Orbs
                 .OfType<DiscombobulatorSlottedRelic>()
-                .Where(r => !r.IsSiphoning)
+                .Where(r => !r.IsSiphoning && !IsSelf(r, source))
                 .ToList()
             : player.PlayerCombatState.OrbQueue.Orbs
             .OfType<DiscombobulatorSlottedRelic>()
-            .Where(IsReady)
+            .Where(r => IsReady(r) && !IsSelf(r, source))
             .ToList();
     }
+
+    /// <summary> Whether <paramref name="relic"/> is the <paramref name="source"/> acting on slotted relics: it can't target itself. </summary>
+    private static bool IsSelf(DiscombobulatorSlottedRelic relic, AbstractModel? source) =>
+        source != null && ReferenceEquals(relic, source);
         
     
     /// <summary>
@@ -66,7 +70,7 @@ public class SiphonCmd
             var (chosen, pick) = await SelectSlottedRelic(
                 choiceContext,
                 player,
-                IsReady,
+                r => IsReady(r) && !IsSelf(r, source),
                 CardSelectorPrefsExtension.SiphonSelectionPrompt(amount - i),
                 "NO_SIPHONABLE_RELICS",
                 OutlineGlow.HoverColor,
@@ -93,7 +97,7 @@ public class SiphonCmd
         if (CombatManager.Instance.IsOverOrEnding || player.PlayerCombatState == null)
             return;
 
-        var readyRelics = GetSlottedRelics(player, ignoreCooldown);
+        var readyRelics = GetSlottedRelics(player, ignoreCooldown, source);
 
         if (readyRelics.Count == 0)
         {
@@ -129,7 +133,7 @@ public class SiphonCmd
             (chosen, _) = await SelectSlottedRelic(
                 choiceContext,
                 player,
-                r => CanReduceCooldown(r, type),
+                r => CanReduceCooldown(r, type) && !IsSelf(r, source),
                 CardSelectorPrefsExtension.CooldownSelectionPrompt(amount, type),
                 null,
                 OutlineGlow.CooldownColor,
@@ -231,7 +235,7 @@ public class SiphonCmd
     )
     {
         // ignoreCooldown: true — every slotted relic, not just the ones already at 0.
-        var slottedRelics = GetSlottedRelics(player, true);
+        var slottedRelics = GetSlottedRelics(player, true, source);
         bool changedAny = false;
         foreach (var slottedRelic in slottedRelics)
         {
@@ -252,7 +256,7 @@ public class SiphonCmd
         AbstractModel source
     )
     {
-        foreach (var slottedRelic in GetSlottedRelics(player, true))
+        foreach (var slottedRelic in GetSlottedRelics(player, true, source))
         {
             ChangeCooldown(slottedRelic, CooldownType.Current, (int)amount, source);
         }
@@ -498,6 +502,7 @@ public class SiphonCmd
         var targets = new List<SlottedRelicSelect>();
         var selection = new TaskCompletionSource<int>(TaskCreationOptions.RunContinuationsAsynchronously);
         bool closed = false;
+        var highlightPause = SlottedRelicHighlight.Suspend();
 
         void Close(bool restoreUi)
         {
@@ -515,6 +520,7 @@ public class SiphonCmd
                 target.Deactivate();
                 target.QueueFree();
             }
+            highlightPause.Dispose();
         }
 
         // If the combat ends while this pick is open, ResetLocalState closes it without completing it (see there).

@@ -75,6 +75,7 @@
 * `Mushroom Strike` upgraded value properly shows in card text.
 * `Layered Defense` now counts Block cards correctly.
 * `Lubricant` played at a rest site after using up an option will no longer allow you to select another rest site option.
+* Slotted relics that increase/reduce Cooldown and/or Siphon can no longer target themselves.
 * Various localization fixes.
 * Cards with natural Reroll do not show the Reroll text when Reroll is removed.
 * \[Multiplayer\] Fixed a desync issue when playing `Cash Out` on a card with natural Reroll.
