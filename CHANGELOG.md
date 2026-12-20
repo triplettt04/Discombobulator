@@ -58,6 +58,7 @@
 ### Visual Changes
 * Removed the "No potions to Reroll" thinking bubble when `Shake And Stir` is played with no potions.
 * Upgraded relics with one-time effects now show the effect in the hovertip in the top bar.
+* \[Multiplayer\] Combat positioning improved so you're centered against Kaiser Crab and your relic slots don't overlap with enemies.
 
 ### Bug Fixes
 * `Hit and Hide` now applies any attack powers (ex. `Vigor`) to every hit, not only the first hit.
