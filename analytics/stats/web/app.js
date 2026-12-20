@@ -6,7 +6,7 @@
 import { loadCatalog } from './catalog.js';
 import { bars, dumbbell, groupedBars, lines, quadScatter } from './charts.js';
 import { generatedAt, loadSnapshot, loadVersions, merge } from './data.js';
-import { ATTRS, INSIGHTS, scatterCallouts } from './insights.js';
+import { ATTRS, INSIGHTS, MOVED, scatterCallouts } from './insights.js';
 import { table } from './table.js';
 import { fmt, h, newestFirst, sum } from './util.js';
 
@@ -28,6 +28,9 @@ function readUrl() {
   state.versions = asked.length ? asked : known.slice(0, 1);
   state.insight = INSIGHTS.some((i) => i.id === p.get('i')) ? p.get('i') : INSIGHTS[0].id;
   state.kind = p.get('k');
+  // A link to a view that has moved opens it where it is now (the option is kept if it still applies)
+  const moved = MOVED[p.get('i')]?.[p.get('k')] ?? (p.get('i') === 'rolling' ? MOVED.rolling.mushrooms : null);
+  if (moved) [state.insight, state.kind] = moved;
   state.option = p.get('o');
   state.minN = MIN_N.includes(Number(p.get('n'))) ? Number(p.get('n')) : 5;
   state.q = p.get('q') ?? '';
@@ -259,7 +262,8 @@ function baseline(spec, rows, drawn, ds) {
   const items = [
     ['Runs', fmt.int(sm.runs)],
     ['Win rate', sm.standard_runs ? fmt.pct(sm.standard_wins / sm.standard_runs) : '–'],
-    [`${k.label} with n ≥ ${state.minN}`, `${fmt.int(drawn.length)} of ${fmt.int(rows.length)}`],
+    // A grouped chart draws one bar per series, so count its rows rather than its bars
+    [`${k.label} with n ≥ ${state.minN}`, `${fmt.int(spec.type === 'grouped' ? rows.filter((r) => r.n >= state.minN).length : drawn.length)} of ${fmt.int(rows.length)}`],
   ];
   const add = (axis, value) => {
     if (value == null || !axis || /win rate/i.test(axis.label)) return;

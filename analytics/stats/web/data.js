@@ -46,7 +46,7 @@ export async function loadVersions() {
 
 /** The snapshot shape this page reads: SNAPSHOT_SCHEMA in src/index.ts. It goes in the address, so a browser holding a
  *  cached snapshot of an older shape fetches the new one (the Worker ignores it) */
-const SNAPSHOT_SCHEMA = 6;
+const SNAPSHOT_SCHEMA = 7;
 
 const snapshots = new Map();
 /** One minor version's snapshot, fetched once */

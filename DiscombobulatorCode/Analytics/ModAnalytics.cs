@@ -65,9 +65,9 @@ public static class ModAnalytics
         public const string TransferFanOut = "transfer_fanout:";
         /// <summary> Bonus amount added to Transfers (every receiver's share), per "kind:SOURCE" (Overcharge, Counterweight). </summary>
         public const string TransferBonus = "transfer_bonus:";
-        /// <summary> Cards of another player that received a Transfer, per kind. </summary>
+        /// <summary> Cards of another player that received a Transfer, per "kind:SOURCE". </summary>
         public const string TransferAlly = "transfer_ally:";
-        /// <summary> Amount another player's cards received, per kind. </summary>
+        /// <summary> Amount another player's cards received, per "kind:SOURCE". </summary>
         public const string TransferAllyAmount = "transfer_ally_amt:";
         public const string Cooldown = "cooldown:";
         public const string CooldownAmount = "cooldown_amt:";
@@ -179,8 +179,8 @@ public static class ModAnalytics
         int allies = receivers.Count(r => r.Owner != null && r.Owner != player);
         if (allies > 0)
         {
-            RunTally.AddOnFloor(player, Keys.TransferAlly + label, allies);
-            RunTally.AddOnFloor(player, Keys.TransferAllyAmount + label, (int)(added * allies));
+            RunTally.AddOnFloor(player, Keys.TransferAlly + src, allies);
+            RunTally.AddOnFloor(player, Keys.TransferAllyAmount + src, (int)(added * allies));
         }
     }
 

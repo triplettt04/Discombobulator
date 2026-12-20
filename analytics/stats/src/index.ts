@@ -79,7 +79,7 @@ const QUERIES: Record<string, string> = {
 
 /** Bumped when the snapshot's shape changes; a saved snapshot with another number is rebuilt before it is served.
  *  Bump SNAPSHOT_SCHEMA in web/data.js with it, so browsers don't keep a cached copy of the old shape. */
-const SNAPSHOT_SCHEMA = 6;
+const SNAPSHOT_SCHEMA = 7;
 
 const VERSIONS = '_versions';
 /** Snapshots kept for this many of the newest minor versions */

@@ -213,32 +213,6 @@ const PICK = {
       take: (r) => ({ offered: r.offered, picked: r.picked, wins: r.wins_picked, floor: r.floor_picked, runs: r.picked, source: name(r.ancient, 'events') }),
       columns: [col('source', 'Ancient', 'text'), ...pickCols('Offered', 'Picked', 'Runs that picked it')],
     }),
-    {
-      ...pickKind({
-        id: 'events', label: 'Event options', section: 'events', attrs: ['source'], xLabel: "Share of the event's picks",
-        idOf: (r) => `${r.event}.${r.option}`, nameOf: (r) => `${name(r.event, 'events')}: ${optionName(r.event, r.option)}`,
-        take: (r) => ({ offered: r.picks, picked: r.picks, wins: r.wins, floor: r.floor, runs: r.runs, source: name(r.event, 'events') }),
-        columns: [],
-      }),
-      // The game records only the option picked, so the x axis is each option's share of its event's picks
-      rows(ds, opt) {
-        const totals = groupBy(ds.s.events ?? [], (r) => r.event);
-        return (ds.s.events ?? []).map((r) => ({
-          key: `${r.event}.${r.option}`, name: `${name(r.event, 'events')}: ${optionName(r.event, r.option)}`, group: 'Other',
-          source: name(r.event, 'events'), picks: r.picks, runs: r.runs, wins: r.wins,
-          n: r.picks, x: ratio(r.picks, sum(totals.get(r.event), 'picks')), ...runOutcome(opt, r.wins, r.floor, r.runs, ds),
-        }));
-      },
-      chart: (rows, ds, opt) => ({
-        type: 'quad',
-        x: { label: "Share of the event's picks →", format: pctTick, base: 0.5 },
-        y: runAxis(opt, ds),
-        corners: opt === 'floor' ? CORNERS.pickFloor : CORNERS.pick,
-      }),
-      columns: (opt) => outcomeCols([nameCol('Option'), col('source', 'Event', 'text'), col('picks', 'Picks'),
-        col('x', "Share of event's picks", 'pct', { compare: true }), col('runs', 'Runs'), col('y', 'Win %', 'pct'), vsAll()], opt),
-      callout: (r, ds, opt) => `${r.name} takes ${fmt.pct(r.x)} of its event's picks, and ${outcomeSays(opt, r, ds, 'runs that pick it')} (n=${r.n}).`,
-    },
     pickKind({
       id: 'rerolls', label: 'Chosen Rerolls', catalog: 'cards', section: 'reroll_picks', idOf: (r) => r.card, nameOf: (r) => name(r.card, 'cards'),
       // Snapshots from before potion Rerolls were recorded have no kind: every row is a card
@@ -568,17 +542,21 @@ function histogramRows(ds, series) {
 const COOLDOWN_SERIES = [{ id: 'reduce', label: 'Reduce' }, { id: 'increase', label: 'Increase' }];
 
 /** Mechanic kinds. count/amount: histograms of one fight; act: per fight in each act */
-const mechanicKind = ({ id, label, noun, options, countRows, amountRows, actRows, grouped, attrs = [] }) => ({
+const mechanicKind = ({ id, label, noun, options, countRows, amountRows, actRows, reachRows, grouped, attrs = [] }) => ({
   id, label, attrs, options,
-  rows: (ds, opt) => ({ count: countRows, amount: amountRows, act: actRows }[opt])(ds),
+  rows: (ds, opt) => ({ count: countRows, amount: amountRows, act: actRows, reach: reachRows }[opt])(ds),
   chart: (rows, ds, opt) => {
+    if (opt === 'reach')
+      return { type: 'bars', value: { label: `↑ Share of ${noun}`, format: pctTick }, category: { label: 'Cards reached' } };
     const value = opt === 'act'
       ? { label: `↑ ${noun} per fight`, format: decTick }
       : { label: '↑ Share of fights', format: pctTick };
     const category = { label: opt === 'count' ? `${noun} in one fight` : opt === 'amount' ? `Amount in one fight` : 'Act' };
     return grouped ? { type: 'grouped', series: COOLDOWN_SERIES, value, category } : { type: 'bars', value, category };
   },
-  columns: (opt) => opt === 'act'
+  columns: (opt) => opt === 'reach'
+    ? [nameCol('Cards reached'), col('count', noun), col('value', `Share of ${noun}`, 'pct', { compare: true })]
+    : opt === 'act'
     ? [nameCol('Act'), ...(grouped ? [col('change', 'Change', 'text')] : []), col('fights', 'Fights'),
         col('value', `${noun} per fight`, 'dec', { compare: true }),
         ...(id === 'siphons' || id === 'rerolls' ? [col('max', 'Most in one fight')] : []),
@@ -586,6 +564,7 @@ const mechanicKind = ({ id, label, noun, options, countRows, amountRows, actRows
     : [nameCol(opt === 'count' ? `${noun} in one fight` : 'Amount in one fight'), ...(grouped ? [col('change', 'Change', 'text')] : []),
         col('fights', 'Fights'), col('value', 'Share of fights', 'pct', { compare: true })],
   callout: (r, ds, opt) => {
+    if (opt === 'reach') return `${fmt.pct(r.value)} of ${noun} reached ${r.name} ${r.name === '1' ? 'card' : 'cards'} (n=${r.n}).`;
     const what = grouped ? `Cooldown ${r.change === 'Reduce' ? 'reductions' : 'increases'}` : noun;
     const one = r.name === '1' ? what.replace(/s$/, '') : what;
     if (opt === 'act') {
@@ -596,6 +575,18 @@ const mechanicKind = ({ id, label, noun, options, countRows, amountRows, actRows
     return `${fmt.pct(r.value)} of fights had ${r.name} ${one} (n=${r.n}).`;
   },
 });
+
+/** Transfers by how many cards each reached (transfer_fanout), the last value meaning that many or more */
+const fanOutRows = (ds) => {
+  const list = (ds.s.mechanics ?? []).filter((r) => r.prefix === 'transfer_fanout');
+  const total = sum(list, 'total');
+  return list.map((r) => {
+    const n = Number(r.item);
+    return { key: String(r.item), name: n >= MAX_FAN_OUT ? `${MAX_FAN_OUT}+` : String(n), order: n, count: Number(r.total), n: Number(r.total), value: ratio(r.total, total) };
+  }).sort((a, b) => a.order - b.order);
+};
+/** ModAnalytics.MaxFanOut in the mod */
+const MAX_FAN_OUT = 10;
 
 /** Siphon and Reroll counts per fight come from the mod's own per-fight tallies (every clean run) */
 const tallyHistogram = (prefix) => (ds) => {
@@ -617,28 +608,6 @@ const cooldownPerAct = (ds) => (ds.s.per_fight ?? []).flatMap((r) => [
   return { key: `${id}:${r.act}`, name: `Act ${r.act}`, order: Number(r.act), change, fights: r.fights, n: r.fights, value, [id]: value, amount: ratio(r[amt], r.fights) };
 }));
 
-const MECHANICS = {
-  id: 'mechanics',
-  label: 'Mechanics',
-  title: (k, opt) => ({ count: `${k.label}: count in one fight`, amount: `${k.label}: amount in one fight`, act: `${k.label}: per fight, by act` }[opt.id]),
-  second: { label: 'By', options: [{ id: 'count', label: 'Count per fight' }, { id: 'amount', label: 'Amount per fight' }, { id: 'act', label: 'Act' }] },
-  kinds: [
-    mechanicKind({ id: 'siphons', label: 'Siphons', noun: 'Siphons', options: ['count', 'act'], countRows: tallyHistogram('siphon_fight'), actRows: perAct('siphons', { maxField: 'max_siphons' }) }),
-    mechanicKind({ id: 'rerolls', label: 'Rerolls', noun: 'Rerolls', options: ['count', 'act'], countRows: tallyHistogram('reroll_fight'), actRows: perAct('rerolls', { maxField: 'max_rerolls' }) }),
-    mechanicKind({
-      id: 'transfers', label: 'Transfers', noun: 'Transfers', options: ['count', 'amount', 'act'],
-      countRows: (ds) => histogramRows(ds, [['value', 'transfers']]), amountRows: (ds) => histogramRows(ds, [['value', 'transferred']]),
-      actRows: perAct('transfers', { amountField: 'transferred' }),
-    }),
-    mechanicKind({
-      id: 'cooldown', label: 'Cooldown', noun: 'Changes', options: ['count', 'amount', 'act'], grouped: true, attrs: ['change'],
-      countRows: (ds) => histogramRows(ds, [['reduce', 'cuts', 'Reduce'], ['increase', 'raises', 'Increase']]),
-      amountRows: (ds) => histogramRows(ds, [['reduce', 'cut_amt', 'Reduce'], ['increase', 'raise_amt', 'Increase']]),
-      actRows: cooldownPerAct,
-    }),
-  ],
-};
-
 // ---------- Herbs & Mushrooms ----------
 
 /** Rows of 22_herbs_mushrooms.sql for one counter: whole runs (act 0), or each act's fights */
@@ -659,7 +628,6 @@ const sourceKind = (id) => (String(id).endsWith(':slotted') ? 'Slotted relic'
   : SOURCE_KINDS.find(([k]) => meta(k, id).name)?.[1] ?? 'Other');
 const ACT_SERIES = [1, 2, 3, 4].map((a) => ({ id: `a${a}`, label: `Act ${a}` }));
 const HM_SERIES = [{ id: 'applied', label: 'Stacks applied' }, { id: 'triggered', label: 'Stacks triggered' }];
-const MYCO_SERIES = [{ id: 'prune', label: 'Pruned (removed)' }, { id: 'cultivate', label: 'Cultivated (doubled)' }];
 
 /** Effects rolled (count and amount) for each "target:POWER", from rows of one scope */
 function effectRows(countRows, amountRows) {
@@ -830,57 +798,159 @@ const rollingKind = ({ id, label, key, noun, effect }) => ({
   }[opt] ?? null),
 });
 
+const ROLLING = [
+  rollingKind({ id: 'mushrooms', label: 'Mushrooms', key: 'mushroom', noun: 'Mushroom', effect: 'debuff' }),
+  rollingKind({ id: 'herbs', label: 'Herbs', key: 'herb', noun: 'Herb', effect: 'buff' }),
+];
+const ROLLING_KINDS = new Set(ROLLING.map((k) => k.id));
+
+const MECHANICS = {
+  id: 'mechanics',
+  label: 'Mechanics',
+  // Mushrooms and Herbs (rollingKind) title every view by its label; the other kinds have their own wording
+  title: (k, opt) => (ROLLING_KINDS.has(k.id) ? `${k.label}: ${opt.label.toLowerCase()}`
+    : { count: `${k.label}: count in one fight`, amount: `${k.label}: amount in one fight`, act: `${k.label}: per fight, by act`, reach: `${k.label}: cards each one reached` }[opt.id]),
+  second: {
+    label: 'By',
+    options: [
+      { id: 'count', label: 'Count per fight' }, { id: 'amount', label: 'Amount per fight' }, { id: 'act', label: 'Act' }, { id: 'reach', label: 'Cards reached' },
+      // Mushrooms and Herbs
+      { id: 'effects', label: 'Effects rolled' }, { id: 'effects_act', label: 'Effects by act' }, { id: 'targets', label: 'Stacks applied, by target' },
+      { id: 'apply_src', label: 'Apply sources' }, { id: 'fight', label: 'Stacks per fight' }, { id: 'turn', label: 'Turn start' },
+      { id: 'turn_no', label: 'Turn of the fight' }, { id: 'sources', label: 'Trigger sources' },
+    ],
+  },
+  kinds: [
+    mechanicKind({ id: 'siphons', label: 'Siphons', noun: 'Siphons', options: ['count', 'act'], countRows: tallyHistogram('siphon_fight'), actRows: perAct('siphons', { maxField: 'max_siphons' }) }),
+    mechanicKind({ id: 'rerolls', label: 'Rerolls', noun: 'Rerolls', options: ['count', 'act'], countRows: tallyHistogram('reroll_fight'), actRows: perAct('rerolls', { maxField: 'max_rerolls' }) }),
+    mechanicKind({
+      id: 'transfers', label: 'Transfers', noun: 'Transfers', options: ['count', 'amount', 'act', 'reach'],
+      countRows: (ds) => histogramRows(ds, [['value', 'transfers']]), amountRows: (ds) => histogramRows(ds, [['value', 'transferred']]),
+      actRows: perAct('transfers', { amountField: 'transferred' }), reachRows: fanOutRows,
+    }),
+    mechanicKind({
+      id: 'cooldown', label: 'Cooldown', noun: 'Changes', options: ['count', 'amount', 'act'], grouped: true, attrs: ['change'],
+      countRows: (ds) => histogramRows(ds, [['reduce', 'cuts', 'Reduce'], ['increase', 'raises', 'Increase']]),
+      amountRows: (ds) => histogramRows(ds, [['reduce', 'cut_amt', 'Reduce'], ['increase', 'raise_amt', 'Increase']]),
+      actRows: cooldownPerAct,
+    }),
+    ...ROLLING,
+  ],
+};
+
+// ---------- Events ----------
+
+/** "DISCOMBOBULATOR-RELIC_FENCE:trade_in:ANCHOR" -> ['DISCOMBOBULATOR-RELIC_FENCE', 'trade_in', 'ANCHOR'] */
+const splitEventPick = (item) => {
+  const parts = String(item).split(':');
+  return [parts[0], parts[1] ?? '', parts.slice(2).join(':')];
+};
+const isMycologist = (event) => String(event).endsWith('THE_MYCOLOGIST');
+
+// The game records only the option picked, so the x axis is each option's share of its event's picks
+const eventOptionsKind = {
+      ...pickKind({
+        id: 'options', label: 'Options picked', section: 'events', attrs: ['source'], xLabel: "Share of the event's picks",
+        idOf: (r) => `${r.event}.${r.option}`, nameOf: (r) => `${name(r.event, 'events')}: ${optionName(r.event, r.option)}`,
+        take: (r) => ({ offered: r.picks, picked: r.picks, wins: r.wins, floor: r.floor, runs: r.runs, source: name(r.event, 'events') }),
+        columns: [],
+      }),
+      // The game records only the option picked, so the x axis is each option's share of its event's picks
+      rows(ds, opt) {
+        const totals = groupBy(ds.s.events ?? [], (r) => r.event);
+        return (ds.s.events ?? []).map((r) => ({
+          key: `${r.event}.${r.option}`, name: `${name(r.event, 'events')}: ${optionName(r.event, r.option)}`, group: 'Other',
+          source: name(r.event, 'events'), picks: r.picks, runs: r.runs, wins: r.wins,
+          n: r.picks, x: ratio(r.picks, sum(totals.get(r.event), 'picks')), ...runOutcome(opt, r.wins, r.floor, r.runs, ds),
+        }));
+      },
+      chart: (rows, ds, opt) => ({
+        type: 'quad',
+        x: { label: "Share of the event's picks →", format: pctTick, base: 0.5 },
+        y: runAxis(opt, ds),
+        corners: opt === 'floor' ? CORNERS.pickFloor : CORNERS.pick,
+      }),
+      columns: (opt) => outcomeCols([nameCol('Option'), col('source', 'Event', 'text'), col('picks', 'Picks'),
+        col('x', "Share of event's picks", 'pct', { compare: true }), col('runs', 'Runs'), col('y', 'Win %', 'pct'), vsAll()], opt),
+      callout: (r, ds, opt) => `${r.name} takes ${fmt.pct(r.x)} of its event's picks, and ${outcomeSays(opt, r, ds, 'runs that pick it')} (n=${r.n}).`,
+    };
+
+/** The choice made inside an option (TallyPick): which relic, card or roll result, against the run's outcome */
+const eventChoicesKind = {
+  id: 'choices', label: 'Choices inside options', attrs: ['source', 'choice'], options: ['win', 'floor'],
+  rows(ds, opt) {
+    const list = (ds.s.event_picks ?? []).map((r) => ({ ...r, parts: splitEventPick(r.pick) })).filter((r) => !isMycologist(r.parts[0]));
+    const groups = groupBy(list, (r) => `${r.parts[0]}:${r.parts[1]}`);
+    return list.map((r) => {
+      const [event, choice, detail] = r.parts;
+      const group = groups.get(`${event}:${choice}`);
+      return {
+        key: r.pick, name: `${name(event, 'events')}: ${tidy(choice)} → ${name(detail)}`, group: 'Other',
+        source: name(event, 'events'), choice: tidy(choice), times: Number(r.times), runs: Number(r.runs),
+        n: Number(r.times), x: ratio(r.times, sum(group, 'times')), even: 1 / group.length,
+        ...runOutcome(opt, r.wins, r.floor, r.runs, ds),
+      };
+    });
+  },
+  chart: (rows, ds, opt) => ({
+    type: 'quad',
+    // An even split across the choices each one competed with, on average
+    x: { label: 'Share of the choice\'s picks →', format: pctTick, base: rows.length ? sum(rows, 'even') / rows.length : 0.5 },
+    y: runAxis(opt, ds),
+    corners: opt === 'floor' ? CORNERS.pickFloor : CORNERS.pick,
+  }),
+  columns: (opt) => outcomeCols([nameCol('Choice'), col('source', 'Event', 'text'), col('choice', 'Option', 'text'), col('times', 'Times'),
+    col('x', 'Share of the option\'s picks', 'pct', { compare: true }), col('runs', 'Runs'), col('y', 'Win %', 'pct'), vsAll()], opt),
+  callout: (r, ds, opt) => `${r.name} is ${fmt.pct(r.x)} of ${r.source}'s ${r.choice} picks, and ${outcomeSays(opt, r, ds, 'runs that made it')} (n=${r.n}).`,
+  note: () => 'What an option acted on or rolled: the relic a trade or tune-up hit, a Lever result, the card folded, and so on. Share is of the picks of the same option of the same event. The dashed line is an even split, averaged over the choices shown. Older versions don\'t have the floor reached.',
+};
+
+/** The Mycologist's prune and cultivate picks against how often each debuff was offered, and the run's outcome */
 const mycologistKind = {
-  id: 'mycologist', label: 'Mycologist', attrs: ['action'], options: ['myco'],
-  rows(ds) {
+  id: 'mycologist', label: 'The Mycologist', attrs: ['action'], options: ['win', 'floor'],
+  rows(ds, opt) {
     const out = new Map();
     const row = (action, power) => {
       const key = `${action}:${power}`;
-      if (!out.has(key)) out.set(key, { key, name: name(power, 'powers'), action: action === 'prune' ? 'Prune' : 'Cultivate', which: action, offered: 0, picked: 0, runs: 0, wins: 0 });
+      if (!out.has(key)) out.set(key, { key, name: name(power, 'powers'), group: 'Other', action: action === 'prune' ? 'Prune' : 'Cultivate', which: action, offered: 0, picked: 0, runs: 0, wins: 0, floor: 0 });
       return out.get(key);
     };
     for (const r of hmRows(ds, 'myco_offer')) {
       const [action, power] = String(r.item).split(':');
       row(action, power).offered += Number(r.total);
     }
-    for (const r of hmRows(ds, 'event_pick')) {
-      const [, action, power] = String(r.item).split(':');
-      if (action !== 'prune' && action !== 'cultivate') continue;
+    for (const r of ds.s.event_picks ?? []) {
+      const [event, action, power] = splitEventPick(r.pick);
+      if (!isMycologist(event) || (action !== 'prune' && action !== 'cultivate')) continue;
       const x = row(action, power);
-      x.picked += Number(r.total);
+      x.picked += Number(r.times);
       x.runs += Number(r.runs);
       x.wins += Number(r.wins);
+      x.floor += Number(r.floor ?? 0);
     }
     return [...out.values()].map((r) => ({
       // n is the offers, the sample behind the pick rate (older versions recorded picks without offers)
-      ...r, n: Math.max(r.offered, r.picked), x: ratio(r.picked, r.offered), y: ratio(r.wins, r.runs), [r.which]: r.picked, [`${r.which}_n`]: r.picked,
+      ...r, n: Math.max(r.offered, r.picked), x: ratio(r.picked, r.offered), ...runOutcome(opt, r.wins, r.floor, r.runs, ds),
     }));
   },
-  chart: () => ({ type: 'grouped', horizontal: true, series: MYCO_SERIES, value: { label: 'Times picked →', format: intTick } }),
-  columns: () => [nameCol('Debuff'), col('action', 'Choice', 'text'), col('offered', 'Offered'), col('picked', 'Picked', 'int', { compare: true }),
-    col('x', 'Pick %', 'pct', { compare: true }), col('runs', 'Runs that picked it'), col('y', 'Win %', 'pct')],
-  callout: (r) => `${r.name} was ${r.which === 'prune' ? 'pruned' : 'cultivated'} ${fmt.int(r.picked)} ${r.picked === 1 ? 'time' : 'times'}${r.x == null ? '' : `, ${fmt.pct(r.x)} of the times it was offered`} (n=${r.n}).`,
-  note: () => 'Prune removes the debuff from the Mushroom pool; Cultivate adds one more copy of it (the first doubles its odds). Offers are counted from this version on; earlier picks have none.',
+  chart: (rows, ds, opt) => ({
+    type: 'quad',
+    x: { label: 'Pick rate →', format: pctTick, base: pooled(rows, 'picked', 'offered') },
+    y: runAxis(opt, ds),
+    corners: opt === 'floor' ? CORNERS.pickFloor : CORNERS.pick,
+  }),
+  columns: (opt) => outcomeCols([nameCol('Debuff'), col('action', 'Choice', 'text'), col('offered', 'Offered'), col('picked', 'Picked', 'int', { compare: true }),
+    col('x', 'Pick %', 'pct', { compare: true }), col('runs', 'Runs that picked it'), col('y', 'Win %', 'pct'), vsAll()], opt),
+  callout: (r, ds, opt) => `${r.name} was ${r.which === 'prune' ? 'pruned' : 'cultivated'} ${r.x == null ? `${fmt.int(r.picked)} times` : `${fmt.pct(r.x)} of the times it was offered`}, and ${outcomeSays(opt, r, ds, 'runs that picked it')} (n=${r.n}).`,
+  note: () => 'Prune removes the debuff from the Mushroom pool; Cultivate adds one more copy of it (the first doubles its odds). Offers are counted from v0.4 on; earlier picks have none and are left off the chart.',
 };
 
-const HERBS_MUSHROOMS = {
-  id: 'rolling',
-  label: 'Herbs & Mushrooms',
-  title: (k, opt) => (k.id === 'mycologist' ? 'The Mycologist: debuffs pruned and cultivated' : `${k.label}: ${opt.label.toLowerCase()}`),
-  second: {
-    label: 'By',
-    options: [
-      { id: 'effects', label: 'Effects rolled' }, { id: 'effects_act', label: 'Effects by act' }, { id: 'targets', label: 'Stacks applied, by target' },
-      { id: 'apply_src', label: 'Apply sources' },
-      { id: 'fight', label: 'Count per fight' }, { id: 'act', label: 'Act' }, { id: 'turn', label: 'Turn start' },
-      { id: 'turn_no', label: 'Turn of the fight' }, { id: 'sources', label: 'Trigger sources' }, { id: 'myco', label: 'Mycologist picks' },
-    ],
-  },
-  kinds: [
-    rollingKind({ id: 'mushrooms', label: 'Mushrooms', key: 'mushroom', noun: 'Mushroom', effect: 'debuff' }),
-    rollingKind({ id: 'herbs', label: 'Herbs', key: 'herb', noun: 'Herb', effect: 'buff' }),
-    mycologistKind,
-  ],
+const EVENTS = {
+  id: 'events',
+  label: 'Events',
+  title: (k, opt) => `${k.label} vs ${opt.label.toLowerCase()}`,
+  second: { label: 'Against', options: [AGAINST.win, AGAINST.floor] },
+  kinds: [eventOptionsKind, eventChoicesKind, mycologistKind],
 };
 
 // ---------- Sources ----------
@@ -995,6 +1065,58 @@ const SOURCES = {
       note: () => 'A source either makes Transfers (the card, power or relic doing it) or adds a bonus to them (Bonus added), or both.',
     },
     {
+      id: 'transfer_cards', label: 'Transfer cards', attrs: ['transfer', 'rarity', 'type', 'cost'],
+      rows(ds) {
+        const out = new Map();
+        const split = (item) => {
+          const at = String(item).indexOf(':');
+          return [TRANSFER_KINDS[item.slice(0, at)] ?? tidy(item.slice(0, at)), item.slice(at + 1)];
+        };
+        const cardRow = (item) => {
+          const [transfer, card] = split(item);
+          const key = `${transfer}:${card}`;
+          if (!out.has(key)) out.set(key, { key, name: name(card, 'cards'), ...metaFields('cards', card), transfer, gave: 0, received: 0, runs: 0, amount: null });
+          return out.get(key);
+        };
+        const allyRow = (item) => {
+          const [transfer, source] = split(item);
+          const key = `ally:${transfer}:${source}`;
+          if (!out.has(key))
+            out.set(key, { key, name: `Allies' cards, from ${sourceName(source)}`, rarity: null, type: null, cost: null, group: 'Other', ally: true, transfer, gave: 0, received: 0, runs: 0, amount: 0 });
+          return out.get(key);
+        };
+        for (const r of ds.s.mechanics ?? []) {
+          if (r.prefix === 'transfer_give') { const row = cardRow(r.item); row.gave = Number(r.total); row.runs = Math.max(row.runs, Number(r.runs)); }
+          else if (r.prefix === 'transfer_recv') { const row = cardRow(r.item); row.received = Number(r.total); row.runs = Math.max(row.runs, Number(r.runs)); }
+          else if (r.prefix === 'transfer_ally') { const row = allyRow(r.item); row.received = Number(r.total); row.runs = Number(r.runs); }
+          else if (r.prefix === 'transfer_ally_amt') allyRow(r.item).amount = Number(r.total);
+        }
+        const rows = [...out.values()];
+        // The chart adds up rows with the same name: a card in more than one kind of Transfer gets the kind in its name
+        const names = new Map();
+        for (const r of rows) names.set(r.name, (names.get(r.name) ?? 0) + 1);
+        return rows.map((r) => ({
+          ...r, name: names.get(r.name) > 1 && !r.ally ? `${r.name} (${r.transfer.toLowerCase()})` : r.name,
+          net: r.received - r.gave, gave_n: r.gave, received_n: r.received, value: r.gave + r.received, n: r.gave + r.received,
+        })).sort((a, b) => b.value - a.value);
+      },
+      chart: () => ({
+        type: 'grouped', horizontal: true, value: { label: 'Times →', format: intTick },
+        series: [{ id: 'gave', label: 'Gave' }, { id: 'received', label: 'Received' }],
+      }),
+      columns: () => [nameCol('Card'), col('transfer', 'Transfers', 'text'), ...META_COLS.cards.slice(0, 3), col('runs', 'Runs'),
+        col('gave', 'Gave', 'int', { compare: true, title: 'Transfers it gave its value in' }),
+        col('received', 'Received', 'int', { compare: true, title: 'Transfers it received' }),
+        col('net', 'Received minus gave', 'deltaInt', { title: 'Positive: a payoff that collects Transfers. Negative: an enabler that hands its value out' }),
+        col('amount', "Amount to allies' cards", 'int', { title: "Only for the Allies' cards rows: the amount another player's cards received" })],
+      callout: (r) => (r.ally
+        ? `${r.name}: ${fmt.int(r.received)} of another player's cards received ${r.transfer.toLowerCase()} Transfers, ${fmt.int(r.amount)} in all.`
+        : !r.received ? `${r.name} gave its ${r.transfer.toLowerCase()} in ${fmt.int(r.gave)} Transfers and never received any.`
+        : !r.gave ? `${r.name} received ${r.transfer.toLowerCase()} in ${fmt.int(r.received)} Transfers and never gave any.`
+        : `${r.name} gave its ${r.transfer.toLowerCase()} in ${fmt.int(r.gave)} Transfers and received ${r.transfer.toLowerCase()} in ${fmt.int(r.received)}.`),
+      note: () => "Gave: Transfers the card's value was taken from. Received: Transfers it got value from, one per receiving card. Allies' cards rows are another player's cards receiving this player's Transfers (multiplayer only), by what made the Transfer.",
+    },
+    {
       id: 'reroll_sources', label: 'Reroll causes', attrs: ['counter', 'what'],
       rows(ds) {
         const counters = { reroll_src: 'Card Rerolls', potion_reroll_src: 'Potion Rerolls', reroll_opt_src: 'Changed option count', reroll_ally: "Rerolls of an ally's card" };
@@ -1080,7 +1202,7 @@ const SOURCES = {
       columns: () => [nameCol('Card or potion'), col('what', 'Kind', 'text'),
         col('away', 'Rerolled away', 'int', { compare: true, title: 'Times it was the card or potion a Reroll replaced' }),
         col('into', 'Rerolled into', 'int', { compare: true, title: 'Times a Reroll turned something into it (at random, or picked from a chosen Reroll)' }),
-        col('net', 'Into minus away', 'delta', { title: 'Positive: Rerolls brought it in more often than they took it away' })],
+        col('net', 'Into minus away', 'deltaInt', { title: 'Positive: Rerolls brought it in more often than they took it away' })],
       callout: (r) => `${r.name} was Rerolled away ${fmt.int(r.away)} times and Rerolled into ${fmt.int(r.into)} times.`,
       note: () => 'Rerolled away: the card or potion a Reroll replaced. Rerolled into: what the Reroll turned it into, at random or picked from a chosen Reroll.',
     },
@@ -1118,7 +1240,13 @@ const MERCHANT = {
   ],
 };
 
-export const INSIGHTS = [PICK, USAGE, UPGRADES, WIN_RATE, SURVIVAL, RUN_ENDS, ENCOUNTERS, MECHANICS, HERBS_MUSHROOMS, SOURCES, MERCHANT];
+export const INSIGHTS = [PICK, USAGE, UPGRADES, WIN_RATE, SURVIVAL, RUN_ENDS, ENCOUNTERS, MECHANICS, EVENTS, SOURCES, MERCHANT];
+
+/** Where views that moved now live, so old links still open them: insight -> kind -> [insight, kind] */
+export const MOVED = {
+  rolling: { mushrooms: ['mechanics', 'mushrooms'], herbs: ['mechanics', 'herbs'], mycologist: ['events', 'mycologist'] },
+  pick: { events: ['events', 'options'] },
+};
 
 /** Labels and value order of the attribute filters */
 export const ATTRS = {
@@ -1138,6 +1266,7 @@ export const ATTRS = {
   room: { label: 'Room', order: ['Monster', 'Elite', 'Boss'] },
   target: { label: 'Target', order: ['Enemy', 'Self', 'Ally'] },
   action: { label: 'Choice', order: ['Prune', 'Cultivate'] },
+  choice: { label: 'Option', order: [] },
 };
 
 export { scatterCallouts };
