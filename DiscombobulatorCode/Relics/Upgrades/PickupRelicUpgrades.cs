@@ -6,6 +6,10 @@ using MegaCrit.Sts2.Core.Localization;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Models.Cards;
+using MegaCrit.Sts2.Core.Models.Enchantments;
+using MegaCrit.Sts2.Core.Helpers;
+using MegaCrit.Sts2.Core.Nodes;
+using MegaCrit.Sts2.Core.Nodes.Vfx;
 using MegaCrit.Sts2.Core.Models.Relics;
 using MegaCrit.Sts2.Core.Rewards;
 using MegaCrit.Sts2.Core.Entities.Cards;
@@ -101,7 +105,38 @@ public class LostCofferUpgrade : RepeatPickupUpgrade<LostCoffer>;
 public class MassiveScrollUpgrade : RepeatPickupUpgrade<MassiveScroll>;
 public class NeowsSacrificeUpgrade : RepeatPickupUpgrade<NeowsSacrifice>;
 public class NeowsTormentUpgrade : RepeatPickupUpgrade<NeowsTorment>;
-public class NutritiousSoupUpgrade : RepeatPickupUpgrade<NutritiousSoup>;
+/// <summary>
+/// Enchants a random Attack in your Deck with Tezcatara's Ember, instead of repeating the pickup (which would find
+/// every Basic Strike already Enchanted).
+/// </summary>
+public class NutritiousSoupUpgrade : CustomRelicUpgrade<NutritiousSoup>
+{
+    public override int MaxLevel => int.MaxValue;
+
+    private static List<CardModel> Candidates(Player player)
+    {
+        var ember = ModelDb.Enchantment<TezcatarasEmber>();
+        return PileType.Deck.GetPile(player).Cards.Where(c => c.Type == CardType.Attack && ember.CanEnchant(c)).ToList();
+    }
+
+    protected override Task OnUpgraded(NutritiousSoup relic, int newLevel)
+    {
+        var candidates = Candidates(relic.Owner);
+        if (candidates.Count == 0)
+            return Task.CompletedTask;
+
+        relic.Flash();
+        var card = relic.Owner.PlayerRng.NonCombatGeneration.NextItem(candidates)!;
+        CardCmd.Enchant<TezcatarasEmber>(card, 1m);
+        if (NCardEnchantVfx.Create(card) is { } vfx)
+            NRun.Instance?.GlobalUi.CardPreviewContainer.AddChildSafely(vfx);
+        return Task.CompletedTask;
+    }
+
+    /// <summary> Nothing when no Attack can be Enchanted. </summary>
+    protected override LocString? UpgradeEffectText(NutritiousSoup relic) =>
+        Candidates(relic.Owner).Count == 0 ? null : base.UpgradeEffectText(relic);
+}
 /// <summary> 1 Relax instead of 2. </summary>
 public class PaelsHornUpgrade : RepeatPickupUpgrade<PaelsHorn>
 {

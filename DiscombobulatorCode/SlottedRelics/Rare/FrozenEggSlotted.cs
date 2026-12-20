@@ -19,7 +19,7 @@ public class FrozenEggSlotted() : DiscombobulatorSlottedRelic(
     {
         if (IsUpgraded)
         {
-            UpgradeRandomInHandPermanently(c => c.Type == CardType.Power);
+            UpgradeRandomInHandPermanently(c => true);
             return Task.CompletedTask;
         }
 

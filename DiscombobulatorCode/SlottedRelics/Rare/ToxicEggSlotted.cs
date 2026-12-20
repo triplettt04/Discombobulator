@@ -19,7 +19,7 @@ public class ToxicEggSlotted() : DiscombobulatorSlottedRelic(
     {
         if (IsUpgraded)
         {
-            UpgradeRandomInHandPermanently(c => c.Type == CardType.Skill);
+            UpgradeRandomInHandPermanently(c => true);
             return Task.CompletedTask;
         }
 

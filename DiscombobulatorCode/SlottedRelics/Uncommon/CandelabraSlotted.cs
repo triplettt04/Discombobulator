@@ -8,7 +8,7 @@ using MegaCrit.Sts2.Core.Models.Relics;
 namespace Discombobulator.DiscombobulatorCode.SlottedRelics.Uncommon;
 
 public class CandelabraSlotted() : DiscombobulatorSlottedRelic(
-    maxCooldown: 1,
+    maxCooldown: 2,
     currentCooldown: 0,
     relicId: ModelDb.GetId<Candelabra>()
 )

@@ -125,6 +125,7 @@
   "GOLDEN_COMPASS.upgradeEffect": "replace the next [gold]Act[/gold]'s Map with a single special path.",
   "SILKEN_TRESS.upgradeEffect": "lose all [gold]Gold[/gold]. [gold]Enchant[/gold] all cards in your next card reward with [purple]Glam[/purple].",
   "FUR_COAT.upgradeEffect": "mark [blue]{Combats}[/blue] more random combats ahead of you in this [gold]Act[/gold].",
+  "NUTRITIOUS_SOUP.upgradeEffect": "[gold]Enchant[/gold] a random Attack in your [gold]Deck[/gold] with [purple]Tezcatara's Ember[/purple].",
   "DUSTY_TOME.upgradeEffect": "[gold]Upgrade[/gold] [gold]{Card}[/gold].",
   "FROZEN_EGG.upgradeEffect": "[gold]Upgrade[/gold] [blue]{Cards}[/blue] random Powers in your [gold]Deck[/gold].",
   "MOLTEN_EGG.upgradeEffect": "[gold]Upgrade[/gold] [blue]{Cards}[/blue] random Attacks in your [gold]Deck[/gold].",

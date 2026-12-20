@@ -8,7 +8,7 @@ using MegaCrit.Sts2.Core.Models.Relics;
 namespace Discombobulator.DiscombobulatorCode.SlottedRelics.Uncommon;
 
 public class GremlinHornSlotted() : DiscombobulatorSlottedRelic(
-    maxCooldown: 1,
+    maxCooldown: 2,
     currentCooldown: 0,
     relicId: ModelDb.GetId<GremlinHorn>()
 )
@@ -23,4 +23,6 @@ public class GremlinHornSlotted() : DiscombobulatorSlottedRelic(
         await PlayerCmd.GainEnergy(Amount(DynamicVars.Energy) * multiplier, Owner);
         await CardPileCmd.Draw(choiceContext, Amount(DynamicVars.Cards) * multiplier, Owner);
     }
+
+    protected override void OnUpgrade() => DynamicVars.Cards.UpgradeValueBy(1);
 }

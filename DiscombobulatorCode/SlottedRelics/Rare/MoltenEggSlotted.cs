@@ -19,7 +19,7 @@ public class MoltenEggSlotted() : DiscombobulatorSlottedRelic(
     {
         if (IsUpgraded)
         {
-            UpgradeRandomInHandPermanently(c => c.Type == CardType.Attack);
+            UpgradeRandomInHandPermanently(c => true);
             return Task.CompletedTask;
         }
 
