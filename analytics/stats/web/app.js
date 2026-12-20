@@ -1,4 +1,4 @@
-// The stats page: one filter bar (versions, insight, kind, the insight's second select, attribute filters, minimum n)
+// The stats page: one filter bar (versions, topic, view, the view's second select, attribute filters, minimum n)
 // decides what the chart, its callouts and the table below show, plus a search (which labels the chart's matching dots
 // and narrows the table) and a switch that compares the chosen versions in the table. Everything chosen lives in the address, so a view can be linked to.
 // Built into ../public/build/app.js by `npm run stats:build`.
@@ -6,9 +6,9 @@
 import { loadCatalog } from './catalog.js';
 import { bars, dumbbell, groupedBars, lines, quadScatter } from './charts.js';
 import { generatedAt, loadSnapshot, loadVersions, merge } from './data.js';
-import { ATTRS, INSIGHTS, MOVED, scatterCallouts } from './insights.js';
+import { ATTRS, INSIGHTS, scatterCallouts } from './insights.js';
 import { table } from './table.js';
-import { fmt, h, newestFirst, sum } from './util.js';
+import { fmt, h, newestFirst, shrunk, sum } from './util.js';
 
 const MIN_N = [1, 3, 5, 10, 20, 50];
 
@@ -28,15 +28,13 @@ function readUrl() {
   state.versions = asked.length ? asked : known.slice(0, 1);
   state.insight = INSIGHTS.some((i) => i.id === p.get('i')) ? p.get('i') : INSIGHTS[0].id;
   state.kind = p.get('k');
-  // A link to a view that has moved opens it where it is now (the option is kept if it still applies)
-  const moved = MOVED[p.get('i')]?.[p.get('k')] ?? (p.get('i') === 'rolling' ? MOVED.rolling.mushrooms : null);
-  if (moved) [state.insight, state.kind] = moved;
   state.option = p.get('o');
   state.minN = MIN_N.includes(Number(p.get('n'))) ? Number(p.get('n')) : 5;
   state.q = p.get('q') ?? '';
   state.compare = p.get('cmp') === '1';
   state.attrs = {};
-  // Attribute filters hold a list of values; none chosen means any
+  // Attribute filters hold a list of values; none chosen means any. A filter left out of the address takes its
+  // default (defaultAttrs); one given empty ("f.screen=") was cleared on purpose
   for (const [k, v] of p) if (k.startsWith('f.')) state.attrs[k.slice(2)] = v.split(',').filter(Boolean);
   fixChoices();
 }
@@ -47,7 +45,7 @@ function writeUrl() {
   p.set('i', state.insight);
   p.set('k', state.kind);
   if (state.option) p.set('o', state.option);
-  for (const [k, v] of Object.entries(state.attrs)) if (v?.length) p.set(`f.${k}`, v.join(','));
+  for (const [k, v] of Object.entries(state.attrs)) if (!sameValues(v, defaults()[k])) p.set(`f.${k}`, (v ?? []).join(','));
   if (state.minN !== 5) p.set('n', state.minN);
   if (state.q) p.set('q', state.q);
   if (state.compare) p.set('cmp', '1');
@@ -56,12 +54,24 @@ function writeUrl() {
 
 // ---------- what is chosen ----------
 
+// An insight is a topic (Cards, Relics, Mechanics…); its kinds are the topic's views (Pick rate, Usage, Siphons…)
 const insight = () => INSIGHTS.find((i) => i.id === state.insight);
 const kind = () => insight().kinds.find((k) => k.id === state.kind);
 /** The attribute filters of the chosen kind, or of its chosen option when they differ by option (attrsFor) */
 const kindAttrs = () => kind().attrsFor?.[state.option] ?? kind().attrs;
+/** The kind's second select (Against or By), if it has one */
+const second = () => kind().second ?? insight().second ?? null;
 /** The second select's options this kind supports */
-const options = () => (insight().second?.options ?? []).filter((o) => !kind().options || kind().options.includes(o.id));
+const options = () => (second()?.options ?? []).filter((o) => !kind().options || kind().options.includes(o.id));
+/** The attribute filters' starting values for this kind (a Screen filter starts on Reward) */
+const defaults = () => kind().defaultAttrs ?? {};
+/** Whether two filter value lists hold the same values (missing is empty) */
+const sameValues = (a = [], b = []) => a.length === b.length && a.every((x) => b.includes(x));
+/** What the rows are called in the table title and the callouts' counts */
+const rowsLabel = () => {
+  const label = kind().rowsLabel ?? insight().rowsLabel ?? kind().label;
+  return typeof label === 'function' ? label(state.option) : label;
+};
 
 /** Keep kind and option valid for the insight, falling back to the defaults */
 function fixChoices() {
@@ -70,6 +80,7 @@ function fixChoices() {
   const opts = options();
   if (!opts.some((o) => o.id === state.option)) state.option = opts[0]?.id ?? null;
   for (const k of Object.keys(state.attrs)) if (!kindAttrs().includes(k)) delete state.attrs[k];
+  for (const [k, v] of Object.entries(defaults())) if (!(k in state.attrs) && kindAttrs().includes(k)) state.attrs[k] = [...v];
 }
 
 /** Oldest first, for compare columns */
@@ -148,17 +159,18 @@ function drawFilters(rows) {
         update(true);
       },
     }),
+    // Switching topic keeps the view (and its second select) when the new topic has it: Cards' Pick rate to Relics'
     select({
-      label: 'Insight', value: state.insight, items: INSIGHTS.map((i) => [i.id, i.label]),
-      onChange: (v) => { state.insight = v; state.kind = null; state.option = null; state.sort = null; fixChoices(); update(true); },
+      label: 'Topic', value: state.insight, items: INSIGHTS.map((i) => [i.id, i.label]),
+      onChange: (v) => { state.insight = v; state.sort = null; fixChoices(); update(true); },
     }),
     select({
-      label: 'Kind', value: state.kind, items: ins.kinds.map((k) => [k.id, k.label]),
+      label: 'View', value: state.kind, items: ins.kinds.map((k) => [k.id, k.label]),
       onChange: (v) => { state.kind = v; state.sort = null; fixChoices(); update(true); },
     }),
     opts.length > 1
       ? select({
-          label: ins.second.label, value: state.option, items: opts.map((o) => [o.id, o.label]),
+          label: second().label, value: state.option, items: opts.map((o) => [o.id, o.label]),
           onChange: (v) => { state.option = v; state.sort = null; fixChoices(); update(true); },
         })
       : null,
@@ -181,6 +193,7 @@ function drawFilters(rows) {
   clear.disabled = !rowIsSet();
   clear.addEventListener('click', () => {
     state.attrs = {};
+    fixChoices();
     state.minN = 5;
     state.q = '';
     $('search').value = '';
@@ -196,7 +209,7 @@ function drawFilters(rows) {
 const syncClear = () => { const b = document.querySelector('.clear-filters'); if (b) b.disabled = !rowIsSet(); };
 
 /** Whether anything in the second row differs from its default */
-const rowIsSet = () => Object.values(state.attrs).some((v) => v?.length) || state.minN !== 5 || !!state.q;
+const rowIsSet = () => Object.entries(state.attrs).some(([k, v]) => !sameValues(v, defaults()[k])) || state.minN !== 5 || !!state.q;
 
 // ---------- drawing ----------
 
@@ -243,13 +256,17 @@ function callouts(spec, rows, ds) {
   const say = (r) => k.callout(r, ds, state.option);
   if (!rows.length) return [];
   if (spec.type === 'quad') return scatterCallouts(rows, spec, say);
+  // Ranked by a shrunk gap (util.js shrunk), so the extremes named are the ones the data backs, not the smallest samples
   if (spec.type === 'dumbbell') {
-    const sorted = [...rows].filter((r) => r.diff != null).sort((a, b) => b.diff - a.diff);
+    const score = (r) => shrunk(r.diff, Math.min(r.na, r.nb)) ?? 0;
+    const sorted = [...rows].filter((r) => r.diff != null).sort((a, b) => score(b) - score(a));
     const top = sorted[0]?.diff > 0 ? sorted[0] : null, bottom = sorted.at(-1)?.diff < 0 ? sorted.at(-1) : null;
     return [top, bottom].filter(Boolean).map(say);
   }
   if (spec.type === 'lines') return rows.slice(0, 3).map(say);
-  const sorted = [...rows].sort((a, b) => b.value - a.value);
+  // Bars with a baseline (win rate by Ascension, encounters against the average fight) rank by the shrunk gap to it
+  const score = (r) => (spec.base == null ? r.value : spec.base + (shrunk(r.value - spec.base, r.n) ?? 0));
+  const sorted = [...rows].sort((a, b) => score(b) - score(a));
   return [...new Set([sorted[0], sorted[1], sorted.at(-1)].filter(Boolean))].slice(0, 3).map(say);
 }
 
@@ -263,7 +280,7 @@ function baseline(spec, rows, drawn, ds) {
     ['Runs', fmt.int(sm.runs)],
     ['Win rate', sm.standard_runs ? fmt.pct(sm.standard_wins / sm.standard_runs) : '–'],
     // A grouped chart draws one bar per series, so count its rows rather than its bars
-    [`${k.label} with n ≥ ${state.minN}`, `${fmt.int(spec.type === 'grouped' ? rows.filter((r) => r.n >= state.minN).length : drawn.length)} of ${fmt.int(rows.length)}`],
+    [`${rowsLabel()} with n ≥ ${state.minN}`, `${fmt.int(spec.type === 'grouped' ? rows.filter((r) => r.n >= state.minN).length : drawn.length)} of ${fmt.int(rows.length)}`],
   ];
   const add = (axis, value) => {
     if (value == null || !axis || /win rate/i.test(axis.label)) return;
@@ -288,11 +305,11 @@ function drawChart(spec, rows, highlight) {
   return bars(rows, withHighlight, width);
 }
 
+/** "Cards · Pick rate · Picked vs skipped", unless the kind words its own (title(option)) */
 const title = () => {
   const ins = insight(), k = kind(), opt = options().find((o) => o.id === state.option);
-  if (ins.title) return ins.title(k, opt);
-  if (!ins.second || !opt) return `${k.label}: ${ins.label}`;
-  return `${k.label}: ${ins.label} ${ins.second.label === 'Against' ? 'vs' : 'by'} ${opt.label.toLowerCase()}`;
+  if (k.title && opt) return k.title(opt);
+  return [ins.label, k.label, opt && options().length > 1 ? opt.label : null].filter(Boolean).join(' · ');
 };
 
 let drawing = 0;
@@ -349,7 +366,7 @@ async function update(filtersToo = false) {
   const sortWhich = state.sort?.key.split('@')[1];
   if (sortWhich && !(comparing && [...versions, 'delta'].includes(sortWhich))) state.sort = null;
   $('reset-sort').hidden = !state.sort;
-  $('table-title').textContent = k.label;
+  $('table-title').textContent = rowsLabel();
   const tableRows = rows.filter(matches);
   const sorted = state.sort ? tableRows : tableRows.some((r) => r.order !== undefined) ? tableRows : [...tableRows].sort((a, b) => b.n - a.n);
   $('table').replaceChildren(table({

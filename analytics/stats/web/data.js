@@ -1,6 +1,6 @@
 // Loads the version list and per-version snapshots (see ../src/index.ts), and adds snapshots together so several
 // minor versions can be shown as one. Every query returns sums, so adding is enough: rows with the same key columns
-// are added up, and a max_* column takes the largest.
+// are added up.
 
 import { newestFirst } from './util.js';
 
@@ -17,17 +17,13 @@ const KEYS = {
   event_picks: ['pick'],
   merchant: ['kind', 'item'],
   potions: ['potion'],
-  deaths: ['game_mode', 'act', 'floor', 'killed_by'],
+  run_ends: ['game_mode', 'ascension', 'act', 'floor', 'victory', 'abandoned', 'killed_by', 'last_room', 'last_type'],
   encounters: ['act', 'encounter', 'room_type'],
-  per_fight: ['act'],
-  abandons: ['game_mode', 'ascension', 'act', 'floor', 'last_room', 'last_type'],
-  reroll_picks: ['card'],
+  fight_counts: ['act', 'measure', 'value'],
+  reroll_picks: ['kind', 'card'],
   ancients: ['ancient', 'option'],
-  usage_fights: ['kind', 'item'],
+  item_fights: ['kind', 'item'],
   upgrades: ['kind', 'item', 'upgraded'],
-  run_floors: ['game_mode', 'ascension', 'floor', 'victory', 'abandoned'],
-  deck_fights: ['kind', 'item'],
-  fight_counts: ['measure', 'value'],
   herbs_mushrooms: ['act', 'prefix', 'item'],
 };
 
@@ -46,7 +42,7 @@ export async function loadVersions() {
 
 /** The snapshot shape this page reads: SNAPSHOT_SCHEMA in src/index.ts. It goes in the address, so a browser holding a
  *  cached snapshot of an older shape fetches the new one (the Worker ignores it) */
-const SNAPSHOT_SCHEMA = 7;
+const SNAPSHOT_SCHEMA = 8;
 
 const snapshots = new Map();
 /** One minor version's snapshot, fetched once */
@@ -68,7 +64,7 @@ export function merge(list) {
         if (!into) { rows.set(id, { ...row }); continue; }
         for (const [k, v] of Object.entries(row)) {
           if (keys.includes(k) || typeof v !== 'number') continue;
-          into[k] = k.startsWith('max_') ? Math.max(into[k] ?? 0, v) : (into[k] ?? 0) + v;
+          into[k] = (into[k] ?? 0) + v;
         }
       }
     }

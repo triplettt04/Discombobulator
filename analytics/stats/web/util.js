@@ -59,6 +59,15 @@ export const newestFirst = (a, b) => {
   return 0;
 };
 
+/** Pseudo-samples a shrunk difference is pulled toward 0 by */
+export const SHRINK_K = 10;
+/**
+ * A difference from a baseline, shrunk toward 0 by the sample behind it: n / (n + k) of it, as if k more samples sat
+ * exactly on the baseline (empirical-Bayes style). Used to rank, so a 5-run extreme doesn't outrank a 50-run lead;
+ * tables and callout sentences still show raw values.
+ */
+export const shrunk = (diff, n, k = SHRINK_K) => (diff == null || Number.isNaN(diff) || !n ? null : diff * (Number(n) / (Number(n) + k)));
+
 /** Sum of a field over rows */
 export const sum = (rows, key) => rows.reduce((s, r) => s + Number(r[key] ?? 0), 0);
 

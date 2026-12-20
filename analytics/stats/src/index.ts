@@ -7,8 +7,8 @@
 // running the queries. The hourly cron refreshes the version list and the two stalest snapshots; a snapshot nobody has
 // built yet is built on its first request.
 //
-// Why so few at a time: the free plan allows 50 D1 queries per invocation, and one snapshot is 23 of them (two
-// snapshots plus the cron's own 3 make 49).
+// Why so few at a time: the free plan allows 50 D1 queries per invocation, and one snapshot is 19 of them (two
+// snapshots plus the cron's own 3 make 41).
 
 import overview from '../../queries/01_overview.sql';
 import cardPicks from '../../queries/02_card_picks.sql';
@@ -20,17 +20,13 @@ import events from '../../queries/07_events.sql';
 import eventPicks from '../../queries/08_event_picks.sql';
 import merchant from '../../queries/09_merchant.sql';
 import potions from '../../queries/10_potions.sql';
-import deaths from '../../queries/11_deaths.sql';
+import runEnds from '../../queries/11_run_ends.sql';
 import encounters from '../../queries/12_encounters.sql';
-import perFight from '../../queries/13_per_fight.sql';
-import abandons from '../../queries/14_abandons.sql';
+import fightCounts from '../../queries/13_fight_counts.sql';
 import rerollPicks from '../../queries/15_reroll_picks.sql';
 import ancients from '../../queries/16_ancients.sql';
-import usageFights from '../../queries/17_usage_fights.sql';
+import itemFights from '../../queries/17_item_fights.sql';
 import upgrades from '../../queries/18_upgrades.sql';
-import runFloors from '../../queries/19_run_floors.sql';
-import deckFights from '../../queries/20_deck_fights.sql';
-import fightCounts from '../../queries/21_fight_counts.sql';
 import herbsMushrooms from '../../queries/22_herbs_mushrooms.sql';
 
 interface Env {
@@ -63,28 +59,24 @@ const QUERIES: Record<string, string> = {
   event_picks: eventPicks,
   merchant,
   potions,
-  deaths,
+  run_ends: runEnds,
   encounters,
-  per_fight: perFight,
-  abandons,
+  fight_counts: fightCounts,
   reroll_picks: rerollPicks,
   ancients,
-  usage_fights: usageFights,
+  item_fights: itemFights,
   upgrades,
-  run_floors: runFloors,
-  deck_fights: deckFights,
-  fight_counts: fightCounts,
   herbs_mushrooms: herbsMushrooms,
 };
 
 /** Bumped when the snapshot's shape changes; a saved snapshot with another number is rebuilt before it is served.
  *  Bump SNAPSHOT_SCHEMA in web/data.js with it, so browsers don't keep a cached copy of the old shape. */
-const SNAPSHOT_SCHEMA = 7;
+const SNAPSHOT_SCHEMA = 8;
 
 const VERSIONS = '_versions';
 /** Snapshots kept for this many of the newest minor versions */
 const MAX_VERSIONS = 12;
-/** Snapshots refreshed per cron run (23 queries each, under the 50-query limit) */
+/** Snapshots refreshed per cron run (19 queries each, under the 50-query limit) */
 const PER_CRON = 2;
 
 /** "v0.3.1" -> "v0.3"; a version without a patch number is its own minor version */
