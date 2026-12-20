@@ -4,7 +4,7 @@
 * **Cards:**
   * `Pull The Lever` buffed/reworked from a 1-cost Skill with "Siphon 1(2)" -> 1-cost Attack with "Deal 4 damage. Siphon 1(2)".
   * `Jeer` buffed from "Draw 1 card. Apply 2(3) Vulnerable" -> "Draw 1(2) card. Apply 2 Vulnerable".
-  * `Discombobulate` reworked from "Transfer damage from ALL Attacks in your Hand to this and deal damage multiplied by your number of Rerolls this combat. Exhaust." -> "Transfer damage from ALL Attacks in your Hand to this. Deal 0 damage for each of your Slotted relics".
+  * `Discombobulate` reworked from 3(2)-cost Attack with "Transfer damage from ALL Attacks in your Hand to this and deal damage multiplied by your number of Rerolls this combat. Exhaust." -> 3-cost Attack with "Transfer 4(6) damage from ALL Attacks in your Hand to this. Deal 0 damage for each of your Slotted relics".
   * `Infused Shot` reduced rarity from Rare -> Uncommon.
   * `Overuse` buffed to be able to target Eternal cards.
   * \[Multiplayer\] `Sap` buffed from "Give another player 2 Mushrooms. Gain 3(4) Strength" -> "Give another player 2 Mushrooms. Gain 4(6) Strength".
@@ -20,7 +20,7 @@
   * `Diamond Diadem` buffed from Cooldown 2 with "Gain 10(12) Block. Gain 1(2) Blur" -> Cooldown 3 with "Gain 20 Block. Gain 1(2) Blur".
   * `Golden Compass` reworked from Cooldown 3 with "Give 1(2) Mushroom to ALL enemies" -> Cooldown 3 with "Deal 3 damage to a random enemy for each of your non-Slotted relics".
   * `Yummy Cookie` reworked from Cooldown 1(0) with "Upgrade ALL cards in your Hand" -> Cooldown 1 with "For the next 1(2) turn, your Upgraded cards cost 1 less energy". 
-  * `Precise Scissors` nerfed from Cooldown 1 with "Deal 3(4) damage to a random enemy for each card in your Draw Pile" -> Cooldown 2 with "Deal 2(3) damage to a random enemy for each card in your Draw Pile".
+  * `Precise Scissors` nerfed from Cooldown 1 with "Deal 3(4) damage to a random enemy for each card in your Draw Pile" -> Cooldown 2 with "Deal 1(2) damage to a random enemy for each card in your Draw Pile".
     * It now hits multiple times instead of one large hit.
   * `Horn Cleat` buffed from "Gain 14(16) Block" -> "Gain 14(20) Block".
   * `Captain's Wheel` buffed from "Gain 18(20) Block" -> "Gain 18(27) Block".
@@ -40,6 +40,11 @@
   * `Gremlin Horn` nerfed from Cooldown 1 with "Gain 1(2) energy and draw 1(2) cards for each living enemy" -> Cooldown 2 with "Gain 1 energy and draw 1(2) cards for each living enemy".
   * `Candelabra` nerfed from Cooldown 1 -> 2.
   * `Leafy Poultice` reworked from Cooldown 0 with "Transform 1(2) card in your Hand" -> Cooldown 1 with "Deal 12(15) damage to a random enemy".
+  * `Happy Flower` nerfed from Cooldown 2 with "Gain 2(3) energy" -> Cooldown 2(1) with "Gain 2 energy".
+    * `Happy Flower???` upgrade matches this change.
+  * `Very Hot Cocoa` nerfed from Cooldown 2 -> 3.
+  * `Art Of War` nerfed from Cooldown 1 -> 2.
+  * `Chandelier` nerfed from Cooldown 2 -> 3.
 * **Events:**
   * Added `Tattered Schematics` event
   * Added `Relic Shrine` event
@@ -52,6 +57,7 @@
 
 ### Visual Changes
 * Removed the "No potions to Reroll" thinking bubble when `Shake And Stir` is played with no potions.
+* Upgraded relics with one-time effects now show the effect in the hovertip in the top bar.
 
 ### Bug Fixes
 * `Hit and Hide` now applies any attack powers (ex. `Vigor`) to every hit, not only the first hit.

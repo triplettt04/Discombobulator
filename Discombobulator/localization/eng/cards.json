@@ -1,5 +1,5 @@
 {
-  "DISCOMBOBULATOR-DISCOMBOBULATE.description": "[gold]Transfer[/gold] damage from ALL Attacks in your [gold]Hand[/gold] to this.\nDeal {CalculatedDamage:diff()} damage for each of your [gold]Slotted[/gold] relics.{InCombat:\n(Hits {CalculatedHits:diff()} {CalculatedHits:plural:time|times})|}", 
+  "DISCOMBOBULATOR-DISCOMBOBULATE.description": "[gold]Transfer[/gold] {Transfer:diff()} damage from ALL Attacks in your [gold]Hand[/gold] to this.\nDeal {CalculatedDamage:diff()} damage for each of your [gold]Slotted[/gold] relics.{InCombat:\n(Hits {CalculatedHits:diff()} {CalculatedHits:plural:time|times})|}", 
   "DISCOMBOBULATOR-DISCOMBOBULATE.title": "Discombobulate",
   "DISCOMBOBULATOR-STRIKE.description": "Deal {Damage:diff()} damage.",
   "DISCOMBOBULATOR-STRIKE.title": "Strike",

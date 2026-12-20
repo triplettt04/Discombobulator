@@ -21,4 +21,6 @@ public class HappyFlowerSlotted() : DiscombobulatorSlottedRelic(
     {
         await PlayerCmd.GainEnergy(Amount(DynamicVars.Energy), Owner);
     }
+
+    protected override void OnUpgrade() => DynamicVars[MaxCooldownKey].UpgradeValueBy(-1);
 }

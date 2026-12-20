@@ -22,4 +22,6 @@ public class FakeHappyFlowerSlotted() : DiscombobulatorSlottedRelic(
         if(Owner.RunState.Rng.CombatTargets.NextInt(2) == 0) //50% chance
             await PlayerCmd.GainEnergy(Amount(DynamicVars.Energy), Owner);
     }
+    
+    protected override void OnUpgrade() => DynamicVars[MaxCooldownKey].UpgradeValueBy(-1);
 }

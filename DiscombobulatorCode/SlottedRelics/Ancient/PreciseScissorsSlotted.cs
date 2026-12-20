@@ -18,7 +18,7 @@ public class PreciseScissorsSlotted() : DiscombobulatorSlottedRelic(
     relicId: ModelDb.GetId<PreciseScissors>()
 )
 {
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new ExtraDamageVar(2)];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new ExtraDamageVar(1)];
 
     public override async Task Passive(
         PlayerChoiceContext choiceContext,

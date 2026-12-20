@@ -2,10 +2,10 @@
 using Discombobulator.DiscombobulatorCode.Extensions;
 using Discombobulator.DiscombobulatorCode.History;
 using Discombobulator.DiscombobulatorCode.SlottedRelics;
+using Discombobulator.DiscombobulatorCode.Vars;
 using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
-using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.HoverTips;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
@@ -22,6 +22,7 @@ public class Discombobulate() : DiscombobulatorCard(3,
         new CalculationBaseVar(0),
         new ExtraDamageVar(1),
         new CalculatedDamageVar(ValueProp.Move).WithMultiplier((card, _) => PendingTransfer(card)),
+        new TransferVar(4),
         new CalculationExtraVar(1),
         new CalculatedHitCountVar("CalculatedHits").WithMultiplier((c, _) => 
             SlottedRelicCatalog.SlottedIds(c.Owner).Count - c.DynamicVars.CalculationBase.BaseValue)
@@ -58,7 +59,7 @@ public class Discombobulate() : DiscombobulatorCard(3,
 
     protected override void OnUpgrade()
     {
-        EnergyCost.UpgradeBy(-1);
+        DynamicVars[TransferVar.Key].UpgradeValueBy(2);
     }
     
     private static decimal PendingTransfer(CardModel card)
@@ -69,6 +70,6 @@ public class Discombobulate() : DiscombobulatorCard(3,
         return PileType.Hand.GetPile(card.Owner).Cards
             .Where(c => c != card && c.Type == CardType.Attack)
             .Sum(c => TransferCmd.ComputeTransfer(
-                c, TransferCmd.CardDamage(c), TransferKind.Damage, card.Owner, card)?.Added ?? 0);
+                c, card.DynamicVars[TransferVar.Key].BaseValue, TransferKind.Damage, card.Owner, card)?.Added ?? 0);
     }
 }
