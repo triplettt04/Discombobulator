@@ -1,5 +1,7 @@
 using Discombobulator.DiscombobulatorCode.Cards.Token;
 using Discombobulator.DiscombobulatorCode.Commands;
+using Discombobulator.DiscombobulatorCode.Extensions;
+using MegaCrit.Sts2.Core.CardSelection;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Events;
@@ -37,7 +39,7 @@ public sealed class TheLever() : DiscombobulatorEvent("endless_conveyor")
     private const int Gold = 30;
 
     // Starting weights. The bad outcome of each lever gains BadWeightPerPull every time that lever is pulled.
-    private const int GoldWeight = 4;
+    private const int GoldWeight = 3;
     private const int RerollWeight = 1;
     private const int ScrapWeightBase = 1;
 
@@ -204,6 +206,9 @@ public sealed class TheLever() : DiscombobulatorEvent("endless_conveyor")
         var result = Roll(GoldLeverWeights(), "gold");
         _goldPulls++;
 
+        if (Owner == null)
+            return;
+
         switch (result)
         {
             case Result.Scrap:
@@ -215,7 +220,16 @@ public sealed class TheLever() : DiscombobulatorEvent("endless_conveyor")
             }
             case Result.Reroll:
             {
-                var card = Rng.NextItem(RerollCandidates())!;
+                var card = (await CardSelectCmd.FromDeckGeneric(
+                    Owner,
+                    new CardSelectorPrefs(CardSelectorPrefsExtension.RerollAsPrompt(_rerollType, _rerollRarity, true),
+                        1),
+                    c => RerollCandidates().Contains(c)
+                )).FirstOrDefault();
+
+                if (card == null)
+                    return;
+                
                 RerollCmd.AddReroll(card, cardType: _rerollType, cardRarity: _rerollRarity);
                 CardCmd.Preview(card, 2f, CardPreviewStyle.EventLayout);
                 var rerollDescription = Page("REROLL");

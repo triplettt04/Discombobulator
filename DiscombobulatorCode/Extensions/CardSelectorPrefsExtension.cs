@@ -2,6 +2,7 @@
 using Discombobulator.DiscombobulatorCode.Powers;
 using Discombobulator.DiscombobulatorCode.SlottedRelics;
 using Discombobulator.DiscombobulatorCode.Vars;
+using HarmonyLib;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Localization;
 using MegaCrit.Sts2.Core.Helpers;
@@ -82,8 +83,9 @@ public static class CardSelectorPrefsExtension
     public static LocString RerollRemoveSelectionPrompt => new LocString("card_selection", "TO_REROLL_REMOVE");
     
     public static LocString RerollCurseStatusPrompt => new LocString("card_selection", "TO_REROLL_CURSE_STATUS");
-    
-    public static LocString RerollAsPrompt(CardType type = CardType.Attack, CardRarity rarity = CardRarity.Common)
+
+    public static LocString RerollAsPrompt(CardType type = CardType.Attack, CardRarity rarity = CardRarity.Common,
+        bool addOnly = false)
     {
         var sType = type switch
         {
@@ -102,8 +104,10 @@ public static class CardSelectorPrefsExtension
         
         var aOrAn = rarity == CardRarity.Uncommon ? "an" : "a";
 
-        var prompt = new LocString("card_selection", "TO_REROLL_AS");
-        prompt.Add("RerollAs", string.Join(" ", aOrAn, sRarity, sType));
+        var prompt = addOnly ? new LocString("card_selection", "TO_REROLL_ADD") 
+            : new LocString("card_selection", "TO_REROLL_AS");
+        prompt.Add("AorAn", aOrAn);
+        prompt.Add("RerollAs", string.Join(" ", sRarity, sType));
         return prompt;
     }
 
