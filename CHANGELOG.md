@@ -59,6 +59,8 @@
 * `Mushroom Strike` upgraded value properly shows in card text.
 * `Layered Defense` now counts Block cards correctly.
 * Various localization fixes.
+* Cards with natural Reroll do not show the Reroll text when Reroll is removed.
+* \[Multiplayer\] Fixed a desync issue when playing `Cash Out` on a card with natural Reroll.
 
 ## 0.3.1
 ### Visual Changes

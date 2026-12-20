@@ -40,7 +40,8 @@ static class RerollDescriptionPatch
             type = rerollModifier.Type;
         }
         // Canonical cards (e.g. transform previews) can't carry the modifier; fall back to the var's defaults.
-        else if (__instance.DynamicVars.TryGetValue(RerollVar.Key, out DynamicVar? dynVar) && dynVar is RerollVar rerollVar)
+        // A mutable card without the modifier has had Reroll removed (Cash Out), so it gets no Reroll text.
+        else if (!__instance.IsMutable && __instance.DynamicVars.TryGetValue(RerollVar.Key, out DynamicVar? dynVar) && dynVar is RerollVar rerollVar)
         {
             rarity = rerollVar.Rarity;
             type = rerollVar.Type;

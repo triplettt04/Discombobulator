@@ -2,6 +2,7 @@
 using BaseLib.Extensions;
 using BaseLib.Utils;
 using Discombobulator.DiscombobulatorCode.Character;
+using Discombobulator.DiscombobulatorCode.Commands;
 using Discombobulator.DiscombobulatorCode.Extensions;
 using MegaCrit.Sts2.Core.Entities.Cards;
 
@@ -31,4 +32,13 @@ public abstract class DiscombobulatorCard(int cost, CardType type, CardRarity ra
     public override string BetaPortraitPath => $"beta/{Id.Entry.RemovePrefix().ToLowerInvariant()}.png".CardImagePath();
 
     public virtual bool GainsScrap => false;
+
+    /// <summary>
+    /// Ensures that a serialized card drops Reroll if it was removed (eg. by Cash Out)
+    /// </summary>
+    protected override void AfterDeserialized()
+    {
+        base.AfterDeserialized();
+        RerollCmd.DropStaleRerollKeyword(this);
+    }
 }

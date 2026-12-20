@@ -232,6 +232,12 @@ public class RerollCmd
             card.RemoveKeyword(DiscombobulatorKeywords.Reroll);
     }
     
+    public static void DropStaleRerollKeyword(CardModel card)
+    {
+        if (!HasReroll(card))
+            RemoveRerollKeyword(card);
+    }
+    
     public static async Task SelectAddRerollAndReroll(
         PlayerChoiceContext choiceContext,
         CardSelectorPrefs prefs,
