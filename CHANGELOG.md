@@ -15,6 +15,7 @@
   * Upgrading relics that gain energy every turn (like `Prismatic Gem`) now only give additional energy every other turn. Exceptions:
     * `Velvet Choker` goes from 6 -> 9 cards.
     * `Blessed Antler` goes from 3 -> 1 Dazed.
+  * `Tool Belt` changed from leftmost -> rightmost so that adding relic slots doesn't affect which Slotted relic it siphons.
 * **Slotted Relics:**
   * `Booming Conch` nerfed from "Draw 2(3) cards. Gain 1(2) energy" -> "Draw 2 cards. Gain 1(2) energy".
   * `Diamond Diadem` buffed from Cooldown 2 with "Gain 10(12) Block. Gain 1(2) Blur" -> Cooldown 3 with "Gain 20 Block. Gain 1(2) Blur".

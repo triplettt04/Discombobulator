@@ -23,12 +23,12 @@ public class ToolBelt() : DiscombobulatorRelic
         if (player != Owner || Owner.PlayerCombatState is not { TurnNumber: 1 } combatState)
             return;
 
-        var leftmost = combatState.OrbQueue.Orbs.OfType<DiscombobulatorSlottedRelic>().LastOrDefault();
-        if (leftmost == null || !SiphonCmd.IsReady(leftmost))
+        var rightmost = combatState.OrbQueue.Orbs.OfType<DiscombobulatorSlottedRelic>().FirstOrDefault();
+        if (rightmost == null || !SiphonCmd.IsReady(rightmost))
             return;
 
         Flash();
         using (SiphonCmd.BeginChain(Owner))
-            await leftmost.Siphon(choiceContext, this);
+            await rightmost.Siphon(choiceContext, this);
     }
 }
