@@ -25,7 +25,14 @@ public class SlottedRelicRestSiteOption(Player owner) : RestSiteOption(owner)
 
     public override bool IsEnabled => SlottedRelicCatalog.HasSlottableRelic(Owner);
     
-    public override async Task<bool> OnSelect() => await SlotRelicScreen.Choose(Owner);
+    public override async Task<bool> OnSelect()
+    {
+        if (!await SlotRelicScreen.Choose(Owner))
+            return false;
+
+        SlottedRelicRestSiteSingleton.MarkJustSlotted(Owner);
+        return true;
+    }
 }
 
 [HarmonyPatch(typeof(RestSiteOption), nameof(RestSiteOption.IconPath), MethodType.Getter)]
@@ -61,6 +68,7 @@ public class SlottedRelicRestSiteSingleton() : CustomSingletonModel(HookType.Run
 
     public override Task BeforeRoomEntered(AbstractRoom room)
     {
+        JustSlotted.Clear();
         SlottedRelicCatalog.UnslotAllIfNoAccess();
         return Task.CompletedTask;
     }
