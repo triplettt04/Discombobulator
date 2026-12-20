@@ -226,7 +226,7 @@ public sealed class RelicUpgradeEntry : MerchantServiceEntry
             return false;
 
         var relic = candidates[i];
-        if (!RelicUpgrades.Upgrade(relic))
+        if (!RelicUpgrades.Upgrade(relic, source: Analytics.ModAnalytics.UpgradeSource.Merchant))
             return false;
 
         MerchantServiceSpire.RelicUpgradesBought[_player]++;
@@ -271,7 +271,7 @@ public sealed class SlottedRelicUpgradeEntry : MerchantServiceEntry
         if (index is not { } i || i < 0 || i >= candidates.Count)
             return false;
 
-        if (!SlottedRelicUpgrades.Upgrade(_player, candidates[i]))
+        if (!SlottedRelicUpgrades.Upgrade(_player, candidates[i], Analytics.ModAnalytics.UpgradeSource.Merchant))
             return false;
 
         MerchantServiceSpire.SlottedUpgradesBought[_player]++;

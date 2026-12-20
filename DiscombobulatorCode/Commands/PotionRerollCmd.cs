@@ -42,7 +42,7 @@ public static class PotionRerollCmd
             _localRerolls++;
         try
         {
-            await RerollInternal(choiceContext, player);
+            await RerollInternal(choiceContext, player, source);
         }
         finally
         {
@@ -54,7 +54,7 @@ public static class PotionRerollCmd
     /// <summary> Local rerolls in progress (from the belt pick until the new potion is procured). </summary>
     private static int _localRerolls;
 
-    private static async Task RerollInternal(PlayerChoiceContext choiceContext, Player player)
+    private static async Task RerollInternal(PlayerChoiceContext choiceContext, Player player, AbstractModel source)
     {
         PotionModel? oldPotion = await SelectPotion(choiceContext, player);
         if (oldPotion == null)
@@ -64,9 +64,14 @@ public static class PotionRerollCmd
         if (options.Count == 0)
             return;
 
-        PotionModel? newPotion = player.Creature.HasPower<OverusePower>()
-            ? options[player.PlayerRng.GetRng(PlayerRngType.Transformations).NextInt(options.Count)]
-            : await ChooseOption(choiceContext, player, options);
+        PotionModel? newPotion;
+        if (player.Creature.HasPower<OverusePower>())
+            newPotion = options[player.PlayerRng.GetRng(PlayerRngType.Transformations).NextInt(options.Count)];
+        else
+        {
+            newPotion = await ChooseOption(choiceContext, player, options);
+            Analytics.ModAnalytics.PotionRerollOptionsShown(player, options, newPotion);
+        }
         if (newPotion == null)
             return;
         
@@ -77,7 +82,7 @@ public static class PotionRerollCmd
         if (slotIndex >= 0)
             await PotionCmd.Discard(oldPotion);
         await PotionCmd.TryToProcure(newPotion, player, slotIndex);
-        Analytics.ModAnalytics.PotionRerolled(player, oldPotion, newPotion);
+        Analytics.ModAnalytics.PotionRerolled(player, oldPotion, newPotion, source);
     }
 
     // --- Options ---

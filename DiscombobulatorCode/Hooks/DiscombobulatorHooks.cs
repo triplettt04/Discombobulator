@@ -71,29 +71,49 @@ public static class DiscombobulatorHooks
         return Math.Max(amount, 0);
     }
 
-    public static decimal ModifyTransferBonus(Player player, TransferKind kind, decimal bonus)
+    public static decimal ModifyTransferBonus(Player player, TransferKind kind, decimal bonus) =>
+        ModifyTransferBonus(player, kind, bonus, out _);
+
+    /// <param name="modifiers">Each listener that changed the bonus, and by how much.</param>
+    public static decimal ModifyTransferBonus(Player player, TransferKind kind, decimal bonus,
+        out List<(AbstractModel Model, decimal Change)> modifiers)
     {
+        modifiers = [];
         if (player.Creature.CombatState is not { } combatState)
             return bonus;
 
         foreach (AbstractModel model in Hook.IterateCombatHookListeners(combatState))
         {
-            if (model is IModifyTransferBonus listener)
-                bonus = listener.ModifyTransferBonus(player, kind, bonus);
+            if (model is not IModifyTransferBonus listener)
+                continue;
+            decimal modified = listener.ModifyTransferBonus(player, kind, bonus);
+            if (modified != bonus)
+                modifiers.Add((model, modified - bonus));
+            bonus = modified;
         }
 
         return bonus;
     }
 
-    public static int ModifyRerollOptions(Player player, CardModel card, int options)
+    public static int ModifyRerollOptions(Player player, CardModel card, int options) =>
+        ModifyRerollOptions(player, card, options, out _);
+
+    /// <param name="modifiers">Each listener that changed the option count, and by how much.</param>
+    public static int ModifyRerollOptions(Player player, CardModel card, int options,
+        out List<(AbstractModel Model, int Change)> modifiers)
     {
+        modifiers = [];
         if (player.Creature.CombatState is not { } combatState)
             return options;
 
         foreach (AbstractModel model in Hook.IterateCombatHookListeners(combatState))
         {
-            if (model is IModifyRerollOptions listener)
-                options = listener.ModifyRerollOptions(player, card, options);
+            if (model is not IModifyRerollOptions listener)
+                continue;
+            int modified = listener.ModifyRerollOptions(player, card, options);
+            if (modified != options)
+                modifiers.Add((model, modified - options));
+            options = modified;
         }
 
         return Math.Max(options, 1);

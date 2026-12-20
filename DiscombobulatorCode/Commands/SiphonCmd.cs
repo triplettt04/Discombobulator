@@ -63,7 +63,7 @@ public class SiphonCmd
         using var chain = BeginChain(player);
         for (int i = 0; i < amount; i++)
         {
-            var chosen = await SelectSlottedRelic(
+            var (chosen, pick) = await SelectSlottedRelic(
                 choiceContext,
                 player,
                 IsReady,
@@ -78,7 +78,7 @@ public class SiphonCmd
                 return;
             }
 
-            await chosen.Siphon(choiceContext, source);
+            await chosen.Siphon(choiceContext, source, pick: pick);
         }
     }
 
@@ -108,7 +108,7 @@ public class SiphonCmd
         using var chain = BeginChain(player);
         foreach (var readyRelic in readyRelics)
         {
-            await readyRelic.Siphon(choiceContext, source, ignoreCooldown);
+            await readyRelic.Siphon(choiceContext, source, ignoreCooldown, Analytics.ModAnalytics.SiphonPick.All);
         }
     }
     
@@ -122,7 +122,7 @@ public class SiphonCmd
     )
     {
         using var chain = BeginChain(player);
-        var chosen = await SelectSlottedRelic(
+        var (chosen, _) = await SelectSlottedRelic(
             choiceContext,
             player,
             r => CanReduceCooldown(r, type),
@@ -297,7 +297,8 @@ public class SiphonCmd
         return change != 0;
     }
     
-    private static async Task<DiscombobulatorSlottedRelic?> SelectSlottedRelic(
+    /// <returns>The relic picked (null for none), and how: <see cref="Analytics.ModAnalytics.SiphonPick"/>.</returns>
+    private static async Task<(DiscombobulatorSlottedRelic? Relic, string Pick)> SelectSlottedRelic(
         PlayerChoiceContext context,
         Player player,
         Func<DiscombobulatorSlottedRelic, bool> filter,
@@ -306,7 +307,7 @@ public class SiphonCmd
         bool random = false)
     {
         if (CombatManager.Instance.IsOverOrEnding || player.PlayerCombatState == null)
-            return null;
+            return (null, "");
 
         var candidates = player.PlayerCombatState.OrbQueue.Orbs
             .OfType<DiscombobulatorSlottedRelic>()
@@ -317,7 +318,7 @@ public class SiphonCmd
         {
             if (noneMessageKey != null)
                 ThinkCmd.Play(new LocString("combat_messages", noneMessageKey), player.Creature, SiphonTiming.NothingToChooseThinkSeconds);
-            return null;
+            return (null, "");
         }
 
         Chains.TryGetValue(player, out var chain);
@@ -328,7 +329,7 @@ public class SiphonCmd
                 : player.RunState.Rng.CombatTargets.NextItem(candidates)!;
             FlashAutoChosen(picked);
             // TODO: Delete? await SiphonTiming.WaitAfterAutoPick();
-            return picked;
+            return (picked, candidates.Count == 1 ? Analytics.ModAnalytics.SiphonPick.Auto : Analytics.ModAnalytics.SiphonPick.Random);
         }
 
         if (chain != null)
@@ -375,10 +376,10 @@ public class SiphonCmd
         if (index < 0 || index >= candidates.Count)
         {
             Log.Warn($"Slotted relic choice index {index} out of range ({candidates.Count} candidates)");
-            return null;
+            return (null, "");
         }
 
-        return candidates[index];
+        return (candidates[index], Analytics.ModAnalytics.SiphonPick.Chosen);
     }
 
     /// <summary> Potions the local player discarded while a Siphon had input locked, not yet sent. </summary>

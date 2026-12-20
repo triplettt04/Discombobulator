@@ -119,7 +119,7 @@ const pooled = (rows, num, den) => ratio(sum(rows, num), sum(rows, den));
 // ---------- Pick rate ----------
 
 /** A kind for the Pick rate insight. take(row) -> { x numerator/denominator, wins/runs } */
-const pickKind = ({ id, label, catalog, section, idOf, nameOf, take, xLabel = 'Pick rate', columns, attrs, deckKind }) => ({
+const pickKind = ({ id, label, catalog, section, idOf, nameOf, take, xLabel = 'Pick rate', columns, attrs, deckKind, filter }) => ({
   id, label, attrs: attrs ?? ITEM_ATTRS[catalog] ?? [],
   // Kinds that stay with the player (cards in the deck, relics held) can also be measured by the fights after the pick
   options: deckKind ? ['win', 'floor', 'dmg', 'turns'] : ['win', 'floor'],
@@ -127,7 +127,7 @@ const pickKind = ({ id, label, catalog, section, idOf, nameOf, take, xLabel = 'P
     const perFight = deckKind && perFightOpt(opt);
     const fights = perFight ? new Map((ds.s.deck_fights ?? []).filter((f) => f.kind === deckKind).map((f) => [f.item, f])) : null;
     const base = opt === 'dmg' ? baseDmg(ds) : baseTurns(ds);
-    return (ds.s[section] ?? []).map((r) => {
+    return (ds.s[section] ?? []).filter(filter ?? (() => true)).map((r) => {
       const t = take(r, ds);
       const row = {
         key: idOf(r), name: nameOf(r), ...(catalog ? metaFields(catalog, idOf(r)) : { group: 'Other' }), ...t,
@@ -241,6 +241,14 @@ const PICK = {
     },
     pickKind({
       id: 'rerolls', label: 'Chosen Rerolls', catalog: 'cards', section: 'reroll_picks', idOf: (r) => r.card, nameOf: (r) => name(r.card, 'cards'),
+      // Snapshots from before potion Rerolls were recorded have no kind: every row is a card
+      filter: (r) => (r.kind ?? 'card') === 'card',
+      take: (r) => ({ offered: r.offered, picked: r.picked, wins: r.wins_picked, floor: r.floor_picked, runs: r.runs_picked }),
+      columns: pickCols('Offered', 'Picked', 'Runs that picked it'),
+    }),
+    pickKind({
+      id: 'potion_rerolls', label: 'Chosen potion Rerolls', catalog: 'potions', section: 'reroll_picks', idOf: (r) => r.card, nameOf: (r) => name(r.card, 'potions'),
+      filter: (r) => r.kind === 'potion',
       take: (r) => ({ offered: r.offered, picked: r.picked, wins: r.wins_picked, floor: r.floor_picked, runs: r.runs_picked }),
       columns: pickCols('Offered', 'Picked', 'Runs that picked it'),
     }),
@@ -914,6 +922,8 @@ function wastedRows(ds) {
     .sort((a, b) => b.wasted - a.wasted);
 }
 
+const TRANSFER_KINDS = { damage: 'Damage', block: 'Block', energy: 'Energy' };
+
 const SOURCES = {
   id: 'sources',
   label: 'Sources',
@@ -940,6 +950,81 @@ const SOURCES = {
         ? `${r.name}: ${r.change === 'Reduce' ? 'lowered' : 'raised'} the Cooldown a Siphon reset to ${fmt.int(r.value)} times over ${fmt.int(r.runs)} runs.`
         : `${r.name}: ${r.change === 'Reduce' ? 'reduced' : 'increased'} a ${r.which.toLowerCase()} Cooldown ${fmt.int(r.value)} times over ${fmt.int(r.runs)} runs.`,
       note: () => 'Each change counts once per relic it touched.',
+    },
+    {
+      id: 'siphon_picks', label: 'How Siphons picked', attrs: [],
+      rows(ds) {
+        const labels = { chosen: 'Player chose', auto: 'Only ready relic', random: 'Random', all: 'Siphon ALL', direct: 'Set relic (Tool Belt)' };
+        const list = (ds.s.mechanics ?? []).filter((r) => r.prefix === 'siphon_pick');
+        const total = sum(list, 'total');
+        return list.map((r) => ({ key: r.item, name: labels[r.item] ?? tidy(r.item), runs: r.runs, count: Number(r.total), n: Number(r.total), value: ratio(r.total, total) }))
+          .sort((a, b) => b.value - a.value);
+      },
+      chart: () => ({ type: 'bars', horizontal: true, value: { label: 'Share of Siphons →', format: pctTick } }),
+      columns: () => [nameCol('Pick'), col('runs', 'Runs'), col('count', 'Siphons', 'int'), col('value', 'Share of Siphons', 'pct', { compare: true })],
+      callout: (r) => `${fmt.pct(r.value)} of Siphons: ${r.name.toLowerCase()} (n=${r.n}).`,
+      note: () => 'Only ready relic: the one relic that could be Siphoned, taken without asking. Once the player has been asked in a chain of picks, later picks always ask.',
+    },
+    {
+      id: 'transfers', label: 'Transfers', attrs: ['transfer', 'what'],
+      rows(ds) {
+        const out = new Map();
+        const row = (item) => {
+          const at = String(item).indexOf(':');
+          const kind = TRANSFER_KINDS[item.slice(0, at)] ?? tidy(item.slice(0, at));
+          const source = item.slice(at + 1);
+          const key = `${kind}:${source}`;
+          if (!out.has(key)) out.set(key, { key, name: sourceName(source), transfer: kind, what: sourceKind(source), runs: 0, transfers: 0, amount: 0, bonus: 0 });
+          return out.get(key);
+        };
+        for (const r of ds.s.mechanics ?? []) {
+          if (r.prefix === 'transfer_src') Object.assign(row(r.item), { runs: Number(r.runs), transfers: Number(r.total) });
+          else if (r.prefix === 'transfer_src_amt') row(r.item).amount = Number(r.total);
+          else if (r.prefix === 'transfer_bonus') row(r.item).bonus = Number(r.total);
+        }
+        return [...out.values()].map((r) => ({ ...r, value: r.transfers, n: r.transfers || r.bonus, per: ratio(r.amount, r.transfers) }))
+          .sort((a, b) => b.value - a.value || b.bonus - a.bonus);
+      },
+      chart: () => ({ type: 'bars', horizontal: true, value: { label: 'Transfers →', format: intTick }, colorBy: { field: 'transfer', values: ['Damage', 'Block', 'Energy'], label: 'Transfers' } }),
+      columns: () => [nameCol('Source'), col('transfer', 'Transfers', 'text'), col('what', 'Kind', 'text'), col('runs', 'Runs'),
+        col('value', 'Transfers made', 'int', { compare: true }), col('amount', 'Amount moved', 'int', { title: 'Every receiving card\'s share added up' }),
+        col('per', 'Per Transfer', 'dec1'), col('bonus', 'Bonus added', 'int', { compare: true, title: 'Extra amount it added to Transfers, every receiving card\'s share added up (Overcharge, Counterweight)' })],
+      callout: (r) => r.transfers
+        ? `${r.name} made ${fmt.int(r.transfers)} ${r.transfer.toLowerCase()} Transfers, moving ${fmt.dec1(r.per)} on average.`
+        : `${r.name} added ${fmt.int(r.bonus)} ${r.transfer.toLowerCase()} to other Transfers.`,
+      note: () => 'A source either makes Transfers (the card, power or relic doing it) or adds a bonus to them (Bonus added), or both.',
+    },
+    {
+      id: 'reroll_sources', label: 'Reroll causes', attrs: ['counter', 'what'],
+      rows(ds) {
+        const counters = { reroll_src: 'Card Rerolls', potion_reroll_src: 'Potion Rerolls', reroll_opt_src: 'Changed option count', reroll_ally: "Rerolls of an ally's card" };
+        return (ds.s.mechanics ?? []).filter((r) => counters[r.prefix]).map((r) => ({
+          key: `${r.prefix}:${r.item}`, name: sourceName(r.item), counter: counters[r.prefix], what: sourceKind(r.item),
+          runs: r.runs, value: Number(r.total), n: Number(r.total),
+        })).sort((a, b) => b.value - a.value);
+      },
+      chart: () => ({ type: 'bars', horizontal: true, value: { label: 'Times →', format: intTick }, colorBy: { field: 'counter', values: ['Card Rerolls', 'Potion Rerolls', 'Changed option count', "Rerolls of an ally's card"], label: 'Counter' } }),
+      columns: () => [nameCol('Source'), col('counter', 'Counter', 'text'), col('what', 'Kind', 'text'), col('runs', 'Runs'), col('value', 'Times', 'int', { compare: true })],
+      callout: (r) => ({
+        'Card Rerolls': `${r.name} caused ${fmt.int(r.value)} card Rerolls`,
+        'Potion Rerolls': `${r.name} caused ${fmt.int(r.value)} potion Rerolls`,
+        'Changed option count': `${r.name} changed how many options ${fmt.int(r.value)} chosen Rerolls showed`,
+      }[r.counter] ?? `${r.name} Rerolled an ally's card ${fmt.int(r.value)} times`) + ` over ${fmt.int(r.runs)} runs.`,
+      note: () => "Changed option count: chosen Rerolls whose number of options it changed (Loaded Dice, Trick Card, Gardening Gloves). Rerolls of an ally's card are counted for the player who caused them.",
+    },
+    {
+      id: 'upgrades', label: 'Relic upgrades', attrs: ['upgraded'],
+      rows(ds) {
+        const counters = { relic_upgrade_src: 'Relic', slot_upgrade_src: 'Slotted relic' };
+        return (ds.s.mechanics ?? []).filter((r) => counters[r.prefix]).map((r) => ({
+          key: `${r.prefix}:${r.item}`, name: r.item === 'merchant' ? 'Merchant' : r.item === 'unknown' ? 'Unknown' : name(r.item),
+          upgraded: counters[r.prefix], runs: r.runs, value: Number(r.total), n: Number(r.total),
+        })).sort((a, b) => b.value - a.value);
+      },
+      chart: () => ({ type: 'bars', horizontal: true, value: { label: 'Upgrades →', format: intTick }, colorBy: { field: 'upgraded', values: ['Relic', 'Slotted relic'], label: 'Upgraded' } }),
+      columns: () => [nameCol('Source'), col('upgraded', 'Upgraded', 'text'), col('runs', 'Runs'), col('value', 'Upgrades', 'int', { compare: true })],
+      callout: (r) => `${r.name} gave ${fmt.int(r.value)} ${r.upgraded.toLowerCase()} upgrades over ${fmt.int(r.runs)} runs.`,
+      note: () => "Upgrades bought at the Merchant, or given by a relic or event. Relic Fence's trade carries the old relic's level over, and counts as upgrades from Relic Fence.",
     },
     {
       id: 'wasted', label: 'Wasted', attrs: ['mechanic', 'what'],
@@ -1047,6 +1132,9 @@ export const ATTRS = {
   what: { label: 'Kind', order: ['Card', 'Potion', 'Relic', 'Slotted relic', 'Power', 'Turn start', 'Other'] },
   change: { label: 'Change', order: ['Reduce', 'Increase'] },
   mechanic: { label: 'Mechanic', order: ['Siphon', 'Cooldown'] },
+  transfer: { label: 'Transfers', order: ['Damage', 'Block', 'Energy'] },
+  counter: { label: 'Counter', order: ['Card Rerolls', 'Potion Rerolls', 'Changed option count', "Rerolls of an ally's card"] },
+  upgraded: { label: 'Upgraded', order: ['Relic', 'Slotted relic'] },
   room: { label: 'Room', order: ['Monster', 'Elite', 'Boss'] },
   target: { label: 'Target', order: ['Enemy', 'Self', 'Ally'] },
   action: { label: 'Choice', order: ['Prune', 'Cultivate'] },

@@ -95,7 +95,7 @@ public sealed class RustedWorkbench() : DiscombobulatorEvent("tinker_time")
         await LoseMaxHp(OverhaulHp);
 
         foreach (var relicId in candidates)
-            SlottedRelicUpgrades.Upgrade(Player, relicId);
+            SlottedRelicUpgrades.Upgrade(Player, relicId, Id.Entry);
 
         SetEventFinished(Page("OVERHAUL"));
     }

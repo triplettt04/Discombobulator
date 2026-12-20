@@ -12,7 +12,9 @@ public static class ModCombatHistory
 {
     private static CombatHistory History => CombatManager.Instance.History;
 
-    public static SiphonedEntry? Siphoned(DiscombobulatorSlottedRelic slottedRelic, Player player, AbstractModel? source)
+    /// <param name="pick">How the relic was picked, for analytics (see <see cref="ModAnalytics.SiphonPick"/>).</param>
+    public static SiphonedEntry? Siphoned(DiscombobulatorSlottedRelic slottedRelic, Player player, AbstractModel? source,
+        string pick = ModAnalytics.SiphonPick.Direct)
     {
         if (player.Creature.CombatState is not { } state)
             return null;
@@ -20,7 +22,7 @@ public static class ModCombatHistory
         var entry = new SiphonedEntry(slottedRelic, player, source,
             state.RoundNumber, state.CurrentSide, History, state.Players);
         History.Add(state, entry);
-        ModAnalytics.Siphoned(player, slottedRelic.RelicId, source);
+        ModAnalytics.Siphoned(player, slottedRelic.RelicId, source, pick);
         return entry;
     }
 
@@ -39,7 +41,7 @@ public static class ModCombatHistory
         var entry = new TransferredEntry(kind, giver, receivers, removed, added, player, source,
             state.RoundNumber, state.CurrentSide, History, state.Players);
         History.Add(state, entry);
-        ModAnalytics.Transferred(player, kind, (int)(added * receivers.Count));
+        ModAnalytics.Transferred(player, kind, added, giver, receivers, source);
         return entry;
     }
 
@@ -57,7 +59,7 @@ public static class ModCombatHistory
         var entry = new RerolledEntry(original, result, wasRandom, player, source,
             state.RoundNumber, state.CurrentSide, History, state.Players);
         History.Add(state, entry);
-        ModAnalytics.Rerolled(player, original, result, wasRandom, forced);
+        ModAnalytics.Rerolled(player, original, result, wasRandom, source, forced);
         return entry;
     }
 

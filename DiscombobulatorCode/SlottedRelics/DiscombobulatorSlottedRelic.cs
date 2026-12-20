@@ -410,12 +410,14 @@ public abstract class DiscombobulatorSlottedRelic(int maxCooldown, int currentCo
 
     public bool IsSiphoning { get; private set; } 
     
-    public virtual async Task Siphon(PlayerChoiceContext choiceContext, AbstractModel? source = null, bool ignoreCooldown = false)
+    /// <param name="pick">How the relic was picked, for analytics (<see cref="Analytics.ModAnalytics.SiphonPick"/>).</param>
+    public virtual async Task Siphon(PlayerChoiceContext choiceContext, AbstractModel? source = null, bool ignoreCooldown = false,
+        string pick = Analytics.ModAnalytics.SiphonPick.Direct)
     {
         if ((!ignoreCooldown && CurrentCooldown != 0) || IsSiphoning)
             return;
 
-        var entry = ModCombatHistory.Siphoned(this, Owner, source);
+        var entry = ModCombatHistory.Siphoned(this, Owner, source, pick);
 
         IsSiphoning = true;
         try

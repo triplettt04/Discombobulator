@@ -158,7 +158,7 @@ public sealed class RelicFence() : DiscombobulatorEvent("relic_trader")
         SlottedRelicsSpire.SlottedRelics[Player] = ids;
 
         while (SlottedRelicUpgrades.Level(Player, newRelic.Id) < newLevel &&
-               SlottedRelicUpgrades.Upgrade(Player, newRelic.Id)) { }
+               SlottedRelicUpgrades.Upgrade(Player, newRelic.Id, Id.Entry)) { }
 
         SlottedRelicModifications.IncreaseCooldown(Player, newRelic.Id, DynamicVars[CooldownKey].IntValue);
         TallyPick("trade_out", oldId);

@@ -27,7 +27,9 @@ namespace Discombobulator.DiscombobulatorCode.Commands;
 
 public class TransferCmd
 {
-    public readonly record struct TransferAmounts(string VarName, decimal Removed, decimal Added);
+    /// <param name="Bonuses">What added to <paramref name="Added"/> beyond what was removed (Overcharge, Counterweight), and how much each.</param>
+    public readonly record struct TransferAmounts(string VarName, decimal Removed, decimal Added,
+        IReadOnlyList<(AbstractModel Model, decimal Change)> Bonuses);
     
     public static bool CanTransferDamage(CardModel cardModel) => cardModel.Type == CardType.Attack;
     public static bool CanTransferBlock(CardModel cardModel) => cardModel.GainsBlock;
@@ -53,8 +55,17 @@ public class TransferCmd
     private static bool HasZeroValue(CardModel card, TransferKind kind) =>
         ReceivingVarName(card, kind) != null && StoredValue(card, kind) == 0;
 
-    public static decimal TransferBonus(Player player, TransferKind kind) =>
-        DiscombobulatorHooks.ModifyTransferBonus(player, kind, player.Creature.GetPower<OverchargePower>()?.Amount ?? 0);
+    public static decimal TransferBonus(Player player, TransferKind kind) => TransferBonus(player, kind, out _);
+
+    /// <param name="sources">Overcharge, then each hook listener that changed the bonus, with how much each added.</param>
+    public static decimal TransferBonus(Player player, TransferKind kind, out List<(AbstractModel Model, decimal Change)> sources)
+    {
+        var overcharge = player.Creature.GetPower<OverchargePower>();
+        decimal bonus = DiscombobulatorHooks.ModifyTransferBonus(player, kind, overcharge?.Amount ?? 0, out sources);
+        if (overcharge is { Amount: not 0 })
+            sources.Insert(0, (overcharge, overcharge.Amount));
+        return bonus;
+    }
     
     public static string? ReceivingVarName(CardModel card, TransferKind kind) => VarNames(card, kind).FirstOrDefault();
     
@@ -137,7 +148,9 @@ public class TransferCmd
             : player.Creature.HasPower<LoneSharkPower>() ? transferAmount
             : Math.Min(baseValue, transferAmount);
 
-        return new TransferAmounts(varName, removed, removed + TransferBonus(player, kind));
+        // The bonus' sources are read now: once the Transfer is in the combat history, "first Transfer" effects no longer apply
+        decimal bonus = TransferBonus(player, kind, out var bonuses);
+        return new TransferAmounts(varName, removed, removed + bonus, bonuses);
     }
     
     public static async Task Transfer(
@@ -274,6 +287,10 @@ public class TransferCmd
             RefreshOnTable(receivers);
             FlashInHand(receivers);
         }
+
+        if (receivers.Count > 0 && transfer.Added != 0)
+            foreach (var (model, change) in transfer.Bonuses)
+                Analytics.ModAnalytics.TransferBonus(player, kind, model, change * receivers.Count);
 
         await RecordTransfer(kind, giver, receivers, transfer.Removed, transfer.Added, choiceContext, player, source);
     }

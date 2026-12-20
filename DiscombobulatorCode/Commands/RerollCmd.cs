@@ -40,7 +40,7 @@ public class RerollCmd
         if (cardModifier == null)
             return;
 
-        List<CardModel> cards = GetRerollCards(card, player, cardModifier);
+        List<CardModel> cards = GetRerollCards(card, player, cardModifier, out var optionSources);
         if (cards.Count == 0)
             return;
 
@@ -52,7 +52,7 @@ public class RerollCmd
         else
         {
             chosenCard = await CardSelectCmd.FromChooseACardScreen(choiceContext, cards, player);
-            Analytics.ModAnalytics.RerollOptionsShown(player, cards, chosenCard);
+            Analytics.ModAnalytics.RerollOptionsShown(player, card, cards, chosenCard, optionSources);
         }
         
         if (chosenCard == null)
@@ -99,13 +99,23 @@ public class RerollCmd
         return result;
     }
 
+    /// <param name="optionSources">What changed how many options there are: Gardening Gloves, then each hook listener.</param>
     public static List<CardModel> GetRerollCards(
         CardModel card,
         Player player,
-        RerollModifier cardModifier)
+        RerollModifier cardModifier,
+        out List<AbstractModel> optionSources)
     {
-        int numCards = DiscombobulatorHooks.ModifyRerollOptions(player, card,
-            player.HasPower<GardeningGlovesPower>() ? GardeningGlovesPower.Options : cardModifier.CardSelection);
+        optionSources = [];
+        int baseOptions = cardModifier.CardSelection;
+        if (player.Creature.GetPower<GardeningGlovesPower>() is { } gloves)
+        {
+            if (GardeningGlovesPower.Options != baseOptions)
+                optionSources.Add(gloves);
+            baseOptions = GardeningGlovesPower.Options;
+        }
+        int numCards = DiscombobulatorHooks.ModifyRerollOptions(player, card, baseOptions, out var optionModifiers);
+        optionSources.AddRange(optionModifiers.Select(m => m.Model));
         List<CardModel> cards =
         [
             .. CardFactory.GetDistinctForCombat(

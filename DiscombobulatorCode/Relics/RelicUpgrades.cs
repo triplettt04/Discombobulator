@@ -59,14 +59,15 @@ public static class RelicUpgrades
     /// <summary>
     /// Upgrades a relic once and queues its one-time effect. Pass <paramref name="recordAnalytics"/> false for a
     /// relic that isn't owned yet (Black Star+, Shovel+): its effect then runs once it's obtained.
+    /// <paramref name="source"/> is what gave the upgrade, for analytics (<see cref="Analytics.ModAnalytics.RelicUpgraded"/>).
     /// </summary>
-    public static bool Upgrade(RelicModel relic, bool recordAnalytics = true)
+    public static bool Upgrade(RelicModel relic, bool recordAnalytics = true, string? source = null)
     {
         if (!CanUpgrade(relic))
             return false;
         SetLevel(relic, GetLevel(relic) + 1);
         if (recordAnalytics)
-            Analytics.ModAnalytics.RelicUpgraded(relic);
+            Analytics.ModAnalytics.RelicUpgraded(relic, source);
         if (RelicUpgradeRegistry.For(relic.Id) != null)
             SlottedRelicsSpire.PendingUpgradeEffects[relic]++;
         return true;
@@ -126,12 +127,12 @@ public static class RelicUpgrades
             await RunUpgradeEffects(relic);
     }
 
-    public static bool Upgrade(Player player, ModelId relicId)
+    public static bool Upgrade(Player player, ModelId relicId, string? source = null)
     {
         if (SlottedRelicCatalog.SlottedIds(player).Contains(relicId))
-            return SlottedRelicUpgrades.Upgrade(player, relicId);
+            return SlottedRelicUpgrades.Upgrade(player, relicId, source);
 
-        return player.Relics.FirstOrDefault(r => r.Id == relicId) is { } relic && Upgrade(relic);
+        return player.Relics.FirstOrDefault(r => r.Id == relicId) is { } relic && Upgrade(relic, source: source);
     }
 
     public static void TransferLevel(RelicModel from, RelicModel to)

@@ -76,13 +76,14 @@ public static class SlottedRelicUpgrades
     public static bool CanUpgrade(Player player, ModelId relicId) =>
         Level(player, relicId) < SlottedRelicCatalog.ForRelic(relicId).MaxUpgradeLevel;
 
-    public static bool Upgrade(Player player, ModelId relicId)
+    /// <param name="source">What gave the upgrade, for analytics (<see cref="Analytics.ModAnalytics.SlottedRelicUpgraded"/>).</param>
+    public static bool Upgrade(Player player, ModelId relicId, string? source = null)
     {
         if (!CanUpgrade(player, relicId))
             return false;
 
         SetLevel(player, relicId, Level(player, relicId) + 1);
-        Analytics.ModAnalytics.SlottedRelicUpgraded(player, relicId);
+        Analytics.ModAnalytics.SlottedRelicUpgraded(player, relicId, source);
         Relics.RelicUpgrades.QueueSlottedEffect(player, relicId);
 
         var orbs = player.PlayerCombatState?.OrbQueue.Orbs

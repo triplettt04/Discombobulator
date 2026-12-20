@@ -26,13 +26,13 @@ public class TinkerersPouch() : DiscombobulatorRelic
         if (index < availableRelics.Count)
         {
             var relic = availableRelics[index];
-            if (RelicUpgrades.Upgrade(relic))
+            if (RelicUpgrades.Upgrade(relic, source: Id.Entry))
                 RelicUpgradeVfx.PlayInventory(relic);
         }
         else
         {
             var relicId = availableSlottedRelics[index - availableRelics.Count];
-            if (SlottedRelicUpgrades.Upgrade(Owner, relicId))
+            if (SlottedRelicUpgrades.Upgrade(Owner, relicId, Id.Entry))
                 RelicUpgradeVfx.PlaySlotted(Owner, relicId);
         }
 

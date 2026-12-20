@@ -70,7 +70,7 @@ public class TouchOfOrobasUpgrade : CustomRelicUpgrade<TouchOfOrobas>
 
     protected override async Task OnUpgraded(TouchOfOrobas relic, int newLevel)
     {
-        if (UpgradableGivenRelic(relic) is not { } given || !RelicUpgrades.Upgrade(given))
+        if (UpgradableGivenRelic(relic) is not { } given || !RelicUpgrades.Upgrade(given, source: relic.Id.Entry))
             return;
         relic.Flash();
         await RelicUpgrades.RunUpgradeEffects(given);
