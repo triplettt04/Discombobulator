@@ -38,7 +38,6 @@ public class BoomerangShot() : DiscombobulatorCard(1,
             .FromCard(this, play)
             .Targeting(play.Target)
             .WithHitVfxNode(t => NStabVfx.Create(t, true))
-            .WithHitFx(tmpSfx: "blunt_attack.mp3")
             .Execute(choiceContext);
     }
 

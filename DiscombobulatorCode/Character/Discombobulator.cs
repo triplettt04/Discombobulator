@@ -1,6 +1,7 @@
 ﻿using BaseLib.Abstracts;
 using BaseLib.Patches.UI;
 using BaseLib.Utils.NodeFactories;
+using Discombobulator.DiscombobulatorCode.Audio;
 using Discombobulator.DiscombobulatorCode.Cards.Basic;
 using Discombobulator.DiscombobulatorCode.Extensions;
 using Discombobulator.DiscombobulatorCode.Relics.Basic;
@@ -50,6 +51,9 @@ public class Discombobulator : PlaceholderCharacterModel
     public override PotionPoolModel PotionPool => ModelDb.PotionPool<DiscombobulatorPotionPool>();
     
     public override int BaseOrbSlotCount => 3;
+
+    /// <summary> Contraption shot, sized to the attack. See <see cref="ContraptionSfx.CurrentAttackSfx"/>. </summary>
+    public override string CustomAttackSfx => ContraptionSfx.CurrentAttackSfx();
 
     /*  PlaceholderCharacterModel will utilize placeholder basegame assets for most of your character assets until you
         override all the other methods that define those assets.

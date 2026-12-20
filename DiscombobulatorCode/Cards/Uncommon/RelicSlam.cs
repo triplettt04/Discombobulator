@@ -8,6 +8,7 @@ using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.ValueProps;
+using Discombobulator.DiscombobulatorCode.Audio;
 
 namespace Discombobulator.DiscombobulatorCode.Cards.Uncommon;
 
@@ -31,6 +32,7 @@ public class RelicSlam() : DiscombobulatorCard(5,
             .FromCard(this, play)
             .Targeting(play.Target)
             .WithHitFx("vfx/vfx_attack_slash")
+            .WithSfxTier(SfxTier.Heavy)
             .Execute(choiceContext);
     }
 

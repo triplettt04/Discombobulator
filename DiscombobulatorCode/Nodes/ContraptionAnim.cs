@@ -1,3 +1,4 @@
+using Discombobulator.DiscombobulatorCode.Audio;
 using Godot;
 using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Commands;
@@ -8,7 +9,8 @@ namespace Discombobulator.DiscombobulatorCode.Nodes;
 
 /// <summary>
 /// Plays the Discombobulator's mechanic animations (Transfer / Siphon / Reroll) on his combat model.
-/// Visual only: each client plays it locally when the command runs, so it never affects game state.
+/// Each also pulls the lever (<see cref="ContraptionSfx.LeverPull"/>).
+/// Visual and audio only: each client plays it locally when the command runs, so it never affects game state.
 /// Does nothing for other characters or outside combat.
 /// </summary>
 public static class ContraptionAnim
@@ -27,6 +29,9 @@ public static class ContraptionAnim
             return;
         if (CombatManager.Instance is not { IsInProgress: true })
             return;
+
+        ContraptionSfx.PlayLever();
+
         if (NCombatRoom.Instance?.GetCreatureNode(player.Creature) is not { } creatureNode)
             return;
         if (FindTree(creatureNode) is not { } tree || !tree.HasAnimation(state))

@@ -7,6 +7,7 @@ using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.HoverTips;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.ValueProps;
+using Discombobulator.DiscombobulatorCode.Audio;
 
 namespace Discombobulator.DiscombobulatorCode.Cards.Uncommon;
 
@@ -38,6 +39,7 @@ public class Tremor() : DiscombobulatorCard(1,
             .FromCard(this, play)
             .Targeting(play.Target)
             .WithHitFx("vfx/vfx_attack_slash")
+            .WithSfxTier(SfxTier.Heavy)
             .Execute(choiceContext);
         
         await CreatureCmd.GainBlock(Owner.Creature, DynamicVars.Block, play, true);

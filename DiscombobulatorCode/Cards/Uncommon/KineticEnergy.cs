@@ -6,6 +6,7 @@ using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.HoverTips;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.ValueProps;
+using Discombobulator.DiscombobulatorCode.Audio;
 
 namespace Discombobulator.DiscombobulatorCode.Cards.Uncommon;
 
@@ -32,6 +33,7 @@ public class KineticEnergy() : DiscombobulatorCard(2,
             .FromCard(this, play)
             .Targeting(play.Target)
             .WithHitFx("vfx/vfx_attack_slash")
+            .WithSfxTier(SfxTier.Heavy)
             .Execute(choiceContext);
 
         await TransferCmd.TransferEnergy(this, choiceContext, play.Player, this);

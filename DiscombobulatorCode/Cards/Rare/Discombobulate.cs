@@ -11,6 +11,7 @@ using MegaCrit.Sts2.Core.HoverTips;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.ValueProps;
+using Discombobulator.DiscombobulatorCode.Audio;
 
 namespace Discombobulator.DiscombobulatorCode.Cards.Rare;
 
@@ -55,6 +56,7 @@ public class Discombobulate() : DiscombobulatorCard(3,
             .FromCard(this, play)
             .Targeting(play.Target)
             .WithHitFx("vfx/vfx_attack_slash")
+            .WithSfxTier(SfxTier.Biggest)
             .Execute(choiceContext);
     }
 

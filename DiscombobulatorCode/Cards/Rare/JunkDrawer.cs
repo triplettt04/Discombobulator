@@ -6,6 +6,7 @@ using MegaCrit.Sts2.Core.HoverTips;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.ValueProps;
+using Discombobulator.DiscombobulatorCode.Audio;
 
 namespace Discombobulator.DiscombobulatorCode.Cards.Rare;
 
@@ -29,7 +30,8 @@ public class JunkDrawer() : DiscombobulatorCard(1,
         await DamageCmd.Attack(DynamicVars.Damage.BaseValue)
             .FromCard(this, play)
             .TargetingAllOpponents(CombatState)
-            .WithHitFx("vfx/vfx_heavy_blunt", tmpSfx: "heavy_attack.mp3")
+            .WithHitFx("vfx/vfx_heavy_blunt")
+            .WithSfxTier(SfxTier.Heavy)
             .WithHitVfxSpawnedAtBase()
             .Execute(choiceContext);
         
