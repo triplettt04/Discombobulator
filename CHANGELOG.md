@@ -4,7 +4,7 @@
 * **Cards:**
   * `Pull The Lever` buffed/reworked from a 1-cost Skill with "Siphon 1(2)" -> 1-cost Attack with "Deal 4 damage. Siphon 1(2)".
   * `Distribution Module` reworked from "Transfers give to ALL eligible cards in your Hand" -> "Up to 6 Transferred damage and Block is also given to ALL eligible cards in your Hand".
-  * `Discombobulate` reworked from 3(2)-cost Attack with "Transfer damage from ALL Attacks in your Hand to this and deal damage multiplied by your number of Rerolls this combat. Exhaust." -> 3-cost Attack with "Transfer 4(6) damage from ALL Attacks in your Hand to this. Deal 0 damage for each of your Slotted relics".
+  * `Discombobulate` reworked from 3(2)-cost Attack with "Transfer damage from ALL Attacks in your Hand to this and deal damage multiplied by your number of Rerolls this combat. Exhaust." -> 3-cost Attack with "Transfer 3(4) damage from ALL Attacks in your Hand to this. Deal 0 damage for each of your Slotted relics".
   * `Jeer` buffed from "Draw 1 card. Apply 2(3) Vulnerable" -> "Draw 1(2) card. Apply 2 Vulnerable".
   * `Infused Shot` reduced rarity from Rare -> Uncommon.
   * `Overuse` buffed to be able to target Eternal cards.

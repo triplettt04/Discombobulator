@@ -303,7 +303,7 @@
   "DISCOMBOBULATOR-LOOMING_FRUIT_SLOTTED.title": "Looming Fruit",
   "DISCOMBOBULATOR-PRECARIOUS_SHEARS_SLOTTED.description": "[gold]Siphon:[/gold] Deal [blue]{Damage:diff()}[/blue] damage to a random enemy.",
   "DISCOMBOBULATOR-PRECARIOUS_SHEARS_SLOTTED.title": "Precarious Shears",
-  "DISCOMBOBULATOR-PRECISE_SCISSORS_SLOTTED.description": "[gold]Siphon:[/gold] Deal [blue]{ExtraDamage:diff()}[/blue] damage to a random enemy for each card in your [gold]Draw Pile[/gold].",
+  "DISCOMBOBULATOR-PRECISE_SCISSORS_SLOTTED.description": "[gold]Siphon:[/gold] Deal [blue]{Damage:diff()}[/blue] damage to a random enemy for each card in your [gold]Draw Pile[/gold].",
   "DISCOMBOBULATOR-PRECISE_SCISSORS_SLOTTED.preview": "Hits [blue]{Hits}[/blue] {Hits:plural:time|times}",
   "DISCOMBOBULATOR-PRECISE_SCISSORS_SLOTTED.title": "Precise Scissors",
   "DISCOMBOBULATOR-SCROLL_BOXES_SLOTTED.description": "[gold]Siphon:[/gold] Choose [blue]{Picks:diff()}[/blue] of [blue]{Options:diff()}[/blue] random cards to add into your [gold]Hand[/gold].",

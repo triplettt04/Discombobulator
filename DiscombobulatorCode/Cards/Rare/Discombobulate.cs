@@ -23,7 +23,7 @@ public class Discombobulate() : DiscombobulatorCard(3,
         new CalculationBaseVar(0),
         new ExtraDamageVar(1),
         new CalculatedDamageVar(ValueProp.Move).WithMultiplier((card, _) => PendingTransfer(card)),
-        new TransferVar(4),
+        new TransferVar(3),
         new CalculationExtraVar(1),
         new CalculatedHitCountVar("CalculatedHits").WithMultiplier((c, _) => 
             SlottedRelicCatalog.SlottedIds(c.Owner).Count - c.DynamicVars.CalculationBase.BaseValue)
@@ -62,7 +62,7 @@ public class Discombobulate() : DiscombobulatorCard(3,
 
     protected override void OnUpgrade()
     {
-        DynamicVars[TransferVar.Key].UpgradeValueBy(2);
+        DynamicVars[TransferVar.Key].UpgradeValueBy(1);
     }
     
     private static decimal PendingTransfer(CardModel card)
