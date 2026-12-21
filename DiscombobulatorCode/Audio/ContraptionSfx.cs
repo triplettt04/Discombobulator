@@ -31,15 +31,21 @@ public static class ContraptionSfx
     public const string ShotLarge = $"{Folder}/contraption_shot_large.mp3";
     public const string Explosion = $"{Folder}/explosion.mp3";
     public const string LeverPull = $"{Folder}/lever_pull.mp3";
+    public const string Siphon = $"{Folder}/siphon.mp3";
+    public const string Cast = $"{Folder}/cast.mp3";
+    public const string NoShot = $"{Folder}/no_shot.mp3";
 
     /// <summary> Final damage per hit (after Strength, Vulnerable, etc.) at which an attack sounds at least Heavy. </summary>
     public const decimal HeavyDamage = 15m;
 
     /// <summary> Final damage per hit at which an attack sounds Biggest. </summary>
-    public const decimal BiggestDamage = 30m;
+    public const decimal  BiggestDamage = 30m;
 
-    /// <summary> Lever pull for the contraption's mechanics (Siphon, Transfer, Reroll). </summary>
+    /// <summary> Lever pull for the contraption's Transfer and Reroll. </summary>
     public static void PlayLever() => SfxCmd.Play(LeverPull);
+
+    /// <summary> Siphoning a slotted relic. </summary>
+    public static void PlaySiphon() => SfxCmd.Play(Siphon, 0.7f);
 
     public static string PathFor(SfxTier tier) => tier switch
     {
@@ -85,20 +91,33 @@ public static class ContraptionSfx
 
     /// <summary>
     /// Sound for the Discombobulator's "Attack" animation, which the game plays once per hit.
-    /// The tier is the attack's floor raised by its final damage per hit, so every hit of a Biggest attack explodes.
+    /// A hit that deals 0 damage (before Block) plays <see cref="NoShot"/>, whatever the card's tier. Otherwise the tier is
+    /// the attack's floor raised by its final damage per hit, so every hit of a Biggest attack explodes.
     /// </summary>
     public static string CurrentAttackSfx()
     {
-        if (Active.Count == 0)
+        if (CurrentDiscombobulatorAttack() is not { } attack)
             return Shot;
 
-        var attack = Active[^1];
-        if (attack.Command.Attacker?.Player?.Character is not Character.Discombobulator)
-            return Shot;
+        decimal? damage = FinalDamagePerHit(attack.Command);
+        if (damage == 0m)
+            return NoShot;
 
-        var tier = (SfxTier)Math.Max((int)attack.Floor, (int)TierForDamage(FinalDamagePerHit(attack.Command)));
+        var tier = (SfxTier)Math.Max((int)attack.Floor, (int)TierForDamage(damage ?? 0m));
         return PathFor(tier);
     }
+
+    /// <summary>
+    /// Whether the Discombobulator's current hit deals 0 damage (before Block): the same hits that play
+    /// <see cref="NoShot"/>. The barrel doesn't flash on these.
+    /// </summary>
+    public static bool CurrentAttackIsNoShot() =>
+        CurrentDiscombobulatorAttack() is { } attack && FinalDamagePerHit(attack.Command) == 0m;
+
+    private static ActiveAttack? CurrentDiscombobulatorAttack() =>
+        Active.Count > 0 && Active[^1].Command.Attacker?.Player?.Character is Character.Discombobulator
+            ? Active[^1]
+            : null;
 
     private static readonly AccessTools.FieldRef<AttackCommand, decimal> DamagePerHit =
         AccessTools.FieldRefAccess<AttackCommand, decimal>("_damagePerHit");
@@ -114,15 +133,15 @@ public static class ContraptionSfx
 
     /// <summary>
     /// The damage one hit would deal to its hardest-hit target, using the same calculation the game runs when the hit lands
-    /// (before Block). Read-only: it's the calculation card previews use.
+    /// (before Block). Read-only: it's the calculation card previews use. Null if it can't be worked out.
     /// </summary>
-    private static decimal FinalDamagePerHit(AttackCommand command)
+    private static decimal? FinalDamagePerHit(AttackCommand command)
     {
         try
         {
             var targets = PossibleTargets(command).Where(c => c.IsAlive).ToList();
             if (targets.Count == 0)
-                return 0m;
+                return null;
 
             var dealer = command.Attacker;
             var runState = IRunState.GetFrom(targets.Append(dealer).OfType<Creature>());
@@ -146,7 +165,7 @@ public static class ContraptionSfx
                 _warnedDamageFailure = true;
                 MainFile.Logger.Warn($"Couldn't work out attack damage for its sound; using the card's tier. {e}");
             }
-            return 0m;
+            return null;
         }
     }
 

@@ -55,6 +55,9 @@ public class Discombobulator : PlaceholderCharacterModel
     /// <summary> Contraption shot, sized to the attack. See <see cref="ContraptionSfx.CurrentAttackSfx"/>. </summary>
     public override string CustomAttackSfx => ContraptionSfx.CurrentAttackSfx();
 
+    /// <summary> Plays on the "Cast" and "PowerUp" animations (the game's PowerUpSfx is CastSfx). </summary>
+    public override string CustomCastSfx => ContraptionSfx.Cast;
+
     /*  PlaceholderCharacterModel will utilize placeholder basegame assets for most of your character assets until you
         override all the other methods that define those assets.
         These are just some of the simplest assets, given some placeholders to differentiate your character with.

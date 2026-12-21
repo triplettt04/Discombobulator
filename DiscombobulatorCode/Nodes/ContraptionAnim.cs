@@ -2,6 +2,7 @@ using Discombobulator.DiscombobulatorCode.Audio;
 using Godot;
 using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Commands;
+using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.Nodes.Rooms;
 
@@ -9,7 +10,8 @@ namespace Discombobulator.DiscombobulatorCode.Nodes;
 
 /// <summary>
 /// Plays the Discombobulator's mechanic animations (Transfer / Siphon / Reroll) on his combat model.
-/// Each also pulls the lever (<see cref="ContraptionSfx.LeverPull"/>).
+/// Each also plays its sound: <see cref="ContraptionSfx.Siphon"/> for Siphon, <see cref="ContraptionSfx.LeverPull"/>
+/// for Transfer and Reroll.
 /// Visual and audio only: each client plays it locally when the command runs, so it never affects game state.
 /// Does nothing for other characters or outside combat.
 /// </summary>
@@ -30,7 +32,10 @@ public static class ContraptionAnim
         if (CombatManager.Instance is not { IsInProgress: true })
             return;
 
-        ContraptionSfx.PlayLever();
+        if (state == Siphon)
+            ContraptionSfx.PlaySiphon();
+        else
+            ContraptionSfx.PlayLever();
 
         if (NCombatRoom.Instance?.GetCreatureNode(player.Creature) is not { } creatureNode)
             return;
@@ -44,6 +49,18 @@ public static class ContraptionAnim
             playback.Travel(state);
 
         await Cmd.CustomScaledWait(Mathf.Min(waitTime * 0.5f, 0.25f), waitTime);
+    }
+
+    /// <summary>
+    /// Shows or hides the "bang" next to the barrel for the next shot. The attack animation still toggles the
+    /// muzzle_flash node itself; this hides the sprite inside it, so the animation's timing is untouched.
+    /// </summary>
+    public static void SetMuzzleFlash(Creature creature, bool shown)
+    {
+        if (NCombatRoom.Instance?.GetCreatureNode(creature) is not { } creatureNode)
+            return;
+        if (creatureNode.FindChild("muzzle_flash", true, false)?.GetNodeOrNull<CanvasItem>("Sprite") is { } sprite)
+            sprite.Visible = shown;
     }
 
     private static AnimationTree? FindTree(Node node)
