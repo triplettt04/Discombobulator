@@ -208,8 +208,14 @@ public class SeaGlassUpgrade : RepeatPickupUpgrade<SeaGlass>
 public class SignetRingUpgrade : RepeatPickupUpgrade<SignetRing>;
 public class StrawberryUpgrade : RepeatPickupUpgrade<Strawberry>;
 public class TriBoomerangUpgrade : RepeatPickupUpgrade<TriBoomerang>;
-public class WarPaintUpgrade : RepeatPickupUpgrade<WarPaint>;
-public class WhetstoneUpgrade : RepeatPickupUpgrade<Whetstone>;
+public class WarPaintUpgrade : RepeatPickupUpgrade<WarPaint>
+{
+    protected override IEnumerable<string> HalvedVars(WarPaint relic) => [];
+}
+public class WhetstoneUpgrade : RepeatPickupUpgrade<Whetstone>
+{
+    protected override IEnumerable<string> HalvedVars(Whetstone relic) => [];
+}
 public class YummyCookieUpgrade : RepeatPickupUpgrade<YummyCookie>;
 
 /// <summary> A pickup relic that repeats its pickup only once (one upgrade). </summary>
