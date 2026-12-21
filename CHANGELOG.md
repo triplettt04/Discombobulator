@@ -62,11 +62,11 @@
 ### Visual Changes
 * Removed the "No potions to Reroll" thinking bubble when `Shake And Stir` is played with no potions.
 * Upgraded relics with one-time effects now show the effect in the hovertip in the top bar.
-* \[Multiplayer\] Combat positioning improved so you're centered against Kaiser Crab and your relic slots don't overlap with enemies.
 * Slotted relics now have different glow colors for Siphons (gold) and Cooldown (magenta).
 * Selecting a Slotted relic to change its Cooldown now previews its new Cooldown in green.
 * Slotted relics now show their glow for the entire duration of the effect (ex. while you're in a card selection prompt).
 * While peeking in combat, the peek button moves to the top left so it doesn't cover your Slotted relics.
+* \[Multiplayer\] Combat positioning improved so you're centered against Kaiser Crab and your relic slots don't overlap with enemies.
 
 ### Bug Fixes
 * `Hit and Hide` now applies any attack powers (ex. `Vigor`) to every hit, not only the first hit.
