@@ -1,57 +1,76 @@
-﻿# The Discombobulator: Slay The Spire 2
-A lost gnome clings to his trusty contraption, constantly tinkering to adapt his resources to his advantage as he journeys up the Spire.
+﻿# The Discombobulator 
+A Slay The Spire 2 character mod which adds **The Discombobulator**, a lost gnome tinkering with his trusty contraption as he journeys up the Spire.
+* **Upgrade your relics** or slot them instead for more powerful effects in combat.
+* **Transfer damage/block to your most impactful cards** while choosing whether to exhaust or bolster the rest.
+* **Adapt to ever-changing cards**, planning what they should do the next time they're played.
 
-This Slay the Spire 2 mod introduces a new character with typical additions like cards, relics, potions, and events, as well as new functionality like upgrading relics and slotting relics to be used in combat instead.
-
-Some highlights:
+Includes:
 * **91** character cards (same amount as base game characters)
-* **300+** slotted relic variants of base game relics
-* **15+** new relics (and their slotted variants)
+* **300+** relic upgrades and slotted variants
+* **15+** new relics with slotted variants
 * **5+** potions
 * **10+** events
 * Full keyboard/controller support
 * Full multiplayer support
 
-This mod is still in active development, including all visual assets. It is only available on the beta branch.
+![Select.png](Discombobulator/images/showcase/Select.png)
 
 ## New Mechanics
-### Slotted Relics
-Relics have a new variant called Slotted relics! They go into The Discombobulator's contraption, disabling their normal relic effect in exchange for a powerful in-combat effect.
+### Slotting and Upgrading Relics
+The Discombobulator's contraption tinkers with relics, altering them to improve their unique effects. You can slot a relic into the contraption to disable its normal effect in exchange for a powerful in-combat effect.
 
-Some interesting gameplay opportunities by slotting relics:
-* Use their more powerful effect in combat
-* Avoid (or delay) relic downsides
-* Restart the counter on relic upsides
+![Slot.png](Discombobulator/images/showcase/Slot.png)
 
-*\<Input image of slotted relics in combat\>*
+Slotted relics must be **Siphoned** (by cards, potions, etc.), then they go into a **Cooldown** for some number of turns.
 
-Slotted relics must be **Siphoned** (by cards, potions, etc.) to use their effect, then they go into a **Cooldown** for n turns, where n can range from 0 (ie. can be immediately Siphoned again) to infinity (which usually means once per combat).
+![Combat_Slotted.png](Discombobulator/images/showcase/Combat_Slotted.png)
 
-*\<Input image of slotted relic with hovertip\>*
+The Discombobulator starts with 3 relic slots and can purchase more from The Merchant. There, he can also upgrade his relics and Slotted relics.
 
-The Discombobulator starts with 3 relic slots, much like The Defect's orb slots, and he can purchase new ones from The Merchant. There, he can also upgrade his relics and Slotted relics.
+![Merchant.png](Discombobulator/images/showcase/Merchant.png)
 
-*\<Input image of Merchant with new options\>*
+![Upgrade.png](Discombobulator/images/showcase/Upgrade.png)
 
 ### Transfer
-Transfer damage and block between cards to stack up values where you need them.
+Transfer damage and block between cards to stack up values where you need them and do more damage with less energy.
 
-*\<Input image of transferred damage to multi-hit\>*
+![Transfer.png](Discombobulator/images/showcase/Transfer.png)
 
 ### Reroll
-When you play a card with **Reroll**, you must choose a new card for it to permanently transform into. And that new card... has Reroll!
+When you play a card with **Reroll**, you must choose a new card for it to permanently transform into. And that new card... has Reroll! Adapt to ever-changing cards, using various Powers and Relics to help you control what will be Rerolled next.
 
-*\<Input image of Reroll card with hovertip\>*
+![Reroll_1.png](Discombobulator/images/showcase/Reroll_1.png)
 
-Manage The Discombobulator's tinkering chaos by gathering powers and relics that help improve your odds of getting the exact card you want at the right time.
+![Reroll_2.png](Discombobulator/images/showcase/Reroll_2.png)
 
 ### Mushroom / Herb
-Why give one debuff to enemies when you can give them all? Give enemies **Mushrooms** to apply a random debuff at the start of your turn. Stack them up on an enemy so they get more debuffs every turn! Or, eat **Herbs** yourself to apply a random buff at the start of your turn.
+Stack up **Mushrooms** on enemies to give them random debuffs at the start of your turn. Or stack up **Herbs** on you or your allies for random buffs! 
 
-*\<Input image of enemy with a bunch of debuffs\>*
+![Mushroom.png](Discombobulator/images/showcase/Mushroom.png)
 
-## Playstyle
-The Discombobulator is intended to support a wide range of playstyles while always making you adapt your slotted relics just as much as you adapt your deck construction based on how each run is going. There are ways to set up combo decks (small decks, infinite energy/draw, one-turn-kill), balanced midrange decks, and greedy attrition decks.
+## Installation
+Steam workshop is the preferred install method, as it will automatically install dependencies. Otherwise, you can follow the manual install:
 
-## Feedback
-Feedback is always welcome! Feel free to reach out here or leave a comment in Steam Workshop (coming soon).
+1. Download Baselib ([Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3737335127) // [GitHub](https://github.com/Alchyr/BaseLib-StS2))
+2. Download ArtRoller ([Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3809560508) // [GitHub](https://github.com/Shadowfall-Team/ArtRoller/tree/main))
+3. Download the zip from the [latest release](https://github.com/triplettt04/Discombobulator/releases) of this mod.
+4. Extract all into the `/mods` folder of your game.
+
+## Disclaimer
+This mod is still in active development and is only available on the beta branch.
+
+### Analytics
+You may opt in to share run analytics to help balance the mod. I plan to spin up a site once I have some run data to analyze and share.
+
+Alternatively, you may choose to store the analytics locally if you're interested in reviewing your own run data. Find it at:
+* Windows: `%APPDATA%\SlayTheSpire2\<platform>\<account id>\mod_data\discombobulator-<hash>\data\`
+* Mac: `~/Library/Application Support/SlayTheSpire2/<platform>/<account id>/mod_data/discombobulator-<hash>/data/`
+
+### Visual assets
+For visual assets, this mod will depend on [ArtRoller](https://github.com/Shadowfall-Team/ArtRoller/tree/main) until a (potential) future state where custom mod art is included. I'm not an artist, so greatly appreciate/welcome any help if interested.
+
+### Localization
+Currently only available in English, but contributions are welcome!
+
+### Feedback
+Feedback is always welcome! Feel free to reach out here or leave a comment in Steam Workshop.
