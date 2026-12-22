@@ -128,9 +128,10 @@ public class SiphonCmd
     {
         using var chain = BeginChain(player);
         DiscombobulatorSlottedRelic? chosen;
+        string pick;
         try
         {
-            (chosen, _) = await SelectSlottedRelic(
+            (chosen, pick) = await SelectSlottedRelic(
                 choiceContext,
                 player,
                 r => CanReduceCooldown(r, type) && !IsSelf(r, source),
@@ -159,8 +160,17 @@ public class SiphonCmd
             return;
         }
 
-        ReduceCooldown(chosen, type, (int)amount, source);
+        bool changed = ReduceCooldown(chosen, type, (int)amount, source);
+
+        // Inside an outer chain, a Siphon or another pick may follow at once and hide the Cooldown glow (a Siphon turns
+        // it gold, a pick suspends it). The player didn't choose this relic, so let them see which one it was first.
+        if (changed && pick != Analytics.ModAnalytics.SiphonPick.Chosen && IsNestedInChain(player))
+            await SiphonTiming.WaitAfterAutoPick();
     }
+
+    /// <summary> Whether the command running now (which opened a chain itself) is part of a larger one. </summary>
+    private static bool IsNestedInChain(Player player) =>
+        Chains.TryGetValue(player, out var chain) && chain.Depth > 1;
 
     /// <summary> Per-player state for the Siphon/Cooldown chain currently resolving (see <see cref="BeginChain"/>). </summary>
     private sealed class SiphonChain(object? combat)
