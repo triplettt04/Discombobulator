@@ -3,23 +3,39 @@
 //   node scripts/import-jsonl.mjs [path/to/runs.jsonl] --remote --url <url>  the deployed Worker's /runs url
 // --remote posts each row to the Worker, which validates and stores it like a player's upload (a long run is too big
 // to inline in a D1 SQL statement). --url defaults to the DISCOMBOBULATOR_ANALYTICS_URL environment variable.
+// Without a path, it reads every runs.jsonl the mod has written on this computer, one per game account.
 // Rows already present (same run_id) are skipped, so re-importing is safe.
 import { createHash, randomUUID } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 import { rowProblem } from '../src/row.mjs';
 
 const args = process.argv.slice(2);
 const remote = args.includes('--remote');
 const urlIndex = args.indexOf('--url');
 const url = urlIndex >= 0 ? args[urlIndex + 1] : process.env.DISCOMBOBULATOR_ANALYTICS_URL;
-const defaultPath = join(process.env.APPDATA ?? '', 'SlayTheSpire2', 'discombobulator_analytics', 'runs.jsonl');
-const path = args.find((a, i) => !a.startsWith('--') && args[i - 1] !== '--url') ?? defaultPath;
+const userFolder = join(process.env.APPDATA ?? '', 'SlayTheSpire2');
+const givenPath = args.find((a, i) => !a.startsWith('--') && args[i - 1] !== '--url');
 
-if (!existsSync(path)) {
-  console.error(`No runs file at ${path}. Finish a Discombobulator run with the game's Upload Data setting on first.`);
+const subfolders = (folder) =>
+  existsSync(folder)
+    ? readdirSync(folder, { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => join(folder, e.name))
+    : [];
+
+// The mod's ModStorage folder is <platform>/<account id>/mod_data/discombobulator-<hash>
+const defaultPaths = () =>
+  subfolders(userFolder)
+    .flatMap(subfolders)
+    .flatMap((account) => subfolders(join(account, 'mod_data')))
+    .filter((folder) => /^discombobulator-[0-9a-f]+$/.test(basename(folder)))
+    .map((folder) => join(folder, 'data', 'runs.jsonl'));
+
+const paths = (givenPath ? [givenPath] : defaultPaths()).filter((path) => existsSync(path));
+
+if (paths.length === 0) {
+  console.error(`No runs file at ${givenPath ?? userFolder}. Finish a Discombobulator run with the game's Upload Data setting on first.`);
   process.exit(1);
 }
 if (remote && !url) {
@@ -33,7 +49,7 @@ const withRunId = (run, line) =>
 
 const rows = [];
 const problems = new Map();
-for (const line of readFileSync(path, 'utf8').split('\n')) {
+for (const line of paths.flatMap((path) => readFileSync(path, 'utf8').split('\n'))) {
   if (!line.trim()) continue;
   let run;
   try {
@@ -51,7 +67,7 @@ for (const line of readFileSync(path, 'utf8').split('\n')) {
   rows.push(run);
 }
 for (const [problem, count] of problems) console.warn(`Skipped ${count} row(s): ${problem}`);
-console.log(`Importing ${rows.length} run(s) from ${path} into the ${remote ? 'deployed' : 'local'} database...`);
+console.log(`Importing ${rows.length} run(s) from ${paths.join(', ')} into the ${remote ? 'deployed' : 'local'} database...`);
 
 if (remote) {
   const counts = { stored: 0, present: 0, failed: 0 };

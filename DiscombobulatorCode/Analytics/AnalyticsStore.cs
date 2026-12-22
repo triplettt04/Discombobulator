@@ -1,66 +1,62 @@
-using Godot;
+using MegaCrit.Sts2.Core.Modding;
 
 namespace Discombobulator.DiscombobulatorCode.Analytics;
 
 /// <summary>
-/// Analytics files on this computer, under user://discombobulator_analytics:
+/// Analytics files on this computer, in the mod's <see cref="ModStorage"/> folder:
 /// runs.jsonl and last_run.json (every run and the latest one, kept when "Keep Run Stats on This Computer" is on)
 /// and pending/ (uploads to retry).
-/// Never throws: a failure is logged and dropped.
+/// Never throws: a failure is logged and dropped. ModStorage logs why a call was refused.
 /// </summary>
 internal static class AnalyticsStore
 {
     private const int MaxPending = 20;
+    private const string RunsFile = "runs.jsonl";
+    private const string LastRunFile = "last_run.json";
+    private const string PendingFolder = "pending";
 
     private static readonly object Lock = new();
 
-    public static string Folder => ProjectSettings.GlobalizePath("user://discombobulator_analytics");
-    private static string PendingFolder => Path.Combine(Folder, "pending");
-    public static string RunsFile => Path.Combine(Folder, "runs.jsonl");
-
-    public static void AppendRun(string row) => Safely("save the run", () =>
+    public static void AppendRun(string row) => Safely("save the run", storage =>
     {
-        File.AppendAllText(RunsFile, row + "\n");
-        MainFile.Logger.Info($"Discombobulator analytics: run saved to {RunsFile}");
+        if (storage.AppendText(RunsFile, row + "\n"))
+            MainFile.Logger.Info($"Discombobulator analytics: run saved to {RunsFile} in the mod's data folder.");
     });
 
     public static void WriteLastRun(string row) =>
-        Safely("write last_run.json", () => File.WriteAllText(Path.Combine(Folder, "last_run.json"), row));
+        Safely($"write {LastRunFile}", storage => storage.WriteText(LastRunFile, row));
 
-    public static void AddPending(string row) => Safely("queue the upload", () =>
+    public static void AddPending(string row) => Safely("queue the upload", storage =>
     {
-        Directory.CreateDirectory(PendingFolder);
-        var files = Directory.GetFiles(PendingFolder, "*.json").Order().ToList();
+        // Names start with the time, so this is oldest first
+        var files = storage.List(PendingFolder).Order(StringComparer.Ordinal).ToList();
         // Keep the newest runs when the queue is full
         foreach (var old in files.Take(Math.Max(0, files.Count - MaxPending + 1)))
-            File.Delete(old);
-        File.WriteAllText(Path.Combine(PendingFolder, $"{DateTime.UtcNow:yyyyMMddHHmmssfff}-{Guid.NewGuid():N}.json"), row);
+            storage.Delete(old);
+        storage.WriteText($"{PendingFolder}/{DateTime.UtcNow:yyyyMMddHHmmssfff}-{Guid.NewGuid():N}.json", row);
     });
 
-    public static List<(string Path, string Row)> Pending()
+    /// <summary> The queued uploads, oldest first. Name is what <see cref="RemovePending"/> takes. </summary>
+    public static List<(string Name, string Row)> Pending()
     {
         var result = new List<(string, string)>();
-        Safely("read queued uploads", () =>
+        Safely("read queued uploads", storage =>
         {
-            if (!Directory.Exists(PendingFolder))
-                return;
-            foreach (var file in Directory.GetFiles(PendingFolder, "*.json").Order())
-                result.Add((file, File.ReadAllText(file)));
+            foreach (var name in storage.List(PendingFolder).Order(StringComparer.Ordinal))
+                if (storage.ReadText(name) is { } row)
+                    result.Add((name, row));
         });
         return result;
     }
 
-    public static void RemovePending(string path) => Safely("remove a queued upload", () => File.Delete(path));
+    public static void RemovePending(string name) => Safely("remove a queued upload", storage => storage.Delete(name));
 
-    private static void Safely(string what, Action action)
+    private static void Safely(string what, Action<ModStorage> action)
     {
         try
         {
             lock (Lock)
-            {
-                Directory.CreateDirectory(Folder);
-                action();
-            }
+                action(ModStorage.For(MainFile.ModId));
         }
         catch (Exception e)
         {

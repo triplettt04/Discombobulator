@@ -8,8 +8,8 @@ Where the row goes:
 
 | Setting (mod config → Analytics) | Effect |
 |---|---|
-| Keep Run Stats on This Computer (on by default) | Appends the row to `%APPDATA%\SlayTheSpire2\discombobulator_analytics\runs.jsonl`, and writes it to `last_run.json` so you can check what was built |
-| Share Anonymous Run Analytics (off until the player opts in) | Posts the row to the Worker in this folder. A post that fails for a reason worth retrying (offline, rate limited, server error) is queued in `pending\` and retried after the next successful upload or the next time the Discombobulator is picked. So is a row whose schema the Worker doesn't know yet (it answers 422): it waits in the queue, which keeps the newest 20 rows, until the Worker is redeployed |
+| Keep Run Stats on This Computer (on by default) | Appends the row to `runs.jsonl` in the mod's `ModStorage` folder, `%APPDATA%\SlayTheSpire2\<platform>\<account id>\mod_data\discombobulator-<hash>\data\` (on a Mac, `~/Library/Application Support/SlayTheSpire2/` followed by the same folders), and writes it to `last_run.json` there so you can check what was built. Before 0.4.0 these files were in `%APPDATA%\SlayTheSpire2\discombobulator_analytics\`; the mod leaves the old ones where they are |
+| Share Anonymous Run Analytics (off until the player opts in) | Posts the row to the Worker in this folder. A post that fails for a reason worth retrying (offline, rate limited, server error) is queued in `pending\` in the same folder and retried after the next successful upload or the next time the Discombobulator is picked. So is a row whose schema the Worker doesn't know yet (it answers 422): it waits in the queue, which keeps the newest 20 rows, until the Worker is redeployed |
 | Copy Analytics ID | Copies the player's `player_hash`, so they can ask for their rows to be deleted |
 
 The Share toggle, the Copy button, the consent prompt and uploads all stay hidden or dormant until `DeployedRunsUrl` in `DiscombobulatorCode/Analytics/AnalyticsEndpoint.cs` is set.
@@ -72,9 +72,17 @@ The Worker is deployed as `runs` at `https://runs.discombobulator-analytics.work
 | `npm run migrate` (remote), `npm run migrate:local` | Applies new files in `migrations/` |
 | `npm run deploy` (remote) | Deploys the Worker in `src/` |
 | `npm run report` (remote), `npm run report:local` | Writes one CSV per query in `queries/` to `reports/` |
-| `npm run import:local` | Loads your own `runs.jsonl` into the local database, which needs no Cloudflare account. Add `-- --remote --url <DeployedRunsUrl>` to post it to the Worker instead. Rows are tagged `source = 'local'`, rows that fail `src/row.mjs` are skipped and counted, and rows already present are skipped |
+| `npm run import:local` | Loads your own `runs.jsonl` files (one per game account) into the local database, which needs no Cloudflare account. Add `-- --remote --url <DeployedRunsUrl>` to post it to the Worker instead. Rows are tagged `source = 'local'`, rows that fail `src/row.mjs` are skipped and counted, and rows already present are skipped |
 | `npx wrangler d1 execute discombobulator-analytics --remote --command "…"` | Ad-hoc SQL. Use `--local` for the local database |
 | `npm run dev` | Runs the Worker locally. Start the game with `DISCOMBOBULATOR_ANALYTICS_URL=http://localhost:8787/runs` to send runs to it |
+
+**On a Mac**, `npm run import:local` can't find your runs by itself, because it looks in the Windows `%APPDATA%` folder. Pass the path to `runs.jsonl` instead, once per game account:
+
+```sh
+npm run import:local -- ~/Library/Application\ Support/SlayTheSpire2/<platform>/<account id>/mod_data/discombobulator-<hash>/data/runs.jsonl
+```
+
+Replace the parts in `<>` with the folder names on your Mac (`<platform>` is `steam` for Steam players). `Library` is hidden in Finder: use **Go → Go to Folder** and paste `~/Library/Application Support/SlayTheSpire2`. To post to the Worker, add `--remote --url <DeployedRunsUrl>` after the path.
 
 To set it up on another Cloudflare account: `npx wrangler d1 create discombobulator-analytics`, paste the printed id into `database_id` in `wrangler.toml`, then `npm run migrate`, `npm run deploy`, and put the printed URL plus `/runs` in `DeployedRunsUrl`.
 

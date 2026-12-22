@@ -8,7 +8,7 @@
   "DISCOMBOBULATOR-SHOW_REROLL_DIE.hover.desc": "Shows an animated die on top of cards that have [gold]Reroll[/gold].\nCan help remind you when a card is permanent or not.",
   "DISCOMBOBULATOR-ANALYTICS.title": "Analytics",
   "DISCOMBOBULATOR-SAVE_RUNS_LOCALLY.title": "Save Run Stats on This Computer",
-  "DISCOMBOBULATOR-SAVE_RUNS_LOCALLY.hover.desc": "Saves a summary of each Discombobulator run to the game's user folder (discombobulator_analytics/runs.jsonl).\nOnly works when the game's Upload Data setting is on.",
+  "DISCOMBOBULATOR-SAVE_RUNS_LOCALLY.hover.desc": "Saves a summary of each Discombobulator run to the mod's data folder (runs.jsonl).\nOnly works when the game's Upload Data setting is on.",
   "DISCOMBOBULATOR-ANALYTICS_ENABLED.title": "Share Anonymous Run Analytics",
   "DISCOMBOBULATOR-ANALYTICS_ENABLED.hover.desc": "Sends anonymous Discombobulator run results to help balance the mod. Only works when the game's Upload Data setting is on.",
   "DISCOMBOBULATOR-COPY_ANALYTICS_ID.title": "Copy Analytics ID",

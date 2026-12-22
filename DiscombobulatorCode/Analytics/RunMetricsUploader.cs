@@ -45,13 +45,13 @@ internal static class RunMetricsUploader
             RetryPending(); // We're online: a good moment to send what's queued
     }
 
-    private static async Task RetryAll(List<(string Path, string Row)> pending)
+    private static async Task RetryAll(List<(string Name, string Row)> pending)
     {
         _retrying = true;
         try
         {
             MainFile.Logger.Info($"Discombobulator analytics: retrying {pending.Count} queued upload(s).");
-            foreach (var (path, row) in pending)
+            foreach (var (name, row) in pending)
             {
                 switch (await Send(row))
                 {
@@ -60,7 +60,7 @@ internal static class RunMetricsUploader
                     case Outcome.Hold:
                         continue;
                     default:
-                        AnalyticsStore.RemovePending(path);
+                        AnalyticsStore.RemovePending(name);
                         break;
                 }
             }
