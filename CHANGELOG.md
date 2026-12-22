@@ -8,6 +8,8 @@
   * `Jeer` buffed from "Draw 1 card. Apply 2(3) Vulnerable" -> "Draw 1(2) card. Apply 2 Vulnerable".
   * `Infused Shot` reduced rarity from Rare -> Uncommon.
   * `Overuse` buffed to be able to target Eternal cards.
+  * `Magnetic Dice` nerfed from a 1-cost Power that gains Innate when upgraded -> 2(1)-cost Power.
+  * `Rigged System` buffed from a 2(1)-cost Power -> 1-cost Power with Ethereal until upgraded. 
   * \[Multiplayer\] `Sap` buffed from "Give another player 2 Mushrooms. Gain 3(4) Strength" -> "Give another player 2 Mushrooms. Gain 4(6) Strength".
   * \[Multiplayer\] `Get You Hooked` buffed from 1(0)-cost Skill with "Choose a player to add Reroll: Rare Attack to a card in their Hand. Exhaust" -> 0-cost Skill with "Choose a player to add Reroll: Rare Attack to a playable card in their Hand. Exhaust" (upgrade performs the Reroll instead of just adding Reroll and can be applied to non-playable cards as well).
 * **Relics:**

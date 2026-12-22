@@ -8,14 +8,16 @@ using MegaCrit.Sts2.Core.HoverTips;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models;
 
-namespace Discombobulator.DiscombobulatorCode.Cards.Uncommon;
+namespace Discombobulator.DiscombobulatorCode.Cards.Rare;
 
-public class RiggedSystem() : DiscombobulatorCard(2,
+public class RiggedSystem() : DiscombobulatorCard(1,
     CardType.Power, CardRarity.Rare,
     TargetType.Self)
 {
     protected override IEnumerable<DynamicVar> CanonicalVars => [new PowerVar<RiggedSystemPower>(1)];
-    
+
+    public override IEnumerable<CardKeyword> CanonicalKeywords => [CardKeyword.Ethereal];
+
     protected override IEnumerable<IHoverTip> ExtraHoverTips => [HoverTipFactory.FromKeyword(DiscombobulatorKeywords.Reroll)];
 
     protected override async Task OnPlay(
@@ -38,6 +40,6 @@ public class RiggedSystem() : DiscombobulatorCard(2,
 
     protected override void OnUpgrade()
     {
-        EnergyCost.UpgradeBy(-1);
+        RemoveKeyword(CardKeyword.Ethereal);
     }
 }

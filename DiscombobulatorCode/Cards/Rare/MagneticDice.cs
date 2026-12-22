@@ -8,7 +8,7 @@ using MegaCrit.Sts2.Core.Localization.DynamicVars;
 
 namespace Discombobulator.DiscombobulatorCode.Cards.Rare;
 
-public class MagneticDice() : DiscombobulatorCard(1,
+public class MagneticDice() : DiscombobulatorCard(2,
     CardType.Power, CardRarity.Rare,
     TargetType.Self)
 {
@@ -30,6 +30,6 @@ public class MagneticDice() : DiscombobulatorCard(1,
 
     protected override void OnUpgrade()
     {
-        AddKeyword(CardKeyword.Innate);
+        EnergyCost.UpgradeBy(-1);
     }
 }
