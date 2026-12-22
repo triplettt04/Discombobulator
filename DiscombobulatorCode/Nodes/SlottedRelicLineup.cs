@@ -12,7 +12,8 @@ namespace Discombobulator.DiscombobulatorCode.Nodes;
 /// <summary>
 /// The player's character with their relic slots (orbs) around it, as shown outside combat.
 /// Used by <see cref="SlotRelicScreen"/> (rest site) and <see cref="SlottedRelicViewScreen"/> (top bar).
-/// Filled slots show the relic's merged tip (<see cref="SlottedRelicTips.ForSlot"/>).
+/// Filled slots show the relic's merged tip (<see cref="SlottedRelicTips.ForSlot"/>), empty ones
+/// <see cref="SlottedRelicTips.EmptySlot"/>.
 /// </summary>
 public static class SlottedRelicLineup
 {
@@ -98,7 +99,10 @@ public static class SlottedRelicLineup
                 NodeHoverTips.Set(orb, [SlottedRelicTips.ForSlot(player, current)]);
             }
             else
+            {
                 HideOrbValues(orb);
+                NodeHoverTips.Set(orb, [SlottedRelicTips.EmptySlot]);
+            }
 
             slots.Add(new Slot(orb, current));
         }

@@ -21,6 +21,11 @@ public static class SlottedRelicTips
     // BaseLib's "from which mod" line, which stays at the very end of a tip.
     private const string ModSourceTag = "[color=#8a8a8a]";
 
+    /// <summary> Tip for an empty relic slot, instead of the base game's "Orb Slot" one. </summary>
+    public static IHoverTip EmptySlot => new HoverTip(
+        new LocString(SectionLocTable, "DISCOMBOBULATOR-EMPTY_RELIC_SLOT.title"),
+        new LocString(SectionLocTable, "DISCOMBOBULATOR-EMPTY_RELIC_SLOT.description"));
+
     /// <summary> The relic's main tip: normal description plus its "Slotted" section (or "can't be slotted"). </summary>
     public static IHoverTip Merged(RelicModel relic) => Merge(relic.HoverTip, relic);
 

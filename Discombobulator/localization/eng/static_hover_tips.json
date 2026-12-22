@@ -1,4 +1,6 @@
 {
+  "DISCOMBOBULATOR-EMPTY_RELIC_SLOT.description": "Relics can be put in these slots.",
+  "DISCOMBOBULATOR-EMPTY_RELIC_SLOT.title": "Relic Slot",
   "DISCOMBOBULATOR-SLOTTED.description": "Disables a relic's normal effects to be used in combat instead.",
   "DISCOMBOBULATOR-SLOTTED.title": "Slotted",
   "DISCOMBOBULATOR-SLOTTED_SECTION.header": "[b][font_size=22][gold]Slotted[/gold][/font_size][/b]",
