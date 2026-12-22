@@ -28,7 +28,7 @@ public class FluidMovement() : DiscombobulatorCard(1,
     {
         await CreatureCmd.GainBlock(Owner.Creature, DynamicVars.Block, play);
 
-        DynamicVars.Block.BaseValue += DynamicVars["Increase"].BaseValue;
+        CombatTransferModifier.ChangeBaseValue(this, TransferKind.Block, DynamicVars["Increase"].BaseValue);
         
         await TransferCmd.Transfer(
             this,

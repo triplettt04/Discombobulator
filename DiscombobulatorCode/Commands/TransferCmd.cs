@@ -326,8 +326,8 @@ public class TransferCmd
         }
 
         var giverValue = giver.DynamicVars[transfer.VarName];
-        giverValue.BaseValue = Math.Max(0, giverValue.BaseValue - transfer.Removed);
-        SyncCalculated(giver, kind);
+        CombatTransferModifier.ChangeBaseValue(giver, kind,
+            Math.Max(0, giverValue.BaseValue - transfer.Removed) - giverValue.BaseValue);
 
         var targetList = targets.ToList();
         var receivers = GiveTo(targetList, transfer.Added, kind);
@@ -359,11 +359,9 @@ public class TransferCmd
         List<CardModel> receivers = [];
         foreach (CardModel card in cards)
         {
-            var name = ReceivingVarName(card, kind);
-            if (name == null)
+            if (ReceivingVarName(card, kind) == null)
                 continue;
-            card.DynamicVars[name].BaseValue += added;
-            SyncCalculated(card, kind);
+            CombatTransferModifier.ChangeBaseValue(card, kind, added);
             receivers.Add(card);
         }
 

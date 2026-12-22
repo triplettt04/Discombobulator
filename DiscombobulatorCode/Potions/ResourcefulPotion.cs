@@ -1,4 +1,5 @@
 ﻿using Discombobulator.DiscombobulatorCode.Cards.Token;
+using Discombobulator.DiscombobulatorCode.Commands;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.Creatures;
@@ -35,7 +36,7 @@ public class ResourcefulPotion : DiscombobulatorPotion
         foreach (CardModel card in await Scrap.CreateInHand(target.Player, DynamicVars.Cards.IntValue,
                      target.CombatState, Owner))
         {
-            card.DynamicVars.Block.BaseValue += DynamicVars.Block.BaseValue;
+            CombatTransferModifier.ChangeBaseValue(card, TransferKind.Block, DynamicVars.Block.BaseValue);
             CardCmd.Upgrade(card);
         }
             
