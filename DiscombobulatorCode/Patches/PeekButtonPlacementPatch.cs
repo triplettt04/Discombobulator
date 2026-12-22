@@ -5,25 +5,88 @@ using HarmonyLib;
 using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Nodes;
 using MegaCrit.Sts2.Core.Nodes.Combat;
+using MegaCrit.Sts2.Core.Nodes.Relics;
 
 namespace Discombobulator.DiscombobulatorCode.Patches;
 
 /// <summary>
-/// The peek button sits left of the player, over the slotted relics. Peeking is how the player looks at the combat
-/// behind a card-choice screen (e.g. which relic is glowing gold for the Siphon that opened it, and its tips), so
-/// while peeking in combat the button moves to the top left, just under the top bar's relics, and moves back after.
-/// <para>The card being played tucks to the button's CurrentCardMarker while peeking. Instead of following the
-/// button, it goes where a Siphon pick tucks it (<see cref="SiphonCmd.TuckPosition"/>): beside the player, clear of
-/// the slotted relics.</para>
+/// The peek button normally sits left of the player, over the slotted relics. Peeking is how the player looks at the
+/// combat behind a card-choice screen (e.g. which relic is glowing gold for the Siphon that opened it, and its tips),
+/// so in combat the button goes to the top left instead, just under the top bar's relics (and, in
+/// multiplayer, the player list below them, which would otherwise take its clicks). It's placed when it's shown
+/// rather than when it's pressed, so it stays under the mouse while toggling back and forth.
 /// </summary>
-[HarmonyPatch(typeof(NPeekButton), nameof(NPeekButton.SetPeeking))]
+[HarmonyPatch(typeof(NPeekButton))]
 public static class PeekButtonPlacementPatch
 {
     private const float Margin = 16f;
 
-    private sealed record Placement(Vector2 Position, Vector2 MarkerPosition);
+    // Buttons start enabled, so a screen opened in combat never gets an OnEnable for its first showing.
+    [HarmonyPatch(nameof(NPeekButton._Ready))]
+    [HarmonyPostfix]
+    public static void ReadyPostfix(NPeekButton __instance) => MoveClearOfRelics(__instance);
 
-    private static readonly ConditionalWeakTable<NPeekButton, Placement> Moved = new();
+    // The hand's button is reused for every selection, so the relic rows may have changed since the last one.
+    [HarmonyPatch("OnEnable")]
+    [HarmonyPostfix]
+    public static void OnEnablePostfix(NPeekButton __instance) => MoveClearOfRelics(__instance);
+
+    private static void MoveClearOfRelics(NPeekButton button)
+    {
+        if (!CombatManager.Instance.IsInProgress || button.IsPeeking)
+            return;
+        var globalUi = NRun.Instance?.GlobalUi;
+        var inventory = globalUi?.RelicInventory;
+        if (inventory == null || !GodotObject.IsInstanceValid(inventory))
+            return;
+
+        var target = new Vector2(inventory.GlobalPosition.X, TopLeftUiBottom(inventory, globalUi!.MultiplayerPlayerContainer) + Margin);
+        // The hand may still be sliding up from its disabled position; aim for where the button will come to rest.
+        if (button.GetParent() is NPlayerHand hand)
+            target += hand.Position - NPlayerHand._showPosition;
+
+        Vector2 before = button.Position;
+        button.GlobalPosition = target;
+        // The marker stays where the base game has it: SiphonCmd.TuckPosition starts from the hand's marker.
+        button.CurrentCardMarker.Position += before - button.Position;
+    }
+
+    /// <summary>
+    /// The bottom of the relic rows, or of the multiplayer player list, which hangs from them. Both are measured from
+    /// where they normally are, since they slide off-screen while some other screens are open.
+    /// </summary>
+    private static float TopLeftUiBottom(NRelicInventory inventory, Control? playerList)
+    {
+        float relicsBottom = inventory.GetDefaultPosition().Y + ChildrenBottom(inventory);
+        // The list is empty in singleplayer.
+        if (playerList == null || !GodotObject.IsInstanceValid(playerList) || playerList.GetChildCount() == 0)
+            return relicsBottom;
+        return Mathf.Max(relicsBottom, inventory.GetBottomOfInventory().Y + ChildrenBottom(playerList));
+    }
+
+    /// <summary> How far down a container's children reach (the container itself is much taller than them). </summary>
+    private static float ChildrenBottom(Control container)
+    {
+        float bottom = 0f;
+        foreach (var node in container.GetChildren())
+        {
+            if (node is Control { Visible: true } child)
+                bottom = Mathf.Max(bottom, child.Position.Y + child.Size.Y);
+        }
+        return bottom;
+    }
+}
+
+/// <summary>
+/// The card being played tucks to the peek button's CurrentCardMarker while peeking. Send it where a Siphon pick tucks
+/// it (<see cref="SiphonCmd.TuckPosition"/>) instead: beside the player, clear of the slotted relics.
+/// </summary>
+[HarmonyPatch(typeof(NPeekButton), nameof(NPeekButton.SetPeeking))]
+public static class PeekTuckPositionPatch
+{
+    private sealed record MarkerPosition(Vector2 Value);
+
+    private static readonly ConditionalWeakTable<NPeekButton, MarkerPosition> Moved = new();
 
     // Before SetPeeking emits Toggled, which tucks the played cards to the marker.
     [HarmonyPrefix]
@@ -32,52 +95,19 @@ public static class PeekButtonPlacementPatch
         if (__instance.IsPeeking == isPeeking)
             return;
 
+        var marker = __instance.CurrentCardMarker;
         if (isPeeking)
-            MoveClearOfRelics(__instance);
-        else
-            Restore(__instance);
-    }
-
-    private static void MoveClearOfRelics(NPeekButton button)
-    {
-        if (!CombatManager.Instance.IsInProgress)
-            return;
-        var inventory = NRun.Instance?.GlobalUi?.RelicInventory;
-        if (inventory == null || !GodotObject.IsInstanceValid(inventory))
-            return;
-
-        // Before moving: for the hand's own peek button, this reads its marker where it normally is.
-        Vector2? tuck = SiphonCmd.TuckPosition();
-
-        var marker = button.CurrentCardMarker;
-        Moved.AddOrUpdate(button, new Placement(button.Position, marker.Position));
-        button.GlobalPosition = new Vector2(inventory.GlobalPosition.X, RelicRowsBottom(inventory) + Margin);
-        if (tuck is { } position)
-            marker.GlobalPosition = position;
-    }
-
-    private static void Restore(NPeekButton button)
-    {
-        if (!Moved.TryGetValue(button, out var placement))
-            return;
-        Moved.Remove(button);
-        if (!GodotObject.IsInstanceValid(button))
-            return;
-
-        button.Position = placement.Position;
-        button.CurrentCardMarker.Position = placement.MarkerPosition;
-    }
-
-    /// <summary> The bottom of the top bar's relic rows (the inventory node itself is much taller than its relics). </summary>
-    private static float RelicRowsBottom(Control inventory)
-    {
-        float bottom = inventory.GlobalPosition.Y;
-        foreach (var child in inventory.GetChildren())
         {
-            if (child is Control { Visible: true } relic)
-                bottom = Mathf.Max(bottom, relic.GetGlobalRect().End.Y);
+            if (!CombatManager.Instance.IsInProgress || SiphonCmd.TuckPosition() is not { } tuck)
+                return;
+            Moved.AddOrUpdate(__instance, new MarkerPosition(marker.Position));
+            marker.GlobalPosition = tuck;
         }
-        return bottom;
+        else if (Moved.TryGetValue(__instance, out var original))
+        {
+            Moved.Remove(__instance);
+            marker.Position = original.Value;
+        }
     }
 }
 
