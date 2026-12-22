@@ -87,7 +87,7 @@
   "CROSSBOW.description": "At the start of your turn, add a random {Upgraded:cond:>0?[gold]Upgraded[/gold] |}[gold]Attack[/gold] into your [gold]Hand[/gold]. It's free to play this turn.",
   "VEXING_PUZZLEBOX.description": "At the start of each combat, add a random {Upgraded:cond:>0?[gold]Upgraded[/gold] |}card into your [gold]Hand[/gold]. It's free to play this turn.",
   "OCARINA.description": "At the start of each combat, add a random {Upgraded:cond:>0?[gold]Upgraded[/gold] |}“Wah”, “Cho”, or “Ki” card into your [gold]Hand[/gold].",
-  "JEWELED_MASK.description": "At the start of each combat, put a random {Upgraded:cond:>0?[gold]Upgraded[/gold] |}Power from your [gold]Draw Pile[/gold] into your [gold]Hand[/gold]. It's free to play this combat.",
+  "JEWELED_MASK.description": "At the start of each combat, put a random Power from your [gold]Draw Pile[/gold] into your [gold]Hand[/gold]{Upgraded:cond:>0? and [gold]Upgrade[/gold] it|}. It's free to play this combat.",
   "BURNING_STICKS.description": "The first time each combat you [gold]Exhaust[/gold] a Skill, add {Upgraded:cond:>0?an [gold]Upgraded[/gold]|a} copy of it into your [gold]Hand[/gold].",
   "MUSIC_BOX.description": "Create an {Upgraded:cond:>0?[gold]Upgraded[/gold] |}[gold]Ethereal[/gold] copy of the first Attack you play each turn.",
   "HISTORY_COURSE.description": "At the start of your turn, play {Upgraded:cond:>0?an [gold]Upgraded[/gold]|a} copy of your last played Attack.",

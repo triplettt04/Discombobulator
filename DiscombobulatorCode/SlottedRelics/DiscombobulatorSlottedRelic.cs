@@ -42,6 +42,8 @@ public abstract class DiscombobulatorSlottedRelic(int maxCooldown, int currentCo
     public override string? CustomIconPath => Relic.ResolvedBigIconPath;
     private const float SpriteSize = 94f * 0.35f;
 
+    public static string GlassOrbScenePath => SceneHelper.GetScenePath("orbs/orb_visuals/glass_orb");
+
     public override Node2D? CreateCustomSprite()
     {
         var container = new Node2D();
@@ -57,8 +59,7 @@ public abstract class DiscombobulatorSlottedRelic(int maxCooldown, int currentCo
         container.AddChild(relicSprite);
         
         // Glass orb SpineSkeleton
-        string glassPath = SceneHelper.GetScenePath("orbs/orb_visuals/glass_orb");
-        Node2D glassOrb = PreloadManager.Cache.GetScene(glassPath)
+        Node2D glassOrb = PreloadManager.Cache.GetScene(GlassOrbScenePath)
             .Instantiate<Node2D>(PackedScene.GenEditState.Disabled);
         var skeleton = glassOrb.GetNode<Node2D>("SpineSkeleton");
         glassOrb.RemoveChild(skeleton);

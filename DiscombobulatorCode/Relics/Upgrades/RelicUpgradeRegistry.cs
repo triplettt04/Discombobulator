@@ -1,3 +1,4 @@
+using HarmonyLib;
 using MegaCrit.Sts2.Core.Models;
 
 namespace Discombobulator.DiscombobulatorCode.Relics.Upgrades;
@@ -7,18 +8,9 @@ public static class RelicUpgradeRegistry
 {
     private static Dictionary<ModelId, CustomRelicUpgrade>? _byRelicId;
 
-    private static Dictionary<ModelId, CustomRelicUpgrade> ByRelicId
-    {
-        get
-        {
-            if (_byRelicId != null)
-                return _byRelicId;
-            _byRelicId = Build();
-            // After assigning: reading a relic's vars looks up its upgrade here.
-            Validate(_byRelicId.Values);
-            return _byRelicId;
-        }
-    }
+    // Built while the mod's patches are applied (UpgradedCardScope looks up its targets here), before ModelDb has any
+    // models, so nothing here may read a relic. See ValidatePatch.
+    private static Dictionary<ModelId, CustomRelicUpgrade> ByRelicId => _byRelicId ??= Build();
 
     public static CustomRelicUpgrade? For(ModelId relicId) => ByRelicId.GetValueOrDefault(relicId);
 
@@ -45,6 +37,14 @@ public static class RelicUpgradeRegistry
         }
         MainFile.Logger.Info($"Registered {result.Count} relic upgrades.");
         return result;
+    }
+
+    /// <summary> Checks the upgrades against the game's relics once ModelDb has them all. </summary>
+    [HarmonyPatch(typeof(ModelDb), nameof(ModelDb.InitIds))]
+    internal static class ValidatePatch
+    {
+        [HarmonyPostfix]
+        private static void Postfix() => Validate(All);
     }
 
     private static void Validate(IEnumerable<CustomRelicUpgrade> upgrades)

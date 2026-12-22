@@ -495,7 +495,7 @@
   "DISCOMBOBULATOR-PANDORAS_BOX_SLOTTED.title": "Pandora's Box",
   "DISCOMBOBULATOR-LEAFY_POULTICE_SLOTTED.description": "[gold]Siphon:[/gold] [gold]Transform[/gold] a card in your [gold]Hand[/gold].",
   "DISCOMBOBULATOR-LEAFY_POULTICE_SLOTTED.title": "Leafy Poultice",
-  "DISCOMBOBULATOR-NEW_LEAF_SLOTTED.description": "[gold]Siphon:[/gold] Deal {Damage:diff()} damage to a random enemy.",
+  "DISCOMBOBULATOR-NEW_LEAF_SLOTTED.description": "[gold]Siphon:[/gold] [gold]Transform[/gold] a card in your [gold]Hand[/gold].",
   "DISCOMBOBULATOR-NEW_LEAF_SLOTTED.title": "New Leaf",
   "DISCOMBOBULATOR-WONGOS_MYSTERY_TICKET_SLOTTED.description": "[gold]Siphon:[/gold] Reduce the [gold]Cooldown[/gold] of ALL other [gold]Slotted[/gold] relics by [blue]{Cooldown:diff()}[/blue].\n[gold]Siphon[/gold] ALL others.",
   "DISCOMBOBULATOR-WONGOS_MYSTERY_TICKET_SLOTTED.title": "Wongo's Mystery Ticket",

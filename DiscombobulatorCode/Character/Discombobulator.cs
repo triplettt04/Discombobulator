@@ -5,9 +5,11 @@ using Discombobulator.DiscombobulatorCode.Audio;
 using Discombobulator.DiscombobulatorCode.Cards.Basic;
 using Discombobulator.DiscombobulatorCode.Extensions;
 using Discombobulator.DiscombobulatorCode.Relics.Basic;
+using Discombobulator.DiscombobulatorCode.SlottedRelics;
 using Godot;
 using MegaCrit.Sts2.Core.Entities.Characters;
 using MegaCrit.Sts2.Core.Models;
+using MegaCrit.Sts2.Core.Nodes.Relics;
 
 namespace Discombobulator.DiscombobulatorCode.Character;
 
@@ -91,6 +93,15 @@ public class Discombobulator : PlaceholderCharacterModel
         $"{MainFile.ResPath}/scenes/vfx/card_trail_discombobulator.tscn";
     public override string CustomCharacterSelectTransitionPath =>
         $"{MainFile.ResPath}/materials/transitions/discombobulator_transition_mat.tres";
+
+    /// <summary> Assets loaded with the run, so they aren't loaded again on first use in every room. </summary>
+    protected override IEnumerable<string> ExtraAssetPaths =>
+    [
+        DiscombobulatorSlottedRelic.GlassOrbScenePath,
+        ModelDb.CardPool<DiscombobulatorCardPool>().TextEnergyIconPath,
+        CustomIconOutlineTexturePath,
+        NRelicBasicHolder._scenePath,
+    ];
 
     public override RelicIconData CustomYummyCookie =>
         new("yummy_cookie.png".BigRelicImagePath(), "yummy_cookie.png".RelicImagePath(), "yummy_cookie_outline.png".RelicImagePath());
