@@ -13,7 +13,7 @@ using MegaCrit.Sts2.Core.ValueProps;
 namespace Discombobulator.DiscombobulatorCode.SlottedRelics.Ancient;
 
 public class PreciseScissorsSlotted() : DiscombobulatorSlottedRelic(
-    maxCooldown: 2,
+    maxCooldown: 3,
     currentCooldown: 0,
     relicId: ModelDb.GetId<PreciseScissors>()
 )

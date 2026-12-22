@@ -38,6 +38,9 @@ public abstract class MerchantServiceEntry(Player player) : MerchantEntry(player
 
     public bool Used { get; private set; }
 
+    /// <summary> Whether the player can back out of the service's relic pick. </summary>
+    protected bool IsCancelable { get; private set; } = true;
+
     /// <summary> Whether there's anything to use the service on right now. </summary>
     public abstract bool IsAvailable { get; }
 
@@ -65,6 +68,9 @@ public abstract class MerchantServiceEntry(Player player) : MerchantEntry(player
             return description;
         }
     }
+
+    /// <summary> Like <see cref="MerchantCardRemovalEntry.SetPurchaseUncancelable"/>, for Lord's Parasol. </summary>
+    public void SetPurchaseUncancelable() => IsCancelable = false;
 
     /// <summary> Performs the service. Return false if the player backed out (no gold is spent). </summary>
     protected abstract Task<bool> Perform();
@@ -221,7 +227,8 @@ public sealed class RelicUpgradeEntry : MerchantServiceEntry
         var candidates = Candidates(_player).ToList();
         int? index = await ChooseIndex(() => RelicPickScreen.Show(
             candidates.Select(Option).ToList(),
-            new LocString(LocTable, "DISCOMBOBULATOR-RELIC_UPGRADE_SERVICE.prompt")));
+            new LocString(LocTable, "DISCOMBOBULATOR-RELIC_UPGRADE_SERVICE.prompt"),
+            cancelable: IsCancelable));
 
         if (index is not { } i || i < 0 || i >= candidates.Count)
             return false;
@@ -267,7 +274,8 @@ public sealed class SlottedRelicUpgradeEntry : MerchantServiceEntry
         var candidates = Candidates(_player).ToList();
         int? index = await ChooseIndex(() => RelicPickScreen.Show(
             candidates.Select(Option).ToList(),
-            new LocString(LocTable, "DISCOMBOBULATOR-SLOTTED_UPGRADE_SERVICE.prompt")));
+            new LocString(LocTable, "DISCOMBOBULATOR-SLOTTED_UPGRADE_SERVICE.prompt"),
+            cancelable: IsCancelable));
 
         if (index is not { } i || i < 0 || i >= candidates.Count)
             return false;

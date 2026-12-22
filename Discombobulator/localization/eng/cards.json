@@ -9,7 +9,7 @@
   "DISCOMBOBULATOR-PULL_THE_LEVER.title": "Pull The Lever",
   "DISCOMBOBULATOR-COMBINE.description": "Choose two Attacks in your hand. [gold]Transfer[/gold] {Transfer:diff()} damage.",
   "DISCOMBOBULATOR-COMBINE.title": "Combine",
-  "DISCOMBOBULATOR-DISTRIBUTION_MODULE.description": "Up to {DistributionPower:diff()} [gold]Transferred[/gold] damage and [gold]Block[/gold] is also given to ALL eligible cards in your [gold]Hand[/gold].",
+  "DISCOMBOBULATOR-DISTRIBUTION_MODULE.description": "[gold]Transfers[/gold] give up to {DistributionPower:diff()} damage and [gold]Block[/gold] to ALL eligible cards in your [gold]Hand[/gold].",
   "DISCOMBOBULATOR-DISTRIBUTION_MODULE.title": "Distribution Module",
   "DISCOMBOBULATOR-WONKY_SPEAR.description": "Deal {Damage:diff()} damage twice.\n[gold]Transfer[/gold] {Transfer:diff()} damage.",
   "DISCOMBOBULATOR-WONKY_SPEAR.title": "Wonky Spear",

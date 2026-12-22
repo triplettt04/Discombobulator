@@ -23,11 +23,13 @@ public class LordsParasolSlotted() : DiscombobulatorSlottedRelic(
     {
         foreach (var type in new[] { CardType.Attack, CardType.Skill, CardType.Power })
         {
-            var options = Owner.Character.CardPool.GetUnlockedCards(Owner.UnlockState, Owner.RunState.CardMultiplayerConstraint)
-                .Where(c => c.Type == type && c.EnergyCost.Canonical == 0 && !c.EnergyCost.CostsX);
+            var options = Owner.Character.CardPool.GetUnlockedCards(Owner.UnlockState, Owner.RunState.CardMultiplayerConstraint);
             var card = CardFactory.GetDistinctForCombat(Owner, options, 1, Owner.RunState.Rng.CombatCardGeneration).FirstOrDefault();
-            if (card != null)
-                await CardPileCmd.AddGeneratedCardToCombat(card, PileType.Hand, Owner);
+            if (card == null) 
+                continue;
+            
+            card.SetToFreeThisTurn();
+            await CardPileCmd.AddGeneratedCardToCombat(card, PileType.Hand, Owner);
         }
     }
 

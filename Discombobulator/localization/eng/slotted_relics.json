@@ -348,7 +348,7 @@
   "DISCOMBOBULATOR-GLITTER_SLOTTED.title": "Glitter",
   "DISCOMBOBULATOR-PAELS_WING_SLOTTED.description": "[gold]Siphon:[/gold] [gold]Exhaust[/gold] a card in your [gold]Hand[/gold].\n[gold]Siphon[/gold] [blue]{Siphon:diff()}[/blue].",
   "DISCOMBOBULATOR-PAELS_WING_SLOTTED.title": "Pael's Wing",
-  "DISCOMBOBULATOR-LORDS_PARASOL_SLOTTED.description": "[gold]Siphon:[/gold] Add a random 0-cost Attack, Skill and Power into your [gold]Hand[/gold].",
+  "DISCOMBOBULATOR-LORDS_PARASOL_SLOTTED.description": "[gold]Siphon:[/gold] Add a random Attack, Skill and Power into your [gold]Hand[/gold]. They're free to play this turn.",
   "DISCOMBOBULATOR-LORDS_PARASOL_SLOTTED.title": "Lord's Parasol",
   "DISCOMBOBULATOR-PAELS_TEARS_SLOTTED.description": "[gold]Siphon:[/gold] Gain {Energy:energyIcons()} next turn.",
   "DISCOMBOBULATOR-PAELS_TEARS_SLOTTED.title": "Pael's Tears",

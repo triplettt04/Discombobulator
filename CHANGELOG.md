@@ -23,7 +23,7 @@
   * `Diamond Diadem` buffed from Cooldown 2 with "Gain 10(12) Block. Gain 1(2) Blur" -> Cooldown 3 with "Gain 20 Block. Gain 1(2) Blur".
   * `Golden Compass` reworked from Cooldown 3 with "Give 1(2) Mushroom to ALL enemies" -> Cooldown 3 with "Deal 3 damage to a random enemy for each of your non-Slotted relics".
   * `Yummy Cookie` reworked from Cooldown 1(0) with "Upgrade ALL cards in your Hand" -> Cooldown 1 with "For the next 1(2) turn, your Upgraded cards cost 1 less energy". 
-  * `Precise Scissors` nerfed from Cooldown 1 with "Deal 3(4) damage to a random enemy for each card in your Draw Pile" -> Cooldown 2 with "Deal 1(2) damage to a random enemy for each card in your Draw Pile".
+  * `Precise Scissors` nerfed from Cooldown 1 with "Deal 3(4) damage to a random enemy for each card in your Draw Pile" -> Cooldown 3 with "Deal 1(2) damage to a random enemy for each card in your Draw Pile".
     * It now hits multiple times instead of one large hit.
   * `Horn Cleat` buffed from "Gain 14(16) Block" -> "Gain 14(20) Block".
   * `Captain's Wheel` buffed from "Gain 18(20) Block" -> "Gain 18(27) Block".
@@ -48,6 +48,7 @@
   * `Very Hot Cocoa` nerfed from Cooldown 2 -> 3.
   * `Art Of War` nerfed from Cooldown 1 -> 2.
   * `Chandelier` nerfed from Cooldown 2 -> 3.
+  * `Lord's Parasol` buffed from "Add a random 0-cost Attack, Skill, and Power into your Hand" -> "Add a random Attack, Skill, and Power into your Hand. They're free to play this turn."
 * **Events:**
   * Added `Tattered Schematics` event
   * Added `Relic Shrine` event
@@ -76,6 +77,7 @@
 * `Mushroom Strike` upgraded value properly shows in card text.
 * `Layered Defense` now counts Block cards correctly.
 * `Lubricant` played at a rest site after using up an option will no longer allow you to select another rest site option.
+* `Lord's Parasol` now purchases the added relic slot, relic upgrade, and slotted relic upgrade.
 * Slotted relics that increase/reduce Cooldown and/or Siphon can no longer target themselves.
 * Various localization fixes.
 * Cards with natural Reroll do not show the Reroll text when Reroll is removed.

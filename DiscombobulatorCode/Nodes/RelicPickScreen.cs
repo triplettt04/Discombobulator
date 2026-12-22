@@ -49,6 +49,7 @@ public partial class RelicPickScreen : Control, IOverlayScreen
     private IReadOnlyList<RelicPickOption> _options = [];
     private LocString _prompt = null!;
     private bool _usePreview = true;
+    private bool _cancelable = true;
 
     private readonly TaskCompletionSource<int?> _completion = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private readonly List<NRelicBasicHolder> _holders = [];
@@ -86,14 +87,19 @@ public partial class RelicPickScreen : Control, IOverlayScreen
     /// True to confirm through a before/after preview (upgrades). False to highlight the picked relic and confirm with
     /// a Confirm button, for when there's no "after" to show.
     /// </param>
-    public static async Task<int?> Show(IReadOnlyList<RelicPickOption> options, LocString prompt, bool preview = true)
+    /// <param name="cancelable"> False to leave out the back button, so a relic has to be picked. </param>
+    public static async Task<int?> Show(IReadOnlyList<RelicPickOption> options, LocString prompt, bool preview = true,
+        bool cancelable = true)
     {
         var stack = NOverlayStack.Instance;
         if (stack == null || options.Count == 0)
             return null;
 
         var screen = new RelicPickScreen
-            { _options = options, _prompt = prompt, _usePreview = preview, Name = "RelicPickScreen" };
+        {
+            _options = options, _prompt = prompt, _usePreview = preview, _cancelable = cancelable,
+            Name = "RelicPickScreen"
+        };
         stack.Push(screen);
         try
         {
@@ -112,7 +118,8 @@ public partial class RelicPickScreen : Control, IOverlayScreen
         MouseFilter = MouseFilterEnum.Stop;
 
         BuildRelicGrid();
-        BuildBackButton();
+        if (_cancelable)
+            BuildBackButton();
         if (!_usePreview)
             BuildConfirmButton();
         BuildFromUpgradeScreen();
