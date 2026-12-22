@@ -45,7 +45,7 @@ public static class ContraptionSfx
     public static void PlayLever() => SfxCmd.Play(LeverPull);
 
     /// <summary> Siphoning a slotted relic. </summary>
-    public static void PlaySiphon() => SfxCmd.Play(Siphon, 0.7f);
+    public static void PlaySiphon() => SfxCmd.Play(Siphon);
 
     public static string PathFor(SfxTier tier) => tier switch
     {
