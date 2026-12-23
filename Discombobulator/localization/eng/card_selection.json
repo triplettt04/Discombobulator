@@ -11,6 +11,7 @@
   "TO_REROLL_CURSE_STATUS": "Choose a Curse or Status card to [gold]Reroll[/gold] into a [blue]Common Attack[blue].",
   "TO_REROLL_POTION": "Choose a potion to [gold]Reroll[/gold].",
   "CHOOSE_POTION_HEADER": "Choose a Potion",
+  "CHOOSE_CARDS_HEADER": "Choose {Amount} Cards",
   "TO_SIPHON": "Select a [gold]Slotted[/gold] relic to [gold]Siphon[/gold] [blue]{Siphon}[/blue] more {Siphon:plural:time|times}.",
   "TO_REDUCE_COOLDOWN": "Select a [gold]Slotted[/gold] relic to reduce its [gold]Cooldown[/gold] by [blue]{Cooldown}[/blue].",
   "TO_REDUCE_MAX_COOLDOWN": "Select a [gold]Slotted[/gold] relic to reduce its max [gold]Cooldown[/gold] by [blue]{Cooldown}[/blue].",

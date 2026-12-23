@@ -68,6 +68,7 @@
 * Slotted relics now have different glow colors for Siphons (gold) and Cooldown (magenta).
 * Selecting a Slotted relic to change its Cooldown now previews its new Cooldown in green.
 * Slotted relics now show their glow for the entire duration of the effect (ex. while you're in a card selection prompt).
+* Slotted relics that let you choose 2 of 3 cards now show all the cards at once.
 * The peek button is now at the top left in combat so it doesn't cover your Slotted relics.
 * \[Multiplayer\] Combat positioning improved so you're centered against Kaiser Crab and your relic slots don't overlap with enemies.
 

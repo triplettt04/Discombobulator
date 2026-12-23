@@ -1,4 +1,5 @@
 using BaseLib.Abstracts;
+using Discombobulator.DiscombobulatorCode.Commands;
 using Discombobulator.DiscombobulatorCode.History;
 using Discombobulator.DiscombobulatorCode.Hooks;
 using Discombobulator.DiscombobulatorCode.Nodes;
@@ -149,23 +150,11 @@ public abstract class DiscombobulatorSlottedRelic(int maxCooldown, int currentCo
         dynamicVar.Name != MaxCooldownKey && dynamicVar is not OptionsVar;
 
     /// <summary>
-    /// Shows <paramref name="options"/> on the choose-a-card screen once per <see cref="PicksVar"/>, removing each
-    /// chosen card, so "Choose 2 of 3" takes two different cards. Stops early on skip or when no options are left.
+    /// Shows <paramref name="options"/> on the choose-a-card screen to pick <see cref="PicksVar"/> different cards.
+    /// Gives fewer on skip or when there aren't enough options.
     /// </summary>
-    protected async Task<List<CardModel>> ChooseCards(PlayerChoiceContext choiceContext, List<CardModel> options, bool canSkip)
-    {
-        var chosen = new List<CardModel>();
-        int picks = Amount(DynamicVars.Picks());
-        for (int i = 0; i < picks && options.Count > 0; i++)
-        {
-            var card = await CardSelectCmd.FromChooseACardScreen(choiceContext, options, Owner, canSkip);
-            if (card == null)
-                break;
-            options.Remove(card);
-            chosen.Add(card);
-        }
-        return chosen;
-    }
+    protected Task<List<CardModel>> ChooseCards(PlayerChoiceContext choiceContext, List<CardModel> options, bool canSkip) =>
+        ChooseCardsCmd.FromChooseACardScreen(choiceContext, options, Owner, Amount(DynamicVars.Picks()), canSkip);
 
     /// <summary> The value to use when the relic is siphoned: base value (incl. upgrades) plus combat modifiers. </summary>
     protected int Amount(DynamicVar dynamicVar) => (int)ModifiedValue(dynamicVar);
