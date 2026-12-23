@@ -1,0 +1,42 @@
+[h1]The Discombobulator[/h1]
+A Slay The Spire 2 character mod which adds [b]The Discombobulator[/b], a lost gnome tinkering with his trusty contraption as he journeys up the Spire.
+
+[b]Includes:[/b]
+[list]
+[*][b]91[/b] character cards (same amount as base game characters)
+[*][b]300+[/b] relic upgrades and slotted variants
+[*][b]15+[/b] new relics with slotted variants
+[*][b]5+[/b] potions
+[*][b]10+[/b] events
+[*]Full keyboard/controller support
+[*]Full multiplayer support
+[/list]
+
+[h2]New Mechanics[/h2]
+[list]
+[*][b]Upgrade your relics[/b], or slot them instead for more powerful effects in combat. You start with 3 relic slots and can purchase more from The Merchant.
+[*][b]Transfer damage and Block to your most impactful cards[/b] to do more damage with less energy, while choosing whether to exhaust or bolster the rest.
+[*][b]Adapt to ever-changing cards[/b] which permanently transform into another when played. Use various powers and relics to help you control what card will be Rerolled next.
+[*][b]Stack up random debuffs on enemies[/b] with Mushrooms, or stack up random buffs on yourself and allies with Herbs.
+[/list]
+
+[h2]Disclaimer[/h2]
+This mod is still in active development and is [b]only available on the beta branch[/b].
+
+[h3]Dependencies[/h3]
+[list]
+[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3737335127]BaseLib[/url]
+[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3809560508]ArtRoller[/url]
+[/list]
+
+[h3]Analytics[/h3]
+You may opt in to share run analytics to help balance the mod. I plan to spin up a site once I have some run data to analyze and share. You may also choose to store the analytics locally if you're interested in reviewing your own run data. See more details in the GitHub link below.
+
+[h3]Visual Assets[/h3]
+This mod will depend on ArtRoller until a (potential) future state where custom mod art is included. I'm not an artist, so greatly appreciate/welcome any help if interested.
+
+[h3]Localization[/h3]
+Currently only available in English, but contributions are welcome!
+
+[h3]Feedback[/h3]
+Feedback is always welcome! Questions/suggestions/issues can be posted here or on [url=https://github.com/triplettt04/Discombobulator]GitHub[/url].

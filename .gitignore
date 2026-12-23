@@ -1,16 +1,8 @@
 .godot/
 bin/
-/android/
-.git/
 .idea/
-.vs/
-publish/
-Properties/
-packages/
-.editorconfig
 *.user
 Directory.Build.props
-/sts2_locale
 *.cs.uid
 obj/
 art_src/
@@ -20,3 +12,5 @@ analytics/reports/
 analytics/stats/public/vendor/
 analytics/stats/public/build/
 analytics/stats/ROADMAP.md
+workshop/content/
+workshop/uploaded_content.txt

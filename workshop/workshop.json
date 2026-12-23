@@ -1,0 +1,8 @@
+{
+  "title": "The Discombobulator",
+  "visibility": "public",
+  "changeNote": "Public release (v0.4.0).",
+  "tags": ["Characters", "Cards", "Relics", "Potions", "Events", "English"],
+  "dependencies": [3737335127, 3809560508],
+  "contentDescriptors": []
+}

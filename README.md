@@ -13,43 +13,43 @@ Includes:
 * Full keyboard/controller support
 * Full multiplayer support
 
-![Select.png](Discombobulator/images/showcase/Select.png)
+![Select.png](workshop/previews/0_Select.png)
 
 ## New Mechanics
 ### Slotting and Upgrading Relics
 The Discombobulator's contraption tinkers with relics, altering them to improve their unique effects. You can slot a relic into the contraption to disable its normal effect in exchange for a powerful in-combat effect.
 
-![Slot.png](Discombobulator/images/showcase/Slot.png)
+![Slot.png](workshop/previews/1_Slot.png)
 
 Slotted relics must be **Siphoned** (by cards, potions, etc.), then they go into a **Cooldown** for some number of turns.
 
-![Combat_Slotted.png](Discombobulator/images/showcase/Combat_Slotted.png)
+![Combat_Slotted.png](workshop/previews/2_Combat_Slotted.png)
 
-The Discombobulator starts with 3 relic slots and can purchase more from The Merchant. There, he can also upgrade his relics and Slotted relics.
+You start with 3 relic slots and can purchase more from The Merchant. There, you can also upgrade your relics and Slotted relics.
 
-![Merchant.png](Discombobulator/images/showcase/Merchant.png)
+![Merchant.jpg](workshop/previews/3_Merchant.jpg)
 
-![Upgrade.png](Discombobulator/images/showcase/Upgrade.png)
+![Upgrade.png](workshop/previews/4_Upgrade.png)
 
 ### Transfer
 Transfer damage and block between cards to stack up values where you need them and do more damage with less energy.
 
-![Transfer.png](Discombobulator/images/showcase/Transfer.png)
+![Transfer.png](workshop/previews/5_Transfer.png)
 
 ### Reroll
 When you play a card with **Reroll**, you must choose a new card for it to permanently transform into. And that new card... has Reroll! Adapt to ever-changing cards, using various Powers and Relics to help you control what will be Rerolled next.
 
-![Reroll_1.png](Discombobulator/images/showcase/Reroll_1.png)
+![Reroll_1.png](workshop/previews/6_Reroll_1.png)
 
-![Reroll_2.png](Discombobulator/images/showcase/Reroll_2.png)
+![Reroll_2.png](workshop/previews/7_Reroll_2.png)
 
 ### Mushroom / Herb
 Stack up **Mushrooms** on enemies to give them random debuffs at the start of your turn. Or stack up **Herbs** on you or your allies for random buffs! 
 
-![Mushroom.png](Discombobulator/images/showcase/Mushroom.png)
+![Mushroom.png](workshop/previews/8_Mushroom.png)
 
 ## Installation
-Steam workshop is the preferred install method, as it will automatically install dependencies. Otherwise, you can follow the manual install:
+[Steam workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3861393956) is the preferred install method, as it will automatically install dependencies. Otherwise, you can follow the manual install:
 
 1. Download Baselib ([Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3737335127) // [GitHub](https://github.com/Alchyr/BaseLib-StS2))
 2. Download ArtRoller ([Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3809560508) // [GitHub](https://github.com/Shadowfall-Team/ArtRoller/tree/main))
@@ -73,4 +73,4 @@ For visual assets, this mod will depend on [ArtRoller](https://github.com/Shadow
 Currently only available in English, but contributions are welcome!
 
 ### Feedback
-Feedback is always welcome! Feel free to reach out here or leave a comment in Steam Workshop.
+Feedback is always welcome! Questions/suggestions/issues can be brought up here or in the [Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3861393956).

@@ -135,6 +135,16 @@
         <Message Text="Exporting Godot .pck to mods folder" Importance="high"/>
         <Exec Command="&quot;$(GodotPath)&quot; --headless --export-pack &quot;BasicExport&quot; &quot;$(ModsPath)$(MSBuildProjectName)/$(MSBuildProjectName).pck&quot;"
               EnvironmentVariables="IsInnerGodotExport=true;MSBUILDDISABLENODEREUSE=1"
-              ContinueOnError="WarnAndContinue"/>
+              IgnoreStandardErrorWarningFormat="true"
+              ContinueOnError="WarnAndContinue">
+            <Output TaskParameter="ExitCode" PropertyName="GodotExportExitCode"/>
+        </Exec>
+    </Target>
+
+    <!-- Keeps workshop/content ready to upload. Skipped if the .pck export failed, so a new .dll is never paired with an old .pck. -->
+    <Target Name="CopyToWorkshopOnPublish" AfterTargets="GodotPublish" Condition="'$(GodotExportExitCode)' == '0'">
+        <Message Text="Copying .dll .json and .pck to workshop/content." Importance="high"/>
+        <Copy SourceFiles="$(ModsPath)$(MSBuildProjectName)/$(MSBuildProjectName).dll;$(ModsPath)$(MSBuildProjectName)/$(MSBuildProjectName).json;$(ModsPath)$(MSBuildProjectName)/$(MSBuildProjectName).pck"
+              DestinationFolder="workshop/content/"/>
     </Target>
 </Project>
